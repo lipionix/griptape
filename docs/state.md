@@ -8,7 +8,8 @@ Updated: 2026-12-03 (session: repo setup). Overwrite this file each session; kee
 - Design tokens, Channel frame + HUD, block registry, `hero` block (name logo, `TODO(owner)` copy).
 - Field core: one WebGL2 canvas, one ticker, tiers + `?tier=`, FX toggle (persisted), visibility pause, quiet zones, name echo mask, governor, context-loss fallback.
 - Effect lifecycle + lazy loader + example `scramble` effect (HUD only).
-- Gates: `pnpm verify` (check, i18n, docs, style, build, dist) and 5-test smoke.
+- Gates: `pnpm verify` (check, biome lint, i18n, docs, style, build, dist) and 5-test smoke. `pnpm knip` clean.
+- Tooling: Biome, knip, optional Astro docs MCP, opencode `/verify`. Remote `origin` set (not pushed).
 
 ## In progress
 - Nothing.

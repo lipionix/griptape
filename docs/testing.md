@@ -6,6 +6,7 @@ Purpose: catch heavy breakage cheaply. Not coverage. Agents must not grow this.
 | Command | Checks |
 |---|---|
 | `pnpm check` | `astro check`: types, `.astro` diagnostics, i18n key types |
+| `pnpm lint` | `biome check .`: format + recommended lint (`.astro`: format + Tailwind class order only) |
 | `pnpm check:i18n` | key parity en/kk/ru, no empty values, literal keys exist |
 | `pnpm check:docs` | doc line limits (`AGENTS.md` 120, `docs/*.md` 100, `README.md` 60) |
 | `pnpm check:style` | design-law greps: raw hex, radius, shadows, `transition: all`, arbitrary values, fonts |

@@ -11,7 +11,7 @@ griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:5
 |---|---|
 | Add/edit a content block | `docs/blocks.md`, `docs/i18n.md` |
 | Text or translation only | `docs/i18n.md` |
-| Visuals, tokens, CSS | `docs/design.md` |
+| Any UI, visual or copy work | `docs/design.md` first; run its checklist before commit |
 | Field, shaders, effects, tiers | `docs/effects.md`, `docs/architecture.md` |
 | How parts connect | `docs/architecture.md` |
 | Tests, checks | `docs/testing.md` |
@@ -23,11 +23,17 @@ griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:5
 ## Commands (Node >=22.23.4, pnpm)
 ```
 pnpm dev            # http://localhost:4321
-pnpm verify         # check + check:i18n + check:docs + build + check:dist  <- done gate
+pnpm verify         # check, lint, check:i18n, check:docs, check:style, build, check:dist  <- done gate
 pnpm test:smoke     # 1 Playwright file, system Chrome, ~10 s
-pnpm check          # astro check only (typescript ^6; never upgrade to 7)
+pnpm format         # biome: format + safe fixes (incl. Tailwind class order)
+pnpm knip           # unused files/exports/deps; manual, not in verify
 ```
 Debug URL params: `?tier=static|lite|full`, `?crt=0..1`, `?debug` (`window.__field()`).
+
+## Tooling (optional, tool-agnostic)
+- Biome is the only linter/formatter (`biome.json`); no ESLint/Prettier. Markdown is not formatted.
+- Astro docs MCP `https://mcp.docs.astro.build/mcp`, off by default: opencode `opencode.jsonc` set `"disabled": false`; Claude Code reads `.mcp.json` (approve when asked); Cursor: copy `.mcp.json` to `.cursor/mcp.json`.
+- `.opencode/commands/verify.md` = `/verify`. Tool configs hold no rules: rules live only in this file.
 
 ## Done means
 - `pnpm verify` passes. `pnpm test:smoke` also passes if you touched `src/lib`, `src/gl`, `src/client`, `src/layouts`, `src/effects`, fonts, i18n loading or `astro.config.ts`.

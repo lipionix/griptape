@@ -20,3 +20,7 @@ Short ADR log. Append; to reverse one, add a row and mark the old one `supersede
 | D-14 | 2026-12-03 | MIT licence, public repo `lipionix/griptape` | owner decision | active |
 | D-15 | 2026-12-03 | Fonts as committed woff2 subsets, not a build step | reproducible via `scripts/build-fonts.sh`, no fonttools in CI | active |
 | D-16 | 2026-12-03 | Contact via mailto, no forms | no server, minimal personal data | active |
+| D-17 | 2026-12-03 | Biome 2.6 as the single lint+format tool, in `pnpm verify`; markdown excluded | one fast tool; padded md tables waste agent tokens | active |
+| D-18 | 2026-12-03 | knip 6 as a manual `pnpm knip`, not in verify | dead code check without slowing the gate | active |
+| D-19 | 2026-12-03 | Astro docs MCP optional (off by default); opencode/Claude configs hold no rules | AGENTS.md stays the single source of truth | active |
+| D-20 | 2026-12-03 | Smoke serves `dist/` with `scripts/serve-dist.mjs` | `astro preview` allows one server per project | active |
