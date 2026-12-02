@@ -14,7 +14,7 @@ export interface FieldProgram {
   speed?: number
 }
 
-export const defaultProgram: Required<FieldProgram> = {
+const defaultProgram: Required<FieldProgram> = {
   noise: 0.7,
   scan: 0.25,
   rain: 0,

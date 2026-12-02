@@ -4,7 +4,6 @@ import ru from './ru.json'
 
 export const locales = ['en', 'kk', 'ru'] as const
 export type Locale = (typeof locales)[number]
-export const defaultLocale: Locale = 'en'
 /** og:locale / BCP 47 region per locale. */
 export const ogLocale: Record<Locale, string> = { en: 'en_US', kk: 'kk_KZ', ru: 'ru_RU' }
 
@@ -15,10 +14,6 @@ type Leaves<T, P extends string = ''> = {
 export type MessageKey = Leaves<typeof en>
 
 const messages: Record<Locale, unknown> = { en, kk, ru }
-
-export function isLocale(value: unknown): value is Locale {
-  return typeof value === 'string' && (locales as readonly string[]).includes(value)
-}
 
 /** Returns t(key) for a locale. Missing keys throw at build time (check:i18n catches them earlier). */
 export function useT(locale: Locale) {

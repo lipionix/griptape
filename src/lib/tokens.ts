@@ -1,5 +1,5 @@
 /** Reads design tokens from CSS (tokens.css is the source) for WebGL. */
-export type Rgb = [number, number, number]
+type Rgb = [number, number, number]
 export interface Tokens {
   bg: Rgb
   phos: [Rgb, Rgb, Rgb, Rgb]
