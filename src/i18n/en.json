@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "title": "Alexander Chernov",
+    "description": "Personal site of Alexander Chernov. TODO(owner): one-sentence description."
+  },
+  "site": {
+    "name": "ALEXANDER CHERNOV",
+    "short": "A. CHERNOV",
+    "skip": "Skip to content",
+    "nav_label": "Channels",
+    "channels": "CH",
+    "lang_label": "Language",
+    "next": "Next",
+    "top": "Back to top",
+    "fx_label": "Visual effects",
+    "fx_on": "FX: ON",
+    "fx_off": "FX: OFF",
+    "footer": "Static site, no cookies, no tracking."
+  },
+  "lang": {
+    "en": "English",
+    "kk": "Қазақша",
+    "ru": "Русский"
+  },
+  "hero": {
+    "title": "Home",
+    "nav": "Home",
+    "kicker": "Personal channel",
+    "lead": "TODO(owner): one or two sentences about who you are and what you study.",
+    "meta": "TODO(owner): city / university line (confirm what may be public)"
+  },
+  "notfound": {
+    "title": "No signal",
+    "body": "This channel does not exist.",
+    "home": "Go to the start"
+  }
+}
