@@ -1,0 +1,36 @@
+{
+  "name": "griptape",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Personal interactive site of Alexander Chernov (en/kk/ru). Static Astro build.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.34.6",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "check:dist": "node scripts/check-dist.mjs",
+    "verify": "pnpm check && pnpm check:i18n && pnpm build && pnpm check:dist",
+    "test:smoke": "playwright test"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.4.14",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp"
+    ]
+  }
+}
