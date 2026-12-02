@@ -14,7 +14,7 @@ export default defineConfig({
     launchOptions: { args: ['--enable-unsafe-swiftshader'] },
   },
   webServer: {
-    command: 'pnpm build && pnpm preview --port 4329 --force',
+    command: 'pnpm build && node scripts/serve-dist.mjs 4329',
     url: 'http://localhost:4329/en/',
     reuseExistingServer: false,
     timeout: 120_000,

@@ -23,7 +23,7 @@ Purpose: catch heavy breakage cheaply. Not coverage. Agents must not grow this.
 New test files, unit/snapshot/visual/per-block/per-effect tests, WebGL mocks, coverage thresholds, test frameworks or deps, extra cases in `smoke.spec.ts` (hard cap 6), loosening `scripts/check-*.mjs`. Debug scripts go to `scratch/` (git-ignored).
 
 ## Notes
-- Smoke builds, then serves on port 4329 with `astro preview --force` (stops another preview of this repo).
+- Smoke builds, then serves `dist/` on port 4329 via `scripts/serve-dist.mjs` (no clash with a running `astro preview`).
 - `PW_CHANNEL` overrides the browser channel. Headless Chrome uses SwiftShader: GPU-stall console warnings are not errors.
 - `style-ok` on a line silences `check:style` for that line; justify it in the same line.
 
