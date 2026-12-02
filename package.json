@@ -21,7 +21,8 @@
     "check:style": "node scripts/check-style.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "verify": "pnpm check && pnpm lint && pnpm check:i18n && pnpm check:docs && pnpm check:style && pnpm build && pnpm check:dist",
-    "test:smoke": "playwright test"
+    "test:smoke": "playwright test",
+    "knip": "knip"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -29,6 +30,7 @@
     "@playwright/test": "1.65.2",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.4.14",
+    "knip": "6.50.0",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3"
   },
