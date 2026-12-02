@@ -1,0 +1,180 @@
+// GLSL for the global field. Pass A (sim) runs at cell resolution, pass B (display) at screen resolution.
+// Levels: 0 = background, 1 = phos-0 (max under text), 2 = phos-1, 3 = phos-2, 4 = phos-3 (crest).
+
+export const vert = /* glsl */ `#version 300 es
+in vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
+
+export const MAX_QUIET = 16
+export const MAX_STAMPS = 8
+
+export const sim = /* glsl */ `#version 300 es
+precision highp float;
+uniform vec2 uGrid;          // cells (w, h)
+uniform float uTime;
+uniform vec4 uProg;          // noise, scan, rain, rings
+uniform vec2 uProg2;         // level, speed
+uniform vec3 uLamp;          // x, y (cells, top-left origin), strength
+uniform vec4 uStamps[${MAX_STAMPS}]; // x, y, age (s), on
+uniform vec4 uQuiet[${MAX_QUIET}];   // x0, y0, x1, y1 (cells, top-left origin)
+uniform float uQuietCap[${MAX_QUIET}]; // max level inside: 1 = text (default), 2 = display type
+uniform int uQuietN;
+uniform sampler2D uMask;     // text twin, document space
+uniform vec3 uMaskInfo;      // mask height in cells, scroll offset in cells, on
+uniform int uOctaves;
+out vec4 o;
+
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0, a = 0.55;
+  for (int i = 0; i < 3; i++) { if (i >= uOctaves) break; v += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; }
+  return v / (uOctaves == 1 ? 0.55 : uOctaves == 2 ? 0.825 : 0.9625);
+}
+float bayer8(vec2 p) {
+  ivec2 q = ivec2(mod(p, 8.0));
+  int m[64] = int[64](0,32,8,40,2,34,10,42, 48,16,56,24,50,18,58,26, 12,44,4,36,14,46,6,38, 60,28,52,20,62,30,54,22,
+                      3,35,11,43,1,33,9,41, 51,19,59,27,49,17,57,25, 15,47,7,39,13,45,5,37, 63,31,55,23,61,29,53,21);
+  return (float(m[q.y * 8 + q.x]) + 0.5) / 64.0;
+}
+float rectDist(vec2 p, vec4 r) { vec2 d = max(max(r.xy - p, p - r.zw), 0.0); return length(d); }
+
+void main() {
+  vec2 cell = vec2(floor(gl_FragCoord.x), uGrid.y - 1.0 - floor(gl_FragCoord.y)); // top-left origin
+  float t = uTime * uProg2.y;
+  float v = 0.0;
+
+  // noise: slow drifting phosphor clouds
+  float n = fbm(cell * vec2(0.045, 0.06) + vec2(t * 0.06, -t * 0.025));
+  v += uProg.x * smoothstep(0.42, 0.98, n) * 1.15;
+
+  // scan: a soft bar travelling down the screen with a bright leading edge
+  float sy = fract(t * 0.045) * (uGrid.y + 40.0) - 20.0;
+  float dy = cell.y - sy;
+  v += uProg.y * (smoothstep(-14.0, 0.0, dy) * smoothstep(1.5, 0.0, dy) * 0.55 + step(abs(dy), 0.5) * 0.35 * hash(vec2(cell.x, floor(t * 12.0))));
+
+  // rain: sparse falling cells
+  float col = hash(vec2(cell.x, 3.1));
+  float head = fract(t * (0.05 + col * 0.12) + col) * (uGrid.y + 30.0);
+  float tail = head - cell.y;
+  v += uProg.z * step(0.82, col) * smoothstep(18.0, 0.0, tail) * step(0.0, tail);
+
+  // rings: radar from the centre
+  float r = length(cell - uGrid * vec2(0.5, 0.45));
+  v += uProg.w * smoothstep(1.5, 0.0, abs(fract(r * 0.035 - t * 0.12) - 0.5) * 28.0) * 0.6;
+
+  v *= uProg2.x;
+
+  // cursor lamp
+  float ld = length(cell - uLamp.xy);
+  v += uLamp.z * (smoothstep(10.0, 0.0, ld) * 0.55 + smoothstep(22.0, 0.0, ld) * 0.12);
+
+  // stamps: expanding rings of cells
+  for (int i = 0; i < ${MAX_STAMPS}; i++) {
+    vec4 s = uStamps[i];
+    if (s.w < 0.5) continue;
+    float k = s.z / 0.6;
+    float rr = k * 16.0;
+    v += pow(max(1.0 - k, 0.0), 1.7) * smoothstep(1.6, 0.0, abs(length(cell - s.xy) - rr)) * 1.2;
+  }
+
+  // text twin (etched name), offset by one cell
+  if (uMaskInfo.z > 0.5) {
+    float my = cell.y + uMaskInfo.y - 1.0;
+    if (my >= 0.0 && my < uMaskInfo.x) {
+      float m = texelFetch(uMask, ivec2(int(cell.x) - 1, int(my)), 0).r;
+      v = max(v, m * 0.5);
+    }
+  }
+
+  // quiet zones: cap the level inside text rects, released smoothly over ~4 cells
+  float cap = 4.0;
+  for (int i = 0; i < ${MAX_QUIET}; i++) {
+    if (i >= uQuietN) break;
+    cap = min(cap, floor(mix(uQuietCap[i], 4.0, smoothstep(0.0, 4.0, rectDist(cell + 0.5, uQuiet[i]))) + 0.001));
+  }
+
+  float lvl = floor(clamp(v, 0.0, 1.0) * 4.0 + bayer8(cell) * 0.999);
+  lvl = min(lvl, cap);
+  o = vec4(lvl / 4.0, 0.0, 0.0, 1.0);
+}`
+
+export const display = /* glsl */ `#version 300 es
+precision highp float;
+uniform sampler2D uSim;
+uniform vec2 uGrid;      // cells
+uniform vec2 uRes;       // device px
+uniform float uDpr;
+uniform float uCell;     // css px per cell
+uniform float uCrt;      // 0..1
+uniform float uBend;     // barrel K (0 = off)
+uniform float uBloom;    // 0 = off
+uniform vec3 uBg;
+uniform vec3 uPhos[4];
+out vec4 o;
+
+vec3 pal(float l) {
+  if (l < 0.5) return uBg;
+  if (l < 1.5) return uPhos[0];
+  if (l < 2.5) return uPhos[1];
+  if (l < 3.5) return uPhos[2];
+  return uPhos[3];
+}
+float lvlAt(vec2 c) {
+  if (c.x < 0.0 || c.y < 0.0 || c.x >= uGrid.x || c.y >= uGrid.y) return 0.0;
+  return texelFetch(uSim, ivec2(int(c.x), int(uGrid.y - 1.0 - c.y)), 0).r * 4.0;
+}
+
+void main() {
+  vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;     // css px, top-left origin
+  vec2 size = uRes / uDpr;
+  vec2 cc = px / size * 2.0 - 1.0;
+  float r2 = dot(cc, cc);
+  vec2 bent = (cc * (1.0 + uBend * r2) / (1.0 + uBend)) * 0.5 + 0.5;
+  // corner falloff (bend pushes corners outside)
+  vec2 edge = smoothstep(vec2(0.0), vec2(0.015), bent) * smoothstep(vec2(0.0), vec2(0.015), 1.0 - bent);
+  vec2 p = bent * size;
+  vec2 cellF = p / uCell;
+  vec2 cid = floor(cellF);
+  vec2 f = fract(cellF);
+
+  float l = lvlAt(cid);
+  vec3 col = pal(l);
+
+  // LED cells: square pixels with a dark gap (visible lattice)
+  float gap = 1.0 / uCell;
+  float inside = step(gap, f.x) * step(gap, f.y);
+  col = mix(uBg, col, mix(1.0, 0.25 + 0.75 * inside, 0.85 * step(0.5, l)));
+
+  // chromatic fringe: a <= 1px red/blue sliver on the dark side of lit cell edges (never tints lit cells)
+  if (l < 2.5) {
+    float fr = uCrt;  // css px
+    float lr = lvlAt(floor((p + vec2(fr, 0.0)) / uCell));
+    float lb = lvlAt(floor((p - vec2(fr, 0.0)) / uCell));
+    if (lr >= 2.5) col += vec3(0.85, 0.08, 0.12) * 0.45 * uCrt;
+    if (lb >= 2.5) col += vec3(0.08, 0.35, 0.85) * 0.40 * uCrt;
+  }
+
+  // phosphor bloom from lit neighbours
+  if (uBloom > 0.0) {
+    float g = 0.0;
+    for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+      float n = lvlAt(cid + vec2(x, y));
+      float w = 1.0 / (1.0 + float(x * x + y * y));
+      g += w * max(n - 2.0, 0.0);
+    }
+    col += uPhos[2] * g * 0.045 * uBloom;
+  }
+
+  // scanlines (heavy, on the field only): 3 css px period
+  float sl = step(2.0, mod(px.y, 3.0));
+  col *= 1.0 - 0.32 * uCrt * sl;
+  // vignette, corners only
+  float vig = smoothstep(0.55, 1.45, r2);
+  col *= 1.0 - 0.55 * uCrt * vig;
+  col *= edge.x * edge.y;
+  o = vec4(col, 1.0);
+}`

@@ -1,0 +1,97 @@
+/** Client entry (loaded by Base.astro). Order: prefs -> tier -> nav -> field -> effects. */
+import { prefs } from '../lib/prefs'
+import { detectTier, type TierInfo } from '../lib/tier'
+import { readTokens } from '../lib/tokens'
+import { ticker } from '../lib/ticker'
+import { bindPointer } from '../lib/pointer'
+import { initNav } from './nav'
+import { loadEffects } from '../effects/loader'
+import type { ScreenApi } from '../gl/screen'
+import type { FieldProgram } from '../lib/program'
+
+const root = document.documentElement
+const locale = (['en', 'kk', 'ru'] as const).find((l) => l === root.lang) ?? 'en'
+let info: TierInfo = detectTier(prefs.fxOn())
+let screen: ScreenApi | undefined
+let program: FieldProgram = {}
+let stopEffects: (() => void) | undefined
+
+root.dataset.tier = info.tier
+
+async function startField() {
+  if (!info.webgl || !prefs.fxOn()) return
+  let canvas = document.querySelector<HTMLCanvasElement>('canvas[data-field]')
+  if (!canvas) return
+  // a canvas whose context was destroyed cannot get a new one: replace it
+  if (canvas.dataset.used) { const fresh = canvas.cloneNode() as HTMLCanvasElement; delete fresh.dataset.used; canvas.replaceWith(fresh); canvas = fresh }
+  canvas.dataset.used = '1'
+  await document.fonts.ready
+  try {
+    const { mountScreen } = await import('../gl/screen')
+    screen = mountScreen(canvas, {
+      tier: info.tier,
+      tokens: readTokens(),
+      animate: info.tier !== 'static',
+      onLost: () => { screen = undefined; root.dataset.field = 'off' },
+    })
+    screen.setProgram(program)
+    root.dataset.field = 'on'
+    if (info.tier === 'full' || info.tier === 'lite') bindPointer()
+  } catch (err) {
+    console.warn('field disabled:', err)
+    root.dataset.field = 'off'
+  }
+}
+
+function stopField() { screen?.destroy(); screen = undefined; root.dataset.field = 'off' }
+
+function startEffects() {
+  stopEffects?.()
+  stopEffects = loadEffects({ tier: info.tier, reducedMotion: info.reducedMotion, tokens: readTokens(), ticker, locale })
+}
+
+// FX toggle
+const fxBtn = document.querySelector<HTMLButtonElement>('[data-fx-toggle]')
+function paintFx() {
+  if (!fxBtn) return
+  const on = prefs.fxOn()
+  fxBtn.textContent = (on ? fxBtn.dataset.on : fxBtn.dataset.off) ?? ''
+  fxBtn.setAttribute('aria-pressed', String(on))
+}
+fxBtn?.addEventListener('click', () => {
+  const on = !prefs.fxOn()
+  prefs.setFx(on)
+  info = detectTier(on)
+  root.dataset.tier = info.tier
+  paintFx()
+  stopField()
+  if (on) void startField()
+  startEffects()
+})
+paintFx()
+
+initNav({
+  onChannel: (p) => { program = p; screen?.setProgram(p) },
+  motion: () => prefs.fxOn() && !info.reducedMotion,
+})
+
+// session timecode in channel HUDs (decorative), 1 fps
+const tcs = [...document.querySelectorAll<HTMLElement>('[data-timecode]')]
+if (tcs.length && info.tier !== 'static') {
+  let s = 0
+  ticker.add((_t, dt) => {
+    s += dt
+    const v = Math.floor(s)
+    const txt = [v / 3600, (v / 60) % 60, v % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':')
+    tcs.forEach((el) => (el.textContent = txt))
+  }, { fps: 1 })
+}
+
+// field after first paint
+requestIdleCallback?.(() => void startField(), { timeout: 300 }) ?? setTimeout(() => void startField(), 0)
+startEffects()
+
+// debug: ?debug shows tier + fps in the console every 2 s and exposes window.__field
+if (new URLSearchParams(location.search).has('debug')) {
+  ;(window as unknown as { __field: () => unknown }).__field = () => ({ tier: info.tier, reason: info.reason, fps: screen?.fps ?? 0 })
+}
