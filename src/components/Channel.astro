@@ -13,7 +13,7 @@ const titleId = `${block.id}-title`
 ---
 <section id={block.id} class="channel" aria-labelledby={titleId} data-channel={ch(index)} data-program={JSON.stringify(resolveProgram(block.program))} data-effect={block.effect}>
   <header class="strip">
-    <span class="ch" aria-hidden="true">{t('site.channels')}-{ch(index)}</span>
+    <span class="ch" aria-hidden="true" data-scramble>{t('site.channels')}-{ch(index)}</span>
     {block.ownHeading
       ? <span class="title" id={titleId}>{t(block.titleKey)}</span>
       : <h2 class="title h2" id={titleId}>{t(block.titleKey)}</h2>}

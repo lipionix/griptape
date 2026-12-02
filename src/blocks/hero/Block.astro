@@ -6,7 +6,6 @@ const { locale } = Astro.props as BlockProps
 const t = useT(locale)
 ---
 <div class="hero">
-  <p class="kicker" aria-hidden="true" data-scramble>{t('hero.kicker')}</p>
   <h1 class="name fringe" data-mask data-quiet="display">{t('site.name')}</h1>
   <div class="copy" data-quiet>
     <p class="lead">{t('hero.lead')}</p>
@@ -16,8 +15,6 @@ const t = useT(locale)
 
 <style>
   .hero { display: grid; gap: calc(var(--spacing) * 6); padding-block: calc(var(--spacing) * 16) calc(var(--spacing) * 12); min-height: calc(100svh - var(--hud-h) * 3); align-content: center; container-type: inline-size; }
-  .kicker { font-size: var(--text-micro); letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-3); }
-  .kicker::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-inline-end: 8px; background: var(--color-signal); vertical-align: 0; }
   /* one line at 390px: 17 narrow Handjet chars, sized by the container */
   .name { font-size: clamp(48px, 11.5cqi, 168px); font-weight: 700; white-space: nowrap; color: var(--color-ink); }
   .copy { display: grid; gap: calc(var(--spacing) * 3); max-width: var(--measure); padding: calc(var(--spacing) * 3) 0; }

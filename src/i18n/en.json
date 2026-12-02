@@ -25,7 +25,6 @@
   "hero": {
     "title": "Home",
     "nav": "Home",
-    "kicker": "Personal channel",
     "lead": "TODO(owner): one or two sentences about who you are and what you study.",
     "meta": "TODO(owner): city / university line (confirm what may be public)"
   },

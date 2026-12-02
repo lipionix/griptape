@@ -1,4 +1,4 @@
-/** Example effect: text of [data-scramble] elements inside the block decodes once (digital motion). */
+/** Example effect: HUD text marked [data-scramble] inside the block decodes once (digital motion, HUD only). */
 import type { EffectFactory } from '../types'
 
 const GLYPHS = '█▓▒░#/<>_=+'

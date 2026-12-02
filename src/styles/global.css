@@ -48,7 +48,7 @@
 .backdrop {
   position: fixed; inset: 0; z-index: var(--z-field); pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 40%, transparent 30%, #0b0b0a 85%),
+    radial-gradient(ellipse at 50% 40%, transparent 30%, var(--color-bg) 85%),
     linear-gradient(var(--color-bg) 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
     linear-gradient(90deg, var(--color-bg) 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
     var(--color-phos-0);
