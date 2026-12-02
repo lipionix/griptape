@@ -9,7 +9,7 @@ const t = useT(locale)
 const ch = (i: number) => String(i + 1).padStart(2, '0')
 ---
 <header class="hud">
-  <a class="brand" href="#top" data-jump><span class="dot" aria-hidden="true"></span>{t('site.short')}</a>
+  <a class="brand" href="#top" data-jump><span class="dot" aria-hidden="true"></span><span class="brand-text">{t('site.short')}</span></a>
   <details class="menu">
     <summary>{t('site.channels')} ▾</summary>
     <nav aria-label={t('site.nav_label')}>
@@ -36,7 +36,7 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
   .hud { position: fixed; inset: 0 0 auto; z-index: var(--z-hud); height: var(--hud-h); display: flex; align-items: center; gap: calc(var(--spacing) * 4); padding-inline: var(--margin);
     font-size: var(--text-micro); letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-2);
     background: linear-gradient(var(--color-bg), color-mix(in srgb, var(--color-bg) 70%, transparent)); border-bottom: 1px solid var(--color-line); }
-  a, summary, button { color: inherit; text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+  a, summary, button { color: inherit; text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; white-space: nowrap; }
   .brand { color: var(--color-ink); gap: 8px; margin-inline-end: auto; }
   .dot { width: 8px; height: 8px; background: var(--color-signal); }
   .menu { position: relative; }
@@ -52,5 +52,10 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
   .langs a[aria-current='true'] { color: var(--color-ink); border-bottom: 2px solid var(--color-signal); }
   .fx { font: inherit; letter-spacing: inherit; background: none; border: 1px solid var(--color-line-strong); padding-inline: 8px; cursor: pointer; }
   .fx:hover { background: var(--color-ink); color: var(--color-bg); }
-  @media (max-width: 480px) { .hud { gap: calc(var(--spacing) * 2); } .fx { padding-inline: 6px; } }
+  @media (max-width: 480px) {
+    .hud { gap: calc(var(--spacing) * 2); }
+    .fx, .langs a, summary { padding-inline: 6px; }
+    /* keep the accessible name, show only the mark */
+    .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
 </style>
