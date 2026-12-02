@@ -1,0 +1,25 @@
+# State
+
+Updated: 2026-12-03 (session: repo setup). Overwrite this file each session; keep it under 40 lines.
+
+## Done
+- Repo scaffold: Astro 7.4.14, TS 6.0.3, Tailwind 4.3.5, pnpm, Node >= 22.23.4.
+- i18n en/kk/ru with typed `t()`, `/` picker, trilingual 404, language links keep `#hash`.
+- Design tokens, Channel frame + HUD, block registry, `hero` block (name logo, `TODO(owner)` copy).
+- Field core: one WebGL2 canvas, one ticker, tiers + `?tier=`, FX toggle (persisted), visibility pause, quiet zones, name echo mask, governor, context-loss fallback.
+- Effect lifecycle + lazy loader + example `scramble` effect (HUD only).
+- Gates: `pnpm verify` (check, i18n, docs, style, build, dist) and 5-test smoke.
+
+## In progress
+- Nothing.
+
+## Known issues
+- fps only measured with software GL in headless Chrome (not representative).
+- Content blocks B-01..B-06 not started: waiting for owner facts.
+- kk strings machine-drafted.
+- `SITE_URL` unset (hosting undecided): no canonical/hreflang in builds.
+
+## Next
+1. B-07 + B-01..B-06 as soon as owner content arrives (one block per commit).
+2. F-01 intro, F-02 cursor.
+3. Propose tag `v0.1.0` (owner approval).

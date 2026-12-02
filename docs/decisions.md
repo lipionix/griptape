@@ -1,0 +1,22 @@
+# Decisions
+
+Short ADR log. Append; to reverse one, add a row and mark the old one `superseded by D-nn`. Date = Asia/Almaty.
+
+| ID | Date | Decision | Why | Status |
+|---|---|---|---|---|
+| D-01 | 2026-12-03 | Astro 7 static output, no adapter | content site; static runs on any host | active |
+| D-02 | 2026-12-03 | TypeScript pinned `6.0.3` | `@astrojs/check` supports ^5/^6 only; TS 7 breaks `astro check` | active |
+| D-03 | 2026-12-03 | Tailwind 4 via `@tailwindcss/vite` only, tokens in `@theme static` | Vite 8 path; tokens readable by WebGL | active |
+| D-04 | 2026-12-03 | Zero runtime dependencies (no GSAP/Motion/three/Lenis/UI framework) | nothing in scope needs them; smaller, fewer breakages | active |
+| D-05 | 2026-12-03 | One long page per locale, blocks = channels; no ClientRouter | simplest nav; one canvas lives on one page | active |
+| D-06 | 2026-12-03 | One global WebGL2 field, 2 passes (cell sim + CRT display) | one context, consistent look, cheap | active |
+| D-07 | 2026-12-03 | Single rAF ticker; tiers static/lite/full; `--cell` fixed per session | no competing loops; DOM lattice stays aligned | active |
+| D-08 | 2026-12-03 | Palette mono + red `#ff3b1f`; Geist Mono + Handjet (>= 32 px) in all locales | owner taste; Kazakh coverage verified; JetBrains Mono lacks 6 kk letters | active |
+| D-09 | 2026-12-03 | Heavy CRT in canvas, capped overlay above text, quiet zones, FX toggle | owner wants heavy CRT; text must stay >= 4.5:1 | active |
+| D-10 | 2026-12-03 | Hosting undecided; output works on any static host | owner decision | active |
+| D-11 | 2026-12-03 | Minimal tests: `pnpm verify` + 1 smoke file (cap 6) | catch heavy breakage without token burn | active |
+| D-12 | 2026-12-03 | Trunk-based git on `main`, SemVer 0.x until `v1.0.0` submission | one agent at a time; see `docs/git.md` | active |
+| D-13 | 2026-12-03 | Docs are for agents: routing table, size limits, `state.md` handoff | fresh agent onboarding in minutes | active |
+| D-14 | 2026-12-03 | MIT licence, public repo `lipionix/griptape` | owner decision | active |
+| D-15 | 2026-12-03 | Fonts as committed woff2 subsets, not a build step | reproducible via `scripts/build-fonts.sh`, no fonttools in CI | active |
+| D-16 | 2026-12-03 | Contact via mailto, no forms | no server, minimal personal data | active |

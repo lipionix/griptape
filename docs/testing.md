@@ -1,0 +1,31 @@
+# Testing
+
+Purpose: catch heavy breakage cheaply. Not coverage. Agents must not grow this.
+
+## The gate
+| Command | Checks |
+|---|---|
+| `pnpm check` | `astro check`: types, `.astro` diagnostics, i18n key types |
+| `pnpm check:i18n` | key parity en/kk/ru, no empty values, literal keys exist |
+| `pnpm check:docs` | doc line limits (`AGENTS.md` 120, `docs/*.md` 100, `README.md` 60) |
+| `pnpm check:style` | design-law greps: raw hex, radius, shadows, `transition: all`, arbitrary values, fonts |
+| `pnpm build` | static build |
+| `pnpm check:dist` | 3 locale pages, `lang`, utf-8, one h1, every registry block renders with a heading, links/anchors resolve, img alt, 404, no third-party URLs, JS <= 40 kB gz, fonts <= 120 kB; `TODO(owner)` warns (fails with `RELEASE=1`) |
+| `pnpm verify` | all of the above, fail fast: the done gate |
+| `pnpm test:smoke` | `tests/smoke.spec.ts`, 5 tests on system Chrome: each locale renders with the field (`?tier=full`), no console/page errors, no overflow at 390 px; language link keeps `#hash`; static tier + reduced motion work |
+
+## When
+- Every change: `pnpm verify`.
+- Smoke: when touching `src/lib`, `src/gl`, `src/client`, `src/layouts`, `src/effects`, fonts, i18n loading, `astro.config.ts`; before any tag.
+- Run once after the fix. Never loop the suite.
+
+## Forbidden without owner approval
+New test files, unit/snapshot/visual/per-block/per-effect tests, WebGL mocks, coverage thresholds, test frameworks or deps, extra cases in `smoke.spec.ts` (hard cap 6), loosening `scripts/check-*.mjs`. Debug scripts go to `scratch/` (git-ignored).
+
+## Notes
+- Smoke builds, then serves on port 4329 with `astro preview --force` (stops another preview of this repo).
+- `PW_CHANNEL` overrides the browser channel. Headless Chrome uses SwiftShader: GPU-stall console warnings are not errors.
+- `style-ok` on a line silences `check:style` for that line; justify it in the same line.
+
+## Release acceptance (brief evidence, run once per release candidate)
+Manual checklist, results in `docs/release.md` at v1.0.0: navigation, 3-language switching, responsive 390/768/1440, links, contact mailto (no forms: validation N/A), keyboard + focus + contrast, reduced motion + FX off, Chrome/Firefox/Safari, 404 + no WebGL + no JS, deployed HTTPS + Kazakh letters, privacy (no private data, storage allowlist), security (no secrets, no third-party requests, source tagged), one test by another person, Lighthouse.

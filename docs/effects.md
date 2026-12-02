@@ -1,0 +1,34 @@
+# Effects and the field
+
+## Rules
+- Use `ticker.add(fn, { fps })` from `src/lib/ticker.ts`; never your own rAF/interval. Unsubscribe in `destroy()`.
+- Never create a canvas or WebGL context. Change the field with a block `program`, or extend `src/gl/shaders.ts` uniforms.
+- Respect `ctx.tier` and `ctx.reducedMotion`. Static tier loads no effects at all.
+- Effect chunk <= 15 kB gz. Pause when off-screen (`pause/resume`).
+- Free listeners, timers, DOM changes in `destroy()` (restore original text).
+
+## Effect lifecycle (`src/effects/types.ts`)
+```ts
+interface Effect { mount(el, ctx): void | Promise<void>; resize?(r); pause?(); resume?(); destroy() }
+type EffectFactory = () => Effect   // default export of src/effects/<name>/index.ts
+```
+`ctx = { tier, reducedMotion, tokens, ticker, locale }`. `el` = the block's `<section>`.
+
+## Add an effect
+1. `src/effects/<name>/index.ts` default-exporting an `EffectFactory` (copy `scramble/`).
+2. In the block: `effect: '<name>'`. The loader (`effects/loader.ts`) imports it when the section is within one viewport.
+3. Check `?tier=full`, `?tier=static`, `FX: OFF`. `pnpm verify` + `pnpm test:smoke`.
+
+## Field programs
+- `FieldProgram` weights mix modes inside one sim shader: `noise`, `scan`, `rain`, `rings`, plus `level`, `speed`.
+- New look = new numbers, not a new shader. New mode = one more weight in `shaders.ts` + `program.ts` + this list.
+
+## Quiet zones and masks
+- `[data-quiet]`: field capped at level 1 (`phos-0`) inside, released over ~4 cells. `data-quiet="display"`: cap level 2 (big type).
+- Max 16 visible rects (`MAX_QUIET`). Rects are measured on resize/ResizeObserver, scrolled per frame.
+- `[data-mask]`: element text rasterised with its real font into a cell mask, drawn one cell down-right (the hero name "echo").
+
+## Performance
+- Budget: sim + display <= 3 ms/frame on an integrated GPU at 1080p.
+- Governor (full tier): average frame > 20 ms for 2 s -> fps 30 -> DPR 1 -> bloom/bend off. Never touches `--cell`.
+- `?debug` exposes `window.__field()` -> `{ tier, reason, fps }`.

@@ -1,0 +1,19 @@
+# Credits and licences
+
+Project code: MIT (`LICENSE`). Every reused component is listed here in the same commit that adds it.
+
+| Component | Source | Licence | Notes |
+|---|---|---|---|
+| Geist Mono | github.com/vercel/geist-font (via google/fonts `ofl/geistmono`) | SIL OFL 1.1 | subset `public/fonts/geist-mono.woff2`, licence `public/fonts/OFL-GeistMono.txt` |
+| Handjet | github.com/rosettatype/Handjet (via google/fonts `ofl/handjet`) | SIL OFL 1.1 | instanced ELGR=1 ELSH=2 wght 400-800, subset `public/fonts/handjet.woff2`, licence `public/fonts/OFL-Handjet.txt` |
+| Astro | astro.build | MIT | build tool (dev dependency) |
+| Tailwind CSS | tailwindcss.com | MIT | build tool (dev dependency) |
+| Playwright | playwright.dev | Apache-2.0 | smoke test only |
+
+## Fonts
+- Rebuild subsets: `scripts/build-fonts.sh <GeistMono[wght].ttf> <Handjet[ELGR,ELSH,wght].ttf>` (needs `fonttools`, `brotli`).
+- Ranges: Latin, Latin-1, Cyrillic incl. Kazakh, punctuation, arrows, box/block elements. Not covered: ▮ ▯ ▸ ₸ in Geist Mono.
+- Subset files are Modified Versions under OFL; they keep the original names (no Reserved Font Name declared) and ship with the licence.
+
+## Own work
+Shaders, field, effects, layout: written for this project. No code copied from reference sites.
