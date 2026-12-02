@@ -1,0 +1,64 @@
+/* Design tokens: the ONLY place for colours, sizes, z-layers, motion. See docs/design.md. */
+@theme static {
+  /* reset Tailwind defaults so only our tokens exist */
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+
+  --color-bg: #0b0b0a;
+  --color-bg-raised: #141412;
+  --color-ink: #e9e5da;     /* body text, focus ring: 15.6:1 */
+  --color-ink-2: #a8a49a;   /* secondary text: 7.9:1 */
+  --color-ink-3: #8f8c85;   /* meta/HUD text, smallest allowed: 5.9:1 */
+  --color-ink-4: #6e6b64;   /* decorative only, never text: 3.7:1 */
+  --color-line: #e9e5da29;
+  --color-line-strong: #e9e5da66;
+  --color-signal: #ff3b1f;  /* the only accent, dark backgrounds only: 5.5:1 */
+  --color-phos-0: #1d1c1a;  /* field ramp: dim (max under text) */
+  --color-phos-1: #4a4843;  /* mid */
+  --color-phos-2: #e9e5da;  /* lit */
+  --color-phos-3: #fffaf0;  /* crest */
+
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-display: 'Handjet', 'Geist Mono', ui-monospace, monospace;
+
+  --spacing: 4px;           /* grid unit u: p-1 = 4px, p-4 = 16px */
+  --radius-none: 0;
+
+  --text-micro: 12px;
+  --text-small: 14px;
+  --text-body: 16px;
+  --text-lead: 20px;
+  --text-h3: 24px;
+  --text-h2: clamp(32px, 4vw, 56px);  /* Handjet floor 32px */
+  --text-h1: clamp(48px, 9.5vw, 136px);
+
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in: cubic-bezier(.7, 0, .84, 0);
+  --ease-inout: cubic-bezier(.65, 0, .35, 1);
+}
+
+:root {
+  --cell: clamp(6px, 0.5vw, 10px);   /* field cell; fixed per session (never change at runtime) */
+  --margin: clamp(16px, 4vw, 64px);
+  --max-w: 1440px;
+  --measure: 62ch;
+  --hud-h: 40px;
+
+  --dur-1: 120ms;
+  --dur-2: 240ms;
+  --dur-3: 600ms;
+  --dur-4: 900ms;
+  --ease-step: steps(4, jump-end);
+
+  --crt: 0.75;                       /* master CRT dial 0..1 (?crt= overrides) */
+
+  --z-field: 0;
+  --z-content: 10;
+  --z-hud: 20;
+  --z-cursor: 30;
+  --z-overlay: 40;
+  --z-intro: 50;
+  --z-skip: 100;
+}

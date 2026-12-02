@@ -1,0 +1,28 @@
+---
+// Static language picker for "/": no server redirect needed (works on any static host).
+// Order: saved choice (localStorage.locale) -> browser languages -> en.
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Alexander Chernov</title>
+    <meta name="robots" content="noindex" />
+    <script is:inline>
+      (function () {
+        var ok = ['en', 'kk', 'ru'], pick = 'en'
+        try { var s = localStorage.getItem('locale'); if (ok.indexOf(s) > -1) pick = s; else throw 0 } catch (e) {
+          var langs = navigator.languages || [navigator.language || 'en']
+          for (var i = 0; i < langs.length; i++) { var c = String(langs[i]).slice(0, 2).toLowerCase(); if (ok.indexOf(c) > -1) { pick = c; break } }
+        }
+        location.replace('/' + pick + '/' + location.hash)
+      })()
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=/en/" /></noscript>
+    <style>html{background:#0b0b0a;color:#e9e5da;font-family:monospace}a{color:inherit}</style>
+  </head>
+  <body>
+    <p><a href="/en/" hreflang="en">English</a> · <a href="/kk/" hreflang="kk" lang="kk">Қазақша</a> · <a href="/ru/" hreflang="ru" lang="ru">Русский</a></p>
+  </body>
+</html>

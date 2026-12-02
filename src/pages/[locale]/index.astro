@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro'
+import Channel from '../../components/Channel.astro'
+import { blocks } from '../../blocks'
+import { locales, type Locale } from '../../i18n'
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }))
+}
+const locale = Astro.params.locale as Locale
+---
+<Base locale={locale}>
+  {blocks.map((block, i) => <Channel block={block} index={i} next={blocks[i + 1]} locale={locale} />)}
+</Base>

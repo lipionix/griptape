@@ -1,0 +1,56 @@
+---
+// Fixed top HUD: short name, channel nav, language switcher, FX toggle.
+import { blocks } from '../blocks'
+import { locales, localePath, useT, type Locale } from '../i18n'
+
+interface Props { locale: Locale }
+const { locale } = Astro.props
+const t = useT(locale)
+const ch = (i: number) => String(i + 1).padStart(2, '0')
+---
+<header class="hud">
+  <a class="brand" href="#top" data-jump><span class="dot" aria-hidden="true"></span>{t('site.short')}</a>
+  <details class="menu">
+    <summary>{t('site.channels')} ▾</summary>
+    <nav aria-label={t('site.nav_label')}>
+      <ul>
+        {blocks.map((b, i) => (
+          <li><a href={`#${b.id}`} data-jump data-nav={b.id}><span aria-hidden="true">{ch(i)}</span> {t(b.navKey)}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </details>
+  <nav class="langs" aria-label={t('site.lang_label')}>
+    <ul>
+      {locales.map((l) => (
+        <li>
+          <a href={localePath(l)} hreflang={l} lang={l} data-lang={l} aria-current={l === locale ? 'true' : undefined} title={t(`lang.${l}`)}>{l.toUpperCase()}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <button class="fx" type="button" data-fx-toggle aria-pressed="true" aria-label={t('site.fx_label')} data-on={t('site.fx_on')} data-off={t('site.fx_off')}>{t('site.fx_on')}</button>
+</header>
+
+<style>
+  .hud { position: fixed; inset: 0 0 auto; z-index: var(--z-hud); height: var(--hud-h); display: flex; align-items: center; gap: calc(var(--spacing) * 4); padding-inline: var(--margin);
+    font-size: var(--text-micro); letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-2);
+    background: linear-gradient(var(--color-bg), color-mix(in srgb, var(--color-bg) 70%, transparent)); border-bottom: 1px solid var(--color-line); }
+  a, summary, button { color: inherit; text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+  .brand { color: var(--color-ink); gap: 8px; margin-inline-end: auto; }
+  .dot { width: 8px; height: 8px; background: var(--color-signal); }
+  .menu { position: relative; }
+  summary { cursor: pointer; list-style: none; padding-inline: 8px; }
+  summary::-webkit-details-marker { display: none; }
+  .menu nav { position: absolute; inset-inline-end: 0; top: calc(100% + 4px); min-width: 220px; background: var(--color-bg-raised); border: 1px solid var(--color-line-strong); padding: 8px; }
+  .menu a { width: 100%; padding-inline: 8px; gap: 8px; }
+  .menu a span { color: var(--color-ink-3); }
+  .menu a:hover, .menu a[aria-current='true'] { background: var(--color-ink); color: var(--color-bg); }
+  .langs ul { display: flex; gap: 2px; }
+  .langs a { padding-inline: 8px; }
+  .langs a:hover { background: var(--color-ink); color: var(--color-bg); }
+  .langs a[aria-current='true'] { color: var(--color-ink); border-bottom: 2px solid var(--color-signal); }
+  .fx { font: inherit; letter-spacing: inherit; background: none; border: 1px solid var(--color-line-strong); padding-inline: 8px; cursor: pointer; }
+  .fx:hover { background: var(--color-ink); color: var(--color-bg); }
+  @media (max-width: 480px) { .hud { gap: calc(var(--spacing) * 2); } .fx { padding-inline: 6px; } }
+</style>
