@@ -19,9 +19,9 @@ function probeGl(): { ok: boolean; software: boolean } {
 export function detectTier(fxOn: boolean): TierInfo {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
   const gl = probeGl()
+  if (!fxOn) return { tier: 'static', reducedMotion, webgl: gl.ok, reason: 'fx-off' } // the visitor's choice beats ?tier=
   const forced = param('tier')
   if (forced === 'static' || forced === 'lite' || forced === 'full') return { tier: gl.ok ? forced : 'static', reducedMotion, webgl: gl.ok, reason: 'override' }
-  if (!fxOn) return { tier: 'static', reducedMotion, webgl: gl.ok, reason: 'fx-off' }
   if (!gl.ok || gl.software) return { tier: 'static', reducedMotion, webgl: gl.ok, reason: gl.ok ? 'software-gl' : 'no-webgl2' }
   if (reducedMotion) return { tier: 'static', reducedMotion, webgl: true, reason: 'reduced-motion' }
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
