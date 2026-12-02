@@ -1,0 +1,73 @@
+// Build-output gate (run after `astro build`). Generic: never add per-block checks here.
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
+
+const DIST = 'dist'
+const LOCALES = ['en', 'kk', 'ru']
+const JS_BUDGET = 40 * 1024 // gz, all JS (conservative: includes lazy chunks)
+const FONT_BUDGET = 120 * 1024
+const errors = []
+const warnings = []
+const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p] })
+const files = walk(DIST)
+const read = (p) => readFileSync(p, 'utf8')
+
+// block ids from the registry
+const registry = read('src/blocks/index.ts')
+const blockIds = [...registry.matchAll(/^import \w+ from '\.\/([\w-]+)\/block'/gm)].map((m) => m[1])
+if (!blockIds.length) errors.push('no blocks found in src/blocks/index.ts')
+
+for (const p of ['index.html', '404.html']) if (!existsSync(join(DIST, p))) errors.push(`missing ${p}`)
+
+for (const l of LOCALES) {
+  const file = join(DIST, l, 'index.html')
+  if (!existsSync(file)) { errors.push(`missing ${file}`); continue }
+  const html = read(file)
+  if (!new RegExp(`<html[^>]*\\blang="${l}"`).test(html)) errors.push(`${file}: <html lang="${l}"> missing`)
+  if (!/<meta charset="utf-8"/i.test(html)) errors.push(`${file}: no utf-8 meta`)
+  const h1 = (html.match(/<h1[\s>]/g) || []).length
+  if (h1 !== 1) errors.push(`${file}: ${h1} <h1> (need exactly 1)`)
+  if (!/<title>[^<]+<\/title>/.test(html)) errors.push(`${file}: empty <title>`)
+  for (const id of blockIds) {
+    const sec = html.match(new RegExp(`<section[^>]*\\bid="${id}"[\\s\\S]*?</section>`))
+    if (!sec) errors.push(`${file}: block "${id}" not rendered`)
+    else if (!/<h[12][\s>]/.test(sec[0])) errors.push(`${file}: block "${id}" has no h1/h2`)
+  }
+  for (const l2 of LOCALES) if (!html.includes(`href="/${l2}/"`)) errors.push(`${file}: no link to /${l2}/`)
+}
+
+const site = process.env.SITE_URL || ''
+const allowedHosts = ['www.w3.org', site && new URL(site).host].filter(Boolean)
+const ids = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))
+let todos = 0
+for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
+  const text = read(f)
+  const code = f.endsWith('.html') ? text.replace(/<!--[\s\S]*?-->/g, '') : text.replace(/\/\*[\s\S]*?\*\//g, '') // licence comments are fine
+  for (const m of code.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)) if (!allowedHosts.includes(m[1])) errors.push(`${f}: third-party URL ${m[0]}`)
+  if (!f.endsWith('.html')) continue
+  todos += (text.match(/TODO\(owner\)/g) || []).length
+  for (const m of text.matchAll(/<img\b[^>]*>/g)) if (!/\balt="/.test(m[0])) errors.push(`${f}: <img> without alt`)
+  const own = ids(text)
+  for (const m of text.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
+    const url = m[1]
+    if (/^(https?:|mailto:|tel:|data:)/.test(url)) continue
+    if (url.startsWith('#')) { if (url.length > 1 && !own.has(url.slice(1))) errors.push(`${f}: broken anchor ${url}`); continue }
+    const path = url.split(/[?#]/)[0]
+    const target = join(DIST, path.endsWith('/') ? `${path}index.html` : path)
+    if (!existsSync(target)) errors.push(`${f}: broken link ${url}`)
+  }
+}
+
+const gz = (list) => list.reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0)
+const js = gz(files.filter((f) => f.endsWith('.js')))
+const fonts = files.filter((f) => f.endsWith('.woff2')).reduce((n, f) => n + statSync(f).size, 0)
+if (js > JS_BUDGET) errors.push(`JS ${(js / 1024).toFixed(1)} kB gz > ${JS_BUDGET / 1024} kB`)
+if (fonts > FONT_BUDGET) errors.push(`fonts ${(fonts / 1024).toFixed(1)} kB > ${FONT_BUDGET / 1024} kB`)
+
+if (!site) warnings.push('SITE_URL unset: canonical/hreflang/og:url omitted (fine locally, required for release)')
+if (todos) (process.env.RELEASE ? errors : warnings).push(`${todos} TODO(owner) placeholders in HTML`)
+
+warnings.forEach((w) => console.warn(`warn  ${w}`))
+if (errors.length) { errors.forEach((e) => console.error(`error ${e}`)); process.exit(1) }
+console.log(`dist ok: ${LOCALES.length} locales, ${blockIds.length} blocks, JS ${(js / 1024).toFixed(1)} kB gz, fonts ${(fonts / 1024).toFixed(1)} kB`)
