@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Rules live in AGENTS.md (read automatically). Keep this file tool config only.
+  "mcp": {
+    "servers": {
+      // Optional Astro docs MCP. Enable: set "disabled": false (see AGENTS.md > Tooling).
+      "astro-docs": { "type": "remote", "url": "https://mcp.docs.astro.build/mcp", "disabled": true }
+    }
+  }
+}
