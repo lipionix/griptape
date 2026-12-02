@@ -1,0 +1,72 @@
+# Design law
+
+Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, a CRT you can still read. Tokens: `src/styles/tokens.css` (the only source of values). Gate: `pnpm check:style`.
+
+## Palette (contrast on `--color-bg`)
+- Text: `ink` 15.6, `ink-2` 7.9 (secondary), `ink-3` 5.9 (meta/HUD, smallest allowed). `ink-4` 3.7 = decoration only, never text.
+- `signal` #ff3b1f 5.5: one accent. Max 3 uses per viewport: active channel, current language, the brand mark, hover chips. Never red text on an `ink` chip (2.8).
+- Field ramp `phos-0..3`. Under text the field is capped at `phos-0` (ink 13.5, ink-3 5.1 still pass).
+- No other hues. Single exception: the <= 1 px red/blue fringe on lit canvas pixels and on Handjet display type (`.fringe`).
+- Dark only. No light theme, no theme switch.
+
+## Type
+- Geist Mono: everything (body 16/1.55, `--measure` 62ch, HUD 12 px caps +0.08em).
+- Handjet: h1/h2 only, >= 32 px, weight 500-700 at rest; may animate `wght` up to 800 (lock-in, hover), never below 400. Pinned ELGR=1/ELSH=2 in the subset (ELSH=0 is invisible).
+- Same fonts in every locale. Sentence case for prose. Tabular figures for numbers in HUD.
+
+## Grid and shape
+- Unit 4 px (`--spacing`: `p-4` = 16 px). Margins `--margin`, max width `--max-w`.
+- `--cell` = field pixel. Big chrome may snap to multiples of `--cell`.
+- Radius 0 everywhere. No shadows. Hairlines `--color-line`, frames = corner brackets, not boxes.
+
+## Channel frame and HUD anatomy
+- Every block sits in `src/components/Channel.astro`: header strip `CH-nn` (signal) + title + dotted fill + timecode + bars; body; footer link `NEXT: CH-nn …`.
+- Top HUD (`src/components/Hud.astro`): brand mark + short name, channel menu, `EN KK RU`, `FX` toggle.
+- HUD text: Geist Mono 12 px, caps, `ink-2`/`ink-3`, decorative parts `aria-hidden`.
+
+## Layers (back to front)
+1. Field canvas (z-field): all heavy CRT lives here (bend, heavy scanlines, bloom, fringe, vignette, dither).
+2. Content (z-content): crisp DOM text. No filters, blur or blend on text.
+3. HUD (z-hud).
+4. `.crt` overlay (z-overlay): the only layer above text. Capped: 1px scanline every 3px (15% x `--crt`), grain 6% x `--crt`, corner vignette. Plain alpha, no `mix-blend-mode`.
+- `--crt` default 0.75; `?crt=` debug; `FX: OFF` removes overlay, motion and the field loop.
+
+## Motion
+- Two personalities, never mixed on one element: digital (steps, `--ease-step`, 8-30 fps: HUD, scramble) and analog (critically damped springs, `--ease-out`: cursor, field, anything the hand drives).
+- Durations `--dur-1..4` (120/240/600/900 ms). Easings `--ease-out|in|inout|step`. Nothing else.
+- Animate transform/opacity (and Handjet `wght`). List transition properties.
+- Channel switch: 600 ms banded clip + slight skew, no bright frame. Reduced motion: none.
+- Cursor (backlog): reticle quantised to cells, brackets around targets, native cursor stays until the reticle mounts.
+- Photosensitivity: nothing changes luminance > 10% more than 3x/s.
+
+## Project overrides of the generic anti-slop rules
+- All-caps letter-spaced mono labels (`CH-01`, `NEXT`, `FX: ON`) are allowed ONLY inside the HUD system (Channel strips, top HUD). Never as an eyebrow above a heading.
+- The red square brand mark in the HUD is the single allowed "dot before text"; no other status dots.
+- Grain/scanlines are allowed: heavy only in the canvas, capped in `.crt`. Nowhere else (no per-element noise).
+- Handjet weight range 500-800 (generic rule says avoid 800): display type only.
+- Text scramble is allowed only on HUD text (`data-scramble`), once on enter. Never on headings or prose.
+
+## Bans (project-specific)
+- Constant/looping glitch, RGB fringe on body text, flicker, fake loading percentages, Matrix-style green rain, VHS cliché stacks (tracking bars + chroma bleed + REC dot + date stamp).
+- Rounded corners, shadows, glass, gradients outside the field/overlay, hue gradients, glow on UI.
+- New colours outside tokens; raw hex or ad-hoc px/z/durations in components; Tailwind arbitrary values; `transition: all`.
+- Eyebrow labels, pill badges, emoji icons, decorative middle-dot chains, fake live indicators, hype copy, invented facts or social proof.
+- Light theme. Second accent colour. Third font.
+- Single-key shortcuts; cursor tricks that hide the native cursor before the custom one works.
+
+## How to add a visual element
+1. Find the closest existing piece (Channel strip, HUD item, hero name) and reuse its classes/tokens.
+2. Need a new value? Add a token in `tokens.css` with a comment, never inline.
+3. Text on it? Check contrast vs the table above; add `data-quiet` to its container.
+4. Motion? Pick digital or analog, a `--dur-*` and an `--ease-*`; add a `FX: OFF` / reduced-motion state.
+5. Check 1440 + 390 px, en/kk/ru (Kazakh letters, long Russian words), `?tier=static`.
+6. Run the checklist below, then `pnpm verify`.
+
+## Pre-commit checklist (every answer must be "no")
+- A colour, radius, shadow, font or duration not from tokens?
+- Text over lit field pixels, or text below the contrast table?
+- Handjet under 32 px, or caps labels outside the HUD?
+- Eyebrow, badge, emoji, decorative dot, hype or invented copy?
+- Glitch/flicker/fringe outside the allowed places, or anything flashing > 3x/s?
+- Broken at 390 px or in kk/ru, or unusable with `FX: OFF`?
+- Looks like a generic dark template if you swap the name?
