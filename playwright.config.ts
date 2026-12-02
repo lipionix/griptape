@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
+const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
+
 // Smoke only (docs/testing.md). Uses the system Chrome; no browser downloads.
 export default defineConfig({
   testDir: 'tests',
@@ -8,7 +10,7 @@ export default defineConfig({
   reporter: 'line',
   use: {
     baseURL: 'http://localhost:4329',
-    channel: process.env.PW_CHANNEL ?? 'chrome',
+    channel: env.PW_CHANNEL ?? 'chrome',
     launchOptions: { args: ['--enable-unsafe-swiftshader'] },
   },
   webServer: {

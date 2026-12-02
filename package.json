@@ -15,8 +15,10 @@
     "preview": "astro preview",
     "check": "astro check",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:style": "node scripts/check-style.mjs",
     "check:dist": "node scripts/check-dist.mjs",
-    "verify": "pnpm check && pnpm check:i18n && pnpm build && pnpm check:dist",
+    "verify": "pnpm check && pnpm check:i18n && pnpm check:docs && pnpm check:style && pnpm build && pnpm check:dist",
     "test:smoke": "playwright test"
   },
   "devDependencies": {
