@@ -1,22 +1,41 @@
 ---
 // Frame around every block: HUD header (CH-nn + title), body, footer with link to the next channel.
 import type { BlockDef } from '../blocks/types'
-import { useT, type Locale } from '../i18n'
+import { type Locale, useT } from '../i18n'
 import { resolveProgram } from '../lib/program'
 
-interface Props { block: BlockDef; index: number; next: BlockDef | undefined; locale: Locale }
+interface Props {
+  block: BlockDef
+  index: number
+  next: BlockDef | undefined
+  locale: Locale
+}
 const { block, index, next, locale } = Astro.props
 const t = useT(locale)
 const ch = (i: number) => String(i + 1).padStart(2, '0')
 const Body = block.component
 const titleId = `${block.id}-title`
 ---
-<section id={block.id} class="channel" aria-labelledby={titleId} data-channel={ch(index)} data-program={JSON.stringify(resolveProgram(block.program))} data-effect={block.effect}>
+
+<section
+  id={block.id}
+  class="channel"
+  aria-labelledby={titleId}
+  data-channel={ch(index)}
+  data-program={JSON.stringify(resolveProgram(block.program))}
+  data-effect={block.effect}
+>
   <header class="strip">
     <span class="ch" aria-hidden="true" data-scramble>{t('site.channels')}-{ch(index)}</span>
-    {block.ownHeading
-      ? <span class="title" id={titleId}>{t(block.titleKey)}</span>
-      : <h2 class="title h2" id={titleId}>{t(block.titleKey)}</h2>}
+    {block.ownHeading ? (
+      <span class="title" id={titleId}>
+        {t(block.titleKey)}
+      </span>
+    ) : (
+      <h2 class="title h2" id={titleId}>
+        {t(block.titleKey)}
+      </h2>
+    )}
     <span class="fill" aria-hidden="true"></span>
     <span class="tc" aria-hidden="true" data-timecode>00:00:00</span>
     <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -26,32 +45,115 @@ const titleId = `${block.id}-title`
   </div>
   <footer class="strip foot">
     <span class="fill" aria-hidden="true"></span>
-    {next
-      ? <a class="next" href={`#${next.id}`} data-jump>{t('site.next')}: {t('site.channels')}-{ch(index + 1)} {t(next.navKey)} →</a>
-      : <a class="next" href="#top" data-jump>{t('site.top')} ↑</a>}
+    {next ? (
+      <a class="next" href={`#${next.id}`} data-jump>
+        {t('site.next')}: {t('site.channels')}-{ch(index + 1)} {t(next.navKey)} →
+      </a>
+    ) : (
+      <a class="next" href="#top" data-jump>
+        {t('site.top')} ↑
+      </a>
+    )}
   </footer>
 </section>
 
 <style>
-  .channel { position: relative; max-width: var(--max-w); margin-inline: auto; padding-inline: var(--margin); padding-block: calc(var(--spacing) * 6); }
-  /* corner brackets, no full borders */
-  .channel::before { content: ''; position: absolute; inset: 0 calc(var(--margin) - 12px); pointer-events: none;
-    --b: var(--color-line-strong);
-    background:
-      linear-gradient(var(--b), var(--b)) 0 0 / 12px 1px, linear-gradient(var(--b), var(--b)) 0 0 / 1px 12px,
-      linear-gradient(var(--b), var(--b)) 100% 0 / 12px 1px, linear-gradient(var(--b), var(--b)) 100% 0 / 1px 12px,
-      linear-gradient(var(--b), var(--b)) 0 100% / 12px 1px, linear-gradient(var(--b), var(--b)) 0 100% / 1px 12px,
-      linear-gradient(var(--b), var(--b)) 100% 100% / 12px 1px, linear-gradient(var(--b), var(--b)) 100% 100% / 1px 12px;
-    background-repeat: no-repeat; }
-  .strip { display: flex; align-items: center; gap: calc(var(--spacing) * 3); font-size: var(--text-micro); letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-3); min-height: 24px; }
-  .ch { color: var(--color-signal); }
-  .title { font-family: var(--font-mono); font-size: var(--text-micro); font-weight: 400; line-height: 1.2; letter-spacing: .08em; color: var(--color-ink-2); }
-  .strip .h2 { font-family: var(--font-display); font-size: var(--text-h2); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--color-ink); line-height: 1; }
-  .fill { flex: 1; height: 1px; background: repeating-linear-gradient(90deg, var(--color-ink-4) 0 1px, transparent 1px 6px); }
-  .bars { display: inline-flex; gap: 2px; align-items: end; height: 10px; }
-  .bars i { width: 3px; background: var(--color-ink-3); }
-  .bars i:nth-child(1) { height: 3px } .bars i:nth-child(2) { height: 5px } .bars i:nth-child(3) { height: 7px } .bars i:nth-child(4) { height: 10px; background: var(--color-ink-4) }
-  .next { color: var(--color-ink-2); text-decoration: none; padding: 8px 0; }
-  .next:hover { color: var(--color-bg); background: var(--color-ink); }
-  @media (max-width: 560px) { .tc, .bars { display: none; } }
+.channel {
+  position: relative;
+  max-width: var(--max-w);
+  margin-inline: auto;
+  padding-inline: var(--margin);
+  padding-block: calc(var(--spacing) * 6);
+}
+/* corner brackets, no full borders */
+.channel::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--margin) - 12px);
+  pointer-events: none;
+  --b: var(--color-line-strong);
+  background:
+    linear-gradient(var(--b), var(--b)) 0 0 / 12px 1px,
+    linear-gradient(var(--b), var(--b)) 0 0 / 1px 12px,
+    linear-gradient(var(--b), var(--b)) 100% 0 / 12px 1px,
+    linear-gradient(var(--b), var(--b)) 100% 0 / 1px 12px,
+    linear-gradient(var(--b), var(--b)) 0 100% / 12px 1px,
+    linear-gradient(var(--b), var(--b)) 0 100% / 1px 12px,
+    linear-gradient(var(--b), var(--b)) 100% 100% / 12px 1px,
+    linear-gradient(var(--b), var(--b)) 100% 100% / 1px 12px;
+  background-repeat: no-repeat;
+}
+.strip {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+  min-height: 24px;
+}
+.ch {
+  color: var(--color-signal);
+}
+.title {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-2);
+}
+.strip .h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-ink);
+  line-height: 1;
+}
+.fill {
+  flex: 1;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--color-ink-4) 0 1px, transparent 1px 6px);
+}
+.bars {
+  display: inline-flex;
+  gap: 2px;
+  align-items: end;
+  height: 10px;
+}
+.bars i {
+  width: 3px;
+  background: var(--color-ink-3);
+}
+.bars i:nth-child(1) {
+  height: 3px;
+}
+.bars i:nth-child(2) {
+  height: 5px;
+}
+.bars i:nth-child(3) {
+  height: 7px;
+}
+.bars i:nth-child(4) {
+  height: 10px;
+  background: var(--color-ink-4);
+}
+.next {
+  color: var(--color-ink-2);
+  text-decoration: none;
+  padding: 8px 0;
+}
+.next:hover {
+  color: var(--color-bg);
+  background: var(--color-ink);
+}
+@media (max-width: 560px) {
+  .tc,
+  .bars {
+    display: none;
+  }
+}
 </style>

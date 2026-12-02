@@ -5,7 +5,23 @@ let bound = false
 export function bindPointer() {
   if (bound) return
   bound = true
-  addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = e.pointerType === 'mouse' }, { passive: true })
-  addEventListener('pointerdown', (e) => { pointer.downs.push({ x: e.clientX, y: e.clientY }) }, { passive: true })
-  document.documentElement.addEventListener('pointerleave', () => { pointer.active = false })
+  addEventListener(
+    'pointermove',
+    (e) => {
+      pointer.x = e.clientX
+      pointer.y = e.clientY
+      pointer.active = e.pointerType === 'mouse'
+    },
+    { passive: true },
+  )
+  addEventListener(
+    'pointerdown',
+    (e) => {
+      pointer.downs.push({ x: e.clientX, y: e.clientY })
+    },
+    { passive: true },
+  )
+  document.documentElement.addEventListener('pointerleave', () => {
+    pointer.active = false
+  })
 }

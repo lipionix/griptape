@@ -1,16 +1,17 @@
 ---
 // One 404 page in all three languages (static hosts serve a single /404.html).
 import '../styles/global.css'
-import { locales, localePath, useT } from '../i18n'
+import { localePath, locales, useT } from '../i18n'
 ---
+
 <!doctype html>
 <html lang="en" data-fx="on">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>404 · No signal</title>
-    <meta name="robots" content="noindex" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   </head>
   <body>
     <div class="backdrop" aria-hidden="true"></div>
@@ -21,7 +22,9 @@ import { locales, localePath, useT } from '../i18n'
         return (
           <section lang={l}>
             <h2>{t('notfound.title')}</h2>
-            <p>{t('notfound.body')} <a href={localePath(l)}>{t('notfound.home')}</a></p>
+            <p>
+              {t('notfound.body')} <a href={localePath(l)}>{t('notfound.home')}</a>
+            </p>
           </section>
         )
       })}
@@ -31,8 +34,22 @@ import { locales, localePath, useT } from '../i18n'
 </html>
 
 <style>
-  .nf { position: relative; z-index: var(--z-content); max-width: var(--max-w); margin-inline: auto; padding: calc(var(--spacing) * 24) var(--margin); display: grid; gap: calc(var(--spacing) * 8); }
-  h1 { font-size: var(--text-h1); }
-  h2 { font-size: var(--text-h2); }
-  p { color: var(--color-ink-2); }
+.nf {
+  position: relative;
+  z-index: var(--z-content);
+  max-width: var(--max-w);
+  margin-inline: auto;
+  padding: calc(var(--spacing) * 24) var(--margin);
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+}
+h1 {
+  font-size: var(--text-h1);
+}
+h2 {
+  font-size: var(--text-h2);
+}
+p {
+  color: var(--color-ink-2);
+}
 </style>

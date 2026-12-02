@@ -1,6 +1,12 @@
 /** Reads design tokens from CSS (tokens.css is the source) for WebGL. */
 export type Rgb = [number, number, number]
-export interface Tokens { bg: Rgb; phos: [Rgb, Rgb, Rgb, Rgb]; signal: Rgb; crt: number; cellPx: number }
+export interface Tokens {
+  bg: Rgb
+  phos: [Rgb, Rgb, Rgb, Rgb]
+  signal: Rgb
+  crt: number
+  cellPx: number
+}
 
 function hex(v: string): Rgb {
   const m = v.trim().replace('#', '')

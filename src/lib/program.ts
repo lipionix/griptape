@@ -14,6 +14,13 @@ export interface FieldProgram {
   speed?: number
 }
 
-export const defaultProgram: Required<FieldProgram> = { noise: 0.7, scan: 0.25, rain: 0, rings: 0, level: 0.75, speed: 1 }
+export const defaultProgram: Required<FieldProgram> = {
+  noise: 0.7,
+  scan: 0.25,
+  rain: 0,
+  rings: 0,
+  level: 0.75,
+  speed: 1,
+}
 
 export const resolveProgram = (p: FieldProgram = {}): Required<FieldProgram> => ({ ...defaultProgram, ...p })

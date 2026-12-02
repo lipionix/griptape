@@ -2,11 +2,12 @@
  * The global field: one fixed WebGL2 canvas behind all content (docs/effects.md).
  * Pass A renders the cell-resolution simulation into a texture; pass B draws it to the screen with the CRT look.
  */
-import { ticker, type Tick } from '../lib/ticker'
+
 import { pointer } from '../lib/pointer'
+import { type FieldProgram, resolveProgram } from '../lib/program'
+import { type Tick, ticker } from '../lib/ticker'
 import type { Tier } from '../lib/tier'
 import type { Tokens } from '../lib/tokens'
-import { resolveProgram, type FieldProgram } from '../lib/program'
 import { display, MAX_QUIET, MAX_STAMPS, sim, vert } from './shaders'
 
 export interface ScreenApi {
@@ -18,12 +19,27 @@ export interface ScreenApi {
   readonly fps: number
 }
 
-interface Rect { x0: number; y0: number; x1: number; y1: number; cap: number } // css px, document space; cap = max field level inside
+/** Throws instead of returning null (WebGL object creation only fails on context loss). */
+function must<T>(value: T | null, what: string): T {
+  if (value === null) throw new Error(`field: ${what} failed`)
+  return value
+}
+
+interface Rect {
+  x0: number
+  y0: number
+  x1: number
+  y1: number
+  cap: number
+} // css px, document space; cap = max field level inside
 
 function compile(gl: WebGL2RenderingContext, vs: string, fs: string): WebGLProgram {
-  const p = gl.createProgram()!
-  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const) {
-    const s = gl.createShader(type)!
+  const p = must(gl.createProgram(), 'createProgram')
+  for (const [type, src] of [
+    [gl.VERTEX_SHADER, vs],
+    [gl.FRAGMENT_SHADER, fs],
+  ] as const) {
+    const s = must(gl.createShader(type), 'createShader')
     gl.shaderSource(s, src)
     gl.compileShader(s)
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(`field shader: ${gl.getShaderInfoLog(s)}`)
@@ -35,8 +51,18 @@ function compile(gl: WebGL2RenderingContext, vs: string, fs: string): WebGLProgr
   return p
 }
 
-export function mountScreen(canvas: HTMLCanvasElement, opts: { tier: Tier; tokens: Tokens; animate: boolean; onLost: () => void }): ScreenApi {
-  const ctx = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false })
+export function mountScreen(
+  canvas: HTMLCanvasElement,
+  opts: { tier: Tier; tokens: Tokens; animate: boolean; onLost: () => void },
+): ScreenApi {
+  const ctx = canvas.getContext('webgl2', {
+    antialias: false,
+    alpha: false,
+    depth: false,
+    stencil: false,
+    powerPreference: 'low-power',
+    preserveDrawingBuffer: false,
+  })
   if (!ctx) throw new Error('webgl2 unavailable')
   const gl: WebGL2RenderingContext = ctx
   const { tier, tokens } = opts
@@ -59,7 +85,7 @@ export function mountScreen(canvas: HTMLCanvasElement, opts: { tier: Tier; token
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
 
   const tex = (w: number, h: number, data: ArrayBufferView | null, fmt: 'rgba' | 'r8') => {
-    const t = gl.createTexture()!
+    const t = must(gl.createTexture(), 'createTexture')
     gl.bindTexture(gl.TEXTURE_2D, t)
     if (fmt === 'rgba') gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, data)
@@ -68,7 +94,10 @@ export function mountScreen(canvas: HTMLCanvasElement, opts: { tier: Tier; token
     return t
   }
 
-  let gw = 1, gh = 1, cssW = 1, cssH = 1
+  let gw = 1,
+    gh = 1,
+    cssW = 1,
+    cssH = 1
   let simTex: WebGLTexture | null = null
   const fbo = gl.createFramebuffer()
   let maskTex = tex(1, 1, new Uint8Array([0]), 'r8')
@@ -101,13 +130,17 @@ export function mountScreen(canvas: HTMLCanvasElement, opts: { tier: Tier; token
   /** Rasterise [data-mask] text with its real font into a cell-resolution mask (document space). */
   function measureMask() {
     const els = [...document.querySelectorAll<HTMLElement>('[data-mask]')]
-    if (!els.length) { maskH = 0; return }
+    if (!els.length) {
+      maskH = 0
+      return
+    }
     const sy = scrollY
     const bottom = Math.max(...els.map((e) => e.getBoundingClientRect().bottom + sy))
     maskH = Math.ceil(bottom / cell) + 2
     const c = document.createElement('canvas')
-    c.width = gw; c.height = maskH
-    const g = c.getContext('2d', { willReadFrequently: true })!
+    c.width = gw
+    c.height = maskH
+    const g = must(c.getContext('2d', { willReadFrequently: true }), 'mask 2d context')
     g.fillStyle = '#fff'
     g.textBaseline = 'alphabetic'
     for (const el of els) {
@@ -126,7 +159,7 @@ export function mountScreen(canvas: HTMLCanvasElement, opts: { tier: Tier; token
     }
     const img = g.getImageData(0, 0, gw, maskH).data
     const data = new Uint8Array(gw * maskH)
-    for (let i = 0; i < data.length; i++) data[i] = img[i * 4 + 3]! > 110 ? 255 : 0
+    for (let i = 0; i < data.length; i++) data[i] = (img[i * 4 + 3] ?? 0) > 110 ? 255 : 0
     gl.deleteTexture(maskTex)
     maskTex = tex(gw, maskH, data, 'r8')
   }
@@ -137,10 +170,25 @@ export function mountScreen(canvas: HTMLCanvasElement, opts: { tier: Tier; token
   const stamps: { x: number; y: number; t0: number }[] = []
   const lamp = { x: -1e4, y: -1e4, s: 0 }
 
-  const u = {
-    s: Object.fromEntries(['uGrid', 'uTime', 'uProg', 'uProg2', 'uLamp', 'uStamps', 'uQuiet', 'uQuietCap', 'uQuietN', 'uMask', 'uMaskInfo', 'uOctaves'].map((n) => [n, loc(simP, n)])),
-    d: Object.fromEntries(['uSim', 'uGrid', 'uRes', 'uDpr', 'uCell', 'uCrt', 'uBend', 'uBloom', 'uBg', 'uPhos'].map((n) => [n, loc(dispP, n)])),
-  }
+  const SIM_U = [
+    'uGrid',
+    'uTime',
+    'uProg',
+    'uProg2',
+    'uLamp',
+    'uStamps',
+    'uQuiet',
+    'uQuietCap',
+    'uQuietN',
+    'uMask',
+    'uMaskInfo',
+    'uOctaves',
+  ] as const
+  const DISP_U = ['uSim', 'uGrid', 'uRes', 'uDpr', 'uCell', 'uCrt', 'uBend', 'uBloom', 'uBg', 'uPhos'] as const
+  // null = uniform optimised out by the driver; gl.uniform* ignores null
+  const locs = <N extends string>(p: WebGLProgram, names: readonly N[]) =>
+    Object.fromEntries(names.map((n) => [n, loc(p, n)])) as Record<N, WebGLUniformLocation | null>
+  const u = { s: locs(simP, SIM_U), d: locs(dispP, DISP_U) }
   const quietBuf = new Float32Array(MAX_QUIET * 4)
   const capBuf = new Float32Array(MAX_QUIET)
   const stampBuf = new Float32Array(MAX_STAMPS * 4)
@@ -150,13 +198,24 @@ export function mountScreen(canvas: HTMLCanvasElement, opts: { tier: Tier; token
   function render(dt: number) {
     time += dt
     const k = dt === 0 ? 1 : 1 - Math.exp(-dt / 0.18) // ~500 ms settle; static frames jump
-    cur = Object.fromEntries(Object.entries(cur).map(([key, v]) => [key, v + ((target as Record<string, number>)[key]! - v) * k])) as typeof cur
+    const next = { ...cur }
+    for (const key of Object.keys(cur) as (keyof typeof cur)[]) next[key] = cur[key] + (target[key] - cur[key]) * k
+    cur = next
 
     // lamp follows the mouse (full tier), stamps from taps/clicks
-    if (full && pointer.active) { lamp.x += (pointer.x / cell - lamp.x) * Math.min(1, dt * 18); lamp.y += (pointer.y / cell - lamp.y) * Math.min(1, dt * 18); lamp.s = Math.min(1, lamp.s + dt * 3) }
-    else lamp.s = Math.max(0, lamp.s - dt * 2)
-    if (lamp.x < -1e3 && pointer.active) { lamp.x = pointer.x / cell; lamp.y = pointer.y / cell }
-    for (const d of pointer.downs.splice(0)) { stamps.push({ x: d.x / cell, y: d.y / cell, t0: time }); if (stamps.length > MAX_STAMPS) stamps.shift() }
+    if (full && pointer.active) {
+      lamp.x += (pointer.x / cell - lamp.x) * Math.min(1, dt * 18)
+      lamp.y += (pointer.y / cell - lamp.y) * Math.min(1, dt * 18)
+      lamp.s = Math.min(1, lamp.s + dt * 3)
+    } else lamp.s = Math.max(0, lamp.s - dt * 2)
+    if (lamp.x < -1e3 && pointer.active) {
+      lamp.x = pointer.x / cell
+      lamp.y = pointer.y / cell
+    }
+    for (const d of pointer.downs.splice(0)) {
+      stamps.push({ x: d.x / cell, y: d.y / cell, t0: time })
+      if (stamps.length > MAX_STAMPS) stamps.shift()
+    }
 
     // visible quiet rects in cells (top-left origin)
     const sy = scrollY
@@ -168,26 +227,29 @@ export function mountScreen(canvas: HTMLCanvasElement, opts: { tier: Tier; token
       quietBuf.set([r.x0 / cell, (r.y0 - sy) / cell, r.x1 / cell, (r.y1 - sy) / cell], qn++ * 4)
     }
     stampBuf.fill(0)
-    stamps.forEach((s, i) => { const age = time - s.t0; if (age < 0.6) stampBuf.set([s.x, s.y, age, 1], i * 4) })
+    stamps.forEach((s, i) => {
+      const age = time - s.t0
+      if (age < 0.6) stampBuf.set([s.x, s.y, age, 1], i * 4)
+    })
 
     // pass A: sim
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
     gl.viewport(0, 0, gw, gh)
     gl.useProgram(simP)
-    gl.uniform2f(u.s.uGrid!, gw, gh)
-    gl.uniform1f(u.s.uTime!, time)
-    gl.uniform4f(u.s.uProg!, cur.noise, cur.scan, cur.rain, cur.rings)
-    gl.uniform2f(u.s.uProg2!, cur.level, cur.speed)
-    gl.uniform3f(u.s.uLamp!, lamp.x, lamp.y, lamp.s)
-    gl.uniform4fv(u.s.uStamps!, stampBuf)
-    gl.uniform4fv(u.s.uQuiet!, quietBuf)
-    gl.uniform1fv(u.s.uQuietCap!, capBuf)
-    gl.uniform1i(u.s.uQuietN!, qn)
-    gl.uniform3f(u.s.uMaskInfo!, maskH, sy / cell, maskH ? 1 : 0)
-    gl.uniform1i(u.s.uOctaves!, full ? 3 : 1)
+    gl.uniform2f(u.s.uGrid, gw, gh)
+    gl.uniform1f(u.s.uTime, time)
+    gl.uniform4f(u.s.uProg, cur.noise, cur.scan, cur.rain, cur.rings)
+    gl.uniform2f(u.s.uProg2, cur.level, cur.speed)
+    gl.uniform3f(u.s.uLamp, lamp.x, lamp.y, lamp.s)
+    gl.uniform4fv(u.s.uStamps, stampBuf)
+    gl.uniform4fv(u.s.uQuiet, quietBuf)
+    gl.uniform1fv(u.s.uQuietCap, capBuf)
+    gl.uniform1i(u.s.uQuietN, qn)
+    gl.uniform3f(u.s.uMaskInfo, maskH, sy / cell, maskH ? 1 : 0)
+    gl.uniform1i(u.s.uOctaves, full ? 3 : 1)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, maskTex)
-    gl.uniform1i(u.s.uMask!, 0)
+    gl.uniform1i(u.s.uMask, 0)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
     // pass B: display
@@ -195,69 +257,118 @@ export function mountScreen(canvas: HTMLCanvasElement, opts: { tier: Tier; token
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.useProgram(dispP)
     gl.bindTexture(gl.TEXTURE_2D, simTex)
-    gl.uniform1i(u.d.uSim!, 0)
-    gl.uniform2f(u.d.uGrid!, gw, gh)
-    gl.uniform2f(u.d.uRes!, canvas.width, canvas.height)
-    gl.uniform1f(u.d.uDpr!, canvas.width / cssW)
-    gl.uniform1f(u.d.uCell!, cell)
-    gl.uniform1f(u.d.uCrt!, tokens.crt)
-    gl.uniform1f(u.d.uBend!, bend)
-    gl.uniform1f(u.d.uBloom!, bloom)
-    gl.uniform3f(u.d.uBg!, ...tokens.bg)
-    gl.uniform3fv(u.d.uPhos!, phosBuf)
+    gl.uniform1i(u.d.uSim, 0)
+    gl.uniform2f(u.d.uGrid, gw, gh)
+    gl.uniform2f(u.d.uRes, canvas.width, canvas.height)
+    gl.uniform1f(u.d.uDpr, canvas.width / cssW)
+    gl.uniform1f(u.d.uCell, cell)
+    gl.uniform1f(u.d.uCrt, tokens.crt)
+    gl.uniform1f(u.d.uBend, bend)
+    gl.uniform1f(u.d.uBloom, bloom)
+    gl.uniform3f(u.d.uBg, ...tokens.bg)
+    gl.uniform3fv(u.d.uPhos, phosBuf)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
 
   // governor: step down fps, then DPR, then bloom/bend. Never changes the cell size.
-  let acc = 0, frames = 0, fps = 0, slow = 0
+  let acc = 0,
+    frames = 0,
+    fps = 0,
+    slow = 0
   function govern(dt: number) {
-    acc += dt; frames++
+    acc += dt
+    frames++
     if (acc < 1) return
     fps = frames / acc
     const avgMs = (acc / frames) * 1000
-    acc = 0; frames = 0
+    acc = 0
+    frames = 0
     if (!full) return
-    slow = avgMs > 1000 / fpsCap * 1.25 && avgMs > 20 ? slow + 1 : 0
+    slow = avgMs > (1000 / fpsCap) * 1.25 && avgMs > 20 ? slow + 1 : 0
     if (slow < 2) return
     slow = 0
-    if (fpsCap > 30) { fpsCap = 30; ticker.setFps(tick, fpsCap) }
-    else if (dpr > 1) { dpr = 1; resize() }
-    else if (bloom || bend) { bloom = 0; bend = 0 }
+    if (fpsCap > 30) {
+      fpsCap = 30
+      ticker.setFps(tick, fpsCap)
+    } else if (dpr > 1) {
+      dpr = 1
+      resize()
+    } else if (bloom || bend) {
+      bloom = 0
+      bend = 0
+    }
   }
 
-  const tick: Tick = (_t, dt) => { render(dt); govern(dt) }
+  const tick: Tick = (_t, dt) => {
+    render(dt)
+    govern(dt)
+  }
   let off: (() => void) | undefined
   let pending: (() => void) | undefined
   /** Static mode: draw one frame on demand through the shared ticker. */
   const renderOnce = () => {
     if (opts.animate || pending) return
-    pending = ticker.add(() => { pending?.(); pending = undefined; render(0) })
+    pending = ticker.add(() => {
+      pending?.()
+      pending = undefined
+      render(0)
+    })
   }
 
-  const onResize = () => { const w = canvas.width; resize(); measureQuiet(); measureMask(); if (w !== canvas.width) renderOnce(); renderOnce() }
-  const ro = new ResizeObserver(() => { measureQuiet(); measureMask(); renderOnce() })
+  const onResize = () => {
+    const w = canvas.width
+    resize()
+    measureQuiet()
+    measureMask()
+    if (w !== canvas.width) renderOnce()
+    renderOnce()
+  }
+  const ro = new ResizeObserver(() => {
+    measureQuiet()
+    measureMask()
+    renderOnce()
+  })
   ro.observe(document.body)
   addEventListener('resize', onResize)
   addEventListener('scroll', renderOnce, { passive: true })
-  const lost = (e: Event) => { e.preventDefault(); api.destroy(); opts.onLost() }
+  const lost = (e: Event) => {
+    e.preventDefault()
+    api.destroy()
+    opts.onLost()
+  }
   canvas.addEventListener('webglcontextlost', lost)
 
-  resize(); measureQuiet(); measureMask()
+  resize()
+  measureQuiet()
+  measureMask()
   if (opts.animate) off = ticker.add(tick, { fps: fpsCap, priority: 10 })
-  else { time = 4; render(0) }
+  else {
+    time = 4
+    render(0)
+  }
 
   const api: ScreenApi = {
-    setProgram(p) { target = resolveProgram(p); renderOnce() },
-    remeasure() { measureQuiet(); measureMask(); renderOnce() },
+    setProgram(p) {
+      target = resolveProgram(p)
+      renderOnce()
+    },
+    remeasure() {
+      measureQuiet()
+      measureMask()
+      renderOnce()
+    },
     destroy() {
-      off?.(); pending?.()
+      off?.()
+      pending?.()
       ro.disconnect()
       removeEventListener('resize', onResize)
       removeEventListener('scroll', renderOnce)
       canvas.removeEventListener('webglcontextlost', lost)
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     },
-    get fps() { return fps },
+    get fps() {
+      return fps
+    },
   }
   return api
 }

@@ -1,10 +1,11 @@
 ---
-import type { BlockProps } from '../types'
 import { useT } from '../../i18n'
+import type { BlockProps } from '../types'
 
 const { locale } = Astro.props as BlockProps
 const t = useT(locale)
 ---
+
 <div class="hero">
   <h1 class="name fringe" data-mask data-quiet="display">{t('site.name')}</h1>
   <div class="copy" data-quiet>
@@ -14,10 +15,33 @@ const t = useT(locale)
 </div>
 
 <style>
-  .hero { display: grid; gap: calc(var(--spacing) * 6); padding-block: calc(var(--spacing) * 16) calc(var(--spacing) * 12); min-height: calc(100svh - var(--hud-h) * 3); align-content: center; container-type: inline-size; }
-  /* one line at 390px: 17 narrow Handjet chars, sized by the container */
-  .name { font-size: clamp(48px, 11.5cqi, 168px); font-weight: 700; white-space: nowrap; color: var(--color-ink); }
-  .copy { display: grid; gap: calc(var(--spacing) * 3); max-width: var(--measure); padding: calc(var(--spacing) * 3) 0; }
-  .lead { font-size: var(--text-lead); color: var(--color-ink); }
-  .meta { font-size: var(--text-small); color: var(--color-ink-2); }
+.hero {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  padding-block: calc(var(--spacing) * 16) calc(var(--spacing) * 12);
+  min-height: calc(100svh - var(--hud-h) * 3);
+  align-content: center;
+  container-type: inline-size;
+}
+/* one line at 390px: 17 narrow Handjet chars, sized by the container */
+.name {
+  font-size: clamp(48px, 11.5cqi, 168px);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+.copy {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  max-width: var(--measure);
+  padding: calc(var(--spacing) * 3) 0;
+}
+.lead {
+  font-size: var(--text-lead);
+  color: var(--color-ink);
+}
+.meta {
+  font-size: var(--text-small);
+  color: var(--color-ink-2);
+}
 </style>

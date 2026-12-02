@@ -1,7 +1,7 @@
+import type { Locale } from '../i18n' // type-only: no JSON in the client bundle
+import type { ticker } from '../lib/ticker'
 import type { Tier } from '../lib/tier'
 import type { Tokens } from '../lib/tokens'
-import type { ticker } from '../lib/ticker'
-import type { Locale } from '../i18n'  // type-only: no JSON in the client bundle
 
 /** What every effect receives. Read-only. */
 export interface EffectContext {

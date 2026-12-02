@@ -1,5 +1,5 @@
-import { defineConfig } from 'astro/config'
 import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'astro/config'
 
 // SITE_URL: absolute origin of the deployed site. Unset is fine for local work (see docs/deploy.md).
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}

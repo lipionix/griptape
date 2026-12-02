@@ -2,41 +2,46 @@
 // Owns <html lang>, meta, hreflang, fonts, skip link, HUD, field canvas, CRT overlay and the client boot script.
 import '../styles/global.css'
 import Hud from '../components/Hud.astro'
-import { locales, localePath, ogLocale, useT, type Locale } from '../i18n'
+import { type Locale, localePath, locales, ogLocale, useT } from '../i18n'
 
-interface Props { locale: Locale }
+interface Props {
+  locale: Locale
+}
 const { locale } = Astro.props
 const t = useT(locale)
 const site = Astro.site
 const abs = (path: string) => (site ? new URL(path, site).href : undefined)
 ---
+
 <!doctype html>
 <html lang={locale} dir="ltr" data-fx="on">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{t('meta.title')}</title>
-    <meta name="description" content={t('meta.description')} />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0b0b0a" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/handjet.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="description" content={t('meta.description')}>
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0b0b0a">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/handjet.woff2" as="font" type="font/woff2" crossorigin>
     {abs(localePath(locale)) && <link rel="canonical" href={abs(localePath(locale))} />}
     {site && locales.map((l) => <link rel="alternate" hreflang={l} href={abs(localePath(l))} />)}
     {site && <link rel="alternate" hreflang="x-default" href={abs(localePath('en'))} />}
-    <meta property="og:title" content={t('meta.title')} />
-    <meta property="og:description" content={t('meta.description')} />
-    <meta property="og:locale" content={ogLocale[locale]} />
-    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t('meta.title')}>
+    <meta property="og:description" content={t('meta.description')}>
+    <meta property="og:locale" content={ogLocale[locale]}>
+    <meta property="og:type" content="website">
     {site && <meta property="og:url" content={abs(localePath(locale))} />}
     <!-- Before paint: js flag + FX preference (localStorage.fx). Keep tiny. -->
     <script is:inline>
-      (function () {
-        var d = document.documentElement
-        d.classList.add('js')
-        try { if (localStorage.getItem('fx') === 'off') d.dataset.fx = 'off' } catch (e) {}
-      })()
+    ;(function () {
+      var d = document.documentElement
+      d.classList.add('js')
+      try {
+        if (localStorage.getItem('fx') === 'off') d.dataset.fx = 'off'
+      } catch (e) {}
+    })()
     </script>
   </head>
   <body id="top">
@@ -50,14 +55,40 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined)
     <footer class="site-foot"><p>{t('site.footer')}</p></footer>
     <div class="crt" aria-hidden="true"></div>
     <script>
-      import '../client/boot'
+    import '../client/boot'
     </script>
   </body>
 </html>
 
 <style>
-  .skip { position: fixed; top: 8px; left: 8px; z-index: var(--z-skip); padding: 8px 12px; background: var(--color-ink); color: var(--color-bg); transform: translateY(-200%); }
-  .skip:focus { transform: none; }
-  main { position: relative; z-index: var(--z-content); padding-top: var(--hud-h); outline: none; }
-  .site-foot { position: relative; z-index: var(--z-content); max-width: var(--max-w); margin-inline: auto; padding: calc(var(--spacing) * 8) var(--margin); font-size: var(--text-micro); color: var(--color-ink-3); letter-spacing: .08em; text-transform: uppercase; }
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: var(--z-skip);
+  padding: 8px 12px;
+  background: var(--color-ink);
+  color: var(--color-bg);
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+}
+main {
+  position: relative;
+  z-index: var(--z-content);
+  padding-top: var(--hud-h);
+  outline: none;
+}
+.site-foot {
+  position: relative;
+  z-index: var(--z-content);
+  max-width: var(--max-w);
+  margin-inline: auto;
+  padding: calc(var(--spacing) * 8) var(--margin);
+  font-size: var(--text-micro);
+  color: var(--color-ink-3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 </style>

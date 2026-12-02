@@ -6,15 +6,24 @@ export function initNav(opts: { onChannel: (program: FieldProgram) => void; moti
   const channels = [...document.querySelectorAll<HTMLElement>('section[data-channel]')]
   let active = channels[0]
 
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue
-      active = e.target as HTMLElement
-      document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) => a.setAttribute('aria-current', String(a.dataset.nav === active?.id)))
-      try { opts.onChannel(JSON.parse(active.dataset.program || '{}')) } catch { /* ignore bad program */ }
-    }
-  }, { rootMargin: '-50% 0px -50% 0px' })
-  channels.forEach((c) => io.observe(c))
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue
+        active = e.target as HTMLElement
+        for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-nav]')) {
+          a.setAttribute('aria-current', String(a.dataset.nav === active?.id))
+        }
+        try {
+          opts.onChannel(JSON.parse(active.dataset.program || '{}'))
+        } catch {
+          /* ignore bad program */
+        }
+      }
+    },
+    { rootMargin: '-50% 0px -50% 0px' },
+  )
+  for (const c of channels) io.observe(c)
 
   // in-page jumps = "channel switch" view transition (progressive)
   document.addEventListener('click', (e) => {
@@ -45,5 +54,5 @@ export function initNav(opts: { onChannel: (program: FieldProgram) => void; moti
   })
 
   // sections are focus targets for jumps
-  channels.forEach((c) => c.setAttribute('tabindex', '-1'))
+  for (const c of channels) c.setAttribute('tabindex', '-1')
 }

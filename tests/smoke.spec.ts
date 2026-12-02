@@ -1,12 +1,14 @@
 // The ONLY test file. Hard cap: 6 tests. Do not add tests here without owner approval (docs/testing.md).
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 const names = { en: 'ALEXANDER CHERNOV', kk: 'АЛЕКСАНДР ЧЕРНОВ', ru: 'АЛЕКСАНДР ЧЕРНОВ' } as const
 
 function collectErrors(page: Page) {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(String(e)))
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
   return errors
 }
 

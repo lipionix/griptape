@@ -1,10 +1,13 @@
 // i18n gate: en/kk/ru have identical keys, no empty values, and every literal key used in src exists.
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 const LOCALES = ['en', 'kk', 'ru']
-const flat = (obj, p = '') => Object.entries(obj).flatMap(([k, v]) => (typeof v === 'object' && v ? flat(v, `${p}${k}.`) : [[`${p}${k}`, v]]))
-const dict = Object.fromEntries(LOCALES.map((l) => [l, new Map(flat(JSON.parse(readFileSync(`src/i18n/${l}.json`, 'utf8'))))]))
+const flat = (obj, p = '') =>
+  Object.entries(obj).flatMap(([k, v]) => (typeof v === 'object' && v ? flat(v, `${p}${k}.`) : [[`${p}${k}`, v]]))
+const dict = Object.fromEntries(
+  LOCALES.map((l) => [l, new Map(flat(JSON.parse(readFileSync(`src/i18n/${l}.json`, 'utf8'))))]),
+)
 const errors = []
 const warnings = []
 
@@ -17,7 +20,11 @@ for (const l of LOCALES) {
 }
 
 // literal keys in source: t('a.b'), titleKey: 'a.b', navKey: 'a.b'
-const files = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? files(p) : /\.(astro|ts)$/.test(p) ? [p] : [] })
+const files = (d) =>
+  readdirSync(d).flatMap((f) => {
+    const p = join(d, f)
+    return statSync(p).isDirectory() ? files(p) : /\.(astro|ts)$/.test(p) ? [p] : []
+  })
 const used = new Set()
 for (const f of files('src')) {
   const src = readFileSync(f, 'utf8')
@@ -27,8 +34,12 @@ for (const f of files('src')) {
   }
 }
 const dynamicPrefixes = ['lang.'] // keys built at runtime, e.g. t(`lang.${l}`)
-for (const k of dict.en.keys()) if (!used.has(k) && !dynamicPrefixes.some((p) => k.startsWith(p))) warnings.push(`unused key "${k}"`)
+for (const k of dict.en.keys())
+  if (!used.has(k) && !dynamicPrefixes.some((p) => k.startsWith(p))) warnings.push(`unused key "${k}"`)
 
-warnings.forEach((w) => console.warn(`warn  ${w}`))
-if (errors.length) { errors.forEach((e) => console.error(`error ${e}`)); process.exit(1) }
+for (const w of warnings) console.warn(`warn  ${w}`)
+if (errors.length) {
+  for (const e of errors) console.error(`error ${e}`)
+  process.exit(1)
+}
 console.log(`i18n ok: ${dict.en.size} keys x ${LOCALES.length} locales`)
