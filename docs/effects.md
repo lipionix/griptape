@@ -40,6 +40,9 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 ## Screen off/on (W-04)
 - `src/client/power.ts` sets `html[data-power=off|on]`; `.power` (motion.css) collapses to a line then a dot (`--dur-power`), wakes on any input (`--dur-power-on`). Not during the intro.
 
+## Sound (W-05)
+- HUD `SND` toggle (`prefs.sndOn`, default off). `src/client/sound.ts` (lazy) = hum, hiss, click on `tv:jump`, hover tick, rewind whir; writes `--snd` (overlay grain). Never starts without a gesture.
+
 ## Performance
 - Budget: sim + display <= 3 ms/frame on an integrated GPU at 1080p.
 - Governor (full tier): average frame > 20 ms for 2 s -> fps 30 -> DPR 1 -> bloom/bend off. Never touches `--cell`.

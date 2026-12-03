@@ -118,6 +118,7 @@ const nav = initNav({
     screen?.setProgram(p)
   },
   onJump: (section) => {
+    dispatchEvent(new Event('tv:jump'))
     if (!prefs.fxOn() || info.reducedMotion) return
     screen?.glitch()
     showOsd(section)
@@ -145,6 +146,30 @@ function syncTimecode() {
     { fps: 1 },
   )
 }
+
+// W-05 sound: opt-in, default off, never autoplays (starts on the toggle click or the first gesture)
+const sndBtn = document.querySelector<HTMLButtonElement>('[data-snd-toggle]')
+let stopSound: (() => void) | undefined
+function paintSnd() {
+  if (!sndBtn) return
+  const on = prefs.sndOn()
+  sndBtn.textContent = (on ? sndBtn.dataset.on : sndBtn.dataset.off) ?? ''
+  sndBtn.setAttribute('aria-pressed', String(on))
+}
+function syncSound() {
+  stopSound?.()
+  stopSound = undefined
+  if (prefs.sndOn()) void import('./sound').then((m) => (stopSound ??= m.startSound()))
+}
+sndBtn?.addEventListener('click', () => {
+  prefs.setSnd(!prefs.sndOn())
+  paintSnd()
+  syncSound()
+})
+paintSnd()
+if (prefs.sndOn())
+  for (const e of ['pointerdown', 'keydown'] as const)
+    addEventListener(e, () => stopSound || syncSound(), { once: true, passive: true })
 
 // F-02 cursor reticle: fine pointer + animated tier only; native cursor until it mounts
 let stopCursor: (() => void) | undefined

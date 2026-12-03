@@ -1,5 +1,5 @@
 /** Browser storage allowlist. Adding a key requires owner approval + privacy statement update. */
-const KEYS = { fx: 'fx', locale: 'locale' } as const // localStorage
+const KEYS = { fx: 'fx', locale: 'locale', snd: 'snd' } as const // localStorage
 
 function read(key: string): string | null {
   try {
@@ -21,6 +21,10 @@ export const prefs = {
   setFx(on: boolean) {
     write(KEYS.fx, on ? 'on' : 'off')
     document.documentElement.dataset.fx = on ? 'on' : 'off'
+  },
+  sndOn: () => read(KEYS.snd) === 'on', // default off
+  setSnd(on: boolean) {
+    write(KEYS.snd, on ? 'on' : 'off')
   },
   setLocale(l: string) {
     write(KEYS.locale, l)

@@ -46,6 +46,16 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
   <button
     class="fx"
     type="button"
+    data-snd-toggle
+    aria-pressed="false"
+    data-on={t('site.snd_on')}
+    data-off={t('site.snd_off')}
+  >
+    {t('site.snd_off')}
+  </button>
+  <button
+    class="fx"
+    type="button"
     data-fx-toggle
     aria-pressed="true"
     data-on={t('site.fx_on')}

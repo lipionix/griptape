@@ -1,0 +1,94 @@
+/** Opt-in procedural sound (W-05): CRT hum, tape hiss, channel click, hover tick, rewind whir. Lazy; started by a gesture. */
+import { ticker } from '../lib/ticker'
+
+const TARGETS = 'a, button, summary, [data-cursor]'
+
+export function startSound(): () => void {
+  const root = document.documentElement
+  const ac = new AudioContext()
+  const master = ac.createGain()
+  master.gain.value = 0.7
+  const an = ac.createAnalyser()
+  an.fftSize = 256
+  master.connect(an)
+  an.connect(ac.destination)
+  const gain = (v: number) => {
+    const g = ac.createGain()
+    g.gain.value = v
+    g.connect(master)
+    return g
+  }
+  const filter = (type: BiquadFilterType, f: number) => {
+    const b = ac.createBiquadFilter()
+    b.type = type
+    b.frequency.value = f
+    return b
+  }
+  const noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate)
+  const ch = noise.getChannelData(0)
+  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1
+
+  // CRT hum: 50 Hz saw, low-passed
+  const hum = ac.createOscillator()
+  hum.type = 'sawtooth'
+  hum.frequency.value = 50
+  hum.connect(filter('lowpass', 180)).connect(gain(0.03))
+  // tape hiss: looped noise, high-passed
+  const hiss = ac.createBufferSource()
+  hiss.buffer = noise
+  hiss.loop = true
+  hiss.connect(filter('highpass', 4500)).connect(gain(0.012))
+  // rewind whir: triangle swept by scroll speed
+  const whir = ac.createOscillator()
+  whir.type = 'triangle'
+  const whirG = gain(0)
+  whir.connect(filter('bandpass', 700)).connect(whirG)
+  for (const s of [hum, hiss, whir]) s.start()
+
+  const burst = (f: number, dur: number, v: number) => {
+    const src = ac.createBufferSource()
+    src.buffer = noise
+    const g = gain(0)
+    src.connect(filter('bandpass', f)).connect(g)
+    const t = ac.currentTime
+    g.gain.setValueAtTime(v, t)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    src.start(t, Math.random(), dur)
+  }
+  const onJump = () => burst(1800, 0.09, 0.5) // relay click
+  let lastTick = 0
+  const onOver = (e: PointerEvent) => {
+    if (!(e.target instanceof Element) || !e.target.closest(TARGETS) || ac.currentTime - lastTick < 0.05) return
+    lastTick = ac.currentTime
+    burst(5200, 0.015, 0.12)
+  }
+  addEventListener('tv:jump', onJump)
+  addEventListener('pointerover', onOver, { passive: true })
+
+  let lastY = scrollY
+  let vel = 0
+  const buf = new Uint8Array(an.fftSize)
+  const off = ticker.add(
+    (_t, dt) => {
+      if (dt > 0) vel += ((scrollY - lastY) / dt - vel) * Math.min(1, dt * 10)
+      lastY = scrollY
+      const rew = Math.min(1, Math.max(0, (Math.abs(vel) - 2500) / 6500))
+      whir.frequency.setTargetAtTime(120 + rew * 900, ac.currentTime, 0.05)
+      whirG.gain.setTargetAtTime(rew * 0.06, ac.currentTime, 0.05)
+      // grain pulse: overlay grain follows the signal level (global.css .crt::after)
+      an.getByteTimeDomainData(buf)
+      let sum = 0
+      for (const b of buf) sum += ((b - 128) / 128) ** 2
+      root.style.setProperty('--snd', Math.min(1, Math.sqrt(sum / buf.length) * 6).toFixed(2))
+    },
+    { fps: 30 },
+  )
+
+  return () => {
+    off()
+    removeEventListener('tv:jump', onJump)
+    removeEventListener('pointerover', onOver)
+    root.style.removeProperty('--snd')
+    void ac.close()
+  }
+}

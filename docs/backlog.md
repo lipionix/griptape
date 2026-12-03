@@ -23,7 +23,6 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] M-06 tune at 390 px + lite tier; keyboard-only pass
 
 ## L1: wow effects (owner t25u)
-- [ ] W-05 sound opt-in (SND toggle, procedural WebAudio, lazy)
 - [ ] W-06 VCR slot: insert cassette -> per-item field program, OSD PLAY, eject
 - [ ] W-07 three.js shelves + post dither (owner t27u, replaces D-24/D-28)
 
@@ -52,3 +51,4 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [x] W-02 VHS rewind: `gl/tape.ts` scroll velocity -> bands, smear, head-switch shear, stepped frame catch; ~0 below 2500 px/s
 - [x] W-03 phosphor persistence: `gl/targets.ts` ping-pong, bright cells decay 0.86/frame@60
 - [x] W-04 screen off/on: `client/power.ts` + `.power` evenodd clip collapse (line -> dot), power-on reverse; tab hide / 60 s idle; off in static/reduced motion/FX off
+- [x] W-05 sound: SND toggle (`localStorage.snd`, default off), lazy `client/sound.ts` WebAudio hum/hiss/click/tick/whir, grain pulse via `--snd`
