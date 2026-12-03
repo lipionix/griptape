@@ -41,8 +41,12 @@ export type MediaKind = 'vhs' | 'vinyl' | 'book'
 
 /** @public One film / album / book on a media shelf. Use `defineItems<MediaItem>(id, [...], 12)`. */
 export interface MediaItem extends Item {
-  /** As published; a proper name, not translated. */
-  title: string
+  /**
+   * Albums: as published, one string.
+   * Films and books: official title per locale (`L10n`). English transliterates when no
+   * official English title exists. Kazakh uses the Russian title when no official Kazakh title exists.
+   */
+  title: string | L10n
   /**
    * Publication year. Omit only when the owner named a body of work, not one edition.
    */

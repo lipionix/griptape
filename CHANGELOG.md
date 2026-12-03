@@ -21,6 +21,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Trilingual 404 page.
 
 ### Changed
+- Film and book shelves show the official title in each language. Kazakh uses the Russian title when there is no Kazakh edition.
 - Learning channel lists the subjects only. The line above them says he is studying them, not doing the jobs.
 - Life no longer says he reads biology, neuroscience and psychology on the side. He said he likes them.
 - CRT screen stays on when you leave the tab and powers off only after 60 seconds without input.

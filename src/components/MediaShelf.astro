@@ -16,9 +16,15 @@ interface Props {
 }
 const { id, kind, items, locale, label } = Astro.props
 const t = useT(locale)
-const caption = (item: MediaItem) => (item.year == null ? item.title : `${item.title} (${item.year})`)
-const detail = (item: MediaItem) =>
-  item.year == null ? `${item.title}, ${item.creator}` : `${item.title} (${item.year}), ${item.creator}`
+const nameOf = (item: MediaItem) => (typeof item.title === 'string' ? item.title : pick(item.title, locale))
+const caption = (item: MediaItem) => {
+  const name = nameOf(item)
+  return item.year == null ? name : `${name} (${item.year})`
+}
+const detail = (item: MediaItem) => {
+  const name = nameOf(item)
+  return item.year == null ? `${name}, ${item.creator}` : `${name} (${item.year}), ${item.creator}`
+}
 ---
 
 <div class="shelf" data-media={kind} data-effect="media3d">
@@ -28,14 +34,14 @@ const detail = (item: MediaItem) =>
         <button
           type="button"
           data-item={item.id}
-          data-title={item.title}
+          data-title={nameOf(item)}
           draggable={kind === 'vhs' ? 'true' : undefined}
           aria-expanded="false"
           aria-controls={`${id}-panel`}
         >
           <span class="slot" aria-hidden="true">
             <span class={`card card-${kind}`}>
-              <span class="sticker">{item.title}</span>
+              <span class="sticker">{nameOf(item)}</span>
             </span>
           </span>
           <span class="cap" data-quiet>

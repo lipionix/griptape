@@ -24,7 +24,7 @@ Status: base built (M-01/M-02, three.js W-07, D-34); blocks M-03..M-06 wait for 
 ```ts
 // src/blocks/types.ts
 export interface MediaItem extends Item {   // Item = { id (snake_case), tone?: 'ink' | 'signal' | 'phos' }
-  title: string         // as published; proper name, not translated
+  title: string | L10n  // albums: as published. films/books: official title; en transliterates if none; kk uses ru if none
   year?: number         // omit only for a body of work, not one edition
   creator: string       // director / artist / author, as published
   note?: L10n           // optional owner note, all 3 locales
