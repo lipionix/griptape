@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-03 (session: D-59 procedural retro/8-bit + CRT sound system S-04..S-06). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-03 (session: D-59 sound system + lofi ambient + D-61 Cyberpunk 2077 eye-candy & discoverable UI triggers). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + tokens (D-21). i18n en/kk/ru, `/` picker, trilingual 404, instant in-place locale morph (`src/client/lang.ts`, D-57).
@@ -11,7 +11,8 @@ Updated: 2026-12-03 (session: D-59 procedural retro/8-bit + CRT sound system S-0
 - Owner media (D-58): portrait in Hero (`dither`), KBTU facade in Education (`dither`), Omarchy fastfetch monitor in Learning (`crt`), Word Capture screenshot in Projects (`crt`), all EXIF-stripped in `src/assets/` with `.crt-frame` scanline/vignette grading.
 - WebGL field (D-55..D-57): 10 visible-at-rest worlds, non-latching tab-safe phosphor trail, GPU shader grain (removed animated SVG `feTurbulence` `.crt::after`), active-channel-only `readQuiet()`, 2-octave FBM, 9-tap bloom at dpr 1.
 - Interactive top HUD: live session timecode (click = degauss), `‹ CH-nn NAME ▾ ›` stepper, 4-step `CRT` dial, `EN KK RU`, pointer-cell readout, `SND`/`FX`.
-- Sound system (D-59, S-04..S-06): replaced `src/client/sound.ts` with lazy `src/client/sound/` (`synth.ts`, `cues.ts`, `recipes.ts`, `engine.ts`, `live.ts`, `events.ts`, `index.ts`) — pure procedural 8-bit/CRT PCM synth (0 audio files, 0 deps, 40 cues), CRT speaker shaper + `-3 dBFS` limiter, activity-only bed, prioritized anti-double-trigger wiring, `tv:degauss`/`tv:egg`/`tv:shelf`/`tv:scan` emitters, and `?debug` `window.__sound`.
+- Sound system (D-59, D-61): lazy `src/client/sound/` (49 procedural 8-bit/CRT cues incl. Viking & Cyber SFX + seamless 16 s lofi retro ambient loop `ambient.ts` at `-28 dBFS` with smooth CRT sleep/wake fades), CRT speaker shaper + `-3 dBFS` limiter, prioritized anti-double-trigger wiring, `?debug` `window.__sound`.
+- Cyberpunk 2077 suite (D-61): WebGL Relic Malfunction + Blackwall Pulse (`display.ts`, `tape.ts`), Kiroshi Optics hold-to-scan telemetry (`cursor.ts`, `kiroshi.ts`), lazy Breach Protocol 4×4 hex mini-game (`breach.ts`, `breach.css`), Contact holocall voice-wave (`contact/Block.astro`), and discoverable UI triggers in `eggs.ts` (signal meter click / dot hold -> Breach, 5× CRT -> Relic, 3× clock -> 2077, 2× footer -> Blackwall, 5× Viking -> Wake Up).
 
 ## In progress
 - Nothing.

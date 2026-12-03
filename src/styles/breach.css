@@ -1,0 +1,76 @@
+/* Lazy-loaded Breach Protocol 4x4 modal styles (D-60). */
+.breach-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  background: var(--color-bg);
+  opacity: 0.96;
+}
+.breach {
+  width: min(calc(var(--spacing) * 84), calc(100vw - var(--margin) * 2));
+  padding: calc(var(--spacing) * 5);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-line-strong);
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  --b: var(--color-signal);
+  --bi: 0;
+}
+.b-head,
+.b-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+.b-head {
+  color: var(--color-signal);
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: calc(var(--spacing) * 2);
+}
+.b-row {
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.b-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 1.5);
+}
+.b-cell {
+  min-height: var(--tap-min);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink-3);
+  font: inherit;
+  letter-spacing: 0.1em;
+}
+.b-cell[data-active] {
+  border-color: var(--color-signal);
+  color: var(--color-ink);
+  background: var(--color-bg);
+}
+.b-cell[data-active]:hover {
+  background: var(--color-signal);
+  color: var(--color-bg);
+}
+.b-cell[data-used] {
+  opacity: 0.28;
+}
+.b-btn {
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink-2);
+  font: inherit;
+}
+.b-btn:hover {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.b-foot [data-ok] {
+  color: var(--color-signal);
+}

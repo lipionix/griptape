@@ -18,6 +18,7 @@ uniform vec3 uPhos[4];
 uniform vec3 uSignal;
 uniform vec4 uTape;       // rewind 0..1, frame catch 0..1, VCR tear 0..1, step seed (24/s)
 uniform float uDegauss;   // CRT degauss coil decay 0..1
+uniform vec2 uCyber;      // x: Relic malfunction 0..1, y: Blackwall pulse 0..1
 out vec4 o;
 
 vec3 pal(float l) {
@@ -54,6 +55,11 @@ void main() {
     p.x += wave * uCell * 4.5 * uDegauss;
     p.y += sin(p.x * 0.025 + uTape.w) * uCell * 1.6 * uDegauss;
   }
+  if (uCyber.x > 0.0) {
+    float rBand = floor(p.y / (uCell * 2.0));
+    float rh = fract(sin(dot(vec2(rBand, uTape.w * 1.3), vec2(12.9898, 78.233))) * 43758.5453);
+    p.x += step(0.55, rh) * (rh - 0.77) * 14.0 * uCell * uCyber.x;
+  }
   vec2 cellF = p / uCell;
   vec2 cid = floor(cellF);
   vec2 f = fract(cellF);
@@ -70,15 +76,27 @@ void main() {
   float inside = step(gap, f.x) * step(gap, f.y);
   col = mix(uBg, col, mix(1.0, 0.25 + 0.75 * inside, 0.85 * step(0.5, l)));
 
-  // chromatic fringe on dark side of lit cell edges (expands during CRT degauss)
-  if (l < 2.5 || uDegauss > 0.05) {
-    float fr = uCrt + uDegauss * 5.5;
+  // chromatic fringe on dark side of lit cell edges (expands during CRT degauss / Relic malfunction)
+  float split = uDegauss + uCyber.x * 1.35;
+  if (l < 2.5 || split > 0.05) {
+    float fr = uCrt + split * 5.5;
     float lr = lvlAt(floor((p + vec2(fr, 0.0)) / uCell));
     float lb = lvlAt(floor((p - vec2(fr, 0.0)) / uCell));
-    float strength = uCrt + uDegauss * 0.9;
+    float strength = uCrt + split * 0.9;
     if (lr >= 2.5) col += vec3(0.85, 0.08, 0.12) * 0.45 * strength;
     if (lb >= 2.5) col += vec3(0.08, 0.35, 0.85) * 0.40 * strength;
     col += uPhos[2] * 0.1 * uDegauss;
+  }
+  // Blackwall crimson pixel-fracture storm wave (uCyber.y) + Relic red edge pulse (uCyber.x)
+  if (uCyber.y > 0.0) {
+    float waveR = (1.0 - uCyber.y) * 1.8;
+    float ring = smoothstep(0.32, 0.0, abs(length(cc) - waveR));
+    float bh = fract(sin(dot(cid + uTape.w * 3.0, vec2(41.1, 289.7))) * 43758.5453);
+    float crack = step(0.68 - ring * 0.35, bh) * uCyber.y;
+    col = mix(col, uSignal * (0.55 + 0.45 * ring), clamp(crack * 0.85, 0.0, 0.85));
+  }
+  if (uCyber.x > 0.0) {
+    col += uSignal * smoothstep(0.35, 1.35, r2) * uCyber.x * 0.42;
   }
 
   // Fast 9-tap phosphor bloom (replaces 25-tap 5x5 loop -> ~2.8x fewer texture fetches)

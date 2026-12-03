@@ -29,6 +29,14 @@ const pad = (i: number) => String(i + 1).padStart(2, '0')
             pick(item.text, locale)
           )}
         </span>
+        <span class="holo" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+        </span>
         <button
           type="button"
           class="copy"
@@ -60,9 +68,12 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
       await navigator.clipboard.writeText(val)
       btn.textContent = btn.dataset.done ?? val
       btn.dataset.copied = 'true'
+      btn.closest('.row')?.setAttribute('data-holo', '1')
+      dispatchEvent(new CustomEvent('tv:cyber', { detail: { kind: 'holocall' } }))
       setTimeout(() => {
         btn.textContent = btn.dataset.label ?? ''
         delete btn.dataset.copied
+        btn.closest('.row')?.removeAttribute('data-holo')
       }, 1400)
     } catch {
       /* clipboard unavailable */
@@ -86,11 +97,48 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
 }
 .row {
   display: grid;
-  grid-template-columns: calc(var(--spacing) * 34) minmax(0, 1fr) auto;
+  grid-template-columns: calc(var(--spacing) * 34) minmax(0, 1fr) auto auto;
   align-items: center;
   gap: calc(var(--spacing) * 4);
   padding-block: calc(var(--spacing) * 5);
   border-bottom: 1px solid var(--color-line);
+}
+.holo {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: calc(var(--spacing) * 4);
+  opacity: 0.22;
+}
+.holo i {
+  display: block;
+  width: 2px;
+  height: 100%;
+  background: var(--color-signal);
+  transform: scaleY(0.25);
+}
+.row:hover .holo,
+.row[data-holo] .holo {
+  opacity: 1;
+}
+.row:hover .holo i,
+.row[data-holo] .holo i {
+  animation: holo-bar 0.55s steps(4, end) infinite;
+}
+.row .holo i:nth-child(2n) {
+  animation-delay: 0.14s;
+}
+.row .holo i:nth-child(3n) {
+  animation-delay: 0.28s;
+}
+@keyframes holo-bar {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
 }
 .tag {
   display: flex;
@@ -185,6 +233,9 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
 @media (max-width: 760px) {
   .row {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .holo {
+    display: none;
   }
   .tag {
     grid-column: 1 / -1;

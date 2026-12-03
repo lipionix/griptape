@@ -222,6 +222,36 @@ export function synthExtraCue(ac: BaseAudioContext, id: CueId, seed: number, par
         return pulse(ph, 0.25) * 0.65 * expDecay(t, 0.06)
       })
     }
+    case 'cyber.relic': {
+      // Biochip malfunction: harsh 7-bit digital tear + low double heartbeat pulse
+      const bp = createBp(1500, 1.4, ac.sampleRate)
+      return renderBuffer(ac, 0.72, (t, _i, sr) => {
+        const hb1 = t < 0.16 ? tri4(t * 78) * 0.75 * expDecay(t, 0.055) : 0
+        const hb2 = t > 0.22 && t < 0.42 ? tri4((t - 0.22) * 68) * 0.65 * expDecay(t - 0.22, 0.06) : 0
+        const gate = stepEnv(t, [1, 0.2, 0.9, 0.1, 0.8, 0.4, 0.1, 0.7, 0.2, 0.05], 16)
+        const tear = gate * (bp(n7(5200, sr)) * 0.6 + pulse(t * 980, 0.125) * 0.28)
+        return bitcrush(hb1 + hb2 + tear * expDecay(t, 0.34), 6)
+      })
+    }
+    case 'cyber.blackwall': {
+      // Phantom Liberty Blackwall wave: heavy crimson digital storm + falling sub-FM sweep
+      const bp = createBp(950, 0.8, ac.sampleRate)
+      return renderBuffer(ac, 0.85, (t, _i, sr) => {
+        const env = expDecay(t, 0.32)
+        const sub = fm(t, Math.max(55, 160 - t * 120), 42, 4.5 * env) * 0.65
+        const storm = bp(n7(6800, sr) * 0.6 + n15(11000, sr) * 0.4) * 0.65 * env
+        return bitcrush(sub * env + storm, 5)
+      })
+    }
+    case 'cyber.kiroshi':
+      return arp(ac, [1046.5, 1568], 32, 0.125, 0.025)
+    case 'cyber.breach': {
+      if (param === 1) return arp(ac, [440, 587.3, 880, 1174.7], 18, 0.25, 0.045, 220)
+      if (param === 2) return renderBuffer(ac, 0.18, (t) => pulse(t * 155, 0.5) * 0.65 * (t < 0.07 || t > 0.1 ? 1 : 0))
+      return arp(ac, [659.3, 880], 40, 0.125, 0.02)
+    }
+    case 'cyber.holocall':
+      return arp(ac, [880, 1174.7, 880, 1174.7], 28, 0.25, 0.028)
     default:
       return null
   }

@@ -168,6 +168,8 @@ initEggs({
   enabled: () => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion,
   degauss: () => screen?.degauss(),
   glitch: () => screen?.glitch(),
+  relic: () => screen?.relic(),
+  blackwall: () => screen?.blackwall(),
 })
 
 // W-05 sound: opt-in, default off, never autoplays (starts on the toggle click or the first gesture)

@@ -1,7 +1,4 @@
-/**
- * The global field: one fixed WebGL2 canvas behind all content (docs/effects.md).
- * Pass A renders the cell-resolution simulation into a texture; pass B draws it to the screen with the CRT look.
- */
+/** Global fixed WebGL2 field (docs/effects.md): Pass A cell sim -> Pass B CRT display. */
 
 import type { FieldHost } from '../lib/field'
 import { approachProgram, type FieldProgram, resolveProgram } from '../lib/program'
@@ -21,6 +18,8 @@ export interface ScreenApi extends FieldHost {
   setProgram(p: FieldProgram): void
   setCrt(v: number): void
   degauss(): void
+  relic(): void
+  blackwall(): void
   /** Skip the intro etch (key/click/hash). */
   endIntro(): void
   destroy(): void
@@ -201,6 +200,7 @@ export function mountScreen(
     gl.uniform3f(u.d.uSignal, ...tokens.signal)
     gl.uniform4fv(u.d.uTape, tape.out)
     gl.uniform1f(u.d.uDegauss, tape.degaussVal)
+    gl.uniform2fv(u.d.uCyber, tape.cyber)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     tg.swap()
   }
@@ -280,12 +280,10 @@ export function mountScreen(
       canvas.removeEventListener('webglcontextlost', lost)
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     },
-    glitch() {
-      tape.tear(time)
-    },
-    degauss() {
-      tape.degauss(time)
-    },
+    glitch: () => tape.tear(time),
+    degauss: () => tape.degauss(time),
+    relic: () => tape.relic(time),
+    blackwall: () => tape.blackwall(time),
     endIntro() {
       introT0 = -1e9
     },

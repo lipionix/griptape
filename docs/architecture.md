@@ -68,4 +68,4 @@ flowchart LR
 
 ## HTML state flags & custom events
 - Flags: `html.js`, `html[data-fx=on|off]` (inline head script), `html[data-tier]`, `html[data-field=on|off]`.
-- `window` `CustomEvent`s (decouple blocks/effects/client from lazy `client/sound/`): `tv:jump` (`{ ch }`), `tv:power-off`, `tv:power-on`, `tv:degauss`, `tv:egg` (`{ kind }`), `tv:shelf` (`{ kind, action, dir?, pan? }`), `tv:scan` (`{ active, y? }`), `tv:viking` (`{ action, pan? }`), `lang:changed`, `field:preview`, `pixel:etch`, `hud:spike`.
+- `window` `CustomEvent`s (decouple blocks/effects/client from lazy `client/sound/`): `tv:jump` (`{ ch }`), `tv:power-off`, `tv:power-on`, `tv:degauss`, `tv:egg` (`{ kind }`), `tv:shelf` (`{ kind, action, dir?, pan? }`), `tv:scan` (`{ active, y? }`), `tv:viking` (`{ action, pan? }`), `tv:cyber` (`{ kind, param? }`), `lang:changed`, `field:preview`, `pixel:etch`, `hud:spike`.

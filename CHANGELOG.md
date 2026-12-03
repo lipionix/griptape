@@ -5,6 +5,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Added
+- Authentic Cyberpunk 2077 interactive suite (D-61): WebGL Relic Malfunction & Blackwall Pulse shaders (`display.ts`, `tape.ts`), Kiroshi Optics hold-to-scan telemetry (`cursor.ts`, `kiroshi.ts`), lazy-loaded Breach Protocol 4×4 hex mini-game (`breach.ts`, `breach.css`), CH-10 Contact holocall voice-wave indicator, 5 procedural Cyberpunk SFX + 4 Viking SFX, seamless 16 s procedural lofi retro ambient background loop (`ambient.ts`), and discoverable UI triggers (HUD signal meter click / red dot hold, 5× CRT dial overclock, 3× HUD clock 2077 jump, 2× footer Blackwall, 5× Viking poke).
 - `sitemap.xml` for the three locale pages with `xhtml:link` alternates (`src/pages/sitemap.xml.ts`), emitted once `SITE_URL` is set.
 - Pure procedural retro/8-bit + CRT hardware Web Audio sound system (`src/client/sound/`, D-59): 40 cues across HUD, channels, 3D shelves, bespoke channel widgets, Linux/IT easter eggs, and live rewind/scan/activity-only room bed, with CRT speaker shaper, `-3 dBFS` limiter, round-robin micro-variation, spatial micro-pan, and zero audio files.
 - Miniature 8-bit pixel-art Viking with 2D drag/throw/gravity/bounce physics and autonomous horizon patrol in CH-09 Future (`src/blocks/future/Viking.astro`, `src/effects/viking/index.ts`), with a calm static fallback in `?tier=static` / `FX: OFF` / reduced motion.

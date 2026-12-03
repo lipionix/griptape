@@ -32,10 +32,7 @@ export function bindSoundEvents(engine: SoundEngine): () => void {
       play('ui.crt_dial', { param: step, pan })
       return
     }
-    if (t.closest('[data-copy]')) {
-      play('ui.copy', { pan })
-      return
-    }
+    if (t.closest('[data-copy]')) return
     const wave = t.closest<HTMLElement>('[data-set-wave]')
     if (wave) {
       const raw = wave.dataset.setWave ?? ''
@@ -181,6 +178,13 @@ export function bindSoundEvents(engine: SoundEngine): () => void {
     else play(`viking.${d.action}`, { pan: d.pan })
   }
 
+  const onCyber = (e: Event) => {
+    const d = (e as CustomEvent<{ kind: 'relic' | 'blackwall' | 'kiroshi' | 'breach' | 'holocall'; param?: number }>)
+      .detail
+    if (!d) return
+    play(`cyber.${d.kind}`, { param: d.param })
+  }
+
   const menu = document.querySelector<HTMLDetailsElement>('details.menu')
   const onMenuToggle = () => {
     if (!menu) return
@@ -198,6 +202,7 @@ export function bindSoundEvents(engine: SoundEngine): () => void {
   addEventListener('tv:egg', onEgg)
   addEventListener('tv:shelf', onShelf)
   addEventListener('tv:viking', onViking)
+  addEventListener('tv:cyber', onCyber)
   menu?.addEventListener('toggle', onMenuToggle)
 
   return () => {
@@ -212,6 +217,7 @@ export function bindSoundEvents(engine: SoundEngine): () => void {
     removeEventListener('tv:egg', onEgg)
     removeEventListener('tv:shelf', onShelf)
     removeEventListener('tv:viking', onViking)
+    removeEventListener('tv:cyber', onCyber)
     menu?.removeEventListener('toggle', onMenuToggle)
   }
 }

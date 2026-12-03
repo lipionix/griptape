@@ -1,6 +1,7 @@
 /** F-02 cursor reticle: context modes (drag/etch/press), 3-echo phosphor trail, hold-to-scan crosshair, zero 60fps reflow. */
 import { bindPointer, pointer } from '../lib/pointer'
 import { ticker } from '../lib/ticker'
+import { kiroshiLabel } from './kiroshi'
 
 const TARGETS =
   'a:not([aria-disabled="true"]), button:not(:disabled):not([aria-disabled="true"]), summary:not([aria-disabled="true"]), [data-cursor]:not(html):not([aria-disabled="true"])'
@@ -13,34 +14,27 @@ export function mountCursor(cell: number): () => void {
   bindPointer()
   const root = document.documentElement
 
-  const el = document.createElement('div')
-  el.className = 'reticle brackets'
-  el.setAttribute('aria-hidden', 'true')
+  const mk = (tag: string, cls: string) => {
+    const n = document.createElement(tag)
+    n.className = cls
+    n.setAttribute('aria-hidden', 'true')
+    return n
+  }
+  const el = mk('div', 'reticle brackets')
   el.hidden = true
-  const mark = document.createElement('span')
-  mark.className = 'mark'
+  const mark = mk('span', 'mark')
   mark.hidden = true
   el.append(mark)
-
-  // 3-pixel phosphor echo trail (pure translate3d, zero layout cost)
   const ghosts = [0, 1, 2].map((i) => {
-    const g = document.createElement('div')
-    g.className = 'reticle-ghost'
+    const g = mk('div', 'reticle-ghost')
     g.dataset.g = String(i)
-    g.setAttribute('aria-hidden', 'true')
     g.hidden = true
     return g
   })
-
-  // Oscilloscope hold-to-scan full-viewport hairlines
-  const xhair = document.createElement('div')
-  xhair.className = 'reticle-xhair'
-  xhair.setAttribute('aria-hidden', 'true')
+  const xhair = mk('div', 'reticle-xhair')
   xhair.hidden = true
-  const xh = document.createElement('span')
-  xh.className = 'xh'
-  const xv = document.createElement('span')
-  xv.className = 'xv'
+  const xh = mk('span', 'xh')
+  const xv = mk('span', 'xv')
   xhair.append(xh, xv)
 
   document.body.append(xhair, ...ghosts, el)
@@ -59,8 +53,10 @@ export function mountCursor(cell: number): () => void {
   let mode: '' | 'drag' | 'etch' = ''
   let pressed = false
   let holdOnBg = false
+  let holdNode: Element | null = null
   let holdAt = 0
   let wasScanning = false
+  let scanLocked = false
   let fresh = true
   let lastW = -1
   let lastH = -1
@@ -118,12 +114,16 @@ export function mountCursor(cell: number): () => void {
   const onDown = (e: PointerEvent) => {
     if (e.button !== 0) return
     pressed = true
-    holdOnBg = !target && mode !== 'drag'
+    holdNode = e.target instanceof Element ? e.target : null
+    holdOnBg = mode !== 'drag' && !holdNode?.closest('[data-viking], input, textarea, select')
     holdAt = performance.now()
+    scanLocked = false
   }
   const onUp = () => {
     pressed = false
     holdOnBg = false
+    holdNode = null
+    scanLocked = false
     xhair.hidden = true
     if (wasScanning) {
       wasScanning = false
@@ -201,13 +201,18 @@ export function mountCursor(cell: number): () => void {
         if (!g.hidden) g.style.transform = `translate3d(${pt[0] - 2}px, ${pt[1] - 2}px, 0)`
       }
 
-      // Hold-to-scan oscilloscope crosshair on empty background (> 140ms hold)
-      const scanning = holdOnBg && performance.now() - holdAt > 140
+      // Hold-to-scan Kiroshi Optics crosshair (> 140ms hold; locks at 520ms)
+      const holdMs = holdOnBg ? performance.now() - holdAt : 0
+      const scanning = holdOnBg && holdMs > 140
       xhair.hidden = !scanning
       if (scanning) {
         xh.style.transform = `translate3d(0, ${Math.round(pointer.y)}px, 0)`
         xv.style.transform = `translate3d(${Math.round(pointer.x)}px, 0, 0)`
         dispatchEvent(new CustomEvent('tv:scan', { detail: { active: true, y: pointer.y / Math.max(1, innerHeight) } }))
+        if (holdMs >= 520 && !scanLocked) {
+          scanLocked = true
+          dispatchEvent(new CustomEvent('tv:cyber', { detail: { kind: 'kiroshi' } }))
+        }
         wasScanning = true
       } else if (wasScanning) {
         wasScanning = false
@@ -264,9 +269,10 @@ export function mountCursor(cell: number): () => void {
       else delete el.dataset.mode
 
       let label = target instanceof HTMLElement ? (target.dataset.mark ?? '') : ''
-      if (scanning)
-        label = `[${String(Math.floor(pointer.x / cell)).padStart(3, '0')}:${String(Math.floor(pointer.y / cell)).padStart(3, '0')}]`
-      else if (mode === 'drag') label = pressed ? '◄ ►' : '‹ ›'
+      if (scanning) {
+        const pct = Math.min(1, (holdMs - 140) / 380)
+        label = kiroshiLabel(holdNode, Math.floor(pointer.x / cell), Math.floor(pointer.y / cell), scanLocked, pct)
+      } else if (mode === 'drag') label = pressed ? '◄ ►' : '‹ ›'
       if (mark.textContent !== label) mark.textContent = label
       mark.hidden = !label
     },

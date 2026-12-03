@@ -10,15 +10,25 @@ export function createTape(animate: boolean) {
   let catchT = 0
   let tearAt = -9
   let degaussAt = -9
+  let relicAt = -9
+  let blackwallAt = -9
   const out = new Float32Array(4) // rewind 0..1, catch 0..1 (stepped), tear 0..1, step seed
+  const cyber = new Float32Array(2) // x: relic 0..1, y: blackwall 0..1
   const state = {
     out,
+    cyber,
     degaussVal: 0,
     tear(time: number) {
       if (animate && time > 1.5) tearAt = time // not during the intro
     },
     degauss(time: number) {
       if (animate && time > 1.5) degaussAt = time
+    },
+    relic(time: number) {
+      if (animate && time > 1.5) relicAt = time
+    },
+    blackwall(time: number) {
+      if (animate && time > 1.5) blackwallAt = time
     },
     update(dt: number, time: number) {
       const y = pos()
@@ -39,6 +49,10 @@ export function createTape(animate: boolean) {
       out[3] = Math.floor(time * 24)
       const dg = Math.max(0, 1 - (time - degaussAt) / 0.55)
       state.degaussVal = animate ? dg * dg : 0
+      const rl = Math.max(0, 1 - (time - relicAt) / 0.95)
+      const bw = Math.max(0, 1 - (time - blackwallAt) / 1.35)
+      cyber[0] = animate ? rl * rl : 0
+      cyber[1] = animate ? bw : 0
     },
   }
   return state
