@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, normalize, relative } from 'node:path'
 
 const MAX_LINES = 300
-const OVER_LIMIT = { 'src/gl/screen.ts': 400 } // grandfathered: split when next touched (backlog T-01); never add entries
+const OVER_LIMIT = {} // grandfathered files (none left); never add entries
 const SRC_DIRS = [
   'assets',
   'blocks',

@@ -21,7 +21,6 @@ Updated: 2026-12-03 (session: content readiness, guardrails, references). Overwr
 - fps only measured with software GL in headless Chrome (not representative).
 - Content blocks B-01..B-06 not started: waiting for owner facts.
 - kk strings machine-drafted (`check:i18n` lists unreviewed groups).
-- `src/gl/screen.ts` over 300 lines (grandfathered, T-01).
 - `SITE_URL` unset (hosting undecided): no canonical/hreflang in builds.
 
 ## Next

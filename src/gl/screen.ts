@@ -8,6 +8,8 @@ import { type FieldProgram, resolveProgram } from '../lib/program'
 import { type Tick, ticker } from '../lib/ticker'
 import type { Tier } from '../lib/tier'
 import type { Tokens } from '../lib/tokens'
+import { compile, makeTex, type Rect } from './core'
+import { rasterMask, readQuiet } from './measure'
 import { display, MAX_QUIET, MAX_STAMPS, sim, vert } from './shaders'
 
 export interface ScreenApi {
@@ -15,38 +17,6 @@ export interface ScreenApi {
   destroy(): void
   /** Average fps over the last second (debug). */
   readonly fps: number
-}
-
-/** Throws instead of returning null (WebGL object creation only fails on context loss). */
-function must<T>(value: T | null, what: string): T {
-  if (value === null) throw new Error(`field: ${what} failed`)
-  return value
-}
-
-interface Rect {
-  x0: number
-  y0: number
-  x1: number
-  y1: number
-  cap: number
-} // css px, document space; cap = max field level inside
-
-function compile(gl: WebGL2RenderingContext, vs: string, fs: string): WebGLProgram {
-  const p = must(gl.createProgram(), 'createProgram')
-  for (const [type, src] of [
-    [gl.VERTEX_SHADER, vs],
-    [gl.FRAGMENT_SHADER, fs],
-  ] as const) {
-    const s = must(gl.createShader(type), 'createShader')
-    gl.shaderSource(s, src)
-    gl.compileShader(s)
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(`field shader: ${gl.getShaderInfoLog(s)}`)
-    gl.attachShader(p, s)
-  }
-  gl.bindAttribLocation(p, 0, 'aPos')
-  gl.linkProgram(p)
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`field link: ${gl.getProgramInfoLog(p)}`)
-  return p
 }
 
 export function mountScreen(
@@ -82,15 +52,7 @@ export function mountScreen(
   gl.enableVertexAttribArray(0)
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
 
-  const tex = (w: number, h: number, data: ArrayBufferView | null, fmt: 'rgba' | 'r8') => {
-    const t = must(gl.createTexture(), 'createTexture')
-    gl.bindTexture(gl.TEXTURE_2D, t)
-    if (fmt === 'rgba') gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
-    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, data)
-    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST)
-    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)
-    return t
-  }
+  const tex = (w: number, h: number, data: ArrayBufferView | null, fmt: 'rgba' | 'r8') => makeTex(gl, w, h, data, fmt)
 
   let gw = 1,
     gh = 1,
@@ -117,49 +79,15 @@ export function mountScreen(
   }
 
   function measureQuiet() {
-    const sy = scrollY
-    quiet = [...document.querySelectorAll<HTMLElement>('[data-quiet]')].map((el) => {
-      const r = el.getBoundingClientRect()
-      // data-quiet (text) caps the field at phos-0; data-quiet="display" (big Handjet type) at phos-1
-      return { x0: r.left, y0: r.top + sy, x1: r.right, y1: r.bottom + sy, cap: el.dataset.quiet === 'display' ? 2 : 1 }
-    })
+    quiet = readQuiet()
   }
 
-  /** Rasterise [data-mask] text with its real font into a cell-resolution mask (document space). */
   function measureMask() {
-    const els = [...document.querySelectorAll<HTMLElement>('[data-mask]')]
-    if (!els.length) {
-      maskH = 0
-      return
-    }
-    const sy = scrollY
-    const bottom = Math.max(...els.map((e) => e.getBoundingClientRect().bottom + sy))
-    maskH = Math.ceil(bottom / cell) + 2
-    const c = document.createElement('canvas')
-    c.width = gw
-    c.height = maskH
-    const g = must(c.getContext('2d', { willReadFrequently: true }), 'mask 2d context')
-    g.fillStyle = '#fff'
-    g.textBaseline = 'alphabetic'
-    for (const el of els) {
-      const cs = getComputedStyle(el)
-      const range = document.createRange()
-      range.selectNodeContents(el)
-      const r = range.getBoundingClientRect()
-      const size = parseFloat(cs.fontSize) / cell
-      g.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`
-      const m = g.measureText(el.textContent ?? '')
-      // centre the glyph box vertically in the line box
-      const lineTop = (r.top + sy) / cell
-      const glyphH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
-      const baseline = lineTop + (r.height / cell - glyphH) / 2 + m.actualBoundingBoxAscent
-      g.fillText(el.textContent ?? '', r.left / cell, baseline)
-    }
-    const img = g.getImageData(0, 0, gw, maskH).data
-    const data = new Uint8Array(gw * maskH)
-    for (let i = 0; i < data.length; i++) data[i] = (img[i * 4 + 3] ?? 0) > 110 ? 255 : 0
+    const m = rasterMask(cell, gw)
+    maskH = m.h
+    if (!m.data) return
     gl.deleteTexture(maskTex)
-    maskTex = tex(gw, maskH, data, 'r8')
+    maskTex = tex(gw, maskH, m.data, 'r8')
   }
 
   // program crossfade
