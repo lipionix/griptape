@@ -107,8 +107,14 @@ export function createEngine(): SoundEngine {
     uiG.setTargetAtTime(dbToGain(-9), now, 0.01)
     uiG.setTargetAtTime(1, now + 0.08, 0.09)
     bedG.cancelScheduledValues(now)
-    bedG.setTargetAtTime(id === 'power.off' ? 0 : dbToGain(-9), now, 0.01)
-    if (id !== 'power.off') bedG.setTargetAtTime(1, now + 0.08, 0.09)
+    if (id === 'power.off') {
+      bedG.setTargetAtTime(0, now, 0.14)
+    } else if (id === 'power.on') {
+      bedG.setTargetAtTime(1, now + 0.2, 0.35)
+    } else {
+      bedG.setTargetAtTime(dbToGain(-9), now, 0.01)
+      bedG.setTargetAtTime(1, now + 0.08, 0.09)
+    }
   }
 
   const play = (id: CueId, opts: PlayOpts = {}) => {
