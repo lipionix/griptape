@@ -86,6 +86,7 @@ fxBtn?.addEventListener('click', () => {
   stopField()
   if (on) void startField()
   startEffects()
+  syncTimecode()
 })
 paintFx()
 
@@ -99,12 +100,16 @@ initNav({
 
 // session timecode in channel HUDs (decorative), 1 fps
 const tcs = [...document.querySelectorAll<HTMLElement>('[data-timecode]')]
-if (tcs.length && info.tier !== 'static') {
-  let s = 0
-  ticker.add(
+let timecode = 0
+let stopTimecode: (() => void) | undefined
+function syncTimecode() {
+  stopTimecode?.()
+  stopTimecode = undefined
+  if (!tcs.length || info.tier === 'static') return
+  stopTimecode = ticker.add(
     (_t, dt) => {
-      s += dt
-      const v = Math.floor(s)
+      timecode += dt
+      const v = Math.floor(timecode)
       const txt = [v / 3600, (v / 60) % 60, v % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':')
       for (const el of tcs) el.textContent = txt
     },
@@ -113,10 +118,14 @@ if (tcs.length && info.tier !== 'static') {
 }
 
 // field after first paint
-requestIdleCallback?.(() => void startField(), { timeout: 300 }) ?? setTimeout(() => void startField(), 0)
+// Safari has no requestIdleCallback
+const afterPaint: (cb: () => void) => void =
+  'requestIdleCallback' in window ? (cb) => window.requestIdleCallback(cb, { timeout: 300 }) : (cb) => setTimeout(cb, 0)
+afterPaint(() => void startField())
 startEffects()
+syncTimecode()
 
-// debug: ?debug shows tier + fps in the console every 2 s and exposes window.__field
+// debug: ?debug exposes window.__field() -> { tier, reason, fps }
 if (new URLSearchParams(location.search).has('debug')) {
   ;(window as unknown as { __field: () => unknown }).__field = () => ({
     tier: info.tier,
