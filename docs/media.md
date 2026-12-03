@@ -22,7 +22,7 @@ How owner photos get onto the site. Content model and alt rules: `docs/content.m
 | `width` | largest rendered CSS px (default 720); widths 0.5x / 1x / 2x generated as AVIF + WebP (+ jpg fallback) |
 | `sizes` | override when the layout is not "full width up to `width`" |
 | `eager` | only the hero image: eager + `fetchpriority="high"`; all others lazy |
-| `treatment` | `mono` (grayscale), `dither` (high-contrast mono + half-cell screen-door `.dither-mask` + `.crt-frame`), `crt` (terminal phosphor grade + `.crt-frame`), `none` |
+| `treatment` | `mono` (grayscale), `dither` (baked Bayer pixel-dither + `.crt-frame`), `crt` (monochrome terminal CRT grade + `.crt-frame`), `none` |
 | `caption` | optional `L10n` |
 
 ## Gate (`scripts/check-media.mjs`)

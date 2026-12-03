@@ -67,10 +67,10 @@ const widths = [...new Set([Math.round(w / 2), w, Math.min(w * 2, src.width)])]
   filter: contrast(1.12) brightness(1.02);
 }
 .fig[data-treatment="crt"] :global(img) {
-  filter: saturate(0.82) contrast(1.14) brightness(0.96);
+  filter: grayscale(1) contrast(1.16) brightness(0.98);
 }
 .fig[data-treatment="crt"]:hover :global(img) {
-  filter: saturate(1.04) contrast(1.18) brightness(1.03);
+  filter: grayscale(1) contrast(1.24) brightness(1.04);
 }
 :global(html[data-fx="off"]) .fig[data-treatment="dither"] :global(img) {
   filter: grayscale(1) contrast(1.1);
