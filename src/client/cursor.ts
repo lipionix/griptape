@@ -1,4 +1,4 @@
-/** F-02 cursor reticle: follows the pointer 1:1; springs (quantised to field cells) only when snapping to/from targets. */
+/** F-02 cursor reticle: pointer stays true; visual mark attracts gently, then frames hovered targets. */
 import { bindPointer, pointer } from '../lib/pointer'
 import { ticker } from '../lib/ticker'
 
@@ -16,19 +16,46 @@ export function mountCursor(cell: number): () => void {
   // x, y, w, h: position and size, each with velocity
   const p = [0, 0, cell * 2, cell * 2]
   const v = [0, 0, 0, 0]
+  const targets = new Set(document.querySelectorAll(TARGETS))
   let target: Element | null = null
   let fresh = true
-  const snap = (x: number, y: number, w: number, h: number): [number, number, number, number] => {
-    const left = Math.floor(x / cell) * cell
-    const top = Math.floor(y / cell) * cell
-    const right = Math.ceil((x + w) / cell) * cell
-    const bottom = Math.ceil((y + h) / cell) * cell
-    return [left, top, right - left, bottom - top]
+  let magnetDirty = true
+  let offset: [number, number] = [0, 0]
+  const q = (n: number) => Math.round(Math.round(n / cell) * cell)
+  const magnet = (x: number, y: number): [number, number] => {
+    const range = cell * 4
+    let best = range
+    let dx = 0
+    let dy = 0
+    for (const el of targets) {
+      if (!el.isConnected) continue
+      const r = el.getBoundingClientRect()
+      const tx = Math.max(r.left, Math.min(x, r.right))
+      const ty = Math.max(r.top, Math.min(y, r.bottom))
+      const vx = tx - x
+      const vy = ty - y
+      const distance = Math.hypot(vx, vy)
+      if (!r.width || !r.height || !distance || distance >= best) continue
+      best = distance
+      const pull = ((1 - distance / range) * cell * 0.5) / distance
+      dx = vx * pull
+      dy = vy * pull
+    }
+    return [dx, dy]
+  }
+  const invalidateMagnet = () => {
+    magnetDirty = true
   }
   const over = (e: PointerEvent) => {
-    target = e.target instanceof Element ? e.target.closest(TARGETS) : null
+    const found = e.target instanceof Element ? e.target.closest(TARGETS) : null
+    if (found) targets.add(found)
+    target = found
+    invalidateMagnet()
   }
   addEventListener('pointerover', over, { passive: true })
+  addEventListener('pointermove', invalidateMagnet, { passive: true })
+  addEventListener('scroll', invalidateMagnet, { passive: true })
+  addEventListener('resize', invalidateMagnet, { passive: true })
   root.dataset.cursor = 'on'
   const off = ticker.add(
     (_t, dt) => {
@@ -38,7 +65,13 @@ export function mountCursor(cell: number): () => void {
       if (target?.isConnected) {
         const r = target.getBoundingClientRect()
         goal = [r.left - cell, r.top - cell, r.width + cell * 2, r.height + cell * 2]
-      } else goal = [pointer.x - cell, pointer.y - cell, cell * 2, cell * 2]
+      } else {
+        if (magnetDirty) {
+          offset = magnet(pointer.x, pointer.y)
+          magnetDirty = false
+        }
+        goal = [pointer.x + offset[0] - cell, pointer.y + offset[1] - cell, cell * 2, cell * 2]
+      }
       if (fresh) p.splice(0, 4, ...goal)
       fresh = false
       // free pointer: no lag, no grid steps (a lagging cursor reads as a slow page)
@@ -55,7 +88,7 @@ export function mountCursor(cell: number): () => void {
           v[i] = (v[i] ?? 0) + (W * W * ((goal[i] ?? 0) - (p[i] ?? 0)) - 2 * W * (v[i] ?? 0)) * h
           p[i] = (p[i] ?? 0) + (v[i] ?? 0) * h
         }
-      const [x = 0, y = 0, w = 0, hh = 0] = free ? p : snap(p[0] ?? 0, p[1] ?? 0, p[2] ?? 0, p[3] ?? 0)
+      const [x = 0, y = 0, w = 0, hh = 0] = free ? p : p.map(q)
       el.style.transform = `translate(${x}px, ${y}px)`
       el.style.width = `${Math.max(cell * 2, w)}px`
       el.style.height = `${Math.max(cell * 2, hh)}px`
@@ -67,6 +100,9 @@ export function mountCursor(cell: number): () => void {
   return () => {
     off()
     removeEventListener('pointerover', over)
+    removeEventListener('pointermove', invalidateMagnet)
+    removeEventListener('scroll', invalidateMagnet)
+    removeEventListener('resize', invalidateMagnet)
     delete root.dataset.cursor
     el.remove()
   }
