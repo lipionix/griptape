@@ -26,7 +26,9 @@ New test files, unit/snapshot/visual/per-block/per-effect tests, WebGL mocks, co
 
 ## Notes
 - Smoke builds, then serves `dist/` on port 4329 via `scripts/serve-dist.mjs` (no clash with a running `astro preview`).
-- `PW_CHANNEL` overrides the browser channel. Headless Chrome uses SwiftShader: GPU-stall console warnings are not errors.
+- `PW_CHANNEL` overrides the browser channel. Headless Chrome uses SwiftShader: GPU-stall console warnings are not errors; fps there is not representative.
+- Ad-hoc screenshots (`scratch/`): `chromium.launch({ channel: 'chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })`; the bundled Playwright browser is not installed. Open `?tier=full&intro=0`.
+- Shelf demo: `DEMO=1 pnpm build` then `pnpm preview` (4321) -> `/demo/media/`. A plain `pnpm verify` rebuilds `dist/` without the demo.
 - `style-ok` on a line silences `check:style` for that line; justify it in the same line.
 
 ## Release acceptance (brief evidence, run once per release candidate)

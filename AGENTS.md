@@ -1,6 +1,6 @@
 # AGENTS.md
 
-griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:59 Asia/Almaty). Astro 7 static, TypeScript 6, raw WebGL2, plain CSS with tokens. Locales `en` (source), `kk`, `ru`. Hosting undecided: output must run on any static host. Owner's instructions override this file.
+griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:59 Asia/Almaty). Astro 7 static, TypeScript 6, raw WebGL2 field + lazy three.js shelves, plain CSS with tokens. Locales `en` (source), `kk`, `ru`. Hosting undecided: output must run on any static host. Owner's instructions override this file.
 
 ## Start here (every session)
 1. Read `docs/state.md`, `docs/backlog.md`, `git log --oneline -15`, `git status`.
@@ -9,6 +9,8 @@ griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:5
 
 | Task | Read |
 |---|---|
+| What the brief demands, open owner questions, anti-jobs | `docs/brief.md`, `docs/requirements.md` |
+| Owner taste (look, logo, rejected ideas) | `docs/owner.md` before any visual or content choice |
 | Add/edit a content block | `docs/blocks.md`, `docs/content.md`, `docs/design.md` (run its checklist) |
 | Add/change owner info, text, links, images | `docs/content.md`, `docs/i18n.md` |
 | Any UI or visual work | `docs/design.md` first; run its checklist before commit |
@@ -33,7 +35,7 @@ pnpm knip           # unused files/exports/deps; manual, not in verify
 pnpm audit:entropy  # health report for docs/maintenance.md
 pnpm new:block <id> [--list]   # scaffold a block (docs/blocks.md)
 ```
-Debug URL params: `?tier=static|lite|full`, `?crt=0..1`, `?debug` (`window.__field()`).
+Debug URL params: `?tier=static|lite|full`, `?intro=0|1`, `?crt=0..1`, `?debug` (`window.__field()`). Dev facts (headless Chrome, ports, demo): `docs/testing.md` Notes.
 
 ## Tooling (optional, tool-agnostic)
 - Biome is the only linter/formatter (`biome.json`); no ESLint/Prettier. Markdown is not formatted.
@@ -62,7 +64,7 @@ Debug URL params: `?tier=static|lite|full`, `?crt=0..1`, `?debug` (`window.__fie
 
 ## Architecture rules (break these and the site breaks)
 - One rAF: `src/lib/ticker.ts`. No other rAF/setInterval loops.
-- One WebGL canvas (`src/gl/screen.ts`). Blocks set a field `program` or a lazy `effect`; never a new canvas/context.
+- One WebGL canvas (`src/gl/screen.ts`). Blocks set a field `program` or a lazy `effect`; never a new canvas/context. Sole exception: the lazy three.js shelf canvas (D-34).
 - `--cell` is fixed per session. The governor may lower fps/DPR/bloom only.
 - Imports flow down only (diagram: `docs/architecture.md`). Client code never imports `src/i18n/*.json` (type imports only).
 - Every effect has a static fallback; `?tier=static`, reduced motion and `FX: OFF` must give a complete, readable page; FX OFF also stops grain, timecode and page transitions.
@@ -72,11 +74,11 @@ Debug URL params: `?tier=static|lite|full`, `?crt=0..1`, `?debug` (`window.__fie
 
 ## Conventions
 - TS strict, ES modules, no `any`, 2 spaces, single quotes, no semicolons.
-- `.astro` + CSS + plain TS. No UI framework. Zero runtime dependencies; any new package needs owner approval and a `docs/decisions.md` entry.
+- `.astro` + CSS + plain TS. No UI framework. Only runtime dependency: `three` (lazy, D-34); any new package needs owner approval and a `docs/decisions.md` entry.
 - No user-visible string in code: `t('block.key')`, including aria-label, alt, title, meta.
 - Style in the block's scoped `<style>`, values only from `src/styles/tokens.css` (`calc(var(--spacing) * n)` for space). No utility classes, no inline `style=`, no raw hex/px (0/1/2 px only), no gradients outside `global.css` helpers. `pnpm check:style` enforces this.
 - Square only (radius 0), no shadows. Palette mono + `--color-signal`. Handjet only >= 32 px. Details: `docs/design.md`.
-- No single-character keyboard shortcuts. Nothing flashes > 3 times/s.
+- Single-key shortcuts only in the channel remote, off with FX OFF (D-31). Nothing flashes > 3 times/s except the channel-switch glitch (D-32, off with reduced motion / FX OFF).
 
 ## Testing (strict)
 - Automated tests are exactly `pnpm verify` + `tests/smoke.spec.ts` (hard cap 6). Do NOT add tests or loosen `scripts/check-*.mjs` to pass. Rules, triggers, exceptions: `docs/testing.md`.

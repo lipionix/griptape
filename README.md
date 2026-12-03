@@ -20,9 +20,17 @@ Requires Node 22.23.4 or newer and pnpm. Optional `SITE_URL` (see `.env.example`
     src/gl/ src/lib/ WebGL field and shared runtime
     docs/            agent docs; start at AGENTS.md
 
+## Status
+
+Built: i18n x3, hero, WebGL2 CRT field with intro, cursor, VCR channel-switch glitch, TV remote, VHS rewind, phosphor persistence, screen-off, opt-in sound, three.js media shelves + VCR deck (dev demo). Waiting: owner content for the blocks, hosting, kk native check. Details: `docs/state.md`; next: `docs/backlog.md`; brief checklist: `docs/brief.md`.
+
+## Stack and tools
+
+Astro 7, TypeScript 6, plain CSS tokens, raw WebGL2, three.js (lazy shelves only), sharp (via Astro) for photos. Biome, knip, Playwright (system Chrome). Built with AI coding agents; rules in `AGENTS.md`, owner taste in `docs/owner.md`, decisions in `docs/decisions.md`.
+
 ## For agents
 
-Read `AGENTS.md` first. Current status: `docs/state.md`. Next work: `docs/backlog.md`.
+Read `AGENTS.md` first: session protocol, routing table, hard rules (no invented facts, no push/tag/deploy without the owner, verify before every commit).
 
 ## License
 

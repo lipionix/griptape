@@ -5,6 +5,7 @@ Project code: MIT (`LICENSE`). Every redistributed component is listed here in t
 | Component | Source | Licence | Notes |
 |---|---|---|---|
 | Geist Mono | github.com/vercel/geist-font (via google/fonts `ofl/geistmono`) | SIL OFL 1.1 | subset `public/fonts/geist-mono.woff2`, licence `public/fonts/OFL-GeistMono.txt` |
+| three.js | github.com/mrdoob/three.js (npm `three` 0.187.0) | MIT | lazy shelf chunk only (D-34); the minifier drops headers, so the licence ships as `public/licenses/three-MIT.txt` |
 | Handjet | github.com/rosettatype/Handjet (via google/fonts `ofl/handjet`) | SIL OFL 1.1 | instanced ELGR=1 ELSH=2 wght 400-800, subset `public/fonts/handjet.woff2`, licence `public/fonts/OFL-Handjet.txt` |
 
 ## Fonts
