@@ -159,16 +159,13 @@ for (const rack of document.querySelectorAll<HTMLElement>('[data-rack]')) {
 .title {
   font-family: var(--font-display);
   font-size: var(--text-rack);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 0.96;
   color: var(--color-ink-2);
   overflow-wrap: anywhere;
-  transition:
-    font-weight var(--dur-out) var(--ease-out),
-    color var(--dur-print) steps(2, end);
+  transition: color var(--dur-print) steps(2, end);
 }
 .band[data-active="true"] .title {
-  font-weight: 800;
   color: var(--color-ink);
 }
 .detent {
@@ -178,12 +175,15 @@ for (const rack of document.querySelectorAll<HTMLElement>('[data-rack]')) {
 }
 .bar {
   width: calc(var(--spacing) * 12);
-  height: 1px;
+  height: 2px;
   background: var(--color-line-strong);
-  transition: background-color var(--dur-print) steps(2, end);
+  transform: scaleY(0.5);
+  transition:
+    background-color var(--dur-print) steps(2, end),
+    transform var(--dur-print) steps(2, end);
 }
 .band[data-active="true"] .bar {
-  height: 2px;
+  transform: scaleY(1);
   background: var(--color-signal);
 }
 .tag {

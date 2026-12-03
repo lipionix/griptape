@@ -15,6 +15,9 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Bespoke layouts and interactions for every non-media channel: vernier timeline (Education), 5-band tuner rack (Learning), CRT Anki 3-card deck with stepped wipe (Life), Omarchy monograph + capture aperture (Projects), overcast horizon (Future), and signal-lock contact patch panel with copy buttons and rewind trigger (Contact).
 - Each channel moves the pixel field in its own way: 2D wave wake on Hero, vernier oscilloscope, logic-analyzer bus, topographic contour radar, LP bowtie grooves, 35mm sprockets + VCR head, ledger + halftone iris, blueprint grid + gravitational lens, Nordic wind streamlines, and Lissajous-to-phase-lock on Contact.
 
+### Fixed
+- Eliminated hover and click layout jumps sitewide across all locales: pixel-etch (`src/client/etch.ts`) and HUD scramble (`src/effects/scramble/index.ts`) now render via a `::after` overlay (`[data-etch-live]`) with exact line-break preservation and width-matched glyphs without mutating `textContent`; locked Handjet weight/bar geometry in Learning, reserved border space on HUD language tabs, and fixed button min-width on Contact copy buttons.
+
 ### Changed
 - Instant in-place language switching (`src/client/lang.ts`): prefetches sibling locales and morphs text/attributes in ~2ms without reloading the page or restarting WebGL.
 - Click-origin visual feedback (`src/client/clickfx.ts`) with directional micro-recoil and exact-point square CRT burst, plus upgraded Omarchy-style pixel text effects (`src/client/etch.ts`) reacting to click coordinates and hover.
@@ -42,6 +45,9 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Hero channel with the name logo in Handjet.
 - Animated pixel field with a CRT look, a visual effects (FX) toggle and a static mode for reduced motion.
 - Trilingual 404 page.
+
+### Fixed
+- Eliminated hover and click layout jumps sitewide across all locales: pixel-etch (`src/client/etch.ts`) and HUD scramble (`src/effects/scramble/index.ts`) now render via a `::after` overlay (`[data-etch-live]`) with exact line-break preservation and width-matched glyphs without mutating `textContent`; locked Handjet weight/bar geometry in Learning, reserved border space on HUD language tabs, and fixed button min-width on Contact copy buttons.
 
 ### Changed
 - Channels sit side by side. A vertical wheel, the channel menu and the number keys move between them. Tall text still scrolls inside its own channel.

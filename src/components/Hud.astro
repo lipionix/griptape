@@ -224,6 +224,7 @@ summary::-webkit-details-marker {
 }
 .langs a {
   padding-inline: calc(var(--spacing) * 2);
+  border-bottom: 2px solid transparent;
 }
 .langs a:hover {
   background: var(--color-ink);
@@ -231,7 +232,7 @@ summary::-webkit-details-marker {
 }
 .langs a[aria-current="true"] {
   color: var(--color-ink);
-  border-bottom: 2px solid var(--color-signal);
+  border-bottom-color: var(--color-signal);
 }
 .readout {
   font: inherit;

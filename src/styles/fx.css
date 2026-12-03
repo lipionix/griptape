@@ -1,16 +1,34 @@
 /* Interactive FX: click-origin etch & recoil, cursor trail & hold crosshair, HUD signal meter, row scanline sweep. */
 
-/* Omarchy-style click-origin etch on pixel display type (src/client/etch.ts) */
-[data-etching] {
+/* Omarchy-style click-origin etch on pixel display type (src/client/etch.ts).
+   Real text stays in-flow (transparent) to lock exact box geometry; ::after paints the etched glyphs. */
+[data-etch-live] {
+  position: relative;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none !important;
+}
+[data-etch-live]::after {
+  content: attr(data-etch-live);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-text-fill-color: currentColor;
+  white-space: pre;
+}
+[data-etch-wrap]::after {
+  white-space: pre-wrap;
+  text-wrap: wrap;
+}
+[data-etching]::after {
   text-shadow:
     calc(var(--fringe) * 2.5 * var(--crt)) 0 var(--fringe-r),
     calc(var(--fringe) * -2.5 * var(--crt)) 0 var(--fringe-b);
 }
-[data-etching="hot"] {
-  color: var(--color-signal) !important;
+[data-etching="hot"]::after {
+  color: var(--color-signal);
   transform: translate3d(var(--etch-dx, 0px), var(--etch-dy, 0px), 0) skewX(var(--etch-skew, 0deg));
 }
-[data-etching="cool"] {
+[data-etching="cool"]::after {
   transform: none;
   transition: transform var(--dur-out) var(--ease-out);
 }
