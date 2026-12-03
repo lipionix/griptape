@@ -6,5 +6,5 @@ export default defineBlock({
   titleKey: 'future.title',
   navKey: 'future.nav',
   component: Block,
-  program: { noise: 0.35, scan: 0.15, level: 0.62, speed: 0.75 },
+  program: { noise: 0.1, rings: 0.45, level: 0.4, speed: 0.22, hand: 'weather' },
 })

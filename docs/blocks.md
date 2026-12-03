@@ -15,7 +15,7 @@ Ids are snake_case `[a-z][a-z0-9_]*` (`education`, `side_projects`); the folder 
 - `id`: stable anchor `#id`, snake_case, never renamed after release.
 - `titleKey`: rendered as the block `<h2>` in the Channel header (Handjet).
 - `ownHeading: true`: the block renders its own heading (hero `<h1>`); Channel then shows the title in the HUD only. Only one `<h1>` per page.
-- `program?: FieldProgram` (`src/lib/program.ts`): `noise scan rain rings level speed`, 0..1. Field look while the block is centred.
+- `program?: FieldProgram` (`src/lib/program.ts`): `noise scan rain rings level speed` (0..1) and `hand` (D-53). Field look while the block is centred.
 - `effect?: '<name>'`: lazy `src/effects/<name>/index.ts` (see `docs/effects.md`).
 
 ## Content rules

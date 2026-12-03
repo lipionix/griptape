@@ -2,6 +2,7 @@
  * media3d: three.js cassettes / records / books for `.shelf` lists (src/components/MediaShelf.astro), D-34.
  * The DOM list is the UI (selection = aria-expanded); this effect draws objects behind each `.slot` and renders on demand.
  */
+import { groove } from '../../lib/groove'
 import type { Effect } from '../types'
 import type { Kind, Model } from './models'
 
@@ -153,7 +154,12 @@ export default function media3d(): Effect {
           m.root.position.set(o.kind === 'vinyl' ? -0.4 * s : 0, 0.12 * h, 0.6 * s)
           m.root.rotation.set(0.12 - ty * 0.35, REST[o.kind] + (FACE[o.kind] - REST[o.kind]) * s + tx * 0.55, tx * 0.12)
           if (s > 0.01) moving = true
-          for (const p of m.spin) p.rotation.z -= d * (o.kind === 'vinyl' ? 3.5 : 2.4) * s
+          const spinning = o.kind === 'vinyl' ? o.hover || s > 0.01 : s > 0.01
+          const rate = o.kind === 'vinyl' ? 2 + groove.rate * 2.6 : 2.4
+          if (spinning) {
+            for (const p of m.spin) p.rotation.z -= d * rate * (o.kind === 'vinyl' ? 1 : s)
+            moving = true
+          }
           if (m.slide) m.slide.position.x = 0.12 + 0.8 * s
           if (m.hinge) m.hinge.rotation.y = -1.9 * s
         }

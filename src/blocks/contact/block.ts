@@ -6,5 +6,5 @@ export default defineBlock({
   titleKey: 'contact.title',
   navKey: 'contact.nav',
   component: Block,
-  program: { noise: 0.3, scan: 0.2, level: 0.7, speed: 0.8 },
+  program: { noise: 0.9, scan: 0.08, level: 0.68, speed: 0.55, hand: 'lock' },
 })

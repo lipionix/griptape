@@ -6,5 +6,5 @@ export default defineBlock({
   titleKey: 'films.title',
   navKey: 'films.nav',
   component: Block,
-  program: { noise: 0.5, scan: 0.6, level: 0.74, speed: 0.95 },
+  program: { noise: 0.4, scan: 0.7, level: 0.74, speed: 0.85, hand: 'head' },
 })

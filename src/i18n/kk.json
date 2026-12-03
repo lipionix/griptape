@@ -20,6 +20,9 @@
     "snd_on": "ДЫБ: ҚОС",
     "snd_off": "ДЫБ: ӨШ"
   },
+  "cursor": {
+    "open": "АШУ"
+  },
   "lang": {
     "en": "English",
     "kk": "Қазақша",

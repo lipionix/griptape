@@ -16,7 +16,7 @@ const t = useT(locale)
         <h3 class="title">{pick(item.title, locale)}</h3>
         <p>
           {item.url ? (
-            <ExtLink href={item.url} locale={locale}>
+            <ExtLink href={item.url} locale={locale} mark={t('cursor.open')}>
               {pick(item.text, locale)}
             </ExtLink>
           ) : (

@@ -20,6 +20,9 @@
     "snd_on": "SND: ON",
     "snd_off": "SND: OFF"
   },
+  "cursor": {
+    "open": "OPEN"
+  },
   "lang": {
     "en": "English",
     "kk": "Қазақша",

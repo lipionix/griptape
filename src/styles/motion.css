@@ -78,6 +78,17 @@ html[data-cursor="on"] * {
 .reticle[hidden] {
   display: none;
 }
+.reticle .mark {
+  position: absolute;
+  left: calc(100% + var(--spacing) * 2);
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
 
 /* Channel OSD (remote.ts): big CH-0N top right, holds then fades in steps */
 .osd {

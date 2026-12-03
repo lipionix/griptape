@@ -8,5 +8,5 @@ export default defineBlock({
   component: Block,
   ownHeading: true,
   effect: 'scramble',
-  program: { noise: 0.8, scan: 0.35, level: 0.85 },
+  program: { noise: 0.75, scan: 0.12, level: 0.88, speed: 0.9, hand: 'lamp' },
 })

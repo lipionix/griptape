@@ -5,6 +5,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Added
+- Each channel moves the pixel field in its own way: a wide lamp and an idle ghost on the home channel, year rulers, rain that gathers on a subject, rings from the pointer, record grooves, a tape head, a square page, a square lens, a slow weather ring, and a steady raster when a contact link is under the pointer. A click leaves a square stamp. The contact reticle says Open.
 - Albums channel: hip-hop and rap, country, and a little rock, with ten records.
 - Films channel: four films. No posters.
 - Books channel: hard science fiction, Russian classics, and the books he named. No covers.

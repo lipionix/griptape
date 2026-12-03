@@ -41,6 +41,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - `.glitch` hover (step-end, 360 ms): HUD-style labels and shelf captions only. The link or button is the hit area, not the glyphs.
 - Cursor (`src/client/cursor.ts`): keep the real pointer untouched; pull the visual reticle toward the nearest interactive target within 4 cells, capped at half a cell; omega-24 spring moves corner brackets onto the hovered border box, 1 px outside it (D-42). Fine pointer + animated tier only; native cursor hides only after mount.
 - Links: content links use `.print` (via `ExtLink`): hairline at rest, 2px bar prints in 6 steps. HUD links invert.
+- Channel hand laws live in the field sim (D-53): one pointer law per channel. Off when the field does not animate.
 - Channel titles type in and h2 `wght` locks 800 -> 600 on scroll (`Channel.astro`, CSS scroll timeline only, no JS).
 - Intro: <= 1.4 s (`--dur-intro`), one line flash, skippable; see `docs/effects.md`.
 - Photosensitivity: nothing changes luminance > 10% more than 3x/s, except the channel-switch glitch (D-32); reduced motion always disables it.

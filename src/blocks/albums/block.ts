@@ -6,5 +6,5 @@ export default defineBlock({
   titleKey: 'albums.title',
   navKey: 'albums.nav',
   component: Block,
-  program: { noise: 0.48, scan: 0.35, rings: 0.2, level: 0.7, speed: 0.9 },
+  program: { noise: 0.16, rings: 0.95, level: 0.72, speed: 1, hand: 'groove' },
 })

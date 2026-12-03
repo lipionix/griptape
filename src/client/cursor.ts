@@ -14,6 +14,10 @@ export function mountCursor(cell: number): () => void {
   el.className = 'reticle brackets'
   el.setAttribute('aria-hidden', 'true')
   el.hidden = true
+  const mark = document.createElement('span')
+  mark.className = 'mark'
+  mark.hidden = true
+  el.append(mark)
   document.body.append(el)
   // x, y, w, h: position and size, each with velocity
   const p = [0, 0, cell * 2, cell * 2]
@@ -94,6 +98,9 @@ export function mountCursor(cell: number): () => void {
       el.style.width = `${w}px`
       el.style.height = `${hh}px`
       el.toggleAttribute('data-on', !!target)
+      const label = target instanceof HTMLElement ? (target.dataset.mark ?? '') : ''
+      mark.textContent = label
+      mark.hidden = !label
     },
     { priority: 5 },
   )

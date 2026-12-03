@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-03 (session: horizontal reel, shelves, chrome). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-03 (session: per-channel field hands). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + tokens (D-21). i18n en/kk/ru, `/` picker, trilingual 404, language links keep `#hash`.
@@ -13,6 +13,7 @@ Updated: 2026-12-03 (session: horizontal reel, shelves, chrome). Overwrite this 
 - HUD shows pointer cell digits when FX is on, motion is allowed, and the pointer is fine (D-51). Hidden under 560 px.
 - Quiet zones and the hero-name mask follow the reel scroll (D-52). Channel number, title and next link are quiet, so they stay readable on a bright field.
 - Shelf tilt is quicker and slightly underdamped (D-47). Select stays calm.
+- Each channel has a field hand (D-53): lamp, ruler, tune, radar, groove, head, page, lens, weather, lock. Off when the field is not animating. Stamps are square. Contact reticle says Open.
 - Channel frame + HUD, block registry, field, motion, intro, remote, CRT idle, procedural sound (S-04..S-07 not started).
 - Gates: `pnpm verify` + smoke. `pnpm look` into `scratch/look/` (D-43).
 

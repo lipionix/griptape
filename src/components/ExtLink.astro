@@ -7,8 +7,10 @@ import type { Locale } from '../i18n/locales'
 interface Props {
   href: string
   locale: Locale
+  /** Reticle word, already translated. Shown while the link is the cursor target. */
+  mark?: string
 }
-const { href, locale } = Astro.props
+const { href, locale, mark } = Astro.props
 const t = useT(locale)
 const external = href.startsWith('https://')
 ---
@@ -18,13 +20,13 @@ const external = href.startsWith('https://')
     <slot /> [{href}]
   </span>
 ) : external ? (
-  <a class="ext print" href={href} target="_blank" rel="noopener noreferrer">
+  <a class="ext print" href={href} target="_blank" rel="noopener noreferrer" data-mark={mark}>
     <slot />
     <span class="sr-only"> {t('site.new_tab')}</span>
     <span aria-hidden="true"> ↗</span>
   </a>
 ) : (
-  <a class="ext print" href={href}>
+  <a class="ext print" href={href} data-mark={mark}>
     <slot />
   </a>
 )}

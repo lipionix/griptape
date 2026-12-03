@@ -4,12 +4,13 @@
  */
 
 import type { FieldHost } from '../lib/field'
-import { type FieldProgram, resolveProgram } from '../lib/program'
+import { approachProgram, type FieldProgram, resolveProgram } from '../lib/program'
 import { type Tick, ticker } from '../lib/ticker'
 import type { Tier } from '../lib/tier'
 import type { Tokens } from '../lib/tokens'
 import { compile, makeTex, type Rect } from './core'
 import { createGovernor, type Quality } from './governor'
+import { createHand } from './hand'
 import { createMarks } from './marks'
 import { bendRect, rasterMask, readQuiet } from './measure'
 import { display, MAX_QUIET, sim, vert } from './shaders'
@@ -94,10 +95,10 @@ export function mountScreen(
     maskTex = tex(gw, maskH, m.data, 'r8')
   }
 
-  // program crossfade
-  let cur = resolveProgram()
+  const cur = resolveProgram()
   let target = cur
   const marks = createMarks(cell, full)
+  const handFx = createHand(opts.animate, full)
   let introT0 = opts.introT0 ?? -1e9 // performance.now() when the intro started
 
   const SIM_U = [
@@ -106,6 +107,7 @@ export function mountScreen(
     'uProg',
     'uProg2',
     'uLamp',
+    'uHand',
     'uStamps',
     'uQuiet',
     'uQuietCap',
@@ -150,11 +152,10 @@ export function mountScreen(
     }
     time += dt
     const k = dt === 0 ? 1 : 1 - Math.exp(-dt / 0.18) // ~500 ms settle; static frames jump
-    const next = { ...cur }
-    for (const key of Object.keys(cur) as (keyof typeof cur)[]) next[key] = cur[key] + (target[key] - cur[key]) * k
-    cur = next
+    approachProgram(cur, target, k)
 
     marks.update(dt, time)
+    const handU = handFx.update(dt, time, target.hand, marks.lamp, { w: gw, h: gh }, cssW)
 
     // Map DOM quiet zones through the display bend so the dim field stays under text.
     const sy = scrollY
@@ -179,6 +180,7 @@ export function mountScreen(
     gl.uniform4f(u.s.uProg, cur.noise, still ? 0 : cur.scan, still ? 0 : cur.rain, cur.rings)
     gl.uniform2f(u.s.uProg2, cur.level, cur.speed)
     gl.uniform3f(u.s.uLamp, marks.lamp.x, marks.lamp.y, marks.lamp.s)
+    gl.uniform4f(u.s.uHand, handU[0], handU[1], handU[2], handU[3])
     gl.uniform4fv(u.s.uStamps, marks.stampBuf)
     gl.uniform1f(u.s.uIntro, Math.min(1, Math.max(0, (performance.now() - introT0) / 1200)))
     gl.uniform4fv(u.s.uQuiet, quietBuf)

@@ -20,8 +20,10 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 3. Check `?tier=full`, `?tier=static`, `FX: OFF`. `pnpm verify` + `pnpm test:smoke`.
 
 ## Field programs
-- `FieldProgram` weights mix modes inside one sim shader: `noise`, `scan`, `rain`, `rings`, plus `level`, `speed`.
-- New look = new numbers, not a new shader. New mode = one more weight in `shaders.ts` + `program.ts` + this list.
+- `FieldProgram` (`src/lib/program.ts`): weights `noise`, `scan`, `rain`, `rings`, `level`, `speed`, plus `hand` (D-53).
+- Hands, one per channel, in the sim shader: `lamp` (wide lamp, idle ghost on the name), `ruler` (two steady bands, bright head on the pointer), `tune` (rain gathers on `[data-tune]`), `radar` (three rings from the pointer), `groove` (tight rings; pointer x sets the rate, a hovered vinyl button holds it; `src/lib/groove.ts` spins that disc), `head` (a short mark and a shear on the pointer row), `page` (square invert under the pointer), `lens` (square bend of the pattern around the pointer), `weather` (one slow ring, huge dim lamp), `lock` (noise falls and a still raster rises while a `#contact` link is hovered or focused).
+- A hand fades in about 400 ms. Hands are off when the field is not animating (static, reduced motion, FX off). Click stamps are square outlines.
+- New look = new numbers or a hand. A new pattern weight is one more term in `shaders.ts` + `program.ts`.
 
 ## Quiet zones and masks
 - `[data-quiet]`: field capped at level 1 (`phos-0`) inside, released over ~4 cells. `data-quiet="display"`: cap level 2 (big type).

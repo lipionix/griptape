@@ -8,12 +8,14 @@ const { locale } = Astro.props as BlockProps
 const t = useT(locale)
 ---
 
-<div class="body" data-quiet>
-  <p>{t('learning.lead')}</p>
+<div class="body">
+  <p data-quiet>{t('learning.lead')}</p>
   <ul class="list">
     {items.map((item) => (
-      <li class="item" id={`learning-${item.id}`}>
-        <h3 class="title">{pick(item.title, locale)}</h3>
+      <li class="item" id={`learning-${item.id}`} data-tune>
+        <h3 class="title" data-quiet>
+          {pick(item.title, locale)}
+        </h3>
       </li>
     ))}
   </ul>
