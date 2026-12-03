@@ -27,7 +27,7 @@ Status: ACCEPTED (D-37, owner t41u, option B). Style, cues, sourcing: `docs/spec
 - `cues.ts`: typed registry `const CUES = { 'ui.tick': { sprite: 'tick', bus: 'sfx', db: -30, variants: 3, detune: 40, limitMs: 60, voices: 2 } } as const satisfies Record<string, CueDef>`; `type CueId = keyof typeof CUES`; `play(id)` = round-robin variant, random detune/level, limit, voice steal.
 - `sprite.ts`: fetch bytes (idle, only if `prefs.sndOn()`), `decodeAudioData` after the gesture, slice into per-cue `AudioBuffer`s (sample-accurate, no seams).
 - `procedural.ts`: parametric voices only (static with step gate, rewind motor, power sweeps, bed).
-- `index.ts` (`startSound`, signature unchanged): maps events to cues: `tv:jump`, `tv:power-off|on`, `vcr:play`, pointerover, plus new `tv:press`, `tv:shelf` (S-06; document in `docs/architecture.md`).
+- `index.ts` (`startSound`, signature unchanged): maps events to cues: `tv:jump`, `tv:power-off|on`, pointerover, plus new `tv:press`, `tv:shelf` (S-06; document in `docs/architecture.md`). No `vcr:play`: the insert deck is gone.
 - Ducking: hero cues (`channel.switch`, `power.*`) pull `bed` and hover ticks down 9 dB (30 ms attack, 300 ms release) via `setTargetAtTime`.
 - Gating: cue plays only if its visual twin plays (`ctx.tier`, reduced motion, FX OFF; ticks/presses exempt); none while `document.hidden`; hover ticks off on touch. `bed.room` fades in only during activity, never as a constant loop.
 - Preload: SND off = zero audio bytes. SND on at load: fetch on idle, decode on first gesture; procedural cues work before decode ends.

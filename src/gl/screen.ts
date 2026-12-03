@@ -154,7 +154,7 @@ export function mountScreen(
     let qn = 0
     for (const r of quiet) {
       if (qn >= MAX_QUIET) break
-      if (r.y1 - sy < 0 || r.y0 - sy > cssH) continue
+      if (r.x1 < 0 || r.x0 > cssW || r.y1 - sy < 0 || r.y0 - sy > cssH) continue
       const rBend = bendRect(r, sy, cssW, cssH, q.bend)
       capBuf[qn] = r.cap
       quietBuf.set([rBend.x0 / cell, rBend.y0 / cell, rBend.x1 / cell, rBend.y1 / cell], qn++ * 4)

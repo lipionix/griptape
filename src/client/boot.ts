@@ -5,13 +5,14 @@ import type { ScreenApi } from '../gl/screen'
 import { defaultLocale, locales } from '../i18n/locales'
 import { bindPointer } from '../lib/pointer'
 import { prefs } from '../lib/prefs'
-import { type FieldProgram, programFromSeed } from '../lib/program'
+import type { FieldProgram } from '../lib/program'
 import { ticker } from '../lib/ticker'
 import { detectTier, type TierInfo } from '../lib/tier'
 import { readTokens } from '../lib/tokens'
 import { initNav } from './nav'
 import { initPower } from './power'
-import { initRemote, osdChannel, showOsd } from './remote'
+import { syncReadout } from './readout'
+import { initRemote, osdChannel } from './remote'
 
 const root = document.documentElement
 const locale = locales.find((l) => l === root.lang) ?? defaultLocale
@@ -107,16 +108,15 @@ fxBtn?.addEventListener('click', () => {
   stopField()
   if (on) void startField()
   startEffects()
-  syncTimecode()
   syncCursor()
+  syncReadout(readoutOn())
 })
 paintFx()
 
-let tape: FieldProgram | null = null // W-06: a playing cassette overrides the channel look
 const nav = initNav({
   onChannel: (p) => {
     program = p
-    if (!tape) screen?.setProgram(p)
+    screen?.setProgram(p)
   },
   onJump: (section) => {
     dispatchEvent(new Event('tv:jump'))
@@ -128,36 +128,6 @@ const nav = initNav({
 })
 initRemote(nav, () => prefs.fxOn())
 initPower(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
-
-// session timecode in channel HUDs (decorative), 1 fps
-const tcs = [...document.querySelectorAll<HTMLElement>('[data-timecode]')]
-let timecode = 0
-let stopTimecode: (() => void) | undefined
-function syncTimecode() {
-  stopTimecode?.()
-  stopTimecode = undefined
-  if (!tcs.length || info.tier === 'static') return
-  stopTimecode = ticker.add(
-    (_t, dt) => {
-      timecode += dt
-      const v = Math.floor(timecode)
-      const txt = [v / 3600, (v / 60) % 60, v % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':')
-      for (const el of tcs) el.textContent = txt
-    },
-    { fps: 1 },
-  )
-}
-
-// W-06 VCR (src/components/Vcr.astro dispatches vcr:play with { seed, signal, title } or null = eject)
-addEventListener('vcr:play', (e) => {
-  const d = (e as CustomEvent<{ seed: number; signal: boolean; title: string; label: string } | null>).detail
-  tape = d ? programFromSeed(d.seed, d.signal) : null
-  screen?.setProgram(tape ?? program)
-  dispatchEvent(new Event('tv:jump'))
-  if (!prefs.fxOn() || info.reducedMotion) return
-  screen?.glitch()
-  if (d) showOsd(d.label, d.title)
-})
 
 // W-05 sound: opt-in, default off, never autoplays (starts on the toggle click or the first gesture)
 const sndBtn = document.querySelector<HTMLButtonElement>('[data-snd-toggle]')
@@ -185,6 +155,10 @@ if (prefs.sndOn())
   for (const e of ['pointerdown', 'keydown'] as const)
     addEventListener(e, () => stopSound || syncSound(), { once: true, passive: true })
 
+function readoutOn(): boolean {
+  return prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion && !matchMedia('(pointer: coarse)').matches
+}
+
 // F-02 cursor reticle: fine pointer + animated tier only; native cursor until it mounts
 let stopCursor: (() => void) | undefined
 let cursorGen = 0
@@ -205,9 +179,9 @@ const afterPaint: (cb: () => void) => void =
 afterPaint(() => {
   void startField()
   syncCursor()
+  syncReadout(readoutOn())
 })
 startEffects()
-syncTimecode()
 
 // debug: ?debug exposes window.__field() -> { tier, reason, fps }
 if (new URLSearchParams(location.search).has('debug')) {

@@ -96,13 +96,16 @@ export function startSound(): () => void {
   addEventListener('tv:jump', onJump)
   addEventListener('pointerover', onOver, { passive: true })
 
-  let lastY = scrollY
+  const reel = document.getElementById('main')
+  const pos = () => (reel ? reel.scrollLeft : scrollY)
+  let lastY = pos()
   let vel = 0
   const buf = new Uint8Array(an.fftSize)
   const off = ticker.add(
     (_t, dt) => {
-      if (dt > 0) vel += ((scrollY - lastY) / dt - vel) * Math.min(1, dt * 10)
-      lastY = scrollY
+      const y = pos()
+      if (dt > 0) vel += ((y - lastY) / dt - vel) * Math.min(1, dt * 10)
+      lastY = y
       const rew = Math.min(1, Math.max(0, (Math.abs(vel) - 2500) / 6500))
       whir.frequency.setTargetAtTime(120 + rew * 900, ac.currentTime, 0.05)
       whirG.gain.setTargetAtTime(rew * 0.06, ac.currentTime, 0.05)

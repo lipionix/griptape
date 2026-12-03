@@ -20,9 +20,9 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [x] S-01 research: style, sourcing, engines, platform facts
 - [x] S-02 specs + Proposed ADR D-37
 - [x] S-03 owner t41u: B; CC0 only (Kenney / Freesound CC0) + procedural, no own recordings; keep quiet hover tick; bed only during activity; respect iOS silent switch. D-37 active, D-33 superseded.
-- [ ] S-04 sources + sprite pipeline. Pick CC0 one-shots to match the cue table in `docs/specs/sound.md` (tick, press, channel thunk, power thunk/degauss, vcr load/eject, shelf cassette/vinyl/book; 2-4 variants each). WAV masters in `src/assets/audio/`; log id, author, URL, licence, date in `docs/credits.md`. Add `pnpm audio:build` (ffmpeg -> one Opus/WebM + AAC/M4A sprite + typed manifest, Opus <= 120 kB) and an audio size cap in `check:media`. No Sonniss, no CC-BY, no new unpaid sources without asking the owner.
+- [ ] S-04 sources + sprite pipeline. Pick CC0 one-shots to match the cue table in `docs/specs/sound.md` (tick, press, channel thunk, power thunk/degauss, shelf cassette/vinyl/book; 2-4 variants each). No VCR load/eject: the insert deck is gone. WAV masters in `src/assets/audio/`; log id, author, URL, licence, date in `docs/credits.md`. Add `pnpm audio:build` (ffmpeg -> one Opus/WebM + AAC/M4A sprite + typed manifest, Opus <= 120 kB) and an audio size cap in `check:media`. No Sonniss, no CC-BY, no new unpaid sources without asking the owner.
 - [ ] S-05 engine: replace `src/client/sound.ts` with `src/client/sound/` (`engine.ts`, `cues.ts`, `sprite.ts`, `procedural.ts`, `index.ts`; keep `startSound`). Raw Web Audio, no new dependency. Buses, limiter, ducking, rate limits, mute on hidden tab, `--snd` analyser, iOS session left `ambient`. Fetch the sprite only when SND is on; procedural cues work before decode. First-screen JS (this lazy chunk included) <= 40 kB gz. Update `docs/effects.md` Sound. Architecture: `docs/specs/sound-engine.md`.
-- [ ] S-06 wire cues: `tv:jump` -> `channel.switch`, `tv:power-off|on`, `vcr:play`/eject, pointerover -> `ui.tick` (once per element, 60 ms limit, off on touch), new `tv:press` and `tv:shelf` (document the events in `docs/architecture.md`). Gate non-UI cues by tier / reduced motion / FX OFF. `bed.room` fades in only during activity.
+- [ ] S-06 wire cues: `tv:jump` -> `channel.switch`, `tv:power-off|on`, pointerover -> `ui.tick` (once per element, 60 ms limit, off on touch), new `tv:press` and `tv:shelf` (document the events in `docs/architecture.md`). No `vcr:play`. Gate non-UI cues by tier / reduced motion / FX OFF. `bed.room` fades in only during activity.
 - [ ] S-07 mix pass with the owner on laptop speakers, a phone and headphones; tune peaks in the cue table.
 
 ## L2: polish
@@ -37,9 +37,14 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] R-02 acceptance checklist + `docs/release.md`, tag `v1.0.0` (approval)
 
 ## Done
+- [x] W-08 drop the cassette-insert deck (D-46)
+- [x] W-09 distinct shelf layouts and a faster pointer tilt (D-47)
+- [x] W-10 horizontal channel reel; no per-channel clock, bars or text plates (D-48, D-49)
+- [x] W-11 language crossfade; FX fade; VCR glitch only on channel jumps (D-50)
+- [x] W-12 pointer-cell readout in the HUD (D-51)
 - [x] F-09 0 opens CH-10; 1-9 stay channels 0-8; PageDown and the channel menu still reach it
 - [x] M-05 `books` shelf: The Martian, Bunin, three Dostoevsky novels, Chekhov's stories, The Long Walk. No covers (2026-12-03)
-- [x] M-03 `films` shelf: I Am Legend, Amour, The Grey, The Revenant, plus the VCR. No posters (2026-12-03)
+- [x] M-03 `films` shelf: I Am Legend, Amour, The Grey, The Revenant. No posters. The insert deck was removed the same day (D-46) (2026-12-03)
 - [x] M-04 `albums` shelf: ten records (Eminem, J. Cole, NF, Logic, HARDY). Cap raised to 12 (D-44). No sleeves from photos (2026-12-03)
 - [x] B-06 `contact` block: email, GitHub, Telegram, and a privacy note (storage allowlist, no tracking) (2026-12-03)
 - [x] B-05 `future` block: Scandinavia, probably Norway, and the family he wants; no separate career plan because he did not give one (2026-12-03)

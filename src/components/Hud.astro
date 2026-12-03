@@ -43,6 +43,7 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
       ))}
     </ul>
   </nav>
+  <span class="readout" data-readout aria-hidden="true"></span>
   <button
     class="fx"
     type="button"
@@ -164,6 +165,18 @@ summary::-webkit-details-marker {
 .langs a[aria-current="true"] {
   color: var(--color-ink);
   border-bottom: 2px solid var(--color-signal);
+}
+.readout {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-3);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .readout {
+    display: none;
+  }
 }
 .fx {
   font: inherit;

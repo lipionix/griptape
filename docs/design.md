@@ -21,7 +21,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - Radius 0 everywhere. No shadows. Hairlines `--color-line`, frames = corner brackets, not boxes.
 
 ## Channel frame and HUD anatomy
-- Every block sits in `src/components/Channel.astro`: header strip `CH-nn` (signal) + title + dotted fill + timecode + bars; body; footer link `NEXT: CH-nn …`.
+- Every block sits in `src/components/Channel.astro`: header strip `CH-nn` (signal) + title + dotted fill; body; footer link `NEXT: CH-nn …`. Channels are a horizontal reel in `main#main` (one viewport each, scroll-snap). No timecode, no signal bars. The site note sits at the bottom left and is hidden under 560 px so it does not cover Next.
 - Top HUD (`src/components/Hud.astro`): brand mark + short name, channel menu, `EN KK RU`, `FX` toggle.
 - HUD text: Geist Mono 12 px, caps, `ink-2`/`ink-3`, decorative parts `aria-hidden`.
 
@@ -34,9 +34,9 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 
 ## Motion
 - Two personalities, never mixed on one element: digital (steps, 8-30 fps: HUD, scramble) and analog (critically damped springs, `--ease-out`: cursor, field, anything the hand drives).
-- Durations and easings only from tokens: enter `--dur-in` + `--ease-out`, leave `--dur-out` + `--ease-in` (arcmarumo values, D-35); feature tokens beside them. Springs critically damped, omega 7-16.
+- Durations and easings only from tokens: enter `--dur-in` + `--ease-out`, leave `--dur-out` + `--ease-in` (arcmarumo values, D-35); feature tokens beside them. Springs critically damped, omega 7-16, except shelf tilt (D-47).
 - Animate transform/opacity (and Handjet `wght`). List transition properties.
-- Channel switch: arcmarumo-grade VCR glitch (`--dur-channel`, steps, band mask, RGB split, colour/luminance flashes, snow, one blue frame; owner t27u accepts the flash risk, D-32) + field tear. Reduced motion / FX off: none.
+- Channel switch (same document only, `html[data-switch=channel]`): arcmarumo-grade VCR glitch (`--dur-channel`, steps, band mask, RGB split, colour/luminance flashes, snow, one blue frame; owner t27u accepts the flash risk, D-32) + field tear. Language and other document loads crossfade (`--dur-out` / `--dur-in`), no skew or bands. Reduced motion / FX off: none.
 - Remote (`src/client/remote.ts`): keys (1-9, 0 for channel 10, PageUp/PageDown) and HUD CH menu jump like a TV; big CH-0N OSD fades (`--dur-osd`). Tear only on real jumps/selection, never on plain scroll.
 - `.glitch` hover (step-end, 360 ms): HUD-style labels and shelf captions only. The link or button is the hit area, not the glyphs.
 - Cursor (`src/client/cursor.ts`): keep the real pointer untouched; pull the visual reticle toward the nearest interactive target within 4 cells, capped at half a cell; omega-24 spring moves corner brackets onto the hovered border box, 1 px outside it (D-42). Fine pointer + animated tier only; native cursor hides only after mount.
@@ -63,7 +63,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 ## How to add a visual element
 1. Find the closest existing piece (Channel strip, HUD item, hero name) and reuse its classes/tokens.
 2. Need a new value? Add a token in `tokens.css` with a comment, never inline.
-3. Text over the field? Check contrast; use `data-quiet` for prose blocks and a tight inline backing for short labels.
+3. Text over the field? `data-quiet` on the text. A tight inline backing only where contrast still fails without quiet (next/footer plates are gone).
 4. Motion? Pick digital or analog, a `--dur-*` and an `--ease-*`; add a `FX: OFF` / reduced-motion state.
 5. Check 1440 + 390 px, en/kk/ru (Kazakh letters, long Russian words), `?tier=static`.
 6. Run the checklist below, then `pnpm verify`.

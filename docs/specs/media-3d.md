@@ -44,14 +44,16 @@ export interface MediaItem extends Item {   // Item = { id (snake_case), tone?: 
 ## Objects
 | Kind | Rest | Hover/focus | Select |
 |---|---|---|---|
-| VHS | spine-out on a shelf, sticker on spine | lift 1 cell + tilt 8° toward pointer | slides out, turns 90° to show the front label, tape window reels turn |
-| Vinyl | sleeve face-on, sticker on sleeve | lift + tilt | disc slides out of the sleeve and spins (33 rpm look), centre label shows title |
-| Book | spine-out, title on spine | lift + tilt | rotates to face, cover opens ~110°, first page shows note |
+| VHS | wide tape, big window, sticker on the shell | lift + tilt toward pointer (yaw ~0.55 rad, pitch ~0.35, roll ~0.12) | slides out, turns to the front label, reels turn |
+| Vinyl | square sleeve, disc readable beside it | lift + same tilt | disc slides out and spins (33 rpm look) |
+| Book | narrow spine, thick page block | lift + same tilt | rotates to face, cover opens ~110°, first page shows note |
+
+- Layouts differ in `MediaShelf.astro`: vhs is one wide baseline row; vinyl is fewer large square cells; books are packed narrow spines. At max-width 560px each kind is its own scroll-snap row; card proportions stay different.
 - Low poly: rounded boxes + cylinders, bevels by geometry. Labels: Canvas 2D textures (title, creator line) after `document.fonts.ready`, nearest filtering.
 - One object selected at a time; selecting another reverses the first.
 
 ## Motion
-- Critically damped springs at arcmarumo rates: select omega 7 (~0.8 s settle), hover 12, tilt 10; substepped so low fps never explodes. Hover tilt follows pointer only for `pointer: fine` on the full tier.
+- Springs, substepped so low fps never explodes. Select `s` critically damped, omega 7. Hover lift `h` critically damped, omega 18 (`2 * w`). Tilt `tx`/`ty` omega 26, damping `1.35 * w` (slight overshoot). Tilt follows the pointer while hover rises (not scaled only by `h`) and returns to 0 when the pointer leaves. Full-deflection gain: yaw ~0.55 rad, pitch ~0.35, roll ~0.12 from `tx`. A clamped pointer-delta kicks `v.tx`/`v.ty` (goal clamped about -1.2..1.2). Pointer tilt only for `pointer: fine` on the full tier. Draws when `scrollX`/`scrollY` or `main#main` `scrollLeft`/`scrollTop` change.
 - Nothing flashes; spin is constant speed, no strobe.
 
 ## Tiers and fallbacks
@@ -67,8 +69,8 @@ export interface MediaItem extends Item {   // Item = { id (snake_case), tone?: 
 - `media3d` entry small; three chunk <= 180 kB gz, other JS <= 40 kB gz (`check:dist`). Idle (no hover/select/scroll) = no draws.
 - No new tests: `check:dist` already sees the blocks; check by hand at 1440/390, en/kk/ru, `?tier=static`, keyboard only.
 
-## VCR (W-06)
-- `src/components/Vcr.astro` next to a `vhs` shelf: drag a cassette onto the slot, or select it and press its Insert button (keyboard, touch). Fires `vcr:play` `{ seed, signal, title, label }`; `boot.ts` sets `programFromSeed` (lib/program.ts) over the channel look, tears the field, shows the OSD. Eject = `null`.
+## VCR
+- Insert deck removed by the owner (drop target, Insert button, `vcr:play`, per-tape field override). Selecting a film on the shelf stays. Channel-switch glitch in `vcr.css` is separate and stays.
 
 ## Open (owner)
 - Cover images stay off until he adds them. At most one red (`signal`) sticker per shelf. No sticker is red yet: he did not pick a main item.

@@ -6,7 +6,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 - Albums channel: hip-hop and rap, country, and a little rock, with ten records.
-- Films channel: four films and a VCR. No posters.
+- Films channel: four films. No posters.
 - Books channel: hard science fiction, Russian classics, and the books he named. No covers.
 - Contact channel with email, GitHub, Telegram, and a privacy note.
 - Future channel: a move to a Scandinavian country, probably Norway, and the family he wants.
@@ -21,6 +21,12 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Trilingual 404 page.
 
 ### Changed
+- Channels sit side by side. A vertical wheel, the channel menu and the number keys move between them. Tall text still scrolls inside its own channel.
+- Films, albums and books no longer share one grid. Tapes sit in a wide row, records are large squares, books are packed spines. The objects follow the pointer faster.
+- The cassette slot is gone. Choosing a film still opens its note.
+- The running clock and the signal bars are gone from each channel. The black plates behind "next channel" and the footer note are gone.
+- Switching language fades. Turning effects off fades the screen instead of cutting it. The channel-change glitch stays on channel changes only.
+- The top bar shows the pointer position in screen cells when effects are on.
 - The channel menu stays inside the screen on a phone. Kazakh effect and sound labels are short enough to fit the header.
 - Contact links are the address, the GitHub path and the Telegram handle. The words above them are labels.
 - The VCR hint says to choose a film, then press Insert. Opening a film brings that Insert button into view.

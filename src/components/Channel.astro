@@ -26,49 +26,63 @@ const titleId = `${block.id}-title`
   data-program={JSON.stringify(resolveProgram(block.program))}
   data-effect={block.effect}
 >
-  <header class="strip">
-    <span class="ch" aria-hidden="true" data-scramble>{t('site.channels')}-{ch(index)}</span>
-    {block.ownHeading ? (
-      <span class="title" id={titleId}>
-        {t(block.titleKey)}
-      </span>
-    ) : (
-      <h2 class="title h2" id={titleId}>
-        {t(block.titleKey)}
-      </h2>
-    )}
-    <span class="fill dotfill" aria-hidden="true"></span>
-    <span class="tc" aria-hidden="true" data-timecode>00:00:00</span>
-    <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-  </header>
-  <div class="body">
-    <Body locale={locale} />
+  <div class="col">
+    <header class="strip">
+      <span class="ch" aria-hidden="true" data-scramble>{t('site.channels')}-{ch(index)}</span>
+      {block.ownHeading ? (
+        <span class="title" id={titleId}>
+          {t(block.titleKey)}
+        </span>
+      ) : (
+        <h2 class="title h2" id={titleId}>
+          {t(block.titleKey)}
+        </h2>
+      )}
+      <span class="fill dotfill" aria-hidden="true"></span>
+    </header>
+    <div class="body">
+      <Body locale={locale} />
+    </div>
+    <footer class="strip foot">
+      <span class="fill dotfill" aria-hidden="true"></span>
+      {next ? (
+        <a class="next" href={`#${next.id}`} data-jump>
+          <span class="next-label">
+            {t('site.next')}: {t('site.channels')}-{ch(index + 1)} {t(next.navKey)} <span aria-hidden="true">→</span>
+          </span>
+        </a>
+      ) : (
+        <a class="next" href="#top" data-jump>
+          <span class="next-label top-label brackets">
+            {t('site.top')} <span aria-hidden="true">↑</span>
+          </span>
+        </a>
+      )}
+    </footer>
   </div>
-  <footer class="strip foot">
-    <span class="fill dotfill" aria-hidden="true"></span>
-    {next ? (
-      <a class="next" href={`#${next.id}`} data-jump>
-        <span class="next-label">
-          {t('site.next')}: {t('site.channels')}-{ch(index + 1)} {t(next.navKey)} <span aria-hidden="true">→</span>
-        </span>
-      </a>
-    ) : (
-      <a class="next" href="#top" data-jump>
-        <span class="next-label top-label brackets">
-          {t('site.top')} <span aria-hidden="true">↑</span>
-        </span>
-      </a>
-    )}
-  </footer>
 </section>
 
 <style>
 .channel {
   position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding-top: var(--hud-h);
+  padding-bottom: calc(var(--spacing) * 12);
+}
+.col {
   max-width: var(--max-w);
   margin-inline: auto;
   padding-inline: var(--margin);
-  padding-block: calc(var(--spacing) * 6);
+  box-sizing: border-box;
 }
 .strip {
   display: flex;
@@ -103,38 +117,13 @@ const titleId = `${block.id}-title`
 .fill {
   flex: 1;
 }
-.bars {
-  display: inline-flex;
-  gap: 2px;
-  align-items: end;
-  height: calc(var(--spacing) * 3);
-}
-.bars i {
-  width: var(--spacing);
-  background: var(--color-ink-3);
-}
-.bars i:nth-child(1) {
-  height: var(--spacing);
-}
-.bars i:nth-child(2) {
-  height: calc(var(--spacing) * 2);
-}
-.bars i:nth-child(n + 3) {
-  height: calc(var(--spacing) * 3);
-}
-.bars i:nth-child(4) {
-  background: var(--color-ink-4);
-}
 .next {
   color: var(--color-ink-2);
   text-decoration: none;
   padding: calc(var(--spacing) * 2) 0;
 }
 .next-label {
-  background: var(--color-bg);
   line-height: 1;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
 }
 .top-label {
   position: relative;
@@ -158,9 +147,6 @@ const titleId = `${block.id}-title`
 .next:hover {
   color: var(--color-bg);
   background: var(--color-ink);
-}
-.next:hover .next-label {
-  background: transparent;
 }
 /* F-03 h2 wght lock-in + F-04 header type-in, driven by scroll. No support or reduced motion: static, fully visible. */
 @supports (animation-timeline: view()) {
@@ -197,12 +183,6 @@ const titleId = `${block.id}-title`
   to {
     font-weight: 600;
     letter-spacing: 0;
-  }
-}
-@media (max-width: 560px) {
-  .tc,
-  .bars {
-    display: none;
   }
 }
 </style>

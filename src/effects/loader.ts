@@ -15,7 +15,7 @@ export function loadEffects(ctx: EffectContext): () => void {
         else if (item.fx) (e.isIntersecting ? item.fx.resume : item.fx.pause)?.call(item.fx)
       }
     },
-    { rootMargin: '100% 0px' },
+    { rootMargin: '100% 100%' },
   )
 
   async function start(item: (typeof live)[number]) {

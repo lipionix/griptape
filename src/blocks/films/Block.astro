@@ -1,6 +1,5 @@
 ---
 import MediaShelf from '../../components/MediaShelf.astro'
-import Vcr from '../../components/Vcr.astro'
 import { useT } from '../../i18n'
 import type { BlockProps } from '../types'
 import { items } from './data'
@@ -9,14 +8,4 @@ const { locale } = Astro.props as BlockProps
 const t = useT(locale)
 ---
 
-<div class="body">
-  <MediaShelf id="films" kind="vhs" items={items} locale={locale} label={t('films.title')} />
-  <Vcr locale={locale} />
-</div>
-
-<style>
-.body {
-  display: grid;
-  gap: calc(var(--spacing) * 8);
-}
-</style>
+<MediaShelf id="films" kind="vhs" items={items} locale={locale} label={t('films.title')} />

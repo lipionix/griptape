@@ -24,6 +24,6 @@ URL: https://zrk.technology (Webflow, GSAP + ScrollTrigger, Lenis, Lottie; Geist
 | Cursor lerp | 0.15 |
 
 ## Our adaptation (status)
-- Built: HUD vocabulary in channel strips (`CH-nn`, session timecode, signal bars), one-time scramble on HUD text (`src/effects/scramble`), single red accent, our own SVG-noise grain at low opacity.
+- Built: HUD vocabulary in channel strips (`CH-nn`), one-time scramble on HUD text (`src/effects/scramble`), pointer-cell digits in the top HUD (`src/client/readout.ts`), single red accent, our own SVG-noise grain at low opacity. Per-channel timecode and signal bars were removed.
 - Candidates (ask the owner): Almaty clock and cursor cell readout in the HUD (only real data), odometer for years in education.
 - Not taken: GIF grain, image sequences, fake % loader, floaty scroll, flicker on headings or prose.

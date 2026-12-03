@@ -110,8 +110,8 @@
   }
 }
 
-/* behind the snapshots: snow that jumps, one blue frame mid-switch */
-::view-transition {
+/* behind the snapshots: snow that jumps, one blue frame mid-switch (channel jumps only) */
+html[data-switch="channel"]::view-transition {
   background-color: var(--color-bg);
   background-image: var(--snow);
   animation: vcr-snow var(--dur-channel) steps(1, end) both;
@@ -140,7 +140,58 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition {
+  html[data-switch="channel"]::view-transition {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* Document loads crossfade. The VCR glitch runs only while html[data-switch=channel]. */
+::view-transition-group(screen) {
+  animation: none;
+}
+@keyframes doc-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes doc-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+::view-transition-old(root) {
+  animation: doc-out var(--dur-out) var(--ease-in) both;
+}
+::view-transition-new(root) {
+  animation: doc-in var(--dur-in) var(--ease-out) both;
+}
+html[data-switch="channel"]::view-transition-old(root) {
+  animation: vcr-out var(--dur-channel) steps(1, end) both;
+}
+html[data-switch="channel"]::view-transition-new(root) {
+  animation: vcr-in var(--dur-channel) steps(1, end) both;
+}
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  html[data-switch="channel"]::view-transition-old(root),
+  html[data-switch="channel"]::view-transition-new(root) {
     animation: none;
   }
+}
+html[data-fx="off"]::view-transition-old(root),
+html[data-fx="off"]::view-transition-new(root),
+html[data-fx="off"][data-switch="channel"]::view-transition-old(root),
+html[data-fx="off"][data-switch="channel"]::view-transition-new(root) {
+  animation: none;
 }

@@ -36,14 +36,6 @@
     "body": "This channel does not exist.",
     "home": "Go to the start"
   },
-  "vcr": {
-    "label": "VCR",
-    "empty": "NO TAPE",
-    "play": "PLAY",
-    "eject": "EJECT",
-    "insert": "Insert into the VCR",
-    "hint": "Choose a film, then press Insert. You can also drag a cassette here."
-  },
   "education": {
     "title": "Education",
     "nav": "Education"

@@ -55,7 +55,7 @@ flowchart LR
 ## Field pipeline (`src/gl/screen.ts`)
 - Pass A, cell resolution: noise/scan/rain/rings by `FieldProgram` weights, cursor lamp, click stamps, name mask from `[data-mask]`, quiet caps from `[data-quiet]`, Bayer 8x8 dither to 5 levels.
 - Pass B, screen (DPR <= 1.5): palette, LED gaps, fringe, bloom, scanlines, bend, vignette.
-- Program change: uniforms damped (~500 ms). Resize/scroll update rects; static tier renders one frame on demand.
+- Program change: uniforms damped (~500 ms). Resize and reel scroll update rects; static tier renders one frame on demand. Channels sit in a horizontal reel (`main#main` scrolls on x). The document itself does not scroll.
 - Context loss -> `html[data-field=off]` -> CSS `.backdrop`.
 
 ## Tiers (`src/lib/tier.ts`)

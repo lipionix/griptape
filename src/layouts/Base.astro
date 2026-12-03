@@ -80,10 +80,12 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined)
     <canvas class="field" aria-hidden="true" data-field></canvas>
     <Hud locale={locale} />
     <main id="main" tabindex="-1">
-      <slot />
+      <div class="reel">
+        <slot />
+      </div>
     </main>
     <footer class="site-foot">
-      <p><span class="foot-note">{t('site.footer')}</span></p>
+      <p data-quiet>{t('site.footer')}</p>
     </footer>
     <div class="osd fringe" aria-hidden="true" data-osd data-prefix={t('site.channels')}></div>
     <div class="crt" aria-hidden="true"></div>
@@ -108,25 +110,39 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined)
 .skip:focus {
   transform: none;
 }
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
 main {
   position: relative;
   z-index: var(--z-content);
-  padding-top: var(--hud-h);
+  display: flex;
+  width: 100%;
+  height: 100dvh;
+  padding-top: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
   outline: none;
 }
+.reel {
+  display: contents;
+}
 .site-foot {
-  position: relative;
+  position: fixed;
+  inset: auto 0 0;
   z-index: var(--z-content);
-  max-width: var(--max-w);
-  margin-inline: auto;
-  padding: calc(var(--spacing) * 8) var(--margin);
+  width: min(42ch, 46%);
+  padding: calc(var(--spacing) * 2) var(--margin);
   font-size: var(--text-small);
   color: var(--color-ink-2);
+  pointer-events: none;
 }
-.foot-note {
-  background: var(--color-bg);
-  line-height: 1;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+@media (max-width: 560px) {
+  .site-foot {
+    display: none;
+  }
 }
 </style>

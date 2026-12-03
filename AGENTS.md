@@ -73,7 +73,7 @@ Debug URL params: `?tier=static|lite|full`, `?intro=0|1`, `?crt=0..1`, `?debug` 
 - One WebGL canvas (`src/gl/screen.ts`). Blocks set a field `program` or a lazy `effect`; never a new canvas/context. Sole exception: the lazy three.js shelf canvas (D-34).
 - `--cell` is fixed per session. The governor may lower fps/DPR/bloom only.
 - Imports flow down only (diagram: `docs/architecture.md`). Client code never imports `src/i18n/*.json` (type imports only).
-- Every effect has a static fallback; `?tier=static`, reduced motion and `FX: OFF` must give a complete, readable page; FX OFF also stops grain, timecode and page transitions.
+- Every effect has a static fallback; `?tier=static`, reduced motion and `FX: OFF` must give a complete, readable page; FX OFF also stops grain and page transitions.
 - Text never sits on lit pixels: text containers carry `data-quiet` (big display type: `data-quiet="display"`).
 - Storage allowlist: `localStorage.fx`, `localStorage.locale`, `localStorage.snd`, `sessionStorage.intro-seen` via `src/lib/prefs.ts` (intro: head script). Anything else needs owner approval.
 - No forms, no analytics/cookies/third-party requests. Self-host everything.

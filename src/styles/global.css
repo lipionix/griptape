@@ -68,9 +68,12 @@ canvas {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: calc(var(--hud-h) + var(--spacing) * 4);
   }
+  html,
+  body {
+    overflow-x: hidden;
+  }
   body {
     min-height: 100svh;
-    overflow-x: clip;
   }
   ::selection {
     background: var(--color-ink);
@@ -120,6 +123,11 @@ canvas {
   pointer-events: none;
   image-rendering: pixelated;
   view-transition-name: screen;
+  transition: opacity var(--dur-in) var(--ease-out);
+}
+html[data-fx="off"] .field {
+  opacity: 0;
+  transition: opacity var(--dur-out) var(--ease-in);
 }
 /* no JS / no WebGL / static tier: CSS dot backdrop */
 .backdrop {
@@ -144,6 +152,7 @@ html[data-field="on"] .backdrop {
   inset: 0;
   z-index: var(--z-overlay);
   pointer-events: none;
+  transition: opacity var(--dur-in) var(--ease-out);
   background:
     radial-gradient(ellipse 120% 100% at 50% 50%, transparent 62%, rgb(0 0 0 / calc(0.35 * var(--crt))) 100%),
     repeating-linear-gradient(
@@ -178,14 +187,18 @@ html[data-field="on"] .backdrop {
   }
 }
 html[data-fx="off"] .crt {
-  display: none;
+  opacity: 0;
+  transition: opacity var(--dur-out) var(--ease-in);
+}
+html[data-fx="off"] .crt::after {
+  animation: none;
 }
 html[data-tier="static"] .crt::after {
   animation: none;
 }
-html[data-fx="off"] *,
-html[data-fx="off"] *::before,
-html[data-fx="off"] *::after {
+html[data-fx="off"] *:not(.crt):not(.field),
+html[data-fx="off"] *:not(.crt)::before,
+html[data-fx="off"] *:not(.crt)::after {
   animation: none !important;
   transition: none !important;
 }
@@ -200,7 +213,7 @@ html[data-fx="off"] .fringe {
   text-shadow: none;
 }
 
-/* ---- view transition: VCR channel switch. Keyframes in motion.css; gradients and fringe colours live here. ---- */
+/* ---- view transition: document navigations crossfade; VCR only while html[data-switch=channel]. ---- */
 :root {
   /* uneven horizontal bands (in cells) that mask a frame on alternate glitch steps */
   --bands: repeating-linear-gradient(
@@ -215,29 +228,6 @@ html[data-fx="off"] .fringe {
   --fringe-r: rgb(255 40 70 / 0.6);
   --fringe-b: rgb(40 150 255 / 0.6);
 }
-::view-transition-group(screen) {
-  animation: none;
-}
-::view-transition-old(root) {
-  animation: vcr-out var(--dur-channel) steps(1, end) both;
-}
-::view-transition-new(root) {
-  animation: vcr-in var(--dur-channel) steps(1, end) both;
-}
-@view-transition {
-  navigation: auto;
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-  }
-}
-html[data-fx="off"]::view-transition-old(root),
-html[data-fx="off"]::view-transition-new(root) {
-  animation: none;
-}
-
 /* ---- shared drawing helpers (the only gradients outside the field) ---- */
 .sr-only {
   position: absolute;

@@ -26,7 +26,7 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 ## Quiet zones and masks
 - `[data-quiet]`: field capped at level 1 (`phos-0`) inside, released over ~4 cells. `data-quiet="display"`: cap level 2 (big type).
 - Max 16 visible rects (`MAX_QUIET`). Rects are measured on resize/ResizeObserver and mapped through the CRT bend.
-- Short labels over the field use a tight opaque `--color-bg` inline backing with `box-decoration-break: clone`; keep it on the text span, not the padded link hit-area. `Back to top` uses the existing corner-bracket frame, locked in once during intro; reduced motion/FX OFF show it static.
+- No opaque plate under text. `data-quiet` is the contrast tool. `Back to top` keeps its corner brackets, locked in once during intro; reduced motion/FX OFF show them static.
 - `[data-mask]`: element text rasterised with its real font into a cell mask, drawn one cell down-right (the hero name "echo").
 
 ## Intro (F-01)
@@ -35,12 +35,15 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 - Field: `uIntro` (0..1 over 1.2 s) fades the dither in and etches `[data-mask]` in Bayer order. `boot.ts` ends it on timeout, key/pointer/wheel or static tier.
 
 ## Tape and persistence (W-02, W-03)
-- `src/gl/tape.ts` -> display `uTape` (rewind, catch, tear, seed). Rewind = smoothed scroll speed: 0 below 2500 px/s, 1 at 9000; bands shift, lit cells smear 4 cells, bottom 4.5% shears (head switch); stopping after a rewind triggers a 0.36 s stepped frame catch. Tear = `FieldHost.glitch()` only.
+- `src/gl/tape.ts` -> display `uTape` (rewind, catch, tear, seed). Rewind reads `main#main` `scrollLeft` (window `scrollY` only if that reel is missing): 0 below 2500 px/s, 1 at 9000; bands shift, lit cells smear 4 cells, bottom 4.5% shears (head switch); stopping after a rewind triggers a 0.36 s stepped frame catch. Tear = `FieldHost.glitch()` only.
 - `src/gl/targets.ts` ping-pongs two sim textures; the sim reads last frame (`uPrev`) and keeps cells >= level 3 at `0.86^(dt*60)` (trails for lamp, stamps, crests, shelf objects). Quiet caps still apply. Off in static frames.
 
 ## Screen off/on (W-04)
 - `src/client/power.ts` sets `html[data-power=off|on]`; `.power` (motion.css) collapses to a line then a dot (`--dur-power`), wakes on any input or when the tab is shown again (`--dur-power-on`). Not during the intro.
 - Sleeps after 60 s with no input (D-41). Hiding the tab does not sleep by itself; time away still counts toward that 60 s.
+
+## HUD readout
+- `src/client/readout.ts`: pointer position in field cells, digits only, 15 fps on the shared ticker. Hidden when FX is off, tier is static, reduced motion is on, or the pointer is coarse. Also hidden below 560 px.
 
 ## Sound (W-05)
 - Redesign accepted (D-37, owner t41u, option B): `docs/specs/sound.md`, `docs/specs/sound-engine.md`. Implementation is S-04..S-07; the lines below describe the shipped code until then.

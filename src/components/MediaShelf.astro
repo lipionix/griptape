@@ -2,7 +2,7 @@
 // Media shelf (docs/specs/media-3d.md): accessible list + detail panel. Works with no JS/WebGL (CSS sticker cards);
 // the lazy `media3d` effect draws low-poly objects behind each .slot and sets [data-live].
 import type { MediaItem, MediaKind } from '../blocks/types'
-import { type Locale, useT } from '../i18n'
+import type { Locale } from '../i18n'
 import { pick } from '../i18n/l10n'
 
 interface Props {
@@ -15,7 +15,6 @@ interface Props {
   label: string
 }
 const { id, kind, items, locale, label } = Astro.props
-const t = useT(locale)
 const nameOf = (item: MediaItem) => (typeof item.title === 'string' ? item.title : pick(item.title, locale))
 const caption = (item: MediaItem) => {
   const name = nameOf(item)
@@ -35,7 +34,6 @@ const detail = (item: MediaItem) => {
           type="button"
           data-item={item.id}
           data-title={nameOf(item)}
-          draggable={kind === 'vhs' ? 'true' : undefined}
           aria-expanded="false"
           aria-controls={`${id}-panel`}
         >
@@ -57,11 +55,6 @@ const detail = (item: MediaItem) => {
       <div data-for={item.id} hidden>
         <p class="pt">{detail(item)}</p>
         {item.note && <p>{pick(item.note, locale)}</p>}
-        {kind === 'vhs' && (
-          <button type="button" class="insert" data-vcr-insert={item.id}>
-            {t('vcr.insert')}
-          </button>
-        )}
       </div>
     ))}
   </div>
@@ -97,12 +90,42 @@ for (const shelf of document.querySelectorAll<HTMLElement>('.shelf')) {
 }
 .row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 72), 1fr));
-  gap: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
   margin: 0;
   padding: 0;
   list-style: none;
   min-width: 0;
+}
+/* one row of wide tapes, objects on a shared baseline, not the sleeve or spine grids */
+[data-media="vhs"] .row {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(calc(var(--spacing) * 72), calc(var(--spacing) * 96));
+  align-items: end;
+  justify-content: start;
+  gap: calc(var(--spacing) * 4);
+  overflow-x: auto;
+}
+/* fewer, larger square cells: a crate of sleeves */
+[data-media="vinyl"] .row {
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 96), 1fr));
+  align-items: center;
+  gap: calc(var(--spacing) * 10);
+}
+/* packed spines in a row you can move. Captions stay inside the spine, they do not run into the next one. */
+[data-media="book"] .row {
+  grid-auto-flow: column;
+  grid-auto-columns: calc(var(--spacing) * 32);
+  align-items: end;
+  justify-content: start;
+  gap: calc(var(--spacing) * 2);
+  overflow-x: auto;
+}
+[data-media="book"] .row > li,
+[data-media="book"] .sticker,
+[data-media="book"] .t,
+[data-media="book"] .c {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 button {
   display: grid;
@@ -117,8 +140,22 @@ button {
 }
 .slot {
   display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
+  justify-items: center;
+  width: 100%;
+}
+[data-media="vhs"] .slot {
+  align-items: end;
+  aspect-ratio: 12 / 5;
+}
+[data-media="vinyl"] .slot {
+  align-items: center;
+  justify-self: center;
+  aspect-ratio: 1;
+  width: min(100%, calc(var(--spacing) * 104));
+}
+[data-media="book"] .slot {
+  align-items: end;
+  aspect-ratio: 2 / 5;
 }
 :global(.shelf3d) {
   position: fixed;
@@ -135,20 +172,23 @@ button {
 /* static sticker cards: flat, tokens only */
 .card {
   display: grid;
-  align-content: start;
-  width: 80%;
-  aspect-ratio: 16 / 9;
+  align-content: end;
   padding: calc(var(--spacing) * 2);
   border: 1px solid var(--color-line-strong);
   background: var(--color-bg);
 }
+.card-vhs {
+  width: 94%;
+  aspect-ratio: 12 / 5;
+}
 .card-vinyl {
-  width: 66%;
+  align-content: center;
+  width: 86%;
   aspect-ratio: 1;
 }
 .card-book {
-  width: 50%;
-  aspect-ratio: 3 / 4;
+  width: 70%;
+  aspect-ratio: 2 / 5;
 }
 .sticker {
   padding: var(--spacing) calc(var(--spacing) * 2);
@@ -201,21 +241,32 @@ button[aria-expanded="true"] .t {
 .pt {
   color: var(--color-ink);
 }
-.insert {
-  margin-top: calc(var(--spacing) * 3);
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
-  border: 1px solid var(--color-line-strong);
-  min-height: var(--tap-min);
-}
 @media (max-width: 560px) {
   .row {
     display: flex;
+    align-items: end;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    gap: calc(var(--spacing) * 3);
   }
-  li {
-    flex: 0 0 82%;
+  [data-media="vinyl"] .row {
+    align-items: center;
+    gap: calc(var(--spacing) * 4);
+  }
+  [data-media="book"] .row {
+    gap: calc(var(--spacing) * 1);
+  }
+  .row > li {
     scroll-snap-align: start;
+  }
+  [data-media="vhs"] .row > li {
+    flex: 0 0 74%;
+  }
+  [data-media="vinyl"] .row > li {
+    flex: 0 0 62%;
+  }
+  [data-media="book"] .row > li {
+    flex: 0 0 20%;
   }
 }
 </style>

@@ -26,7 +26,7 @@ Status: ACCEPTED (D-37, owner t41u). Engine: `docs/specs/sound-engine.md`. Shipp
 | `tape.rewind` | fast scroll (> 2500 px/s), continuous | motor loop 90-250 Hz + gear band 1.5-3 kHz, rate follows speed, 150 ms fades | loop | -28 |
 | `power.off` | `tv:power-off` | 120 ms thunk, soft descending fizz, final tic at the dot; bed ducks to 0 | 450 ms | -18 |
 | `power.on` | `tv:power-on`, SND toggled on | degauss thoomp (150 Hz decaying wobble), rising static fade-in; also confirms SND on | 600 ms | -16 |
-| `vcr.load` / `vcr.eject` | `vcr:play`, Eject | cassette seat clunk + motor spool 600 ms; eject = latch + spring | 700 ms | -18 |
+| `vcr.load` / `vcr.eject` | none (insert deck removed) | do not source or wire; shelf foley covers object handling |  |  |
 | `shelf.cassette` / `.vinyl` / `.book` | hover/select a 3D object | plastic tap / sleeve slide / page flap (foley) | 80-250 ms | -24 |
 | `bed.room` | activity only (t41u): fades in around a cue, out after | room tone -48 dBFS + faint tape hiss; never a constant loop | loop | -48 |
 

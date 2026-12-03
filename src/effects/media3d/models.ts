@@ -68,49 +68,49 @@ export function buildModel(kind: Kind, l: Label, fonts: { mono: string; display:
       new MeshStandardMaterial({ map: labelTexture(l, 512, Math.round((512 * h) / w), fonts), roughness: 0.7 }),
     )
   if (kind === 'vhs') {
-    body.add(new Mesh(new RoundedBoxGeometry(1.9, 1.05, 0.26, 2, 0.05), shell(0x161616)))
-    body.add(at(label(1.3, 0.42), -0.08, 0.2, 0.135))
-    body.add(at(new Mesh(new BoxGeometry(0.92, 0.3, 0.02), shell(0x050505)), 0, -0.25, 0.13))
+    body.add(new Mesh(new RoundedBoxGeometry(2.4, 0.9, 0.28, 2, 0.04), shell(0x161616)))
+    body.add(at(label(1.7, 0.26), 0, 0.24, 0.15))
+    body.add(at(new Mesh(new BoxGeometry(1.75, 0.42, 0.02), shell(0x050505)), 0, -0.14, 0.15))
     const spin: Object3D[] = []
-    for (const x of [-0.26, 0.26]) {
+    for (const x of [-0.48, 0.48]) {
       const reel = new Group()
-      reel.add(new Mesh(new CylinderGeometry(0.12, 0.12, 0.02, 12).rotateX(Math.PI / 2), matte(0xe6e3dc)))
+      reel.add(new Mesh(new CylinderGeometry(0.16, 0.16, 0.02, 12).rotateX(Math.PI / 2), matte(0xe6e3dc)))
       for (let i = 0; i < 6; i++) {
-        const spoke = new Mesh(new BoxGeometry(0.02, 0.1, 0.025), matte(0x222222))
+        const spoke = new Mesh(new BoxGeometry(0.02, 0.13, 0.025), matte(0x222222))
         spoke.rotation.z = (i / 6) * Math.PI * 2
         reel.add(spoke)
       }
-      spin.push(at(reel, x, -0.25, 0.14))
+      spin.push(at(reel, x, -0.14, 0.175))
       body.add(reel)
     }
     return { root, body, spin }
   }
   if (kind === 'vinyl') {
     const disc = new Group()
-    disc.add(new Mesh(new CylinderGeometry(0.74, 0.74, 0.015, 40).rotateX(Math.PI / 2), shell(0x0d0d0d)))
+    disc.add(new Mesh(new CylinderGeometry(0.92, 0.92, 0.02, 40).rotateX(Math.PI / 2), shell(0x0d0d0d)))
+    disc.add(
+      at(new Mesh(new CylinderGeometry(0.58, 0.58, 0.022, 32).rotateX(Math.PI / 2), shell(0x161616)), 0, 0, 0.004),
+    )
     disc.add(
       at(
-        new Mesh(
-          new CylinderGeometry(0.24, 0.24, 0.017, 24).rotateX(Math.PI / 2),
-          matte(l.signal ? 0xff3b1f : 0xd8d2c4),
-        ),
+        new Mesh(new CylinderGeometry(0.2, 0.2, 0.03, 24).rotateX(Math.PI / 2), matte(l.signal ? 0xff3b1f : 0xd8d2c4)),
         0,
         0,
-        0,
+        0.01,
       ),
     )
-    body.add(at(disc, 0.12, 0, -0.03))
-    body.add(new Mesh(new RoundedBoxGeometry(1.6, 1.6, 0.04, 2, 0.015), matte(0x3a3a38)))
-    body.add(at(label(0.9, 0.38), -0.28, 0.5, 0.025))
+    body.add(at(disc, 0.12, 0, -0.02))
+    body.add(at(new Mesh(new RoundedBoxGeometry(1.28, 1.36, 0.05, 2, 0.015), matte(0x3a3a38)), -0.22, 0, 0.02))
+    body.add(at(label(0.72, 0.32), -0.36, 0.38, 0.05))
     return { root, body, spin: [disc], slide: disc }
   }
-  body.add(at(new Mesh(new RoundedBoxGeometry(1.1, 1.5, 0.03, 2, 0.01), shell(0x1c1c1b)), 0, 0, -0.125))
-  body.add(at(new Mesh(new BoxGeometry(1.04, 1.44, 0.22), matte(0xd9d3c3)), 0.02, 0, 0))
-  body.add(at(new Mesh(new RoundedBoxGeometry(0.05, 1.5, 0.28, 2, 0.02), shell(0x1c1c1b)), -0.55, 0, 0))
-  const hinge = at(new Group(), -0.55, 0, 0.125)
-  const cover = at(new Mesh(new RoundedBoxGeometry(1.1, 1.5, 0.03, 2, 0.01), shell(0x1c1c1b)), 0.55, 0, 0)
+  body.add(at(new Mesh(new RoundedBoxGeometry(0.72, 1.9, 0.03, 2, 0.01), shell(0x1c1c1b)), 0, 0, -0.24))
+  body.add(at(new Mesh(new BoxGeometry(0.64, 1.74, 0.42), matte(0xd9d3c3)), 0.02, 0, 0))
+  body.add(at(new Mesh(new RoundedBoxGeometry(0.07, 1.9, 0.48, 2, 0.02), shell(0x1c1c1b)), -0.36, 0, 0))
+  const hinge = at(new Group(), -0.36, 0, 0.22)
+  const cover = at(new Mesh(new RoundedBoxGeometry(0.72, 1.9, 0.03, 2, 0.01), shell(0x1c1c1b)), 0.36, 0, 0)
   hinge.add(cover)
-  hinge.add(at(label(0.8, 0.36), 0.55, 0.25, 0.02))
+  hinge.add(at(label(0.5, 0.28), 0.36, 0.4, 0.02))
   body.add(hinge)
   return { root, body, spin: [], hinge }
 }
