@@ -9,10 +9,9 @@ import { type Tick, ticker } from '../lib/ticker'
 import type { Tier } from '../lib/tier'
 import type { Tokens } from '../lib/tokens'
 import { compile, makeTex, type Rect } from './core'
-import { createGlyphMask } from './glyph-mask'
 import { createGovernor, type Quality } from './governor'
 import { createMarks } from './marks'
-import { fillQuiet, rasterMask, readQuiet } from './measure'
+import { bendRect, rasterMask, readQuiet } from './measure'
 import { display, MAX_QUIET, sim, vert } from './shaders'
 import { createTape } from './tape'
 import { createTargets } from './targets'
@@ -42,7 +41,6 @@ export function mountScreen(
   const gl: WebGL2RenderingContext = ctx
   const { tier, tokens } = opts
   const full = tier === 'full'
-  const mainEl = document.querySelector<HTMLElement>('main')
   const cell = Math.round(tokens.cellPx * (tier === 'lite' ? 1.5 : 1)) // fixed for the session
   const q: Quality = {
     dpr: Math.min(devicePixelRatio || 1, full ? 1.5 : 1),
@@ -70,7 +68,6 @@ export function mountScreen(
     cssH = 1
   const tg = createTargets(gl)
   const tape = createTape(opts.animate)
-  const glyphMask = createGlyphMask(gl)
   let maskTex = tex(1, 1, new Uint8Array([0]), 'r8')
   let maskH = 0
   let quiet: Rect[] = []
@@ -83,7 +80,6 @@ export function mountScreen(
     gw = Math.ceil(cssW / cell) + 1
     gh = Math.ceil(cssH / cell) + 1
     tg.resize(gw, gh)
-    glyphMask.invalidate()
   }
 
   function measureQuiet() {
@@ -134,8 +130,6 @@ export function mountScreen(
     'uPhos',
     'uSignal',
     'uTape',
-    'uGlyphMask',
-    'uGlyphAlpha',
   ] as const
   // null = uniform optimised out by the driver; gl.uniform* ignores null
   const locs = <N extends string>(p: WebGLProgram, names: readonly N[]) =>
@@ -147,7 +141,6 @@ export function mountScreen(
 
   let time = 0
   function render(dt: number) {
-    glyphMask.update(Math.max(1, Math.round(cssW)), Math.max(1, Math.round(cssH)))
     time += dt
     const k = dt === 0 ? 1 : 1 - Math.exp(-dt / 0.18) // ~500 ms settle; static frames jump
     const next = { ...cur }
@@ -156,8 +149,16 @@ export function mountScreen(
 
     marks.update(dt, time)
 
+    // Map DOM quiet zones through the display bend so the dim field stays under text.
     const sy = scrollY
-    const qn = fillQuiet(quiet, sy, cssW, cssH, q.bend, cell, quietBuf, capBuf)
+    let qn = 0
+    for (const r of quiet) {
+      if (qn >= MAX_QUIET) break
+      if (r.y1 - sy < 0 || r.y0 - sy > cssH) continue
+      const rBend = bendRect(r, sy, cssW, cssH, q.bend)
+      capBuf[qn] = r.cap
+      quietBuf.set([rBend.x0 / cell, rBend.y0 / cell, rBend.x1 / cell, rBend.y1 / cell], qn++ * 4)
+    }
 
     // pass A: sim
     tg.bindWrite()
@@ -192,15 +193,8 @@ export function mountScreen(
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.useProgram(dispP)
-    gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, tg.current())
     gl.uniform1i(u.d.uSim, 0)
-    glyphMask.bind()
-    gl.uniform1i(u.d.uGlyphMask, 2)
-    const glyphAlpha =
-      document.documentElement.hasAttribute('data-intro') && mainEl ? Number(getComputedStyle(mainEl).opacity) : 1
-    gl.uniform1f(u.d.uGlyphAlpha, glyphAlpha)
-    gl.activeTexture(gl.TEXTURE0)
     gl.uniform2f(u.d.uGrid, gw, gh)
     gl.uniform2f(u.d.uRes, canvas.width, canvas.height)
     gl.uniform1f(u.d.uDpr, canvas.width / cssW)
@@ -243,16 +237,11 @@ export function mountScreen(
   const ro = new ResizeObserver(() => {
     measureQuiet()
     measureMask()
-    glyphMask.invalidate()
     renderOnce()
   })
-  const onScroll = () => {
-    glyphMask.invalidate()
-    renderOnce()
-  }
   ro.observe(document.body)
   addEventListener('resize', onResize)
-  addEventListener('scroll', onScroll, { passive: true })
+  addEventListener('scroll', renderOnce, { passive: true })
   const lost = (e: Event) => {
     e.preventDefault()
     api.destroy()
@@ -279,7 +268,7 @@ export function mountScreen(
       pending?.()
       ro.disconnect()
       removeEventListener('resize', onResize)
-      removeEventListener('scroll', onScroll)
+      removeEventListener('scroll', renderOnce)
       canvas.removeEventListener('webglcontextlost', lost)
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     },

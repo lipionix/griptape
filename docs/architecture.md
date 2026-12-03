@@ -18,7 +18,7 @@ Static Astro site. One long page per locale (`/en/ /kk/ /ru/`), each block = a "
 | `src/client/boot.ts` | client entry: prefs -> tier -> nav -> field -> effects |
 | `src/client/nav.ts` | active channel, view-transition jumps, language links keep `#hash` |
 | `src/lib/` | `ticker` (only rAF), `tier`, `prefs` (storage allowlist), `tokens` (CSS -> GL), `pointer`, `program` |
-| `src/gl/` | `screen.ts` (context, passes, governor), `measure.ts` (DOM masks), `glyph-mask.ts` (screen-space glyph texture), `core.ts` (compile, textures), `shaders.ts` |
+| `src/gl/` | `screen.ts` (context, passes, governor), `measure.ts` (quiet zones, text mask), `core.ts` (compile, textures), `shaders.ts` |
 | `src/effects/` | `types.ts` (Effect lifecycle), `loader.ts` (lazy, per block), `<name>/index.ts` |
 | `scripts/` | `check-*.mjs` gates, `build-fonts.sh` |
 

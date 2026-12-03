@@ -47,11 +47,11 @@ const titleId = `${block.id}-title`
   <footer class="strip foot">
     <span class="fill dotfill" aria-hidden="true"></span>
     {next ? (
-      <a class="next" href={`#${next.id}`} data-jump data-quiet-glyph>
+      <a class="next" href={`#${next.id}`} data-jump data-quiet>
         {t('site.next')}: {t('site.channels')}-{ch(index + 1)} {t(next.navKey)} <span aria-hidden="true">→</span>
       </a>
     ) : (
-      <a class="next" href="#top" data-jump data-quiet-glyph>
+      <a class="next" href="#top" data-jump data-quiet>
         {t('site.top')} <span aria-hidden="true">↑</span>
       </a>
     )}

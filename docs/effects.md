@@ -25,8 +25,7 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 
 ## Quiet zones and masks
 - `[data-quiet]`: field capped at level 1 (`phos-0`) inside, released over ~4 cells. `data-quiet="display"`: cap level 2 (big type).
-- Max 16 visible rects (`MAX_QUIET`). Rects are measured on resize/ResizeObserver and mapped through the CRT bend.
-- `[data-quiet-glyph]`: actual DOM glyphs plus a 1px contour rasterised into a screen-space R8 mask; the display pass caps field color after bend, so no oversized rectangle. Rebuilt on scroll/resize; follows intro opacity.
+- Max 16 visible rects (`MAX_QUIET`). Rects are measured on resize/ResizeObserver, mapped through the CRT bend, and scrolled per frame so dim areas stay aligned to DOM text.
 - `[data-mask]`: element text rasterised with its real font into a cell mask, drawn one cell down-right (the hero name "echo").
 
 ## Intro (F-01)
