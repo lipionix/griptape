@@ -52,5 +52,9 @@
     "title": "Learning",
     "nav": "Learning",
     "lead": "What he is studying on his own, next to the degree."
+  },
+  "life": {
+    "title": "Life",
+    "nav": "Life"
   }
 }

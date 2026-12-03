@@ -1,0 +1,33 @@
+---
+import { pick } from '../../i18n/l10n'
+import type { BlockProps } from '../types'
+import { items } from './data'
+
+const { locale } = Astro.props as BlockProps
+---
+
+<ul class="list" data-quiet>
+  {items.map((item) => (
+    <li class="item" id={`life-${item.id}`}>
+      <h3 class="title">{pick(item.title, locale)}</h3>
+      <p>{pick(item.text, locale)}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+.list {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+  max-width: var(--measure);
+}
+.item {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+.title {
+  font-family: var(--font-mono);
+  font-size: var(--text-lead);
+  font-weight: 500;
+}
+</style>
