@@ -66,12 +66,25 @@ const ids = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m
 let todos = 0
 for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
   const text = read(f)
-  const code = f.endsWith('.html') ? text.replace(/<!--[\s\S]*?-->/g, '') : text.replace(/\/\*[\s\S]*?\*\//g, '') // licence comments are fine
+  // third-party REQUESTS are banned (privacy); outbound <a href> links are fine
+  const code = f.endsWith('.html')
+    ? text
+        .replace(/<!--[\s\S]*?-->/g, '')
+        .replace(/<a\b[^>]*>/g, '')
+        .replace(/<link[^>]*rel="(?:canonical|alternate)"[^>]*>/g, '')
+    : text.replace(/\/\*[\s\S]*?\*\//g, '') // licence comments are fine
   for (const m of code.matchAll(/https?:\/\/([a-z0-9.-]+)/gi))
-    if (!allowedHosts.includes(m[1])) errors.push(`${f}: third-party URL ${m[0]}`)
+    if (!allowedHosts.includes(m[1])) errors.push(`${f}: third-party request ${m[0]}`)
   if (!f.endsWith('.html')) continue
+  for (const m of text.matchAll(/<a\b[^>]*\bhref="https?:[^"]*"[^>]*>/g))
+    if (!/\brel="[^"]*noopener/.test(m[0]))
+      errors.push(`${f}: external link without rel="noopener" (use ExtLink): ${m[0].slice(0, 80)}`)
   todos += (text.match(/TODO\(owner\)/g) || []).length
-  for (const m of text.matchAll(/<img\b[^>]*>/g)) if (!/\balt="/.test(m[0])) errors.push(`${f}: <img> without alt`)
+  for (const m of text.matchAll(/<img\b[^>]*>/g)) {
+    if (!/\balt="[^"]/.test(m[0])) errors.push(`${f}: <img> without alt text`)
+    if (!/\bwidth="/.test(m[0]) || !/\bheight="/.test(m[0]))
+      errors.push(`${f}: <img> without width/height (use Figure)`)
+  }
   const own = ids(text)
   for (const m of text.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
     const url = m[1]

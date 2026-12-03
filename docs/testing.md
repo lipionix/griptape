@@ -11,7 +11,7 @@ Purpose: catch heavy breakage cheaply. Not coverage. Agents must not grow this.
 | `pnpm check:docs` | doc line limits (`AGENTS.md` 120, `docs/**/*.md` 100, `README.md` 60) |
 | `pnpm check:style` | design law: raw hex/rgb, named colours, gradients, raw px (only 0/1/2 px, `@media` exempt), inline `style=`, radius, shadows, `transition: all`, fonts, literal visible text in `.astro` |
 | `pnpm build` | static build |
-| `pnpm check:dist` | 3 locale pages, `lang`, utf-8, one h1, registry form (one import + one entry per block, snake_case id = folder), every block renders with a heading, links/anchors resolve, img alt, 404, no third-party URLs, JS <= 40 kB gz, fonts <= 120 kB; `TODO(owner)` warns (fails with `RELEASE=1`) |
+| `pnpm check:dist` | 3 locale pages, `lang`, utf-8, one h1, registry form (one import + one entry per block, snake_case id = folder), every block renders with a heading, links/anchors resolve, img alt + width/height, external `<a>` has `rel="noopener"`, 404, no third-party requests (outbound links are fine), JS <= 40 kB gz, fonts <= 120 kB; `TODO(owner)` warns (fails with `RELEASE=1`) |
 | `pnpm verify` | all of the above, fail fast: the done gate |
 | `pnpm test:smoke` | `tests/smoke.spec.ts`, 5 tests on system Chrome: each locale renders with the field (`?tier=full`), no console/page errors, no overflow at 390 px; language link keeps `#hash`; static tier + reduced motion work |
 
