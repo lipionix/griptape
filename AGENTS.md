@@ -12,6 +12,7 @@ griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:5
 | Add/edit a content block | `docs/blocks.md`, `docs/i18n.md`, `docs/design.md` (run its checklist) |
 | Text or translation only | `docs/i18n.md` |
 | Any UI or visual work | `docs/design.md` first; run its checklist before commit |
+| Films / albums / books 3D shelves | `docs/specs/media-3d.md`, then the block row above |
 | Field, shaders, effects, tiers | `docs/effects.md`, `docs/architecture.md` |
 | How parts connect | `docs/architecture.md` |
 | Tests, checks | `docs/testing.md` |
@@ -68,8 +69,9 @@ Debug URL params: `?tier=static|lite|full`, `?crt=0..1`, `?debug` (`window.__fie
 ## Docs rules (docs are for agents)
 - Update the doc that owns a fact in the same commit as the code (same `feat`/`fix` commit, or a `docs(scope)` commit right after). Delete stale lines; never leave contradictions.
 - One fact lives in one file; elsewhere link to it. This file only routes and states hard rules.
-- Limits (enforced by `pnpm check:docs`): `AGENTS.md` <= 120 lines, each `docs/*.md` <= 100, `README.md` <= 60. Over the limit: cut or split by topic.
+- Limits (enforced by `pnpm check:docs`): `AGENTS.md` <= 120 lines, each `docs/**/*.md` <= 100, `README.md` <= 60. Over the limit: cut or split by topic.
 - Style: imperative bullets, no prose padding, no tutorials, paths in backticks, `##` headings agents can grep, examples only when shorter than words.
+- Feature specs: `docs/specs/<feature>.md`, routed from the table above; delete or trim when built.
 - New doc only for a new topic that no file owns and that needs > 10 lines; add it to the routing table. Otherwise extend the owner file.
 - Session end: update `docs/state.md` (done / in progress / issues / next), tick `docs/backlog.md`, add a `docs/decisions.md` row for any decision. Commit with the work.
 

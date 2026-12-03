@@ -20,6 +20,14 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] F-05 per-block field programs tuned once all blocks exist
 - [ ] F-06 measure fps on a real integrated GPU; tune governor thresholds
 
+## L1: media shelves (`docs/specs/media-3d.md`)
+- [ ] M-01 shared `MediaItem` type + DOM list/panel pattern + CSS static cards (works with no WebGL)
+- [ ] M-02 `media3d` renderer in the field canvas: geometry, label atlas, springs, `ScreenApi.setScene` (<= 15 kB gz)
+- [ ] M-03 `films` block: VHS cassettes (needs owner list)
+- [ ] M-04 `albums` block: vinyl sleeve + disc (needs owner list)
+- [ ] M-05 `books` block: books that open (needs owner list)
+- [ ] M-06 tune at 390 px + lite tier; keyboard-only pass
+
 ## L2: polish
 - [ ] P-01 OG image (1200x630, one shared) + JSON-LD `Person` (name, links only)
 - [ ] P-02 `sitemap.xml` (needs `SITE_URL`)

@@ -27,3 +27,4 @@ Short ADR log. Append; to reverse one, add a row and mark the old one `supersede
 | D-21 | 2026-12-03 | Drop Tailwind. Style in scoped `<style>` with `tokens.css` custom properties and a small reset in `global.css` | audit: no component used a utility; two styling patterns confuse agents; built CSS was preflight only | active |
 | D-22 | 2026-12-03 | `check:style` enforces the design law (px, colours, gradients, inline style, literal text); 0/1/2 px and `@media` breakpoints exempt | docs must not claim gates that do not exist | active |
 | D-23 | 2026-12-03 | Locale list only in `src/i18n/locales.ts`; block ids are snake_case | one source; ids double as i18n key prefixes | active |
+| D-24 | 2026-12-03 | 3D media shelves in raw WebGL2 inside the field canvas, lazy effect `media3d`; own generated labels, no real covers | three r187 minimal = 131 kB gz (3x the JS budget) and needs a 2nd context; owner: no real covers | active |
