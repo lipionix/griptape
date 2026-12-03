@@ -9,7 +9,6 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] B-04 `projects` block: projects with safe links (needs owner)
 - [ ] B-05 `future` block: study and career plans (needs owner)
 - [ ] B-06 `contact` block: mailto + professional links + privacy statement (storage allowlist, no tracking) (needs owner email)
-- [ ] B-07 hero copy: replace `TODO(owner)` lead/meta + `meta.description` (needs owner)
 - [ ] B-08 kk native review (needs owner to arrange)
 
 ## L1: look and feel
@@ -47,6 +46,7 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] R-02 acceptance checklist + `docs/release.md`, tag `v1.0.0` (approval)
 
 ## Done
+- [x] B-07 hero copy: lead, Almaty / KBTU place line, and `meta.description` from owner facts (2026-12-03)
 - [x] T-15 `pnpm look`: shared headless screenshots (`scripts/look.mjs`, `docs/look.md`) so agents stop writing one-off Playwright scripts (D-43)
 - [x] F-08 add tight DOM backing to footer notice and channel labels; bracket the top link
 - [x] T-14 handoff docs (`docs/brief.md`, `docs/owner.md`, `docs/requirements.md`) + photo pipeline (`docs/media.md`)

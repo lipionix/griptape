@@ -5,6 +5,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Added
+- Home channel now says who he is, plus Almaty / KBTU, and the page description is filled in.
 - Site in English, Kazakh and Russian with a language switcher that keeps your place.
 - Hero channel with the name logo in Handjet.
 - Animated pixel field with a CRT look, a visual effects (FX) toggle and a static mode for reduced motion.

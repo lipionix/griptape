@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Alexander Chernov",
-    "description": "Personal site of Alexander Chernov. TODO(owner): one-sentence description.",
+    "description": "Alexander Chernov studies at KBTU in Almaty and likes Linux, DevOps and figuring hard systems out.",
     "og_alt": "The name Alexander Chernov in pixel type on a dark dithered CRT field"
   },
   "site": {
@@ -28,8 +28,8 @@
   "hero": {
     "title": "Home",
     "nav": "Home",
-    "lead": "TODO(owner): one or two sentences about who you are and what you study.",
-    "meta": "TODO(owner): city / university line (confirm what may be public)"
+    "lead": "A quiet, kind person who likes digging into settings and taking hard things apart until they work well. Studies DevOps, site reliability and Linux, and keeps looking for something new.",
+    "meta": "Almaty, KBTU"
   },
   "notfound": {
     "title": "No signal",
