@@ -1,9 +1,9 @@
 /** Minimal column-major mat4 helpers (only what the shelf needs). */
 export type M4 = Float32Array
 
-export const ident = (): M4 => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
+const ident = (): M4 => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
 
-export function mul(a: M4, b: M4): M4 {
+function mul(a: M4, b: M4): M4 {
   const o = new Float32Array(16)
   for (let c = 0; c < 4; c++)
     for (let r = 0; r < 4; r++) {
