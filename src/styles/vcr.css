@@ -147,7 +147,9 @@ html[data-switch="channel"]::view-transition {
 }
 
 /* Document loads crossfade. The VCR glitch runs only while html[data-switch=channel]. */
-::view-transition-group(screen) {
+::view-transition-group(screen),
+::view-transition-group(hud),
+::view-transition-group(rail) {
   animation: none;
 }
 @keyframes doc-out {

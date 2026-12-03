@@ -162,41 +162,9 @@ html[data-field="on"] .backdrop {
       rgb(0 0 0 / calc(0.15 * var(--crt))) calc(var(--scan-period) - 1px) var(--scan-period)
     );
 }
-.crt::after {
-  content: "";
-  position: absolute;
-  inset: -10%;
-  will-change: transform;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
-  opacity: calc(0.06 * var(--crt) * (1 + var(--snd, 0))); /* --snd: sound level (W-05) */
-  animation: grain 0.9s steps(8) infinite;
-}
-@keyframes grain {
-  0% {
-    transform: translate(0, 0);
-  }
-  25% {
-    transform: translate(-7%, 4%);
-  }
-  50% {
-    transform: translate(5%, -6%);
-  }
-  75% {
-    transform: translate(-3%, -2%);
-  }
-  100% {
-    transform: translate(0, 0);
-  }
-}
 html[data-fx="off"] .crt {
   opacity: 0;
   transition: opacity var(--dur-out) var(--ease-in);
-}
-html[data-fx="off"] .crt::after {
-  animation: none;
-}
-html[data-tier="static"] .crt::after {
-  animation: none;
 }
 html[data-fx="off"] *:not(.crt):not(.field),
 html[data-fx="off"] *:not(.crt)::before,

@@ -85,6 +85,9 @@ void main() {
 
   float sl = step(2.0, mod(px.y, 3.0));
   col *= 1.0 - 0.32 * uCrt * sl;
+  // Subtle GPU phosphor grain (replaces expensive full-screen SVG feTurbulence layer)
+  float gr = fract(sin(dot(floor(px * 0.5) + uTape.w * 7.0, vec2(12.9898, 78.233))) * 43758.5453);
+  col += (gr - 0.5) * 0.028 * uCrt;
   float vig = smoothstep(0.55, 1.45, r2);
   col *= 1.0 - 0.55 * uCrt * vig;
   col *= edge.x * edge.y;

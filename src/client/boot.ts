@@ -9,6 +9,7 @@ import type { FieldProgram } from '../lib/program'
 import { ticker } from '../lib/ticker'
 import { detectTier, type TierInfo } from '../lib/tier'
 import { readTokens } from '../lib/tokens'
+import { initClickFx } from './clickfx'
 import { initEtch } from './etch'
 import { initNav } from './nav'
 import { initPower } from './power'
@@ -131,6 +132,10 @@ addEventListener('field:preview', (e) => {
   const detail = (e as CustomEvent<FieldProgram | null>).detail
   screen?.setProgram(detail ?? program)
 })
+addEventListener('lang:changed', () => {
+  screen?.setProgram(program)
+  if (prefs.fxOn() && !info.reducedMotion) screen?.glitch()
+})
 document.querySelector<HTMLButtonElement>('[data-session-clock]')?.addEventListener('click', () => {
   if (!prefs.fxOn() || info.reducedMotion) return
   screen?.glitch()
@@ -153,6 +158,7 @@ document.querySelector<HTMLButtonElement>('[data-crt-dial]')?.addEventListener('
 initRemote(nav, () => prefs.fxOn())
 initPower(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
 initEtch(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
+initClickFx(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
 
 // W-05 sound: opt-in, default off, never autoplays (starts on the toggle click or the first gesture)
 const sndBtn = document.querySelector<HTMLButtonElement>('[data-snd-toggle]')

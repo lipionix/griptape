@@ -64,14 +64,14 @@ for (const wrap of document.querySelectorAll<HTMLElement>('[data-music]')) {
 <style>
 .music {
   display: grid;
-  gap: calc(var(--spacing) * 5);
+  gap: calc(var(--spacing) * 3);
   width: 100%;
 }
 .header-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: calc(var(--spacing) * 6);
-  padding-bottom: calc(var(--spacing) * 4);
+  gap: calc(var(--spacing) * 5);
+  padding-bottom: calc(var(--spacing) * 3);
   border-bottom: 1px solid var(--color-line);
   align-items: start;
 }
@@ -113,7 +113,8 @@ for (const wrap of document.querySelectorAll<HTMLElement>('[data-music]')) {
 }
 .shelf-wrap {
   display: grid;
-  gap: calc(var(--spacing) * 2);
+  gap: var(--spacing);
+  --stage-h: clamp(calc(var(--spacing) * 48), 32vh, calc(var(--spacing) * 66));
 }
 @media (max-width: 780px) {
   .header-row {

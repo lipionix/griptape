@@ -33,7 +33,6 @@ const pad = (i: number) => String(i + 1).padStart(2, '0')
       <div class="card-top">
         <span class="counter" data-counter>01 / 0{items.length}</span>
         <div class="actions">
-          <button type="button" class="btn" data-pulse>{t('life.pulse')}</button>
           <button type="button" class="btn" data-flip>{t('life.flip')}</button>
           <button type="button" class="btn" data-next>{t('life.next_card')} →</button>
         </div>
@@ -109,14 +108,6 @@ for (const deck of document.querySelectorAll<HTMLElement>('[data-deck]')) {
       flipped = false
     }),
   )
-  deck.querySelector('[data-pulse]')?.addEventListener('click', () => {
-    const activeViz = specs[idx]?.querySelector<HTMLElement>('[data-viz]')
-    if (!activeViz) return
-    activeViz.removeAttribute('data-fire')
-    void activeViz.offsetWidth
-    activeViz.setAttribute('data-fire', '')
-    setTimeout(() => activeViz.removeAttribute('data-fire'), 600)
-  })
 }
 </script>
 

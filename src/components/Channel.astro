@@ -75,8 +75,13 @@ const titleId = `${block.id}-title`
   overflow-x: hidden;
   overflow-y: auto;
   box-sizing: border-box;
+  outline: none;
   padding-top: var(--hud-h);
-  padding-bottom: calc(var(--spacing) * 14);
+  padding-bottom: calc(var(--spacing) * 18);
+}
+.channel:focus,
+.channel:focus-visible {
+  outline: none;
 }
 .col {
   min-height: 100%;

@@ -11,6 +11,10 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Each channel moves the pixel field in its own way: 2D wave wake on Hero, vernier oscilloscope, logic-analyzer bus, topographic contour radar, LP bowtie grooves, 35mm sprockets + VCR head, ledger + halftone iris, blueprint grid + gravitational lens, Nordic wind streamlines, and Lissajous-to-phase-lock on Contact.
 
 ### Changed
+- Instant in-place language switching (`src/client/lang.ts`): prefetches sibling locales and morphs text/attributes in ~2ms without reloading the page or restarting WebGL.
+- Click-origin visual feedback (`src/client/clickfx.ts`) with directional micro-recoil and exact-point square CRT burst, plus upgraded Omarchy-style pixel text effects (`src/client/etch.ts`) reacting to click coordinates and hover.
+- Deep rendering optimization: replaced full-screen animated SVG `feTurbulence` grain with 1-line GPU shader grain in `display.ts`, rendered `.shelf3d` at native `1/pixel` backing resolution (9x less post work) and hid it off-shelf, scoped `readQuiet()` to the active channel, and capped 3D shelves at 30 fps.
+- Mouse wheel over 3D shelves (Music, Films, Books) now smoothly cycles models; fixed system grab cursor override, suppressed white focus border seam during arrow channel transitions, animated the Anki card visualizer and removed the Pulse button in Life, fixed Music `NEXT` clearance above the bottom bar, and retitled Books to "Favorite books".
 - Music block now separates genres and interactive artist buttons (`Eminem`, `J. Cole`, `NF`, `Logic`, `HARDY`) above the 3D vinyl carousel.
 - Life block upgraded with animated pixel visualizers (synapse matrix, acoustic bars, Anki card stack) and `[Pulse]` trigger.
 - Book authors localized per language (`Fyodor Dostoevsky`, `Ivan Bunin`, `Anton Chekhov` in English).

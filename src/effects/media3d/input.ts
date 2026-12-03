@@ -157,4 +157,29 @@ export function bindCarousel(
     },
     { signal, passive: true },
   )
+
+  // Mouse wheel over the 3D stage cycles shelf items (vinyl / VHS / books) smoothly
+  let wheelAcc = 0
+  let lastWheelAt = 0
+  let lastStepAt = 0
+  s.stage.addEventListener(
+    'wheel',
+    (e) => {
+      if (e.ctrlKey || e.metaKey) return
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX
+      if (delta === 0) return
+      e.preventDefault()
+      e.stopPropagation()
+      const now = performance.now()
+      if (now - lastWheelAt > 240) wheelAcc = 0
+      lastWheelAt = now
+      wheelAcc += delta
+      if (Math.abs(wheelAcc) >= 28 && now - lastStepAt > 120) {
+        setIdx(s.target + (wheelAcc > 0 ? 1 : -1))
+        wheelAcc = 0
+        lastStepAt = now
+      }
+    },
+    { signal, passive: false },
+  )
 }

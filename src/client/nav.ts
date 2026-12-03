@@ -1,6 +1,6 @@
-/** Channel navigation: active channel tracking, view-transition jumps, language links that keep the position. */
-import { prefs } from '../lib/prefs'
+/** Channel navigation: active channel tracking, view-transition jumps, instant language switching. */
 import type { FieldProgram } from '../lib/program'
+import { initLangSwitch } from './lang'
 
 export interface NavOpts {
   onChannel: (program: FieldProgram) => void
@@ -110,30 +110,11 @@ export function initNav(opts: NavOpts) {
     jump(a.hash.slice(1))
   })
 
-  // language links: prefetch other locales so switching is near-instant, keep #hash on click
-  const prefetched = new Set<string>()
-  const prefetch = (url: string) => {
-    if (prefetched.has(url)) return
-    prefetched.add(url)
-    const link = document.createElement('link')
-    link.rel = 'prefetch'
-    link.href = url
-    link.as = 'document'
-    document.head.append(link)
-  }
-  document.querySelectorAll<HTMLAnchorElement>('a[data-lang]').forEach((a) => {
-    const base = `/${a.dataset.lang}/`
-    if (a.getAttribute('aria-current') !== 'true') {
-      a.addEventListener('pointerenter', () => prefetch(base), { passive: true })
-      a.addEventListener('focus', () => prefetch(base), { passive: true })
-      setTimeout(() => prefetch(base), 800)
-    }
-    a.addEventListener('click', () => {
-      const hash = location.hash || (active && active !== channels[0] ? `#${active.id}` : '')
-      a.href = `${base}${hash}`
-      prefs.setLocale(a.dataset.lang ?? 'en')
-    })
-  })
+  // instant in-place language switching (prefetched HTML morph, keeps WebGL + active channel)
+  initLangSwitch(
+    () => active,
+    () => channels[0],
+  )
 
   // vertical wheel turns the reel unless a scroller under the pointer still has room that way
   document.addEventListener(
@@ -145,6 +126,7 @@ export function initNav(opts: NavOpts) {
       const dy = e.deltaY * unit
       if (dx === 0 && dy === 0) return
       const start = e.target instanceof Element ? e.target : null
+      if (start?.closest('.shelf[data-live] [data-carousel-stage]')) return
       const row = start ? sideRow(start, main, dx, dy) : null
       if (row) {
         e.preventDefault()

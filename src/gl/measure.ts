@@ -4,10 +4,26 @@ import { must, type Rect } from './core'
 /** data-quiet (text) caps the field at phos-0; data-quiet="display" (big Handjet type) at phos-1. */
 export function readQuiet(): Rect[] {
   const sy = scrollY
-  return [...document.querySelectorAll<HTMLElement>('[data-quiet]')].map((el) => {
+  const active = document.querySelector<HTMLElement>('section[data-active-ch="true"]')
+  const nodes = active
+    ? [
+        ...document.querySelectorAll<HTMLElement>('header.hud [data-quiet], footer.site-foot [data-quiet]'),
+        ...active.querySelectorAll<HTMLElement>('[data-quiet]'),
+      ]
+    : [...document.querySelectorAll<HTMLElement>('[data-quiet]')]
+  const out: Rect[] = []
+  for (const el of nodes) {
     const r = el.getBoundingClientRect()
-    return { x0: r.left, y0: r.top + sy, x1: r.right, y1: r.bottom + sy, cap: el.dataset.quiet === 'display' ? 2 : 1 }
-  })
+    if (r.width <= 0 || r.height <= 0 || r.right <= 0 || r.left >= innerWidth) continue
+    out.push({
+      x0: r.left,
+      y0: r.top + sy,
+      x1: r.right,
+      y1: r.bottom + sy,
+      cap: el.dataset.quiet === 'display' ? 2 : 1,
+    })
+  }
+  return out
 }
 
 /** Map a document-space quiet rect through the display bend, using a conservative bound. */

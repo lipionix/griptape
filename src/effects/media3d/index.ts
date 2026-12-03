@@ -219,7 +219,7 @@ export default function media3d(): Effect {
           dirty = false
           r.render(draws)
         },
-        { fps: 45 },
+        { fps: 30 },
       )
     },
     pause() {

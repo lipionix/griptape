@@ -84,9 +84,12 @@ export function createShelfRenderer(tokens: Tokens) {
   const resize = () => {
     w = innerWidth
     h = innerHeight
-    renderer.setSize(w, h, false)
-    target.setSize(Math.ceil(w / pixel), Math.ceil(h / pixel))
-    post.material.uniforms.uRes?.value.set(target.width, target.height)
+    const tw = Math.ceil(w / pixel)
+    const th = Math.ceil(h / pixel)
+    // Backing store matches low-res target (CSS image-rendering: pixelated upscales for free -> 9x less post work)
+    renderer.setSize(tw, th, false)
+    target.setSize(tw, th)
+    post.material.uniforms.uRes?.value.set(tw, th)
   }
   resize()
 
@@ -99,6 +102,11 @@ export function createShelfRenderer(tokens: Tokens) {
       return m
     },
     render(stages: StageDraw[]) {
+      if (!stages.length) {
+        if (canvas.style.visibility !== 'hidden') canvas.style.visibility = 'hidden'
+        return
+      }
+      if (canvas.style.visibility !== 'visible') canvas.style.visibility = 'visible'
       if (innerWidth !== w || innerHeight !== h) resize()
       renderer.setRenderTarget(target)
       target.scissorTest = false

@@ -170,7 +170,7 @@ export function mountScreen(
     gl.uniform1fv(u.s.uQuietCap, capBuf)
     gl.uniform1i(u.s.uQuietN, qn)
     gl.uniform3f(u.s.uMaskInfo, maskH, sy / cell, maskH ? 1 : 0)
-    gl.uniform1i(u.s.uOctaves, tier === 'lite' ? 1 : 3)
+    gl.uniform1i(u.s.uOctaves, tier === 'lite' ? 1 : 2)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, maskTex)
     gl.uniform1i(u.s.uMask, 0)

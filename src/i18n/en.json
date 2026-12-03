@@ -69,7 +69,6 @@
     "lead": "What stays interesting once the terminal closes.",
     "flip": "Flip",
     "next_card": "Next",
-    "pulse": "Pulse",
     "card_label": "Interest card"
   },
   "albums": {
@@ -86,7 +85,7 @@
     "lead": "Four films that stuck — from childhood rewatches to quiet cinema."
   },
   "books": {
-    "title": "Books on the shelf",
+    "title": "Favorite books",
     "nav": "Books",
     "lead": "Hard science fiction, Russian classics, and Dostoevsky's language."
   },

@@ -28,6 +28,7 @@ const cells = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
       <span class="slab s2"></span>
       <span class="slab s3">
         <span class="pip-sig"></span>
+        <span class="anki-bar"></span>
       </span>
     </div>
   )}
@@ -65,9 +66,6 @@ const cells = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
   background: var(--color-signal);
   border-color: var(--color-signal);
 }
-.viz[data-fire] .node {
-  animation: node-fire 0.55s steps(4, end);
-}
 @keyframes node-pulse {
   0%,
   100% {
@@ -75,17 +73,6 @@ const cells = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
   }
   50% {
     opacity: 1;
-  }
-}
-@keyframes node-fire {
-  0% {
-    background: var(--color-signal);
-  }
-  50% {
-    background: var(--color-ink);
-  }
-  100% {
-    background: var(--color-phos-0);
   }
 }
 .wave-bars {
@@ -136,17 +123,19 @@ const cells = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
   top: 0;
   left: 0;
   opacity: 0.45;
+  animation: slab-back 2.6s steps(4, end) infinite;
 }
 .s2 {
   top: calc(var(--spacing) * 2);
   left: calc(var(--spacing) * 3);
   opacity: 0.72;
+  animation: slab-mid 2.6s steps(4, end) infinite;
 }
 .s3 {
   top: calc(var(--spacing) * 4);
   left: calc(var(--spacing) * 6);
   border-color: var(--color-ink);
-  transition: transform var(--dur-print) steps(4, end);
+  animation: slab-front 2.6s steps(5, end) infinite;
 }
 .pip-sig {
   position: absolute;
@@ -155,8 +144,79 @@ const cells = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
   width: calc(var(--spacing) * 2);
   height: calc(var(--spacing) * 2);
   background: var(--color-signal);
+  animation: pip-blink 1.3s steps(2, end) infinite;
 }
-.viz[data-fire] .s3 {
-  transform: translate(calc(var(--spacing) * 2), calc(var(--spacing) * -2));
+.anki-bar {
+  position: absolute;
+  left: calc(var(--spacing) * 2);
+  right: calc(var(--spacing) * 6);
+  bottom: calc(var(--spacing) * 2);
+  height: 2px;
+  background: var(--color-ink-2);
+  transform-origin: left;
+  animation: bar-scan 2.6s steps(6, end) infinite;
+}
+@keyframes slab-front {
+  0%,
+  58% {
+    transform: translate(0, 0);
+    border-color: var(--color-ink);
+  }
+  74% {
+    transform: translate(calc(var(--spacing) * 3), calc(var(--spacing) * -2));
+    border-color: var(--color-signal);
+  }
+  88% {
+    transform: translate(calc(var(--spacing) * -2), calc(var(--spacing) * -1));
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+@keyframes slab-mid {
+  0%,
+  58% {
+    transform: translate(0, 0);
+  }
+  78% {
+    transform: translate(calc(var(--spacing) * 1.5), calc(var(--spacing) * 1));
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes slab-back {
+  0%,
+  58% {
+    transform: translate(0, 0);
+  }
+  78% {
+    transform: translate(var(--spacing), var(--spacing));
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes pip-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes bar-scan {
+  0% {
+    transform: scaleX(0.15);
+  }
+  70% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0.15);
+  }
 }
 </style>
