@@ -2,7 +2,8 @@
 import { bindPointer, pointer } from '../lib/pointer'
 import { ticker } from '../lib/ticker'
 
-const TARGETS = 'a, button, summary, [data-cursor]:not(html)'
+const TARGETS =
+  'a:not([aria-disabled="true"]), button:not(:disabled):not([aria-disabled="true"]), summary:not([aria-disabled="true"]), [data-cursor]:not(html):not([aria-disabled="true"])'
 const W = 24 // spring rate (rad/s) for target snaps; critically damped
 
 export function mountCursor(cell: number): () => void {
