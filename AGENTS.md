@@ -16,7 +16,7 @@ griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:5
 | Photos / images | `docs/media.md` (`pnpm media:add`) |
 | Any UI or visual work | `docs/design.md` first; run its checklist before commit |
 | Films / albums / books 3D shelves | `docs/specs/media-3d.md`, then the block row above |
-| Sound (style, cues, sourcing, engine; proposal) | `docs/specs/sound.md`, `docs/specs/sound-engine.md`, then `docs/effects.md` Sound |
+| Sound (style, cues, sourcing, engine; D-37) | `docs/specs/sound.md`, `docs/specs/sound-engine.md`, then `docs/effects.md` Sound |
 | Field, shaders, effects, tiers | `docs/effects.md`, `docs/architecture.md` |
 | How parts connect | `docs/architecture.md` |
 | Tests, checks | `docs/testing.md` |

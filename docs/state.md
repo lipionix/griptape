@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-03 (session: W-01..W-07, D-30..D-35, T-14 handoff). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-03 (session: W-01..W-07, D-30..D-37, T-14 handoff). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + `tokens.css` (D-21). i18n en/kk/ru with typed `t()`, `/` picker, trilingual 404, language links keep `#hash`.
@@ -12,7 +12,7 @@ Updated: 2026-12-03 (session: W-01..W-07, D-30..D-35, T-14 handoff). Overwrite t
 - OG image + meta + JSON-LD with `SITE_URL` (P-01).
 - Photo pipeline: `pnpm media:add`, `Figure` = `<Picture>` AVIF/WebP + treatments, `check:media` gate (`docs/media.md`, D-36).
 - Handoff: `docs/brief.md` (traceability, open questions, anti-jobs), `docs/owner.md` (taste), `docs/requirements.md`. Cold read test (README + AGENTS only: done, next, how built, tools, rules) passes after fixing stale AGENTS rules (canvas, deps, shortcuts, flashes) and adding Status + Stack to README.
-- Sound redesign proposal (docs only): `docs/specs/sound.md`, `sound-engine.md`, D-37 proposed; waits for the owner (S-03).
+- Sound redesign accepted (D-37, option B, owner t41u): `docs/specs/sound.md`, `docs/specs/sound-engine.md`. Implementation is S-04..S-07 (not started).
 - Gates: `pnpm verify` (check:dist: first-screen JS 15.7 kB gz / 40, lazy 3D 130.8 kB gz / 180) + 5-test smoke.
 
 ## In progress
@@ -24,7 +24,7 @@ Updated: 2026-12-03 (session: W-01..W-07, D-30..D-35, T-14 handoff). Overwrite t
 - kk machine-drafted; `SITE_URL` unset (hosting undecided).
 
 ## Next
-0. Owner picks the sound option (D-37), then S-04..S-07.
+0. S-04 CC0 sources + `pnpm audio:build`, then S-05 engine, S-06 events, S-07 mix (`docs/specs/sound.md`).
 1. Owner content -> `pnpm new:block`, one block per commit (`docs/blocks.md`).
 2. M-03..M-06 shelves with real lists; tune 390 px + lite tier.
 3. Release: acceptance run, `docs/release.md`, `docs/ai-evidence.md`, tag `v1.0.0` (owner go).

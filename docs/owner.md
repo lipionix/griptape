@@ -14,7 +14,7 @@ Alexander's preferences, from his answers (t6u, t25u-t29u). Ask before going aga
 - One display font in all locales (Handjet, >= 32 px), body Geist Mono. No per-locale font swaps. JetBrains Mono rejected (no Kazakh).
 
 ## Accepted / rejected concepts
-- Accepted: broadcast-terminal field with channels; intro once per session; arcmarumo channel-switch glitch with luminance/colour flashes, snow and blue frame (D-32, reduced motion off); single-key remote with FX OFF as the off switch (D-31); opt-in sound (D-33); three.js shelves for films/albums/books (D-34); VCR deck.
+- Accepted: broadcast-terminal field with channels; intro once per session; arcmarumo channel-switch glitch with luminance/colour flashes, snow and blue frame (D-32, reduced motion off); single-key remote with FX OFF as the off switch (D-31); opt-in hybrid sound (D-37): CC0 + procedural, quiet hover tick, bed only during activity, respect iOS silent switch; three.js shelves for films/albums/books (D-34); VCR deck.
 - Rejected: the first procedural sound set ("feels wrong", t39u; diagnosis in `docs/specs/sound.md`), real covers/posters/scans (own labels only), stock photos, light mode, rounded UI, rolling bar / aperture flicker, DOM barrel bend, glitch on every link, test proliferation.
 
 ## Working rules he set

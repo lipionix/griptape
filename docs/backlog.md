@@ -25,14 +25,14 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 ## L1: wow effects (owner t25u)
 - [x] W-07 three.js shelves + post dither (D-34, replaces D-24/D-28)
 
-## L1: sound redesign (owner t39u/t40u; `docs/specs/sound.md`, `docs/specs/sound-engine.md`, D-37 proposed)
+## L1: sound redesign (D-37 accepted, option B; `docs/specs/sound.md`, `docs/specs/sound-engine.md`)
 - [x] S-01 research: style, sourcing, engines, platform facts
-- [x] S-02 specs + Proposed ADR D-37 (owner picks option A/B/C and answers the questions in `sound.md`)
-- [ ] S-03 owner decision on D-37; then mark it active/superseded and amend D-33
-- [ ] S-04 sources: own/CC0 masters in `src/assets/audio/` (log in `docs/credits.md`), `pnpm audio:build` (ffmpeg -> Opus + AAC sprite + typed manifest), audio size cap in `check:media`
-- [ ] S-05 engine: `src/client/sound/` (engine, cues, sprite, procedural), replace `sound.ts`; first-screen JS <= 40 kB gz; update `docs/effects.md` Sound
-- [ ] S-06 events + cues: `tv:press`, `tv:shelf`, `vcr:play`/eject, per the cue table; gate by tier/reduced motion/FX OFF
-- [ ] S-07 mix pass on laptop speakers, phone, headphones with the owner; tune levels in the cue table
+- [x] S-02 specs + Proposed ADR D-37
+- [x] S-03 owner t41u: B; CC0 only (Kenney / Freesound CC0) + procedural, no own recordings; keep quiet hover tick; bed only during activity; respect iOS silent switch. D-37 active, D-33 superseded.
+- [ ] S-04 sources + sprite pipeline. Pick CC0 one-shots to match the cue table in `docs/specs/sound.md` (tick, press, channel thunk, power thunk/degauss, vcr load/eject, shelf cassette/vinyl/book; 2-4 variants each). WAV masters in `src/assets/audio/`; log id, author, URL, licence, date in `docs/credits.md`. Add `pnpm audio:build` (ffmpeg -> one Opus/WebM + AAC/M4A sprite + typed manifest, Opus <= 120 kB) and an audio size cap in `check:media`. No Sonniss, no CC-BY, no new unpaid sources without asking the owner.
+- [ ] S-05 engine: replace `src/client/sound.ts` with `src/client/sound/` (`engine.ts`, `cues.ts`, `sprite.ts`, `procedural.ts`, `index.ts`; keep `startSound`). Raw Web Audio, no new dependency. Buses, limiter, ducking, rate limits, mute on hidden tab, `--snd` analyser, iOS session left `ambient`. Fetch the sprite only when SND is on; procedural cues work before decode. First-screen JS (this lazy chunk included) <= 40 kB gz. Update `docs/effects.md` Sound. Architecture: `docs/specs/sound-engine.md`.
+- [ ] S-06 wire cues: `tv:jump` -> `channel.switch`, `tv:power-off|on`, `vcr:play`/eject, pointerover -> `ui.tick` (once per element, 60 ms limit, off on touch), new `tv:press` and `tv:shelf` (document the events in `docs/architecture.md`). Gate non-UI cues by tier / reduced motion / FX OFF. `bed.room` fades in only during activity.
+- [ ] S-07 mix pass with the owner on laptop speakers, a phone and headphones; tune peaks in the cue table.
 
 ## L2: polish
 - [ ] P-02 `sitemap.xml` (needs `SITE_URL`)
