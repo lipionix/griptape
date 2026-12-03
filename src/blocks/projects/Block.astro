@@ -8,10 +8,11 @@ import { items } from './data'
 const { locale } = Astro.props as BlockProps
 const t = useT(locale)
 const pad = (i: number) => String(i + 1).padStart(2, '0')
-const words = ['griptape', 'Omarchy', 'Almaty', 'Anki', 'Norway']
+const words = ['i use arch btw', 'griptape', 'Omarchy', 'Almaty', 'Anki']
 ---
 
 <div class="projects">
+  <p class="lead" data-quiet>{t('projects.lead')}</p>
   {items.map((item, i) => (
     <article class="monograph" id={`projects-${item.id}`}>
       <div class="left" data-quiet>
@@ -92,8 +93,12 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-capture]')) {
 <style>
 .projects {
   display: grid;
-  gap: calc(var(--spacing) * 10);
+  gap: calc(var(--spacing) * 6);
   width: 100%;
+}
+.lead {
+  color: var(--color-ink-2);
+  font-size: var(--text-small);
 }
 .monograph {
   display: grid;

@@ -16,27 +16,27 @@ export const items = defineItems<Entry>('life', [
       ru: 'Биология, нейронаука, психология',
     },
     text: {
-      en: 'He likes these.',
-      kk: 'Бұларды ұнатады.',
-      ru: 'Любит это.',
+      en: 'Curious about how the brain, body and mind actually work under the hood.',
+      kk: 'Ми, дене және психиканың іштен қалай жұмыс істейтіні қызықтырады.',
+      ru: 'Интересно, как на самом деле устроены мозг, тело и психика изнутри.',
     },
   },
   {
     id: 'spanish',
     title: { en: 'Spanish', kk: 'Испан тілі', ru: 'Испанский' },
     text: {
-      en: 'He is learning a little Spanish.',
-      kk: 'Испан тілін аздап үйреніп жүр.',
-      ru: 'Понемногу учит испанский.',
+      en: 'Picking up Spanish bit by bit at an unhurried pace.',
+      kk: 'Испан тілін асықпай, біртіндеп үйреніп жүр.',
+      ru: 'Понемногу и без спешки учит испанский язык.',
     },
   },
   {
     id: 'anki',
     title: { en: 'Anki', kk: 'Anki', ru: 'Anki' },
     text: {
-      en: 'He likes learning words and keeping them in Anki.',
-      kk: 'Сөздерді Anki-де үйреніп, есте сақтағанды ұнатады.',
-      ru: 'Любит учить и запоминать слова в Anki.',
+      en: 'Likes collecting new words and reviewing them with spaced repetition in Anki.',
+      kk: 'Жаңа сөздерді жинап, Anki-де аралық қайталау арқылы есте сақтағанды ұнатады.',
+      ru: 'Любит собирать новые слова и закреплять их интервальным повторением в Anki.',
     },
   },
 ])

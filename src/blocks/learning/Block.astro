@@ -41,6 +41,9 @@ const waves = [t('learning.wave_0'), t('learning.wave_1'), t('learning.wave_2')]
       </li>
     ))}
   </ol>
+  <button type="button" class="arch" data-quiet data-etch>
+    {t('learning.arch_btw')}
+  </button>
 </div>
 
 <script>
@@ -179,6 +182,15 @@ for (const rack of document.querySelectorAll<HTMLElement>('[data-rack]')) {
 }
 .band[data-active="true"] .tag {
   color: var(--color-ink);
+}
+.arch {
+  justify-self: start;
+  font-size: var(--text-micro);
+  letter-spacing: 0.06em;
+  color: var(--color-ink-3);
+}
+.arch:hover {
+  color: var(--color-signal);
 }
 @media (max-width: 640px) {
   .hit {

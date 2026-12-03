@@ -51,8 +51,8 @@ export interface MediaItem extends Item {
    * Publication year. Omit only when the owner named a body of work, not one edition.
    */
   year?: number
-  /** Director / artist / author, as published. */
-  creator: string
+  /** Director / artist / author (string or L10n when Latin/Cyrillic spelling differs). */
+  creator: string | L10n
   /** Optional owner note, all 3 locales. */
   note?: L10n
 }

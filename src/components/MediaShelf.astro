@@ -14,6 +14,7 @@ interface Props {
 const { kind, items, locale, label } = Astro.props
 const t = useT(locale)
 const nameOf = (item: MediaItem) => (typeof item.title === 'string' ? item.title : pick(item.title, locale))
+const creatorOf = (item: MediaItem) => (typeof item.creator === 'string' ? item.creator : pick(item.creator, locale))
 const caption = (item: MediaItem) => (item.year == null ? nameOf(item) : `${nameOf(item)} (${item.year})`)
 ---
 
@@ -25,7 +26,7 @@ const caption = (item: MediaItem) => (item.year == null ? nameOf(item) : `${name
           data-idx={i}
           data-item={item.id}
           data-title={nameOf(item)}
-          data-sub={item.creator}
+          data-sub={creatorOf(item)}
           data-note={item.note ? pick(item.note, locale) : ''}
           data-tone={item.tone ?? 'ink'}
         >
@@ -48,7 +49,7 @@ const caption = (item: MediaItem) => (item.year == null ? nameOf(item) : `${name
       {items.map((item, i) => (
         <div class="info" data-info={i} hidden={i !== 0}>
           <p class="pt glitch">{caption(item)}</p>
-          <p class="pc">{item.creator}</p>
+          <p class="pc">{creatorOf(item)}</p>
           {item.note && <p class="pn">{pick(item.note, locale)}</p>}
         </div>
       ))}

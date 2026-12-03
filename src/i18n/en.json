@@ -47,44 +47,53 @@
     "home": "Go to the start"
   },
   "education": {
-    "title": "Education",
+    "title": "Where I studied",
     "nav": "Education",
+    "lead": "Eleven grades in Almaty, then straight into computer engineering at KBTU.",
     "span_school": "2013—2024",
     "span_uni": "2024—"
   },
   "learning": {
-    "title": "Learning",
+    "title": "What I study",
     "nav": "Learning",
     "lead": "What he is studying on his own, next to the degree.",
     "band": "BAND",
     "wave_0": "BUS",
     "wave_1": "WAVE",
-    "wave_2": "PULSE"
+    "wave_2": "PULSE",
+    "arch_btw": "// i use arch btw"
   },
   "life": {
-    "title": "Life",
+    "title": "Beyond code",
     "nav": "Life",
+    "lead": "What stays interesting once the terminal closes.",
     "flip": "Flip",
     "next_card": "Next",
+    "pulse": "Pulse",
     "card_label": "Interest card"
   },
   "albums": {
-    "title": "Albums",
-    "nav": "Albums",
-    "lead": "Hip-hop and rap, country, and a little rock."
+    "title": "Music & artists",
+    "nav": "Music",
+    "lead": "Hip-hop and rap, country, and a little rock — pick an artist to jump to their records.",
+    "genres_label": "Genres",
+    "artists_label": "Artists",
+    "records_note": "Records on the turntable"
   },
   "films": {
-    "title": "Films",
-    "nav": "Films"
+    "title": "Favorite films",
+    "nav": "Films",
+    "lead": "Four films that stuck — from childhood rewatches to quiet cinema."
   },
   "books": {
-    "title": "Books",
+    "title": "Books on the shelf",
     "nav": "Books",
-    "lead": "He loves hard science fiction and Russian classics, and he loves Dostoevsky's language."
+    "lead": "Hard science fiction, Russian classics, and Dostoevsky's language."
   },
   "projects": {
-    "title": "Projects",
+    "title": "What I build",
     "nav": "Projects",
+    "lead": "Small tools for everyday Linux life — built to scratch a real itch.",
     "open_repo": "Open on GitHub",
     "capture_btn": "Capture word",
     "step_1": "HOTKEY",
@@ -92,14 +101,14 @@
     "step_3": "SAVE"
   },
   "future": {
-    "title": "Future",
+    "title": "Where I'm headed",
     "nav": "Future",
     "destination": "NORWAY",
     "bearing": "43°N → 60°N",
     "body": "He would like to move to a Scandinavian country, probably Norway. He likes overcast weather and calm people, and he is an introvert. He wants to be a good person with a good, loving family."
   },
   "contact": {
-    "title": "Contact",
+    "title": "Reach out",
     "nav": "Contact",
     "copy": "Copy",
     "copied": "Copied",

@@ -1,0 +1,162 @@
+---
+// Animated square-pixel visualizers for the 3 Life specimen cards (synapse matrix, acoustic wave, Anki stack).
+interface Props {
+  index: number
+}
+const { index } = Astro.props
+const cells = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+---
+
+<div class={`viz viz-${index}`} data-viz aria-hidden="true">
+  {index === 0 && (
+    <div class="synapse">
+      {cells.map((c) => (
+        <span class:list={['node', c === 4 && 'is-sig', c % 3 === 0 && 'is-lit']} />
+      ))}
+    </div>
+  )}
+  {index === 1 && (
+    <div class="wave-bars">
+      {cells.slice(0, 8).map((c) => (
+        <span class:list={['wbar', c === 5 && 'is-sig']} />
+      ))}
+    </div>
+  )}
+  {index === 2 && (
+    <div class="anki-stack">
+      <span class="slab s1"></span>
+      <span class="slab s2"></span>
+      <span class="slab s3">
+        <span class="pip-sig"></span>
+      </span>
+    </div>
+  )}
+</div>
+
+<style>
+.viz {
+  min-height: calc(var(--spacing) * 24);
+  display: flex;
+  align-items: center;
+  margin-bottom: calc(var(--spacing) * 4);
+}
+.synapse {
+  display: grid;
+  grid-template-columns: repeat(6, calc(var(--spacing) * 5));
+  gap: calc(var(--spacing) * 2);
+}
+.node {
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-phos-0);
+  animation: node-pulse 2.4s steps(3, end) infinite;
+}
+.node:nth-child(2n) {
+  animation-delay: 0.4s;
+}
+.node:nth-child(3n) {
+  animation-delay: 0.8s;
+}
+.node.is-lit {
+  background: var(--color-ink-2);
+}
+.node.is-sig {
+  background: var(--color-signal);
+  border-color: var(--color-signal);
+}
+.viz[data-fire] .node {
+  animation: node-fire 0.55s steps(4, end);
+}
+@keyframes node-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes node-fire {
+  0% {
+    background: var(--color-signal);
+  }
+  50% {
+    background: var(--color-ink);
+  }
+  100% {
+    background: var(--color-phos-0);
+  }
+}
+.wave-bars {
+  display: flex;
+  align-items: end;
+  gap: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 18);
+}
+.wbar {
+  width: calc(var(--spacing) * 3);
+  height: calc(var(--spacing) * 10);
+  background: var(--color-ink-2);
+  transform-origin: bottom;
+  animation: bar-step 1.6s steps(4, end) infinite alternate;
+}
+.wbar:nth-child(2n) {
+  height: calc(var(--spacing) * 16);
+  animation-delay: 0.25s;
+}
+.wbar:nth-child(3n) {
+  height: calc(var(--spacing) * 7);
+  animation-delay: 0.5s;
+}
+.wbar.is-sig {
+  background: var(--color-signal);
+}
+@keyframes bar-step {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.anki-stack {
+  position: relative;
+  width: calc(var(--spacing) * 36);
+  height: calc(var(--spacing) * 20);
+}
+.slab {
+  position: absolute;
+  width: calc(var(--spacing) * 28);
+  height: calc(var(--spacing) * 14);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-bg);
+}
+.s1 {
+  top: 0;
+  left: 0;
+  opacity: 0.45;
+}
+.s2 {
+  top: calc(var(--spacing) * 2);
+  left: calc(var(--spacing) * 3);
+  opacity: 0.72;
+}
+.s3 {
+  top: calc(var(--spacing) * 4);
+  left: calc(var(--spacing) * 6);
+  border-color: var(--color-ink);
+  transition: transform var(--dur-print) steps(4, end);
+}
+.pip-sig {
+  position: absolute;
+  top: calc(var(--spacing) * 2);
+  right: calc(var(--spacing) * 2);
+  width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 2);
+  background: var(--color-signal);
+}
+.viz[data-fire] .s3 {
+  transform: translate(calc(var(--spacing) * 2), calc(var(--spacing) * -2));
+}
+</style>

@@ -110,11 +110,27 @@ export function initNav(opts: NavOpts) {
     jump(a.hash.slice(1))
   })
 
-  // language links: keep the current channel as #hash, remember the choice for "/"
+  // language links: prefetch other locales so switching is near-instant, keep #hash on click
+  const prefetched = new Set<string>()
+  const prefetch = (url: string) => {
+    if (prefetched.has(url)) return
+    prefetched.add(url)
+    const link = document.createElement('link')
+    link.rel = 'prefetch'
+    link.href = url
+    link.as = 'document'
+    document.head.append(link)
+  }
   document.querySelectorAll<HTMLAnchorElement>('a[data-lang]').forEach((a) => {
+    const base = `/${a.dataset.lang}/`
+    if (a.getAttribute('aria-current') !== 'true') {
+      a.addEventListener('pointerenter', () => prefetch(base), { passive: true })
+      a.addEventListener('focus', () => prefetch(base), { passive: true })
+      setTimeout(() => prefetch(base), 800)
+    }
     a.addEventListener('click', () => {
       const hash = location.hash || (active && active !== channels[0] ? `#${active.id}` : '')
-      a.href = `/${a.dataset.lang}/${hash}`
+      a.href = `${base}${hash}`
       prefs.setLocale(a.dataset.lang ?? 'en')
     })
   })
