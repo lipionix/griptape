@@ -10,6 +10,7 @@ import { ticker } from '../lib/ticker'
 import { detectTier, type TierInfo } from '../lib/tier'
 import { readTokens } from '../lib/tokens'
 import { initNav } from './nav'
+import { initRemote, showOsd } from './remote'
 
 const root = document.documentElement
 const locale = locales.find((l) => l === root.lang) ?? defaultLocale
@@ -110,13 +111,19 @@ fxBtn?.addEventListener('click', () => {
 })
 paintFx()
 
-initNav({
+const nav = initNav({
   onChannel: (p) => {
     program = p
     screen?.setProgram(p)
   },
+  onJump: (section) => {
+    if (!prefs.fxOn() || info.reducedMotion) return
+    screen?.glitch()
+    showOsd(section)
+  },
   motion: () => prefs.fxOn() && !info.reducedMotion,
 })
+initRemote(nav, () => prefs.fxOn())
 
 // session timecode in channel HUDs (decorative), 1 fps
 const tcs = [...document.querySelectorAll<HTMLElement>('[data-timecode]')]

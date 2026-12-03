@@ -22,6 +22,7 @@ const titleId = `${block.id}-title`
   class="channel brackets"
   aria-labelledby={titleId}
   data-channel={ch(index)}
+  data-name={t(block.navKey)}
   data-program={JSON.stringify(resolveProgram(block.program))}
   data-effect={block.effect}
 >

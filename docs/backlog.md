@@ -22,6 +22,14 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] M-05 `books` block: books that open (needs owner list)
 - [ ] M-06 tune at 390 px + lite tier; keyboard-only pass
 
+## L1: wow effects (owner t25u)
+- [ ] W-02 VHS rewind on fast scroll (field shader: tracking bands, smear, head-switch noise, frame catch)
+- [ ] W-03 phosphor persistence (sim ping-pong decay)
+- [ ] W-04 screen-off/on (tab hide / 60 s idle)
+- [ ] W-05 sound opt-in (SND toggle, procedural WebAudio, lazy)
+- [ ] W-06 VCR slot: insert cassette -> per-item field program, OSD PLAY, eject
+- [ ] W-07 three.js shelves + post dither (owner t27u, replaces D-24/D-28)
+
 ## L2: polish
 - [ ] P-02 `sitemap.xml` (needs `SITE_URL`)
 - [ ] P-03 lens effect on project images (WebGL in the shared field)
@@ -43,3 +51,4 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [x] M-01 `MediaItem`/`MediaKind` in `blocks/types.ts`, `components/MediaShelf.astro` (list + panel + CSS cards, Esc closes), dev-only demo `src/pages/demo/` (DEMO=1 or dev)
 - [x] M-02 `effects/media3d` (3.4 kB gz) draws into the field via `ctx.field().addLayer`; signal red via sim g flag
 - [x] P-01 OG: `public/og.png` 1200x630 from our hero + field (`pnpm og` after build), og/twitter meta x3 locales, JSON-LD `Person` (name + url) only when `SITE_URL` set
+- [x] W-01 channel remote: 1-9, PageUp/PageDown, HUD menu, CH-0N OSD; no empty-field gap; tear only on real jumps

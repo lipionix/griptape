@@ -264,7 +264,6 @@ export function mountScreen(
   const api: ScreenApi = {
     setProgram(p) {
       target = resolveProgram(p)
-      api.glitch()
       renderOnce()
     },
     destroy() {

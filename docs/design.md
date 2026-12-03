@@ -37,6 +37,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - Durations and easings only from tokens (`--dur-3`, `--ease-out|in`). Add a token with the feature that needs it.
 - Animate transform/opacity (and Handjet `wght`). List transition properties.
 - Channel switch: VCR glitch (`--dur-channel`, steps, band mask, 1px RGB split) + field tear; luminance flat, no flash. Reduced motion / FX off: none.
+- Remote (`src/client/remote.ts`): keys and HUD CH menu jump like a TV; big CH-0N OSD fades (`--dur-osd`). Tear only on real jumps/selection, never on plain scroll.
 - `.glitch` hover (step-end, 360 ms): HUD-style labels and shelf captions only.
 - Cursor (`src/client/cursor.ts`): reticle quantised to cells, brackets around `a, button, summary, [data-cursor]`; `html[data-cursor=on]` hides the native cursor only after mount. Fine pointer + animated tier only.
 - Links: content links use `.print` (via `ExtLink`): hairline at rest, 2px bar prints in 6 steps. HUD links invert.
@@ -57,7 +58,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - New colours outside tokens; raw hex or ad-hoc px/z/durations in components; utility classes; `transition: all`.
 - Eyebrow labels, pill badges, emoji icons, decorative middle-dot chains, fake live indicators, hype copy, invented facts or social proof.
 - Light theme. Second accent colour. Third font.
-- Single-key shortcuts; cursor tricks that hide the native cursor before the custom one works.
+- Single-key shortcuts outside the channel remote (1-9, PageUp/PageDown; off with FX OFF and inside inputs, WCAG 2.1.4); cursor tricks that hide the native cursor before the custom one works.
 
 ## How to add a visual element
 1. Find the closest existing piece (Channel strip, HUD item, hero name) and reuse its classes/tokens.

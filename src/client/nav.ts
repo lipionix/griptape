@@ -2,7 +2,14 @@
 import { prefs } from '../lib/prefs'
 import type { FieldProgram } from '../lib/program'
 
-export function initNav(opts: { onChannel: (program: FieldProgram) => void; motion: () => boolean }) {
+export interface NavOpts {
+  onChannel: (program: FieldProgram) => void
+  /** A real jump (link, remote key): glitch, OSD, click sound. Not plain scrolling. */
+  onJump: (section: HTMLElement | null) => void
+  motion: () => boolean
+}
+
+export function initNav(opts: NavOpts) {
   const channels = [...document.querySelectorAll<HTMLElement>('section[data-channel]')]
   let active = channels[0]
 
@@ -25,23 +32,28 @@ export function initNav(opts: { onChannel: (program: FieldProgram) => void; moti
   )
   for (const c of channels) io.observe(c)
 
-  // in-page jumps = "channel switch" view transition (progressive)
-  document.addEventListener('click', (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-jump]')
-    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return
-    const id = a.hash.slice(1)
+  /** Jump to #id (or 'top') as a channel switch: VCR view transition when motion is allowed. */
+  function jump(id: string) {
     const target = id === 'top' ? document.body : document.getElementById(id)
     if (!target) return
-    e.preventDefault()
-    a.closest('details')?.removeAttribute('open')
     const go = () => {
       if (id === 'top') scrollTo({ top: 0, behavior: 'instant' })
       else target.scrollIntoView({ behavior: 'instant', block: 'start' })
       history.pushState(null, '', `#${id}`)
       ;(target.closest('section') ?? document.getElementById('main'))?.focus({ preventScroll: true })
     }
+    opts.onJump(id === 'top' ? (channels[0] ?? null) : target.closest<HTMLElement>('section[data-channel]'))
     if (opts.motion() && 'startViewTransition' in document) document.startViewTransition(go)
     else go()
+  }
+
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-jump]')
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return
+    if (!document.getElementById(a.hash.slice(1)) && a.hash !== '#top') return
+    e.preventDefault()
+    a.closest('details')?.removeAttribute('open')
+    jump(a.hash.slice(1))
   })
 
   // language links: keep the current channel as #hash, remember the choice for "/"
@@ -55,4 +67,5 @@ export function initNav(opts: { onChannel: (program: FieldProgram) => void; moti
 
   // sections are focus targets for jumps
   for (const c of channels) c.setAttribute('tabindex', '-1')
+  return { channels, jump, active: () => active }
 }

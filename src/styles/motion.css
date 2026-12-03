@@ -104,17 +104,18 @@ html[data-cursor="on"] * {
     clip-path: inset(55% 0 0);
     mask-image: none;
   }
-  40%,
+  46%,
   100% {
     opacity: 0;
   }
 }
+/* new frame arrives before the old one leaves (no empty-field gap) */
 @keyframes vcr-in {
   0%,
-  44% {
+  39% {
     opacity: 0;
   }
-  45% {
+  40% {
     opacity: 1;
     transform: translate(-3%, 1%) skewX(-4deg);
     mask-image: var(--bands);
@@ -178,5 +179,46 @@ html[data-cursor="on"] * {
   90%,
   100% {
     transform: none;
+  }
+}
+
+/* Channel OSD (remote.ts): big CH-0N top right, holds then fades in steps */
+.osd {
+  position: fixed;
+  top: calc(var(--hud-h) + var(--spacing) * 4);
+  right: var(--margin);
+  z-index: var(--z-cursor);
+  display: grid;
+  justify-items: end;
+  font-family: var(--font-display);
+  font-size: var(--text-h1);
+  font-weight: 700;
+  line-height: 0.9;
+  color: var(--color-ink);
+  pointer-events: none;
+  opacity: 0;
+  view-transition-name: osd; /* stays on top of the channel switch snapshots */
+}
+::view-transition-group(osd) {
+  animation: none;
+}
+.osd small {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+.osd[data-show] {
+  animation: osd var(--dur-osd) steps(6, end) both;
+}
+@keyframes osd {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
