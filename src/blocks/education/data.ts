@@ -19,16 +19,16 @@ export const items = defineItems<Entry>('education', [
     },
   },
   {
-    id: 'previous_school',
+    id: 'school_121',
     title: {
-      en: 'TODO(owner): previous school',
-      kk: 'TODO(owner): previous school',
-      ru: 'TODO(owner): previous school',
+      en: 'Communal state institution "General education school No. 121"',
+      kk: '«№121 жалпы білім беретін мектеп» КММ',
+      ru: 'КГУ «Общеобразовательная школа № 121»',
     },
     text: {
-      en: 'TODO(owner): name, city, years',
-      kk: 'TODO(owner): name, city, years',
-      ru: 'TODO(owner): name, city, years',
+      en: '11 grades, 2013–2024, then straight to KBTU.',
+      kk: '11 сынып, 2013–2024, содан кейін бірден ҚБТУ.',
+      ru: '11 классов, 2013–2024, затем сразу в КБТУ.',
     },
   },
 ])
