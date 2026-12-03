@@ -45,7 +45,7 @@ export function mountScreen(
   const full = tier === 'full'
   const cell = Math.round(tokens.cellPx * (tier === 'lite' ? 1.5 : 1)) // fixed for the session
   const q: Quality = {
-    dpr: Math.min(devicePixelRatio || 1, full ? 1.5 : 1),
+    dpr: 1, // field cells are 6-10px chunky LED pixels; dpr 1 cuts fragment work 2.25x with zero visual loss
     fpsCap: full ? 60 : 30,
     bloom: full ? 1 : 0,
     bend: full ? 0.1 * tokens.crt : 0,
@@ -118,13 +118,20 @@ export function mountScreen(
   const phosBuf = new Float32Array(tokens.phos.flat())
 
   let time = 0
-  // Reel and channel scroll do not move the window, so quiet rects and the name mask go stale unless refreshed.
-  let geomDirty = false
-  function render(dt: number) {
-    if (geomDirty) {
-      measureQuiet()
+  // Separate quiet refresh (cheap) from mask re-rasterisation (expensive Canvas2D + getImageData).
+  let quietDirty = false
+  let maskTimer: number | undefined
+  const scheduleMask = () => {
+    clearTimeout(maskTimer)
+    maskTimer = window.setTimeout(() => {
       measureMask()
-      geomDirty = false
+      renderOnce()
+    }, 120)
+  }
+  function render(dt: number) {
+    if (quietDirty) {
+      measureQuiet()
+      quietDirty = false
     }
     time += dt
     const k = dt === 0 ? 1 : 1 - Math.exp(-dt / 0.18) // ~500 ms settle; static frames jump
@@ -227,7 +234,8 @@ export function mountScreen(
   })
   ro.observe(document.body)
   const onScroll = () => {
-    geomDirty = true
+    quietDirty = true
+    scheduleMask()
     renderOnce()
   }
   addEventListener('resize', onResize)
@@ -251,6 +259,8 @@ export function mountScreen(
   const api: ScreenApi = {
     setProgram(p) {
       target = resolveProgram(p)
+      quietDirty = true
+      scheduleMask()
       renderOnce()
     },
     setCrt(v) {
@@ -259,6 +269,7 @@ export function mountScreen(
       renderOnce()
     },
     destroy() {
+      clearTimeout(maskTimer)
       off?.()
       pending?.()
       ro.disconnect()

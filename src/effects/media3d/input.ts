@@ -8,6 +8,8 @@ export interface ShelfState {
   kind: Kind
   models: Model[]
   active: boolean
+  rect: DOMRect | null
+  clip: ClipRect | null
   target: number
   pos: number
   vel: number

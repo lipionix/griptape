@@ -18,13 +18,20 @@ export function initNav(opts: NavOpts) {
     (entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue
+        const changed = active !== e.target
         active = e.target as HTMLElement
+        for (const c of channels) c.dataset.activeCh = String(c === active)
         for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-nav]')) {
           a.setAttribute('aria-current', String(a.dataset.nav === active?.id))
         }
         const hudCh = document.querySelector<HTMLElement>('[data-hud-ch]')
         if (hudCh && active.dataset.channel) {
           hudCh.textContent = `${hudCh.dataset.prefix ?? 'CH'}-${active.dataset.channel} ${active.dataset.name ?? ''}`
+          if (changed) dispatchEvent(new CustomEvent('pixel:etch', { detail: hudCh }))
+        }
+        if (changed) {
+          const h2 = active.querySelector<HTMLElement>('.strip .h2')
+          if (h2) dispatchEvent(new CustomEvent('pixel:etch', { detail: h2 }))
         }
         try {
           opts.onChannel(JSON.parse(active.dataset.program || '{}'))

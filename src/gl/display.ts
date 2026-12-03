@@ -73,15 +73,14 @@ void main() {
     if (lb >= 2.5) col += vec3(0.08, 0.35, 0.85) * 0.40 * uCrt;
   }
 
-  // phosphor bloom from lit neighbours
+  // Fast 9-tap phosphor bloom (replaces 25-tap 5x5 loop -> ~2.8x fewer texture fetches)
   if (uBloom > 0.0) {
-    float g = 0.0;
-    for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
-      float n = lvlAt(cid + vec2(x, y));
-      float w = 1.0 / (1.0 + float(x * x + y * y));
-      g += w * max(n - 2.0, 0.0);
-    }
-    col += uPhos[2] * g * 0.045 * uBloom;
+    float g = max(l - 2.0, 0.0)
+      + 0.5 * (max(lvlAt(cid + vec2(1.0, 0.0)) - 2.0, 0.0) + max(lvlAt(cid + vec2(-1.0, 0.0)) - 2.0, 0.0)
+             + max(lvlAt(cid + vec2(0.0, 1.0)) - 2.0, 0.0) + max(lvlAt(cid + vec2(0.0, -1.0)) - 2.0, 0.0))
+      + 0.25 * (max(lvlAt(cid + vec2(1.0, 1.0)) - 2.0, 0.0) + max(lvlAt(cid + vec2(-1.0, 1.0)) - 2.0, 0.0)
+              + max(lvlAt(cid + vec2(1.0, -1.0)) - 2.0, 0.0) + max(lvlAt(cid + vec2(-1.0, -1.0)) - 2.0, 0.0));
+    col += uPhos[2] * g * 0.055 * uBloom;
   }
 
   float sl = step(2.0, mod(px.y, 3.0));

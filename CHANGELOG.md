@@ -11,6 +11,8 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Each channel moves the pixel field in its own way: 2D wave wake on Hero, vernier oscilloscope, logic-analyzer bus, topographic contour radar, LP bowtie grooves, 35mm sprockets + VCR head, ledger + halftone iris, blueprint grid + gravitational lens, Nordic wind streamlines, and Lissajous-to-phase-lock on Contact.
 
 ### Changed
+- Performance pass: 9-tap bloom at dpr 1 on the pixelated field, debounced `[data-mask]` rasterisation, shrunk `.crt::after` grain layer (`contain: strict`), cached target/shelf rects in `cursor.ts` and `media3d` (zero per-frame layout reflows), and 45 fps cap on 3D shelves.
+- Added Omarchy-style radial block-character click etch on Handjet display titles, hold-to-charge double-square phosphor shockwaves, velocity squash-stretch cursor reticle with red target brackets, staggered channel entrance animations, and HUD channel decode transitions.
 - Rescued and upgraded 3D shelf models (VHS, vinyl, books) with studio softbox reflections, calibrated dithering, varied book dimensions, procedural constructivist sleeves, grooved vinyl discs, and scroll/HUD scissor clipping.
 - Channels now fill the full viewport height (`auto 1fr auto`) so the next-channel strip anchors cleanly at the bottom.
 - Albums channel: hip-hop and rap, country, and a little rock, with ten records.

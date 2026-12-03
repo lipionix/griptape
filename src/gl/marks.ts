@@ -20,6 +20,13 @@ export function createMarks(cell: number, full: boolean) {
       stamps.push({ x: d.x / cell, y: d.y / cell, t0: time })
       if (stamps.length > MAX_STAMPS) stamps.shift()
     }
+    // Omarchy hold-to-charge: releasing after >= 160ms unleashes a double square shockwave
+    for (const u of pointer.ups.splice(0)) {
+      stamps.push({ x: u.x / cell, y: u.y / cell, t0: time })
+      stamps.push({ x: u.x / cell, y: u.y / cell, t0: time - 0.12 })
+      while (stamps.length > MAX_STAMPS) stamps.shift()
+    }
+    if (pointer.down && full) lamp.s = Math.min(1.6, lamp.s + dt * 1.4)
     stampBuf.fill(0)
     stamps.forEach((s, i) => {
       const age = time - s.t0

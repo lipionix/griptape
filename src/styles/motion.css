@@ -81,6 +81,7 @@ html[data-cursor="on"] * {
 }
 .reticle.brackets[data-on] {
   --a: var(--bracket);
+  --b: var(--color-signal);
 }
 .reticle[data-on]::after,
 .reticle[hidden] {

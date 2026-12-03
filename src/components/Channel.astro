@@ -158,23 +158,24 @@ const titleId = `${block.id}-title`
   color: var(--color-bg);
   background: var(--color-ink);
 }
-/* F-03 h2 wght lock-in + F-04 header type-in, driven by scroll. No support or reduced motion: static, fully visible. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .strip .title {
-      animation: ch-type steps(14, end) both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 25%;
-    }
-    .strip .h2 {
-      animation:
-        ch-type steps(14, end) both,
-        ch-lock var(--ease-out) both;
-      animation-timeline: view(), view();
-      animation-range:
-        entry 0% cover 25%,
-        entry 20% cover 35%;
-    }
+@media (prefers-reduced-motion: no-preference) {
+  .channel[data-active-ch="true"] .strip .h2 {
+    animation:
+      ch-type var(--dur-print) steps(10, end) both,
+      ch-lock var(--dur-out) var(--ease-out) both;
+  }
+  .channel[data-active-ch="true"] .body > * {
+    animation: ch-rise var(--dur-in) var(--ease-out) both;
+  }
+}
+@keyframes ch-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--spacing) * 3));
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 @keyframes ch-type {
