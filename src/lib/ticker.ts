@@ -10,13 +10,10 @@ interface Sub {
 const subs: Sub[] = []
 let raf = 0
 let paused = false
-let prev = 0
 
 function frame(now: number) {
   raf = requestAnimationFrame(frame)
   const t = now / 1000
-  if (!prev) prev = t
-  prev = t
   for (const s of subs) {
     const dt = t - s.last
     if (dt + 0.002 < s.minDt) continue
@@ -27,7 +24,6 @@ function frame(now: number) {
 
 function start() {
   if (!raf && !paused && subs.length) {
-    prev = 0
     raf = requestAnimationFrame(frame)
   }
 }

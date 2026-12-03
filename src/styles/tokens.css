@@ -30,13 +30,11 @@
   --text-small: 14px;
   --text-body: 16px;
   --text-lead: 20px;
-  --text-h3: 24px;
   --text-h2: clamp(32px, 4vw, 56px); /* Handjet floor 32px */
   --text-h1: clamp(48px, 9.5vw, 136px);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 :root {
@@ -46,19 +44,13 @@
   --measure: 62ch;
   --hud-h: 40px;
 
-  --dur-1: 120ms;
-  --dur-2: 240ms;
   --dur-3: 600ms;
-  --dur-4: 900ms;
-  --ease-step: steps(4, jump-end);
 
   --crt: 0.75; /* master CRT dial 0..1 (?crt= overrides) */
 
   --z-field: 0;
   --z-content: 10;
   --z-hud: 20;
-  --z-cursor: 30;
   --z-overlay: 40;
-  --z-intro: 50;
   --z-skip: 100;
 }

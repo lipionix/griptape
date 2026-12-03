@@ -18,7 +18,6 @@ export interface EffectContext {
  */
 export interface Effect {
   mount(el: HTMLElement, ctx: EffectContext): void | Promise<void>
-  resize?(rect: DOMRectReadOnly): void
   pause?(): void
   resume?(): void
   destroy(): void

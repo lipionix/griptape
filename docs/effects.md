@@ -9,7 +9,7 @@
 
 ## Effect lifecycle (`src/effects/types.ts`)
 ```ts
-interface Effect { mount(el, ctx): void | Promise<void>; resize?(r); pause?(); resume?(); destroy() }
+interface Effect { mount(el, ctx): void | Promise<void>; pause?(); resume?(); destroy() }
 type EffectFactory = () => Effect   // default export of src/effects/<name>/index.ts
 ```
 `ctx = { tier, reducedMotion, tokens, ticker, locale }`. `el` = the block's `<section>`.

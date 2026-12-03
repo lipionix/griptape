@@ -12,8 +12,6 @@ import { display, MAX_QUIET, MAX_STAMPS, sim, vert } from './shaders'
 
 export interface ScreenApi {
   setProgram(p: FieldProgram): void
-  /** Re-measure quiet zones and masks (call after layout changes). */
-  remeasure(): void
   destroy(): void
   /** Average fps over the last second (debug). */
   readonly fps: number
@@ -318,11 +316,9 @@ export function mountScreen(
   }
 
   const onResize = () => {
-    const w = canvas.width
     resize()
     measureQuiet()
     measureMask()
-    if (w !== canvas.width) renderOnce()
     renderOnce()
   }
   const ro = new ResizeObserver(() => {
@@ -352,11 +348,6 @@ export function mountScreen(
   const api: ScreenApi = {
     setProgram(p) {
       target = resolveProgram(p)
-      renderOnce()
-    },
-    remeasure() {
-      measureQuiet()
-      measureMask()
       renderOnce()
     },
     destroy() {
