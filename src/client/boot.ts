@@ -2,6 +2,7 @@
 
 import { loadEffects } from '../effects/loader'
 import type { ScreenApi } from '../gl/screen'
+import { defaultLocale, locales } from '../i18n/locales'
 import { bindPointer } from '../lib/pointer'
 import { prefs } from '../lib/prefs'
 import type { FieldProgram } from '../lib/program'
@@ -11,7 +12,7 @@ import { readTokens } from '../lib/tokens'
 import { initNav } from './nav'
 
 const root = document.documentElement
-const locale = (['en', 'kk', 'ru'] as const).find((l) => l === root.lang) ?? 'en'
+const locale = locales.find((l) => l === root.lang) ?? defaultLocale
 let info: TierInfo = detectTier(prefs.fxOn())
 let screen: ScreenApi | undefined
 let program: FieldProgram = {}

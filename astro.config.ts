@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config'
+import { defaultLocale, locales } from './src/i18n/locales'
 
 // SITE_URL: absolute origin of the deployed site. Unset is fine for local work (see docs/deploy.md).
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
@@ -9,8 +10,8 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },
   i18n: {
-    locales: ['en', 'kk', 'ru'],
-    defaultLocale: 'en',
+    locales: [...locales],
+    defaultLocale,
     routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
   },
   devToolbar: { enabled: false },

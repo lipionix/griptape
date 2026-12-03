@@ -2,5 +2,5 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "astro": true,
   "entry": ["src/effects/*/index.ts", "scripts/*.mjs"],
-  "project": ["src/**/*.{astro,ts,css}", "scripts/**/*.mjs", "tests/**/*.ts"]
+  "project": ["src/**/*.{astro,ts}", "scripts/**/*.mjs", "tests/**/*.ts"]
 }

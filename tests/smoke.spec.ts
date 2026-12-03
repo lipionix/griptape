@@ -1,7 +1,9 @@
 // The ONLY test file. Hard cap: 6 tests. Do not add tests here without owner approval (docs/testing.md).
 import { expect, type Page, test } from '@playwright/test'
+import { type Locale, locales } from '../src/i18n/locales'
 
-const names = { en: 'ALEXANDER CHERNOV', kk: 'АЛЕКСАНДР ЧЕРНОВ', ru: 'АЛЕКСАНДР ЧЕРНОВ' } as const
+// owner-written display name per locale (a missing locale fails type check)
+const names: Record<Locale, string> = { en: 'ALEXANDER CHERNOV', kk: 'АЛЕКСАНДР ЧЕРНОВ', ru: 'АЛЕКСАНДР ЧЕРНОВ' }
 
 function collectErrors(page: Page) {
   const errors: string[] = []
@@ -12,7 +14,8 @@ function collectErrors(page: Page) {
   return errors
 }
 
-for (const [locale, name] of Object.entries(names)) {
+for (const locale of locales) {
+  const name = names[locale]
   test(`${locale}: renders with the field, no errors, no overflow at 390px`, async ({ page }) => {
     const errors = collectErrors(page)
     await page.setViewportSize({ width: 390, height: 844 })

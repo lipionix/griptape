@@ -2,7 +2,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-const LOCALES = ['en', 'kk', 'ru']
+import { locales as LOCALES } from '../src/i18n/locales.ts'
+
 const flat = (obj, p = '') =>
   Object.entries(obj).flatMap(([k, v]) => (typeof v === 'object' && v ? flat(v, `${p}${k}.`) : [[`${p}${k}`, v]]))
 const dict = Object.fromEntries(
