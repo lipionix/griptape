@@ -21,7 +21,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - Radius 0 everywhere. No shadows. Hairlines `--color-line`, frames = corner brackets, not boxes.
 
 ## Channel frame and HUD anatomy
-- Every block sits in `src/components/Channel.astro`: header strip `CH-nn` (signal) + title + dotted fill; body; footer link `NEXT: CH-nn …`. Channels are a horizontal reel in `main#main` (one viewport each, scroll-snap). No timecode, no signal bars. The site note sits at the bottom left and is hidden under 560 px so it does not cover Next.
+- Every block sits in `src/components/Channel.astro`: header strip `CH-nn` (signal) + title + dotted fill; body; footer link `NEXT: CH-nn …`. The channel number, the title and the next link carry `data-quiet`. Channels are a horizontal reel in `main#main` (one viewport each, scroll-snap). No timecode, no signal bars. The site note sits at the bottom left and is hidden under 560 px so it does not cover Next.
 - Top HUD (`src/components/Hud.astro`): brand mark + short name, channel menu, `EN KK RU`, `FX` toggle.
 - HUD text: Geist Mono 12 px, caps, `ink-2`/`ink-3`, decorative parts `aria-hidden`.
 

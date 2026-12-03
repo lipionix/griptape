@@ -11,6 +11,7 @@ Updated: 2026-12-03 (session: horizontal reel, shelves, chrome). Overwrite this 
 - Channels are a horizontal snap reel inside `main` (D-49). Document `scrollWidth` stays within the viewport. No per-channel clock or signal bars. No text plates (D-48).
 - Language loads crossfade. FX off fades the CRT and the canvas. Channel jumps keep the VCR glitch (D-50).
 - HUD shows pointer cell digits when FX is on, motion is allowed, and the pointer is fine (D-51). Hidden under 560 px.
+- Quiet zones and the hero-name mask follow the reel scroll (D-52). Channel number, title and next link are quiet, so they stay readable on a bright field.
 - Shelf tilt is quicker and slightly underdamped (D-47). Select stays calm.
 - Channel frame + HUD, block registry, field, motion, intro, remote, CRT idle, procedural sound (S-04..S-07 not started).
 - Gates: `pnpm verify` + smoke. `pnpm look` into `scratch/look/` (D-43).

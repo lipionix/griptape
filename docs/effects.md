@@ -25,7 +25,7 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 
 ## Quiet zones and masks
 - `[data-quiet]`: field capped at level 1 (`phos-0`) inside, released over ~4 cells. `data-quiet="display"`: cap level 2 (big type).
-- Max 16 visible rects (`MAX_QUIET`). Rects are measured on resize/ResizeObserver and mapped through the CRT bend.
+- Max 16 visible rects (`MAX_QUIET`). Empty rects are skipped. Measured on resize, ResizeObserver and any scroll (the reel and a channel's own scroller), then mapped through the CRT bend. The name mask uses the same events, so the hero echo does not stay on later channels.
 - No opaque plate under text. `data-quiet` is the contrast tool. `Back to top` keeps its corner brackets, locked in once during intro; reduced motion/FX OFF show them static.
 - `[data-mask]`: element text rasterised with its real font into a cell mask, drawn one cell down-right (the hero name "echo").
 

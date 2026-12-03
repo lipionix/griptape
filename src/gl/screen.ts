@@ -140,7 +140,14 @@ export function mountScreen(
   const phosBuf = new Float32Array(tokens.phos.flat())
 
   let time = 0
+  // Reel and channel scroll do not move the window, so quiet rects and the name mask go stale unless refreshed.
+  let geomDirty = false
   function render(dt: number) {
+    if (geomDirty) {
+      measureQuiet()
+      measureMask()
+      geomDirty = false
+    }
     time += dt
     const k = dt === 0 ? 1 : 1 - Math.exp(-dt / 0.18) // ~500 ms settle; static frames jump
     const next = { ...cur }
@@ -154,7 +161,7 @@ export function mountScreen(
     let qn = 0
     for (const r of quiet) {
       if (qn >= MAX_QUIET) break
-      if (r.x1 < 0 || r.x0 > cssW || r.y1 - sy < 0 || r.y0 - sy > cssH) continue
+      if (r.x1 <= r.x0 || r.y1 <= r.y0 || r.x1 < 0 || r.x0 > cssW || r.y1 - sy < 0 || r.y0 - sy > cssH) continue
       const rBend = bendRect(r, sy, cssW, cssH, q.bend)
       capBuf[qn] = r.cap
       quietBuf.set([rBend.x0 / cell, rBend.y0 / cell, rBend.x1 / cell, rBend.y1 / cell], qn++ * 4)
@@ -240,8 +247,12 @@ export function mountScreen(
     renderOnce()
   })
   ro.observe(document.body)
+  const onScroll = () => {
+    geomDirty = true
+    renderOnce()
+  }
   addEventListener('resize', onResize)
-  addEventListener('scroll', renderOnce, { passive: true })
+  addEventListener('scroll', onScroll, { capture: true, passive: true })
   const lost = (e: Event) => {
     e.preventDefault()
     api.destroy()
@@ -268,7 +279,7 @@ export function mountScreen(
       pending?.()
       ro.disconnect()
       removeEventListener('resize', onResize)
-      removeEventListener('scroll', renderOnce)
+      removeEventListener('scroll', onScroll, { capture: true })
       canvas.removeEventListener('webglcontextlost', lost)
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     },

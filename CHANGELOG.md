@@ -27,6 +27,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - The running clock and the signal bars are gone from each channel. The black plates behind "next channel" and the footer note are gone.
 - Switching language fades. Turning effects off fades the screen instead of cutting it. The channel-change glitch stays on channel changes only.
 - The top bar shows the pointer position in screen cells when effects are on.
+- Channel titles and the next link stay readable on a bright field. The hero name no longer stays burned into later channels.
 - The channel menu stays inside the screen on a phone. Kazakh effect and sound labels are short enough to fit the header.
 - Contact links are the address, the GitHub path and the Telegram handle. The words above them are labels.
 - The VCR hint says to choose a film, then press Insert. Opening a film brings that Insert button into view.

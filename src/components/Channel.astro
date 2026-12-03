@@ -28,13 +28,13 @@ const titleId = `${block.id}-title`
 >
   <div class="col">
     <header class="strip">
-      <span class="ch" aria-hidden="true" data-scramble>{t('site.channels')}-{ch(index)}</span>
+      <span class="ch" aria-hidden="true" data-scramble data-quiet>{t('site.channels')}-{ch(index)}</span>
       {block.ownHeading ? (
-        <span class="title" id={titleId}>
+        <span class="title" id={titleId} data-quiet>
           {t(block.titleKey)}
         </span>
       ) : (
-        <h2 class="title h2" id={titleId}>
+        <h2 class="title h2" id={titleId} data-quiet>
           {t(block.titleKey)}
         </h2>
       )}
@@ -47,13 +47,13 @@ const titleId = `${block.id}-title`
       <span class="fill dotfill" aria-hidden="true"></span>
       {next ? (
         <a class="next" href={`#${next.id}`} data-jump>
-          <span class="next-label">
+          <span class="next-label" data-quiet>
             {t('site.next')}: {t('site.channels')}-{ch(index + 1)} {t(next.navKey)} <span aria-hidden="true">→</span>
           </span>
         </a>
       ) : (
         <a class="next" href="#top" data-jump>
-          <span class="next-label top-label brackets">
+          <span class="next-label top-label brackets" data-quiet>
             {t('site.top')} <span aria-hidden="true">↑</span>
           </span>
         </a>
