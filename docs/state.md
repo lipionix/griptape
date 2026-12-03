@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-03 (session: future block). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-03 (session: contact block). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + tokens (D-21). i18n en/kk/ru, `/` picker, trilingual 404, language links keep `#hash`.
@@ -10,6 +10,8 @@ Updated: 2026-12-03 (session: future block). Overwrite this file each session; k
 - Life (B-03): biology, neuroscience, psychology; a little Spanish; words in Anki. Interests, not a degree or research post. No links, years, awards, or clubs.
 - Projects (B-04): Omarchy Word Capture, a plugin for Omarchy (a Linux distribution) that lets you write a word down quickly. One GitHub link. No year, screenshot, stars, or claim that it is finished.
 - Future (B-05): a move to a Scandinavian country, probably Norway; overcast weather, calm people, introvert; a good person with a good, loving family. Not a career plan. No job, university, date, visa, or city.
+- Contact (B-06): email, GitHub, Telegram. Privacy note: no forms, analytics, or third-party requests; storage is language, FX, sound, and intro-seen. No phone or address.
+- Content blocks B-01..B-07 are done except the previous-school placeholder inside education.
 - Channel frame + HUD, block registry, `pnpm new:block`. Field: one WebGL2 canvas, ticker, tiers, governor, quiet zones, name echo, context-loss fallback, phosphor (W-03), VHS rewind (W-02).
 - Motion: intro (F-01), reticle (F-02, D-42), link print + h2 lock-in (F-03/F-04), channel-switch glitch (D-30, D-32), shelf caption glitch, TV remote + OSD (W-01, D-31), CRT screen-off after 60 s idle (W-04, D-41), arcmarumo timings (D-35).
 - Sound: opt-in procedural WebAudio, SND toggle (W-05, D-33). Redesign accepted (D-37, option B); S-04..S-07 not started.
@@ -21,11 +23,10 @@ Updated: 2026-12-03 (session: future block). Overwrite this file each session; k
 
 ## Known issues
 - fps only measured with software GL in headless Chrome.
-- B-06 (contact) and shelves M-03..M-05 are not done.
-- kk machine-drafted; `SITE_URL` unset (hosting undecided).
+- Previous school `TODO(owner)`; kk machine-drafted; `SITE_URL` unset.
+- Shelves M-03..M-05 are not done.
 
 ## Next
-0. B-06 when the owner supplies an email. Fill `previous_school` when he names it. One block per commit (`docs/blocks.md`).
 1. S-04 sources + `pnpm audio:build`, then S-05 engine, S-06 events, S-07 mix.
-2. M-03..M-06 shelves; tune 390 px + lite tier.
+2. M-03..M-06 shelves when he sends lists; tune 390 px + lite tier.
 3. Release: acceptance, `docs/release.md`, `docs/ai-evidence.md`, tag `v1.0.0` (owner go).

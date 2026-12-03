@@ -1,5 +1,6 @@
 // Ordered block registry. Position = channel number (CH-01, CH-02, ...). One line per block.
 
+import contact from './contact/block'
 import education from './education/block'
 import future from './future/block'
 import hero from './hero/block'
@@ -8,4 +9,4 @@ import life from './life/block'
 import projects from './projects/block'
 import type { BlockDef } from './types'
 
-export const blocks: BlockDef[] = [hero, education, learning, life, projects, future]
+export const blocks: BlockDef[] = [hero, education, learning, life, projects, future, contact]

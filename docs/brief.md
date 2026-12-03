@@ -6,7 +6,7 @@ Deadline: 2026-12-06 23:59 Asia/Almaty. Tick a row only when its evidence exists
 | # | Requirement | Evidence / where | Status |
 |---|---|---|---|
 | D1 | Site in KK, RU, EN incl. titles, meta, alt, 404 | `src/i18n/*.json`, `check:i18n` parity | built (kk not native-checked) |
-| D2 | Content blocks: home, education, learning, life, projects, plans, contact | `docs/backlog.md` B-01..B-07 | home through future exist; previous school still TODO(owner); contact not done |
+| D2 | Content blocks: home, education, learning, life, projects, plans, contact | `docs/backlog.md` B-01..B-07 | all seven channels are on the page; previous school still TODO(owner); kk not native-checked |
 | D3 | README + AGENTS.md (agent handoff) | `README.md`, `AGENTS.md`, `docs/` | built |
 | D4 | Tagged release `v1.0.0` | `docs/git.md`, `CHANGELOG.md` | not yet (owner approves tags) |
 | D5 | Deployed over HTTPS on a static host | `docs/deploy.md`, `SITE_URL` | hosting undecided |
@@ -20,7 +20,7 @@ Deadline: 2026-12-06 23:59 Asia/Almaty. Tick a row only when its evidence exists
 - NFR: key parity; 360-1920 px, no overflow, 44 px targets; WCAG AA (focus, landmarks, alt, contrast 4.5:1, `lang`, UTF-8); reduced motion / FX off / no WebGL / no JS readable; HTTPS static; privacy (no third-party requests, storage allowlist, no secrets); first-screen JS <= 40 kB gz, fonts <= 120 kB; Kazakh letters render; maintainability; current Chrome/Firefox/Safari/Edge.
 
 ## Open questions for the owner
-1. Content for every block (facts, links, photos, media lists for M-03..M-05).
+1. Previous school (still TODO(owner)); photos and media lists for M-03..M-05. Channel copy for the seven blocks has arrived.
 2. kk native-speaker check (who, when); until then kk stays machine-drafted.
 3. Hosting choice and `SITE_URL` (enables canonical, hreflang, og:image, JSON-LD, P-02 sitemap).
 4. Human tester for the release acceptance run (name, date).

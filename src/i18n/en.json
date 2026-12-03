@@ -65,5 +65,10 @@
     "title": "Future",
     "nav": "Future",
     "body": "He would like to move to a Scandinavian country, probably Norway. He likes overcast weather and calm people, and he is an introvert. He wants to be a good person with a good, loving family."
+  },
+  "contact": {
+    "title": "Contact",
+    "nav": "Contact",
+    "privacy": "No forms, no analytics, no third-party requests. On this device the site remembers the language, the effects toggle and the sound toggle, and whether the intro already played in this tab."
   }
 }

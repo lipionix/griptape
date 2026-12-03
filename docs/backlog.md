@@ -3,7 +3,6 @@
 Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladder: L0 must (content + structure), L1 field polish, L2 extras. Freeze 2026-12-06 12:00.
 
 ## L0: required content (blocks need owner facts)
-- [ ] B-06 `contact` block: mailto + professional links + privacy statement (storage allowlist, no tracking) (needs owner email)
 - [ ] B-08 kk native review (needs owner to arrange)
 
 ## L1: look and feel
@@ -41,6 +40,7 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] R-02 acceptance checklist + `docs/release.md`, tag `v1.0.0` (approval)
 
 ## Done
+- [x] B-06 `contact` block: email, GitHub, Telegram, and a privacy note (storage allowlist, no tracking) (2026-12-03)
 - [x] B-05 `future` block: Scandinavia, probably Norway, and the family he wants; no separate career plan because he did not give one (2026-12-03)
 - [x] B-04 `projects` block: Omarchy Word Capture, a plugin for the Omarchy Linux distribution (one link) (2026-12-03)
 - [x] B-03 `life` block: biology, neuroscience, psychology, a little Spanish, and Anki (interests, no links) (2026-12-03)
