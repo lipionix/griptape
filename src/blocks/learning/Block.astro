@@ -14,7 +14,6 @@ const t = useT(locale)
     {items.map((item) => (
       <li class="item" id={`learning-${item.id}`}>
         <h3 class="title">{pick(item.title, locale)}</h3>
-        <p>{pick(item.text, locale)}</p>
       </li>
     ))}
   </ul>

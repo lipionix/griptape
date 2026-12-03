@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-03 (session: contact block). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-03 (session: content blocks). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + tokens (D-21). i18n en/kk/ru, `/` picker, trilingual 404, language links keep `#hash`.

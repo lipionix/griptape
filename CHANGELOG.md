@@ -18,6 +18,8 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Trilingual 404 page.
 
 ### Changed
+- Learning channel lists the subjects only. The line above them says he is studying them, not doing the jobs.
+- Life no longer says he reads biology, neuroscience and psychology on the side. He said he likes them.
 - CRT screen stays on when you leave the tab and powers off only after 60 seconds without input.
 - Cursor reticle gets a subtle magnetic pull toward nearby interactive elements without moving the real pointer.
 - The frame around a hovered link or button follows that element's box.

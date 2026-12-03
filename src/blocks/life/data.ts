@@ -16,9 +16,9 @@ export const items = defineItems<Entry>('life', [
       ru: 'Биология, нейронаука, психология',
     },
     text: {
-      en: 'He likes these and reads them on the side.',
-      kk: 'Бұларды ұнатады және оқумен қатар аздап оқиды.',
-      ru: 'Любит это и читает понемногу, рядом с учёбой.',
+      en: 'He likes these.',
+      kk: 'Бұларды ұнатады.',
+      ru: 'Любит это.',
     },
   },
   {
