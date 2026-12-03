@@ -47,9 +47,9 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 ## HUD readout
 - `src/client/readout.ts`: pointer position in field cells, digits only, 15 fps on the shared ticker. Hidden when FX is off, tier is static, reduced motion is on, or the pointer is coarse. Also hidden below 560 px.
 
-## Sound (W-05)
-- Redesign accepted (D-59, supersedes D-37 — pure procedural retro/8-bit + CRT hardware PCM synthesis, 37 cues): `docs/specs/sound.md`, `docs/specs/sound-cues.md`, `docs/specs/sound-engine.md`. Implementation is `S-04`..`S-07`; the lines below describe the shipped code until then.
-- HUD `SND` toggle (`prefs.sndOn`, default off). `src/client/sound.ts` (lazy) = hum, hiss, click on `tv:jump`, power thump + sweep on `tv:power-off`/`tv:power-on` (from `power.ts`, hum and hiss mute while off), hover tick, rewind whir; SND button blinks (`data-waiting`) until the first gesture; writes `--snd` (overlay grain). Never starts without a gesture.
+## Sound (D-59)
+- Opt-in HUD `SND` toggle (`prefs.sndOn`, default off; `data-waiting` blinks until first gesture). Lazy `src/client/sound/` (`synth.ts`, `cues.ts`, `recipes.ts`, `engine.ts`, `live.ts`, `events.ts`, `index.ts`): pure procedural retro/8-bit + CRT hardware PCM synthesis (0 audio files, 0 deps, 40 cues across UI, broadcast, 3D shelves, channel widgets, easter eggs, and activity-only `bed.room`).
+- Signal chain: `ui`/`fx`/`bed` -> `master` -> CRT speaker shaper (`HPF 100 Hz`, `LPF 8.5 kHz`, soft clip) -> `-3 dBFS` limiter -> `AnalyserNode` (`--snd` 0..1 at 30 fps on `ticker`). Silent at rest; tab-hide suspend + iOS `interrupted` resume; `?debug` exposes `window.__sound`. Specs: `docs/specs/sound.md`, `docs/specs/sound-cues.md`, `docs/specs/sound-engine.md`.
 
 ## Performance
 - Budget: sim + display <= 3 ms/frame on an integrated GPU at 1080p.

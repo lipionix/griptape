@@ -123,7 +123,8 @@ const nav = initNav({
     screen?.setProgram(p)
   },
   onJump: (section) => {
-    dispatchEvent(new Event('tv:jump'))
+    const ch = Number(section?.dataset.ch ?? 0)
+    dispatchEvent(new CustomEvent('tv:jump', { detail: { ch } }))
     if (!prefs.fxOn() || info.reducedMotion) return
     screen?.glitch()
     osdChannel(section)
@@ -141,6 +142,7 @@ addEventListener('lang:changed', () => {
 document.querySelector<HTMLButtonElement>('[data-session-clock]')?.addEventListener('click', () => {
   if (!prefs.fxOn() || info.reducedMotion) return
   dispatchEvent(new Event('hud:spike'))
+  dispatchEvent(new Event('tv:degauss'))
   screen?.degauss()
 })
 const CRT_STEPS: [number, string][] = [

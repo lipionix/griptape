@@ -60,6 +60,7 @@ export function mountCursor(cell: number): () => void {
   let pressed = false
   let holdOnBg = false
   let holdAt = 0
+  let wasScanning = false
   let fresh = true
   let lastW = -1
   let lastH = -1
@@ -124,6 +125,10 @@ export function mountCursor(cell: number): () => void {
     pressed = false
     holdOnBg = false
     xhair.hidden = true
+    if (wasScanning) {
+      wasScanning = false
+      dispatchEvent(new CustomEvent('tv:scan', { detail: { active: false } }))
+    }
   }
 
   addEventListener('pointerover', over, { passive: true })
@@ -202,6 +207,11 @@ export function mountCursor(cell: number): () => void {
       if (scanning) {
         xh.style.transform = `translate3d(0, ${Math.round(pointer.y)}px, 0)`
         xv.style.transform = `translate3d(${Math.round(pointer.x)}px, 0, 0)`
+        dispatchEvent(new CustomEvent('tv:scan', { detail: { active: true, y: pointer.y / Math.max(1, innerHeight) } }))
+        wasScanning = true
+      } else if (wasScanning) {
+        wasScanning = false
+        dispatchEvent(new CustomEvent('tv:scan', { detail: { active: false } }))
       }
 
       // Velocity squash-stretch

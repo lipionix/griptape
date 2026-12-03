@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-03 (session: hover layout jump fixes, CH-05 Music copy, CH-09 8-bit physics Viking). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-03 (session: D-59 procedural retro/8-bit + CRT sound system S-04..S-06). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + tokens (D-21). i18n en/kk/ru, `/` picker, trilingual 404, instant in-place locale morph (`src/client/lang.ts`, D-57).
@@ -11,7 +11,7 @@ Updated: 2026-12-03 (session: hover layout jump fixes, CH-05 Music copy, CH-09 8
 - Owner media (D-58): portrait in Hero (`dither`), KBTU facade in Education (`dither`), Omarchy fastfetch monitor in Learning (`crt`), Word Capture screenshot in Projects (`crt`), all EXIF-stripped in `src/assets/` with `.crt-frame` scanline/vignette grading.
 - WebGL field (D-55..D-57): 10 visible-at-rest worlds, non-latching tab-safe phosphor trail, GPU shader grain (removed animated SVG `feTurbulence` `.crt::after`), active-channel-only `readQuiet()`, 2-octave FBM, 9-tap bloom at dpr 1.
 - Interactive top HUD: live session timecode (click = degauss), `‹ CH-nn NAME ▾ ›` stepper, 4-step `CRT` dial, `EN KK RU`, pointer-cell readout, `SND`/`FX`.
-- Sound spec redesigned (D-59, supersedes D-37): complete 37-cue retro/8-bit + CRT hardware procedural PCM synthesis spec (`docs/specs/sound.md`, `docs/specs/sound-cues.md`, `docs/specs/sound-engine.md`); `S-04`..`S-07` ready for implementation. Shipped prototype `src/client/sound.ts` (W-05) still active until S-05.
+- Sound system (D-59, S-04..S-06): replaced `src/client/sound.ts` with lazy `src/client/sound/` (`synth.ts`, `cues.ts`, `recipes.ts`, `engine.ts`, `live.ts`, `events.ts`, `index.ts`) — pure procedural 8-bit/CRT PCM synth (0 audio files, 0 deps, 40 cues), CRT speaker shaper + `-3 dBFS` limiter, activity-only bed, prioritized anti-double-trigger wiring, `tv:degauss`/`tv:egg`/`tv:shelf`/`tv:scan` emitters, and `?debug` `window.__sound`.
 
 ## In progress
 - Nothing.
@@ -21,6 +21,6 @@ Updated: 2026-12-03 (session: hover layout jump fixes, CH-05 Music copy, CH-09 8
 - kk machine-drafted (needs native review); `SITE_URL` unset.
 
 ## Next
-1. S-04 PCM retro chip synth + 37-cue recipes, then S-05 engine + live voices, S-06 event wiring, S-07 audition & mix pass (`docs/specs/sound.md`).
+1. S-07 owner audition & mix pass on laptop speakers, phone, and headphones via `?debug` `window.__sound`.
 2. M-06 tune shelves at 390 px + lite tier; keyboard-only pass.
 3. Release: acceptance, `docs/release.md`, `docs/ai-evidence.md`, tag `v1.0.0` (owner go).

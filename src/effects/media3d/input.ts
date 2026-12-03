@@ -56,11 +56,19 @@ export function bindCarousel(
   let downX = 0
   let lastX = 0
   let moved = 0
-  const setIdx = (idx: number) => {
+  let lastDragSlot = 0
+  const emitShelf = (action: 'step' | 'open' | 'close' | 'drag', dir?: -1 | 1, clientX?: number) => {
+    const pan = clientX !== undefined ? clamp((clientX / Math.max(1, innerWidth) - 0.5) * 0.44, -0.22, 0.22) : undefined
+    dispatchEvent(new CustomEvent('tv:shelf', { detail: { kind: s.kind, action, dir, pan } }))
+  }
+  const setIdx = (idx: number, clientX?: number) => {
     const n = s.models.length
     if (!n) return
     const next = Math.round(idx)
-    if (next !== s.target) onGlitch()
+    if (next !== s.target) {
+      onGlitch()
+      emitShelf('step', next > s.target ? 1 : -1, clientX)
+    }
     s.target = next
     s.open = false
     const wrapped = ((next % n) + n) % n
@@ -94,6 +102,7 @@ export function bindCarousel(
       s.dragging = true
       downX = lastX = e.clientX
       moved = 0
+      lastDragSlot = Math.round(s.pos)
       s.stage.setPointerCapture(e.pointerId)
       markDirty()
     },
@@ -110,6 +119,11 @@ export function bindCarousel(
         const span = Math.max(160, s.stage.clientWidth * 0.22)
         s.pos -= dx / span
         s.vel = (-dx / span) * 18
+        const slot = Math.round(s.pos)
+        if (slot !== lastDragSlot) {
+          lastDragSlot = slot
+          emitShelf('drag', undefined, e.clientX)
+        }
         markDirty()
       } else if (tilt) {
         const b = s.stage.getBoundingClientRect()
@@ -129,14 +143,15 @@ export function bindCarousel(
     if (moved < 8) {
       const b = s.stage.getBoundingClientRect()
       const rel = ((downX - b.left) / Math.max(1, b.width)) * 2 - 1
-      if (rel < -0.22) setIdx(s.target - 1)
-      else if (rel > 0.22) setIdx(s.target + 1)
+      if (rel < -0.22) setIdx(s.target - 1, e.clientX)
+      else if (rel > 0.22) setIdx(s.target + 1, e.clientX)
       else {
         s.open = !s.open
+        emitShelf(s.open ? 'open' : 'close', undefined, e.clientX)
         onGlitch()
       }
     } else {
-      setIdx(s.pos + s.vel * 0.06)
+      setIdx(s.pos + s.vel * 0.06, e.clientX)
     }
     try {
       s.stage.releasePointerCapture(e.pointerId)
@@ -175,7 +190,7 @@ export function bindCarousel(
       lastWheelAt = now
       wheelAcc += delta
       if (Math.abs(wheelAcc) >= 28 && now - lastStepAt > 120) {
-        setIdx(s.target + (wheelAcc > 0 ? 1 : -1))
+        setIdx(s.target + (wheelAcc > 0 ? 1 : -1), e.clientX)
         wheelAcc = 0
         lastStepAt = now
       }

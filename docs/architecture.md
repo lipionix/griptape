@@ -66,5 +66,6 @@ flowchart LR
 | full | otherwise | 60 fps cap, DPR 1.5, governor steps fps -> DPR -> bloom/bend |
 `?tier=` overrides (smoke tests use `?tier=full` because headless Chrome is software GL).
 
-## HTML state flags
-`html.js`, `html[data-fx=on|off]` (inline head script), `html[data-tier]`, `html[data-field=on|off]`.
+## HTML state flags & custom events
+- Flags: `html.js`, `html[data-fx=on|off]` (inline head script), `html[data-tier]`, `html[data-field=on|off]`.
+- `window` `CustomEvent`s (decouple blocks/effects/client from lazy `client/sound/`): `tv:jump` (`{ ch }`), `tv:power-off`, `tv:power-on`, `tv:degauss`, `tv:egg` (`{ kind }`), `tv:shelf` (`{ kind, action, dir?, pan? }`), `tv:scan` (`{ active, y? }`), `lang:changed`, `field:preview`, `pixel:etch`, `hud:spike`.

@@ -66,6 +66,7 @@ export function initEggs(host: EggHost): () => void {
       kIdx++
       if (kIdx === KONAMI.length) {
         kIdx = 0
+        dispatchEvent(new CustomEvent('tv:egg', { detail: { kind: 'konami' } }))
         fire('TTY0', 'kernel panic: not syncing (jk)', 'degauss')
         return
       }
@@ -78,6 +79,8 @@ export function initEggs(host: EggHost): () => void {
     for (const [cmd, big, small, fx] of COMMANDS) {
       if (buf.endsWith(cmd)) {
         buf = ''
+        const kind = cmd === 'ping' ? 'ping' : cmd === 'sudo' || cmd === 'rmrf' ? 'warn' : 'ok'
+        dispatchEvent(new CustomEvent('tv:egg', { detail: { kind } }))
         fire(big, small, fx)
         return
       }
@@ -90,6 +93,7 @@ export function initEggs(host: EggHost): () => void {
     const t = e.target instanceof Element ? e.target : null
     if (!t || t.closest('a, button, summary, [data-carousel-stage], h1, h2, [data-etch]')) return
     dispatchEvent(new Event('hud:spike'))
+    dispatchEvent(new Event('tv:degauss'))
     host.degauss()
   }
 
@@ -102,6 +106,7 @@ export function initEggs(host: EggHost): () => void {
     if (dotClicks >= 2) e.preventDefault()
     if (dotClicks >= 3) {
       dotClicks = 0
+      dispatchEvent(new CustomEvent('tv:egg', { detail: { kind: 'tty' } }))
       fire('TTY1', '60°N // signal locked', 'degauss')
       return
     }
@@ -117,6 +122,7 @@ export function initEggs(host: EggHost): () => void {
     if (footOrig === null) footOrig = foot.textContent ?? ''
     foot.textContent = '0 cookies · 0 trackers · /dev/null'
     dispatchEvent(new CustomEvent('pixel:etch', { detail: foot }))
+    dispatchEvent(new CustomEvent('tv:egg', { detail: { kind: 'devnull' } }))
     dispatchEvent(new Event('hud:spike'))
     clearTimeout(footTimer)
     footTimer = window.setTimeout(() => {

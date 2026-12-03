@@ -5,9 +5,15 @@ export function initShelves() {
     const pips = [...shelf.querySelectorAll<HTMLButtonElement>('[data-pip]')]
     const cards = [...shelf.querySelectorAll<HTMLButtonElement>('[data-select]')]
     const count = infos.length
-    const setActive = (next: number) => {
+    const kind = (shelf.dataset.kind as 'vinyl' | 'cassette' | 'book' | undefined) ?? 'vinyl'
+    const setActive = (next: number, emitSound = true) => {
+      const prev = Number(shelf.dataset.active || 0)
       const idx = ((next % count) + count) % count
       shelf.dataset.active = String(idx)
+      if (emitSound && idx !== prev) {
+        const dir: -1 | 1 = next < prev ? -1 : 1
+        dispatchEvent(new CustomEvent('tv:shelf', { detail: { kind, action: 'step', dir } }))
+      }
       infos.forEach((el, i) => {
         el.hidden = i !== idx
         if (i === idx) {
@@ -36,7 +42,7 @@ export function initShelves() {
     cards.forEach((b, i) => {
       b.addEventListener('click', () => setActive(i))
     })
-    shelf.addEventListener('shelf:set', (e) => setActive((e as CustomEvent<number>).detail))
+    shelf.addEventListener('shelf:set', (e) => setActive((e as CustomEvent<number>).detail, false))
     shelf.querySelector('[data-carousel-stage]')?.addEventListener('keydown', (e) => {
       const k = (e as KeyboardEvent).key
       if (k === 'ArrowLeft') setActive(cur() - 1)
