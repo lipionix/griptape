@@ -1,11 +1,5 @@
 /* Design tokens: the ONLY place for colours, sizes, z-layers, motion. See docs/design.md. */
-@theme static {
-  /* reset Tailwind defaults so only our tokens exist */
-  --color-*: initial;
-  --radius-*: initial;
-  --shadow-*: initial;
-  --font-*: initial;
-
+:root {
   --color-bg: #0b0b0a;
   --color-bg-raised: #141412;
   --color-ink: #e9e5da; /* body text, focus ring: 15.6:1 */
@@ -19,12 +13,18 @@
   --color-phos-1: #4a4843; /* mid */
   --color-phos-2: #e9e5da; /* lit */
   --color-phos-3: #fffaf0; /* crest */
+  --color-scan: #0000002e; /* CRT scanline overlay */
 
   --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-display: "Handjet", "Geist Mono", ui-monospace, monospace;
 
-  --spacing: 4px; /* grid unit u: p-1 = 4px, p-4 = 16px */
-  --radius-none: 0;
+  --spacing: 4px; /* grid unit u: use calc(var(--spacing) * n) */
+  --tap-min: 32px; /* minimum control height */
+  --strip-h: 24px; /* channel header/footer strip */
+  --bracket: 12px; /* channel corner bracket arm */
+  --menu-w: 220px;
+  --scan-period: 3px; /* CRT overlay scanline pitch */
+  --fringe: 0.6px; /* RGB fringe offset at --crt 1 */
 
   --text-micro: 12px;
   --text-small: 14px;
@@ -32,19 +32,17 @@
   --text-lead: 20px;
   --text-h2: clamp(32px, 4vw, 56px); /* Handjet floor 32px */
   --text-h1: clamp(48px, 9.5vw, 136px);
+  --text-name: clamp(48px, 11.5cqi, 168px); /* hero name; needs a container-type parent */
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-}
+  --dur-3: 600ms;
 
-:root {
   --cell: clamp(6px, 0.5vw, 10px); /* field cell; fixed per session (never change at runtime) */
   --margin: clamp(16px, 4vw, 64px);
   --max-w: 1440px;
   --measure: 62ch;
   --hud-h: 40px;
-
-  --dur-3: 600ms;
 
   --crt: 0.75; /* master CRT dial 0..1 (?crt= overrides) */
 

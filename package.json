@@ -28,10 +28,8 @@
     "@astrojs/check": "0.9.12",
     "@biomejs/biome": "2.6.9",
     "@playwright/test": "1.65.2",
-    "@tailwindcss/vite": "4.3.5",
     "astro": "7.4.14",
     "knip": "6.50.0",
-    "tailwindcss": "4.3.5",
     "typescript": "6.0.3"
   },
   "pnpm": {

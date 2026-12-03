@@ -1,4 +1,3 @@
-import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
 
 // SITE_URL: absolute origin of the deployed site. Unset is fine for local work (see docs/deploy.md).
@@ -15,5 +14,4 @@ export default defineConfig({
     routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
   },
   devToolbar: { enabled: false },
-  vite: { plugins: [tailwindcss()] },
 })
