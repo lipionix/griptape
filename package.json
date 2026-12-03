@@ -22,7 +22,8 @@
     "check:dist": "node scripts/check-dist.mjs",
     "verify": "pnpm check && pnpm lint && pnpm check:i18n && pnpm check:docs && pnpm check:style && pnpm build && pnpm check:dist",
     "test:smoke": "playwright test",
-    "knip": "knip"
+    "knip": "knip",
+    "new:block": "node scripts/new-block.mjs"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
