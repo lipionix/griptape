@@ -10,6 +10,7 @@ Updated: 2026-12-03 (session: W-01..W-07, D-30..D-35, T-14 handoff). Overwrite t
 - Sound: opt-in procedural WebAudio, SND toggle (W-05, D-33).
 - Media: shelf component + three.js `media3d` (lazy, own canvas, dither post; W-07, D-34), VCR deck (W-06); dev-only demo `/demo/media/`.
 - OG image + meta + JSON-LD with `SITE_URL` (P-01).
+- Photo pipeline: `pnpm media:add`, `Figure` = `<Picture>` AVIF/WebP + treatments, `check:media` gate (`docs/media.md`, D-36).
 - Handoff: `docs/brief.md` (traceability, open questions, anti-jobs), `docs/owner.md` (taste), `docs/requirements.md`. Cold read test (README + AGENTS only: done, next, how built, tools, rules) passes after fixing stale AGENTS rules (canvas, deps, shortcuts, flashes) and adding Status + Stack to README.
 - Gates: `pnpm verify` (check:dist: first-screen JS 15.7 kB gz / 40, lazy 3D 130.8 kB gz / 180) + 5-test smoke.
 

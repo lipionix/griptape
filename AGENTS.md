@@ -12,7 +12,8 @@ griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:5
 | What the brief demands, open owner questions, anti-jobs | `docs/brief.md`, `docs/requirements.md` |
 | Owner taste (look, logo, rejected ideas) | `docs/owner.md` before any visual or content choice |
 | Add/edit a content block | `docs/blocks.md`, `docs/content.md`, `docs/design.md` (run its checklist) |
-| Add/change owner info, text, links, images | `docs/content.md`, `docs/i18n.md` |
+| Add/change owner info, text, links | `docs/content.md`, `docs/i18n.md` |
+| Photos / images | `docs/media.md` (`pnpm media:add`) |
 | Any UI or visual work | `docs/design.md` first; run its checklist before commit |
 | Films / albums / books 3D shelves | `docs/specs/media-3d.md`, then the block row above |
 | Field, shaders, effects, tiers | `docs/effects.md`, `docs/architecture.md` |
@@ -28,12 +29,13 @@ griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:5
 ## Commands (Node >=22.23.4 = `.nvmrc` 22, pnpm)
 ```
 pnpm dev            # http://localhost:4321
-pnpm verify         # check, lint, check:i18n, check:docs, check:style, check:arch, build, check:dist  <- done gate
+pnpm verify         # check, lint, check:i18n, check:docs, check:style, check:arch, check:media, build, check:dist  <- done gate
 pnpm test:smoke     # 1 Playwright file, system Chrome, ~10 s
 pnpm format         # biome: format + safe fixes
 pnpm knip           # unused files/exports/deps; manual, not in verify
 pnpm audit:entropy  # health report for docs/maintenance.md
 pnpm new:block <id> [--list]   # scaffold a block (docs/blocks.md)
+pnpm media:add <block> <file>  # clean + add a photo (docs/media.md)
 ```
 Debug URL params: `?tier=static|lite|full`, `?intro=0|1`, `?crt=0..1`, `?debug` (`window.__field()`). Dev facts (headless Chrome, ports, demo): `docs/testing.md` Notes.
 

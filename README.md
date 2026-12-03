@@ -22,7 +22,7 @@ Requires Node 22.23.4 or newer and pnpm. Optional `SITE_URL` (see `.env.example`
 
 ## Status
 
-Built: i18n x3, hero, WebGL2 CRT field with intro, cursor, VCR channel-switch glitch, TV remote, VHS rewind, phosphor persistence, screen-off, opt-in sound, three.js media shelves + VCR deck (dev demo). Waiting: owner content for the blocks, hosting, kk native check. Details: `docs/state.md`; next: `docs/backlog.md`; brief checklist: `docs/brief.md`.
+Built: i18n x3, hero, WebGL2 CRT field with intro, cursor, VCR channel-switch glitch, TV remote, VHS rewind, phosphor persistence, screen-off, opt-in sound, three.js media shelves + VCR deck (dev demo), photo pipeline (`pnpm media:add`). Waiting: owner content for the blocks, hosting, kk native check. Details: `docs/state.md`; next: `docs/backlog.md`; brief checklist: `docs/brief.md`.
 
 ## Stack and tools
 

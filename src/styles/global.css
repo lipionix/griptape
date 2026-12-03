@@ -281,3 +281,10 @@ html[data-fx="off"]::view-transition-new(root) {
   height: 1px;
   background: repeating-linear-gradient(90deg, var(--color-ink-4) 0 1px, transparent 1px calc(var(--spacing) * 1.5));
 }
+
+/* Figure treatment="dither": screen-door at half a field cell, reads as the same pixel screen */
+.dither-mask {
+  mask:
+    repeating-conic-gradient(rgb(0 0 0 / 1) 0 25%, rgb(0 0 0 / 0.6) 0 50%) 0 0 / calc(var(--cell) / 2)
+    calc(var(--cell) / 2);
+}

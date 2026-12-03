@@ -74,3 +74,10 @@ export function defineItems<T extends Item>(block: string, items: T[], max = 12)
   if (items.filter((i) => i.tone === 'signal').length > 1) fail('more than one item with tone "signal"')
   return items
 }
+
+/** @public A photo from src/assets/<block>/ (add with `pnpm media:add`); render with Figure. */
+export interface Photo {
+  src: import('astro').ImageMetadata
+  /** What the photo shows, all 3 locales (not "image of"). */
+  alt: L10n
+}

@@ -9,7 +9,7 @@ How the owner's information is stored. Read before adding or changing any person
 | One-off block prose (a bio paragraph) | same JSON files | `hero.lead` |
 | Lists (schools, projects, films...) and their facts: years, URLs, images, tones | `src/blocks/<id>/data.ts` via `defineItems` | `items[0].url` |
 | Per-item text (titles, descriptions, alt text) | in the item, typed `L10n` = `{ en, kk, ru }` | `title: { en: 'KBTU', kk: 'ҚБТУ', ru: 'КБТУ' }` |
-| Images | `src/assets/<block_id>/<name>.<png|jpg|webp>`, imported in `data.ts` | `import shot from '../../assets/projects/shot.png'` |
+| Images | `src/assets/<block_id>/<name>.jpg` via `pnpm media:add`, imported in `data.ts` (`docs/media.md`) | `import shot from '../../assets/projects/shot.jpg'` |
 - Never put text, URLs or lists in `.astro` (gate: `check:style`). Never put arrays in the JSON files (gate: `check:i18n`).
 - Proper names stay as published, but still use `L10n` when the official form differs per language (KBTU / ҚБТУ / КБТУ).
 
@@ -29,7 +29,7 @@ How the owner's information is stored. Read before adding or changing any person
 
 ## Links and images
 - Outbound links: `src/components/ExtLink.astro` (`https://` opens a new tab with `rel="noopener"`, `mailto:` stays, `TODO(owner)` renders as text). `check:dist` fails an external `<a>` without `rel`.
-- Images: `src/components/Figure.astro` only (`<img>` is banned). `alt` is required per locale and describes the content, not "image of". Rendered monochrome; 1x + 2x WebP generated. Source <= 2400 px wide; no stock photos, no real covers/posters.
+- Images: `src/components/Figure.astro` only (`<img>` is banned); pipeline, props and gate: `docs/media.md`.
 
 ## Placeholders
 - Unknown fact: `TODO(owner): <what is needed>` in every locale (or as the `url`). Never guess. List them in your summary.

@@ -37,6 +37,7 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] R-02 acceptance checklist + `docs/release.md`, tag `v1.0.0` (approval)
 
 ## Done
+- [x] T-14 handoff docs (`docs/brief.md`, `docs/owner.md`, `docs/requirements.md`) + photo pipeline (`docs/media.md`)
 - [x] S-00 repo, toolchain, i18n x3, tokens, Channel/HUD, block registry, hero, field core, FX toggle, gates, docs (v0.1.0 candidate)
 - [x] T-01 screen.ts split into core/measure/marks modules; no OVER_LIMIT entries left
 - [x] F-01 intro: CSS power-on + field etch (uIntro), once per session, `?intro=1|0`, skip on input, none in static/reduced motion/FX off

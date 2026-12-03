@@ -1,8 +1,8 @@
 ---
-// The only way to show an image: optimised by astro:assets, alt required per locale, monochrome to fit the palette.
-// Files live in src/assets/<block-id>/ and are imported in the block's data.ts (docs/content.md).
+// The only way to show an image: astro:assets <Picture> (AVIF + WebP, responsive widths), alt required per locale.
+// Files live in src/assets/<block-id>/ (pnpm media:add) and are imported in the block's data.ts (docs/media.md).
 
-import { Image } from 'astro:assets'
+import { Picture } from 'astro:assets'
 import type { ImageMetadata } from 'astro'
 import { type L10n, pick } from '../i18n/l10n'
 import type { Locale } from '../i18n/locales'
@@ -12,14 +12,32 @@ interface Props {
   alt: L10n
   locale: Locale
   caption?: L10n
-  /** Rendered CSS width in px of the largest layout slot (a 2x variant is generated). */
+  /** Largest rendered CSS width in px; widths 0.5x/1x/2x of it are generated. */
   width?: number
+  /** `sizes` attribute; default: full width up to `width`. */
+  sizes?: string
+  /** Above the fold (hero): eager + high fetch priority. Everything else stays lazy. */
+  eager?: boolean
+  /** mono (default): grayscale; dither: grayscale + pixelated screen-door to match the field; none: as shot. */
+  treatment?: 'mono' | 'dither' | 'none'
 }
-const { src, alt, locale, caption, width = 720 } = Astro.props
+const { src, alt, locale, caption, width = 720, sizes, eager = false, treatment = 'mono' } = Astro.props
+const w = Math.min(width, src.width)
+const widths = [...new Set([Math.round(w / 2), w, Math.min(w * 2, src.width)])]
 ---
 
-<figure class="fig">
-  <Image src={src} alt={pick(alt, locale)} width={Math.min(width, src.width)} densities={[1, 2]} loading="lazy" />
+<figure class="fig" data-treatment={treatment}>
+  <Picture
+    src={src}
+    alt={pick(alt, locale)}
+    formats={['avif', 'webp']}
+    widths={widths}
+    sizes={sizes ?? `(max-width: ${w}px) 100vw, ${w}px`}
+    width={w}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+    class={treatment === 'dither' ? 'dither-mask' : undefined}
+  />
   {caption && <figcaption>{pick(caption, locale)}</figcaption>}
 </figure>
 
@@ -28,11 +46,17 @@ const { src, alt, locale, caption, width = 720 } = Astro.props
   display: grid;
   gap: calc(var(--spacing) * 2);
 }
-.fig img {
+.fig :global(img) {
   display: block;
   width: 100%;
   height: auto;
+}
+.fig[data-treatment="mono"] :global(img) {
   filter: grayscale(1) contrast(1.05);
+}
+.fig[data-treatment="dither"] :global(img) {
+  filter: grayscale(1) contrast(1.4);
+  image-rendering: pixelated;
 }
 figcaption {
   font-size: var(--text-micro);

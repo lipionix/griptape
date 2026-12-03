@@ -11,6 +11,7 @@ Purpose: catch heavy breakage cheaply. Not coverage. Agents must not grow this.
 | `pnpm check:docs` | doc line limits (`AGENTS.md` 120, `docs/**/*.md` 100, `README.md` 60) |
 | `pnpm check:style` | design law: raw hex/rgb, named colours, gradients, raw px (only 0/1/2 px, `@media` exempt), inline `style=`, `<img>` (use `Figure`), literal URLs and list data in `.astro`, radius, shadows, `transition: all`, fonts, literal visible text in `.astro` |
 | `pnpm check:arch` | files <= 300 lines, import boundaries, known `src/` folders, every effect used, code TODOs carry an open backlog id, no `any`/`@ts-ignore`, every package has a `docs/decisions.md` row; warns when `docs/state.md` is > 10 src commits old |
+| `pnpm check:media` | photos only in `src/assets/` (public: og/favicon), kebab-case, <= 1.5 MB, <= 2400 px, no EXIF/XMP/IPTC (`docs/media.md`) |
 | `pnpm build` | static build |
 | `pnpm check:dist` | 3 locale pages, `lang`, utf-8, one h1, registry form (one import + one entry per block, snake_case id = folder), every block renders with a heading, links/anchors resolve, img alt + width/height, external `<a>` has `rel="noopener"`, 404, no third-party requests (outbound links are fine), JS <= 40 kB gz, fonts <= 120 kB; `TODO(owner)` warns (fails with `RELEASE=1`) |
 | `pnpm verify` | all of the above, fail fast: the done gate |
