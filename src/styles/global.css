@@ -265,7 +265,7 @@ html[data-fx="off"]::view-transition-new(root) {
 .brackets::before {
   content: "";
   position: absolute;
-  inset: 0 calc(var(--margin) - var(--a));
+  inset: var(--bi, 0 calc(var(--margin) - var(--a)));
   pointer-events: none;
   background:
     linear-gradient(var(--b), var(--b)) 0 0 / var(--a) 1px,

@@ -37,7 +37,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - Durations and easings only from tokens (`--dur-3`, `--ease-out|in`). Add a token with the feature that needs it.
 - Animate transform/opacity (and Handjet `wght`). List transition properties.
 - Channel switch: 600 ms banded clip + slight skew, no bright frame. Reduced motion: none.
-- Cursor (backlog): reticle quantised to cells, brackets around targets, native cursor stays until the reticle mounts.
+- Cursor (`src/client/cursor.ts`): reticle quantised to cells, brackets around `a, button, summary, [data-cursor]`; `html[data-cursor=on]` hides the native cursor only after mount. Fine pointer + animated tier only.
 - Intro: <= 1.4 s (`--dur-intro`), one line flash, skippable; see `docs/effects.md`.
 - Photosensitivity: nothing changes luminance > 10% more than 3x/s.
 

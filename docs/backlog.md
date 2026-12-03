@@ -13,7 +13,6 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] B-08 kk native review (needs owner to arrange)
 
 ## L1: look and feel
-- [ ] F-02 cursor reticle: cell-quantised spring, target brackets, native cursor until mounted; touch = tap stamps (already stamps)
 - [ ] F-03 hover: stepped underline print on links; Handjet `wght` lock-in on h2 enter
 - [ ] F-04 channel header type-in on enter (scroll-driven, `@supports` fallback)
 - [ ] F-05 per-block field programs tuned once all blocks exist
@@ -43,3 +42,4 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [x] S-00 repo, toolchain, i18n x3, tokens, Channel/HUD, block registry, hero, field core, FX toggle, gates, docs (v0.1.0 candidate)
 - [x] T-01 screen.ts split into core/measure/marks modules; no OVER_LIMIT entries left
 - [x] F-01 intro: CSS power-on + field etch (uIntro), once per session, `?intro=1|0`, skip on input, none in static/reduced motion/FX off
+- [x] F-02 cursor reticle: `src/client/cursor.ts`, substepped critically damped spring quantised to cells, brackets on a/button/summary/[data-cursor], native cursor hidden only after mount, off on touch/static

@@ -105,6 +105,7 @@ fxBtn?.addEventListener('click', () => {
   if (on) void startField()
   startEffects()
   syncTimecode()
+  syncCursor()
 })
 paintFx()
 
@@ -135,11 +136,27 @@ function syncTimecode() {
   )
 }
 
+// F-02 cursor reticle: fine pointer + animated tier only; native cursor until it mounts
+let stopCursor: (() => void) | undefined
+let cursorGen = 0
+function syncCursor() {
+  stopCursor?.()
+  stopCursor = undefined
+  const gen = ++cursorGen
+  if (info.tier === 'static' || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
+  void import('./cursor').then((m) => {
+    if (gen === cursorGen) stopCursor = m.mountCursor(readTokens().cellPx)
+  })
+}
+
 // field after first paint
 // Safari has no requestIdleCallback
 const afterPaint: (cb: () => void) => void =
   'requestIdleCallback' in window ? (cb) => window.requestIdleCallback(cb, { timeout: 300 }) : (cb) => setTimeout(cb, 0)
-afterPaint(() => void startField())
+afterPaint(() => {
+  void startField()
+  syncCursor()
+})
 startEffects()
 syncTimecode()
 

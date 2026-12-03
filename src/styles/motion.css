@@ -1,4 +1,4 @@
-/* Page-level motion: F-01 intro. Imported by global.css. Off with FX off / reduced motion (global.css). */
+/* Page-level motion: F-01 intro, F-02 reticle. Imported by global.css. Off with FX off / reduced motion (global.css). */
 /* F-01 intro (html[data-intro], set before paint, removed by boot.ts on end or skip).
    Power-on: a 1px line opens into the field, chrome and text arrive last. Pure CSS: ends visible even if JS fails. */
 html[data-intro] :is(.field, .backdrop) {
@@ -47,4 +47,34 @@ html[data-intro] body::after {
   100% {
     opacity: 1;
   }
+}
+
+/* F-02 cursor reticle (src/client/cursor.ts). Native cursor hides only once the reticle runs. */
+html[data-cursor="on"],
+html[data-cursor="on"] * {
+  cursor: none;
+}
+.reticle.brackets {
+  --b: var(--color-ink);
+  --a: calc(var(--cell) * 0.75);
+  --bi: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+  will-change: transform;
+}
+.reticle::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - var(--cell) / 2);
+  background: var(--color-ink);
+}
+.reticle.brackets[data-on] {
+  --a: var(--bracket);
+}
+.reticle[data-on]::after,
+.reticle[hidden] {
+  display: none;
 }

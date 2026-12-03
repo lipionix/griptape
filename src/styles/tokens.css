@@ -50,6 +50,7 @@
   --z-field: 0;
   --z-content: 10;
   --z-hud: 20;
+  --z-cursor: 30;
   --z-overlay: 40;
   --z-skip: 100;
 }
