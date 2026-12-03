@@ -71,10 +71,11 @@
 .glitch {
   display: inline-block;
 }
-/* Hover glitch (opt-in: .glitch on the element; HUD-style labels and shelf captions only, not body links). */
+/* Hover glitch (opt-in: .glitch on the label; HUD-style labels and shelf captions only, not body links).
+   The link or button is the hit area. A bare :hover .glitch would match html:hover and run every label at once.
+   :hover > .glitch missed the shelf card: the caption is nested, so only the glyphs matched. */
 .glitch:hover,
-:focus-visible > .glitch,
-:hover > .glitch {
+:is(a, button):is(:hover, :focus-visible) .glitch {
   animation: glitch var(--dur-glitch) step-end;
 }
 @keyframes glitch {
