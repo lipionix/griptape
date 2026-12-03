@@ -1,5 +1,6 @@
 /** Continuous live voices on the shared 30 fps ticker (D-59): tape.rewind/catch, cursor.scan, activity-only bed.room, --snd meter. */
 import { ticker } from '../../lib/ticker'
+import { renderAmbientLoop } from './ambient'
 import type { SoundEngine } from './engine'
 import { clamp, createBp, createLfsr, createLp, dbToGain, renderBuffer, tri4 } from './synth'
 
@@ -7,7 +8,18 @@ export function startLiveVoices(engine: SoundEngine): () => void {
   const { ac, buses, analyser, animOk } = engine
   const root = document.documentElement
 
-  // 1. bed.room: 2 s loopable band-limited 15-bit CRT breath (silent at rest, wakes on activity, decays after 1.5 s)
+  // 0. Lofi retro ambient background loop (quiet -28 dBFS on bed bus; fades in smoothly, ducks on hero cues & power-off)
+  const ambSrc = ac.createBufferSource()
+  ambSrc.buffer = renderAmbientLoop(ac)
+  ambSrc.loop = true
+  const ambGain = ac.createGain()
+  ambGain.gain.setValueAtTime(0, ac.currentTime)
+  ambGain.gain.setTargetAtTime(dbToGain(-28), ac.currentTime + 0.15, 0.6)
+  ambSrc.connect(ambGain)
+  ambGain.connect(buses.bed)
+  ambSrc.start()
+
+  // 1. bed.room: 2 s loopable band-limited 15-bit CRT breath (wakes on activity, decays after 1.5 s)
   const bedN15 = createLfsr(15, 409)
   const bedBp = createBp(720, 0.7, ac.sampleRate)
   const bedBuf = renderBuffer(ac, 2, (_t, _i, sr) => bedBp(bedN15(6000, sr)) * 0.55)
@@ -127,6 +139,7 @@ export function startLiveVoices(engine: SoundEngine): () => void {
     removeEventListener('tv:scan', onScan)
     root.style.removeProperty('--snd')
     try {
+      ambSrc.stop()
       bedSrc.stop()
       rewSrc.stop()
       scanOsc.stop()
