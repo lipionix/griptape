@@ -1,9 +1,11 @@
-// i18n gate: en/kk/ru have identical keys, no empty values, and every literal key used in src exists.
+// i18n gate: identical keys in every locale, no empty values, no arrays, literal keys exist, translations not forgotten,
+// kk native-review status (src/i18n/review.json). RELEASE=1 turns the review warnings into errors.
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { locales as LOCALES } from '../src/i18n/locales.ts'
 
+const RELEASE = !!process.env.RELEASE
 const flat = (obj, p = '') =>
   Object.entries(obj).flatMap(([k, v]) => (typeof v === 'object' && v ? flat(v, `${p}${k}.`) : [[`${p}${k}`, v]]))
 const dict = Object.fromEntries(
@@ -11,6 +13,18 @@ const dict = Object.fromEntries(
 )
 const errors = []
 const warnings = []
+const review = [] // forgotten translations / unreviewed kk: warnings now, errors at release
+const raw = Object.fromEntries(LOCALES.map((l) => [l, JSON.parse(readFileSync(`src/i18n/${l}.json`, 'utf8'))]))
+const hasArray = (v) => Array.isArray(v) || (v && typeof v === 'object' && Object.values(v).some(hasArray))
+for (const l of LOCALES)
+  if (hasArray(raw[l])) errors.push(`${l}.json: arrays are not allowed (lists live in src/blocks/<id>/data.ts)`)
+
+const todo = (v) => String(v).includes('TODO(owner)')
+const sameAsEn = (l, k, en, v) => {
+  if (l !== 'en' && !k.startsWith('lang.') && v === en && /[A-Za-z]{3,}/.test(v) && !todo(v))
+    review.push(`${l}: "${k}" is identical to en (translate it)`)
+  if (l !== 'en' && todo(v) && !todo(en)) review.push(`${l}: "${k}" is still TODO(owner) but en is filled`)
+}
 
 for (const l of LOCALES) {
   for (const [k, v] of dict[l]) {
@@ -18,7 +32,27 @@ for (const l of LOCALES) {
     if (!dict.en.has(k)) errors.push(`${l}.json: extra key "${k}" (not in en.json)`)
   }
   for (const k of dict.en.keys()) if (!dict[l].has(k)) errors.push(`${l}.json: missing key "${k}"`)
+  for (const [k, v] of dict[l]) sameAsEn(l, k, dict.en.get(k), v)
 }
+
+// L10n objects in data.ts files: { en: '…', kk: '…', ru: '…' } (one line or several)
+for (const f of readdirSync('src/blocks', { recursive: true }).filter((f) => f.endsWith('data.ts'))) {
+  const src = readFileSync(join('src/blocks', f), 'utf8')
+  const str = (l, n) => `${l}:\\s*(['"\`])((?:(?!\\${n}).)*)\\${n}` // n = backreference to this quote
+  for (const m of src.matchAll(new RegExp(`${str('en', 1)},\\s*${str('kk', 3)},\\s*${str('ru', 5)}`, 'g')))
+    for (const [l, v] of [
+      ['kk', m[4]],
+      ['ru', m[6]],
+    ])
+      sameAsEn(l, `src/blocks/${f} en="${m[2].slice(0, 30)}"`, m[2], v)
+}
+
+// kk native review: groups (top-level keys / block ids) a native speaker has checked. Only the owner adds ids.
+const groups = Object.keys(raw.en).filter((g) => g !== 'lang')
+const reviewed = JSON.parse(readFileSync('src/i18n/review.json', 'utf8')).kk_reviewed
+for (const g of reviewed) if (!groups.includes(g)) errors.push(`review.json: "${g}" is not a group in en.json`)
+const pending = groups.filter((g) => !reviewed.includes(g))
+if (pending.length) review.push(`kk needs native check: ${pending.join(', ')}`)
 
 // literal keys in source: t('a.b'), titleKey: 'a.b', navKey: 'a.b'
 const files = (d) =>
@@ -38,6 +72,7 @@ const dynamicPrefixes = ['lang.'] // keys built at runtime, e.g. t(`lang.${l}`)
 for (const k of dict.en.keys())
   if (!used.has(k) && !dynamicPrefixes.some((p) => k.startsWith(p))) warnings.push(`unused key "${k}"`)
 
+for (const r of review) (RELEASE ? errors : warnings).push(r)
 for (const w of warnings) console.warn(`warn  ${w}`)
 if (errors.length) {
   for (const e of errors) console.error(`error ${e}`)
