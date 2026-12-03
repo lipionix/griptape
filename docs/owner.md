@@ -15,7 +15,7 @@ Alexander's preferences, from his answers (t6u, t25u-t29u). Ask before going aga
 
 ## Accepted / rejected concepts
 - Accepted: broadcast-terminal field with channels; intro once per session; arcmarumo channel-switch glitch with luminance/colour flashes, snow and blue frame (D-32, reduced motion off); single-key remote with FX OFF as the off switch (D-31); opt-in sound (D-33); three.js shelves for films/albums/books (D-34); VCR deck.
-- Rejected: real covers/posters/scans (own labels only), stock photos, light mode, rounded UI, rolling bar / aperture flicker, DOM barrel bend, glitch on every link, test proliferation.
+- Rejected: the first procedural sound set ("feels wrong", t39u; diagnosis in `docs/specs/sound.md`), real covers/posters/scans (own labels only), stock photos, light mode, rounded UI, rolling bar / aperture flicker, DOM barrel bend, glitch on every link, test proliferation.
 
 ## Working rules he set
 - Hosting undecided: output must run on any static host (FTP, Vercel, Cloudflare Pages, VPS).

@@ -12,6 +12,7 @@ Updated: 2026-12-03 (session: W-01..W-07, D-30..D-35, T-14 handoff). Overwrite t
 - OG image + meta + JSON-LD with `SITE_URL` (P-01).
 - Photo pipeline: `pnpm media:add`, `Figure` = `<Picture>` AVIF/WebP + treatments, `check:media` gate (`docs/media.md`, D-36).
 - Handoff: `docs/brief.md` (traceability, open questions, anti-jobs), `docs/owner.md` (taste), `docs/requirements.md`. Cold read test (README + AGENTS only: done, next, how built, tools, rules) passes after fixing stale AGENTS rules (canvas, deps, shortcuts, flashes) and adding Status + Stack to README.
+- Sound redesign proposal (docs only): `docs/specs/sound.md`, `sound-engine.md`, D-37 proposed; waits for the owner (S-03).
 - Gates: `pnpm verify` (check:dist: first-screen JS 15.7 kB gz / 40, lazy 3D 130.8 kB gz / 180) + 5-test smoke.
 
 ## In progress
@@ -23,6 +24,7 @@ Updated: 2026-12-03 (session: W-01..W-07, D-30..D-35, T-14 handoff). Overwrite t
 - kk machine-drafted; `SITE_URL` unset (hosting undecided).
 
 ## Next
+0. Owner picks the sound option (D-37), then S-04..S-07.
 1. Owner content -> `pnpm new:block`, one block per commit (`docs/blocks.md`).
 2. M-03..M-06 shelves with real lists; tune 390 px + lite tier.
 3. Release: acceptance run, `docs/release.md`, `docs/ai-evidence.md`, tag `v1.0.0` (owner go).

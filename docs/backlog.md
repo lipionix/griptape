@@ -25,11 +25,14 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 ## L1: wow effects (owner t25u)
 - [x] W-07 three.js shelves + post dither (D-34, replaces D-24/D-28)
 
-## L1: sound redesign (owner t39u, t40u: current sounds "feel wrong")
-- [ ] S-01 research: sound style, sourcing (own/CC0/procedural), engine, mix; brief in `docs/specs/sound.md` (once written)
-- [ ] S-02 write `docs/specs/sound.md` (style, cue list, sourcing, engines, architecture, how to add a cue) + Proposed ADR in `docs/decisions.md`; owner picks the option
-- [ ] S-03 implement the chosen engine/architecture in `src/client/sound.ts` (lazy, SND opt-in, `tv:*` events, first-screen JS <= 40 kB gz); update `docs/effects.md` Sound section
-Brief: sound today = procedural WebAudio (`src/client/sound.ts`, `power.ts` events `tv:jump|power-off|power-on`); owner says it sounds wrong. Do S-01/S-02 doc-only first, no assets or deps until the owner approves the ADR (new deps need an ADR row, assets need `docs/credits.md`).
+## L1: sound redesign (owner t39u/t40u; `docs/specs/sound.md`, `docs/specs/sound-engine.md`, D-37 proposed)
+- [x] S-01 research: style, sourcing, engines, platform facts
+- [x] S-02 specs + Proposed ADR D-37 (owner picks option A/B/C and answers the questions in `sound.md`)
+- [ ] S-03 owner decision on D-37; then mark it active/superseded and amend D-33
+- [ ] S-04 sources: own/CC0 masters in `src/assets/audio/` (log in `docs/credits.md`), `pnpm audio:build` (ffmpeg -> Opus + AAC sprite + typed manifest), audio size cap in `check:media`
+- [ ] S-05 engine: `src/client/sound/` (engine, cues, sprite, procedural), replace `sound.ts`; first-screen JS <= 40 kB gz; update `docs/effects.md` Sound
+- [ ] S-06 events + cues: `tv:press`, `tv:shelf`, `vcr:play`/eject, per the cue table; gate by tier/reduced motion/FX OFF
+- [ ] S-07 mix pass on laptop speakers, phone, headphones with the owner; tune levels in the cue table
 
 ## L2: polish
 - [ ] P-02 `sitemap.xml` (needs `SITE_URL`)
