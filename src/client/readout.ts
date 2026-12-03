@@ -46,10 +46,10 @@ function onSpike() {
   energy = 1
 }
 
+const IDLE_FRAMES = ['--- ---', 'NO  PTR', 'TTY  01', '---·---'] as const
+
 function onLeave() {
   has = false
-  const node = el()
-  if (node) node.textContent = ''
 }
 
 const almatyFmt = new Intl.DateTimeFormat('en-GB', {
@@ -96,8 +96,10 @@ function paint() {
     }
   }
   const node = el()
-  if (!node || !has || !(cell > 0)) return
-  const text = `${digits(x / cell)} ${digits(y / cell)}`
+  if (!node || !(cell > 0)) return
+  const text = has
+    ? `${digits(x / cell)} ${digits(y / cell)}`
+    : (IDLE_FRAMES[Math.floor(performance.now() / 3000) % IDLE_FRAMES.length] ?? '--- ---')
   if (node.textContent !== text) node.textContent = text
 }
 
@@ -126,6 +128,7 @@ export function syncReadout(on: boolean) {
     if (meter) meter.hidden = true
     return
   }
+  node.textContent = IDLE_FRAMES[0]
   node.hidden = false
   if (meter) meter.hidden = false
   measureCell()
