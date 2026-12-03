@@ -1,0 +1,35 @@
+/** VHS tape state for the display pass: rewind from scroll speed (W-02), frame catch on stop, VCR tear (D-30). */
+
+export function createTape(animate: boolean) {
+  let lastY = scrollY
+  let vel = 0
+  let rew = 0
+  let peak = 0
+  let catchT = 0
+  let tearAt = -9
+  const out = new Float32Array(4) // rewind 0..1, catch 0..1 (stepped), tear 0..1, step seed
+  return {
+    out,
+    tear(time: number) {
+      if (animate && time > 1.5) tearAt = time // not during the intro
+    },
+    update(dt: number, time: number) {
+      const y = scrollY
+      if (dt > 0) vel += ((y - lastY) / dt - vel) * Math.min(1, dt * 10)
+      lastY = y
+      // near-invisible below ~2500 px/s (normal reading scroll), full at ~9000 px/s (flick / scrollbar drag)
+      const target = Math.min(1, Math.max(0, (Math.abs(vel) - 2500) / 6500))
+      rew += (target - rew) * Math.min(1, dt * (target > rew ? 12 : 6))
+      peak = Math.max(peak, rew)
+      if (peak > 0.35 && rew < 0.06) {
+        catchT = 0.36 // frame catch: picture slips, then locks
+        peak = 0
+      }
+      catchT = Math.max(0, catchT - dt)
+      out[0] = animate ? rew : 0
+      out[1] = Math.ceil((catchT / 0.36) * 4) / 4
+      out[2] = Math.max(0, 1 - (time - tearAt) / 0.4)
+      out[3] = Math.floor(time * 24)
+    },
+  }
+}

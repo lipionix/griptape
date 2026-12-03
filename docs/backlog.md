@@ -23,8 +23,6 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] M-06 tune at 390 px + lite tier; keyboard-only pass
 
 ## L1: wow effects (owner t25u)
-- [ ] W-02 VHS rewind on fast scroll (field shader: tracking bands, smear, head-switch noise, frame catch)
-- [ ] W-03 phosphor persistence (sim ping-pong decay)
 - [ ] W-04 screen-off/on (tab hide / 60 s idle)
 - [ ] W-05 sound opt-in (SND toggle, procedural WebAudio, lazy)
 - [ ] W-06 VCR slot: insert cassette -> per-item field program, OSD PLAY, eject
@@ -52,3 +50,5 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [x] M-02 `effects/media3d` (3.4 kB gz) draws into the field via `ctx.field().addLayer`; signal red via sim g flag
 - [x] P-01 OG: `public/og.png` 1200x630 from our hero + field (`pnpm og` after build), og/twitter meta x3 locales, JSON-LD `Person` (name + url) only when `SITE_URL` set
 - [x] W-01 channel remote: 1-9, PageUp/PageDown, HUD menu, CH-0N OSD; no empty-field gap; tear only on real jumps
+- [x] W-02 VHS rewind: `gl/tape.ts` scroll velocity -> bands, smear, head-switch shear, stepped frame catch; ~0 below 2500 px/s
+- [x] W-03 phosphor persistence: `gl/targets.ts` ping-pong, bright cells decay 0.86/frame@60

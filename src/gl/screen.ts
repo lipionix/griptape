@@ -13,6 +13,8 @@ import { createGovernor, type Quality } from './governor'
 import { createMarks } from './marks'
 import { rasterMask, readQuiet } from './measure'
 import { display, MAX_QUIET, sim, vert } from './shaders'
+import { createTape } from './tape'
+import { createTargets } from './targets'
 
 export interface ScreenApi extends FieldHost {
   setProgram(p: FieldProgram): void
@@ -64,8 +66,8 @@ export function mountScreen(
     gh = 1,
     cssW = 1,
     cssH = 1
-  let simTex: WebGLTexture | null = null
-  const fbo = gl.createFramebuffer()
+  const tg = createTargets(gl)
+  const tape = createTape(opts.animate)
   let maskTex = tex(1, 1, new Uint8Array([0]), 'r8')
   let maskH = 0
   let quiet: Rect[] = []
@@ -77,11 +79,7 @@ export function mountScreen(
     canvas.height = Math.round(cssH * q.dpr)
     gw = Math.ceil(cssW / cell) + 1
     gh = Math.ceil(cssH / cell) + 1
-    if (simTex) gl.deleteTexture(simTex)
-    simTex = tex(gw, gh, null, 'rgba')
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, simTex, 0)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    tg.resize(gw, gh)
   }
 
   function measureQuiet() {
@@ -116,6 +114,8 @@ export function mountScreen(
     'uMaskInfo',
     'uOctaves',
     'uIntro',
+    'uPrev',
+    'uPersist',
   ] as const
   const DISP_U = [
     'uSim',
@@ -129,7 +129,7 @@ export function mountScreen(
     'uBg',
     'uPhos',
     'uSignal',
-    'uGlitch',
+    'uTape',
   ] as const
   // null = uniform optimised out by the driver; gl.uniform* ignores null
   const locs = <N extends string>(p: WebGLProgram, names: readonly N[]) =>
@@ -141,7 +141,6 @@ export function mountScreen(
 
   let time = 0
   const layers = new Set<FieldLayer>()
-  let glitchAt = -9 // last VCR tear start (animated tiers only)
   function render(dt: number) {
     time += dt
     const k = dt === 0 ? 1 : 1 - Math.exp(-dt / 0.18) // ~500 ms settle; static frames jump
@@ -162,7 +161,8 @@ export function mountScreen(
     }
 
     // pass A: sim
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+    tg.bindWrite()
+    tape.update(dt, time)
     gl.viewport(0, 0, gw, gh)
     gl.useProgram(simP)
     gl.uniform2f(u.s.uGrid, gw, gh)
@@ -182,6 +182,11 @@ export function mountScreen(
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, maskTex)
     gl.uniform1i(u.s.uMask, 0)
+    gl.activeTexture(gl.TEXTURE1)
+    gl.bindTexture(gl.TEXTURE_2D, tg.previous())
+    gl.uniform1i(u.s.uPrev, 1)
+    gl.uniform1f(u.s.uPersist, dt > 0 ? 0.86 ** (dt * 60) : 0) // phosphor decay per frame, off in static frames
+    gl.activeTexture(gl.TEXTURE0)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
     // effect layers (media3d) draw into the sim target; restore field state after
@@ -197,7 +202,7 @@ export function mountScreen(
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.useProgram(dispP)
-    gl.bindTexture(gl.TEXTURE_2D, simTex)
+    gl.bindTexture(gl.TEXTURE_2D, tg.current())
     gl.uniform1i(u.d.uSim, 0)
     gl.uniform2f(u.d.uGrid, gw, gh)
     gl.uniform2f(u.d.uRes, canvas.width, canvas.height)
@@ -209,8 +214,9 @@ export function mountScreen(
     gl.uniform3f(u.d.uBg, ...tokens.bg)
     gl.uniform3fv(u.d.uPhos, phosBuf)
     gl.uniform3f(u.d.uSignal, ...tokens.signal)
-    gl.uniform2f(u.d.uGlitch, Math.max(0, 1 - (time - glitchAt) / 0.4), Math.floor(time * 24))
+    gl.uniform4fv(u.d.uTape, tape.out)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
+    tg.swap()
   }
 
   const gov = createGovernor(full, q, { fps: (cap) => ticker.setFps(tick, cap), dpr: resize })
@@ -276,7 +282,7 @@ export function mountScreen(
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     },
     glitch() {
-      if (opts.animate && time > 1.5) glitchAt = time // not during the intro
+      tape.tear(time)
     },
     addLayer(layer) {
       layers.add(layer)

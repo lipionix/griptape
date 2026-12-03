@@ -25,6 +25,8 @@ uniform sampler2D uMask;     // text twin, document space
 uniform vec3 uMaskInfo;      // mask height in cells, scroll offset in cells, on
 uniform int uOctaves;
 uniform float uIntro;        // F-01 power-on progress 0..1, 1 = done
+uniform sampler2D uPrev;     // last frame (W-03 phosphor persistence)
+uniform float uPersist;      // decay factor this frame, 0 = off
 out vec4 o;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -100,6 +102,10 @@ void main() {
     }
   }
 
+  // phosphor persistence: bright cells (cursor lamp, stamps, crests, shelf objects) leave fading trails
+  float pv = texelFetch(uPrev, ivec2(gl_FragCoord.xy), 0).r;
+  v = max(v, pv * uPersist * step(0.7, pv));
+
   // quiet zones: cap the level inside text rects, released smoothly over ~4 cells
   for (int i = 0; i < ${MAX_QUIET}; i++) {
     if (i >= uQuietN) break;
@@ -125,7 +131,7 @@ uniform float uBloom;    // 0 = off
 uniform vec3 uBg;
 uniform vec3 uPhos[4];
 uniform vec3 uSignal;
-uniform vec2 uGlitch;     // VCR tear: amount 0..1, step seed (24/s)
+uniform vec4 uTape;       // rewind 0..1, frame catch 0..1, VCR tear 0..1, step seed (24/s)
 out vec4 o;
 
 vec3 pal(float l) {
@@ -149,17 +155,27 @@ void main() {
   // corner falloff (bend pushes corners outside)
   vec2 edge = smoothstep(vec2(0.0), vec2(0.015), bent) * smoothstep(vec2(0.0), vec2(0.015), 1.0 - bent);
   vec2 p = bent * size;
-  // VCR tear on channel switch / tape select: some bands of rows jump sideways, stepped, luminance unchanged
-  if (uGlitch.x > 0.0) {
-    float band = floor(p.y / (uCell * 3.0));
-    float h = fract(sin(dot(vec2(band, uGlitch.y), vec2(12.9898, 78.233))) * 43758.5453);
-    p.x += step(0.62, h) * (h - 0.81) * 9.0 * uCell * uGlitch.x;
+  // VCR tear (real jumps / tape select) and rewind (fast scroll): bands of rows jump sideways, stepped
+  float rew = uTape.x;
+  p.y += uTape.y * uCell * 10.0; // frame catch after a rewind
+  if (uTape.z > 0.0 || rew > 0.0) {
+    float band = floor(p.y / (uCell * (rew > 0.0 ? 2.0 : 3.0)));
+    float h = fract(sin(dot(vec2(band, uTape.w), vec2(12.9898, 78.233))) * 43758.5453);
+    p.x += step(0.62, h) * (h - 0.81) * 9.0 * uCell * uTape.z;
+    p.x += step(1.0 - 0.4 * rew, h) * (h - 0.5) * 16.0 * uCell * rew;
+    // head-switch noise: the bottom rows shear and sparkle while the tape runs fast
+    if (p.y > size.y * 0.955) p.x += (h - 0.5) * uCell * 8.0 * rew;
   }
   vec2 cellF = p / uCell;
   vec2 cid = floor(cellF);
   vec2 f = fract(cellF);
 
   float l = lvlAt(cid);
+  // rewind smear: lit cells streak sideways
+  for (int k = 1; k <= 4; k++) {
+    if (rew <= 0.0) break;
+    l = max(l, floor(lvlAt(cid - vec2(float(k), 0.0)) * (1.0 - float(k) * 0.2) * rew + 0.5));
+  }
   vec3 col = pal(l);
   // g channel = signal flag from effect layers (one red sticker per shelf)
   if (l > 0.5 && cid.x >= 0.0 && cid.y >= 0.0 && cid.x < uGrid.x && cid.y < uGrid.y &&

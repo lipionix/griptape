@@ -33,6 +33,10 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 - CSS (`src/styles/motion.css`): 1px line opens the field, chrome/text fade in at 72% of `--dur-intro`; hero h1 `wght` locks in. Ends visible even without JS.
 - Field: `uIntro` (0..1 over 1.2 s) fades the dither in and etches `[data-mask]` in Bayer order. `boot.ts` ends it on timeout, key/pointer/wheel or static tier.
 
+## Tape and persistence (W-02, W-03)
+- `src/gl/tape.ts` -> display `uTape` (rewind, catch, tear, seed). Rewind = smoothed scroll speed: 0 below 2500 px/s, 1 at 9000; bands shift, lit cells smear 4 cells, bottom 4.5% shears (head switch); stopping after a rewind triggers a 0.36 s stepped frame catch. Tear = `FieldHost.glitch()` only.
+- `src/gl/targets.ts` ping-pongs two sim textures; the sim reads last frame (`uPrev`) and keeps cells >= level 3 at `0.86^(dt*60)` (trails for lamp, stamps, crests, shelf objects). Quiet caps still apply. Off in static frames.
+
 ## Performance
 - Budget: sim + display <= 3 ms/frame on an integrated GPU at 1080p.
 - Governor (full tier): average frame > 20 ms for 2 s -> fps 30 -> DPR 1 -> bloom/bend off. Never touches `--cell`.
