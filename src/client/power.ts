@@ -1,4 +1,4 @@
-/** Screen off/on (W-04): tab hidden or 60 s idle -> CRT collapses to a line, then a dot; any input -> short power-on. */
+/** Screen off/on (W-04): tab hidden or 60 s idle -> CRT collapses to a line, then a dot; any input -> short power-on. Emits tv:power-off / tv:power-on for sound. */
 const IDLE_MS = 60_000
 const ON_MS = 420 // = --dur-power-on (--dur-out)
 const WAKE = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const
@@ -8,13 +8,16 @@ export function initPower(enabled: () => boolean) {
   let idle: ReturnType<typeof setTimeout> | undefined
   let onTimer: ReturnType<typeof setTimeout> | undefined
   const sleep = () => {
-    if (enabled() && !root.dataset.intro) root.dataset.power = 'off'
+    if (!enabled() || root.dataset.intro || root.dataset.power === 'off') return
+    root.dataset.power = 'off'
+    dispatchEvent(new Event('tv:power-off'))
   }
   const wake = () => {
     clearTimeout(idle)
     idle = setTimeout(sleep, IDLE_MS)
     if (root.dataset.power !== 'off') return
     root.dataset.power = 'on'
+    dispatchEvent(new Event('tv:power-on'))
     clearTimeout(onTimer)
     onTimer = setTimeout(() => delete root.dataset.power, ON_MS)
   }

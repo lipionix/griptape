@@ -1,4 +1,4 @@
-/** Opt-in procedural sound (W-05): CRT hum, tape hiss, channel click, hover tick, rewind whir. Lazy; started by a gesture. */
+/** Opt-in procedural sound (W-05): CRT hum, tape hiss, channel click, hover tick, rewind whir, power off/on. Lazy; started by a gesture. */
 import { ticker } from '../lib/ticker'
 
 const TARGETS = 'a, button, summary, [data-cursor]:not(html)'
@@ -32,7 +32,8 @@ export function startSound(): () => void {
   const hum = ac.createOscillator()
   hum.type = 'sawtooth'
   hum.frequency.value = 50
-  hum.connect(filter('lowpass', 180)).connect(gain(0.03))
+  const humG = gain(0.03)
+  hum.connect(filter('lowpass', 180)).connect(humG)
   // tape hiss: looped noise, high-passed
   const hiss = ac.createBufferSource()
   hiss.buffer = noise
@@ -56,6 +57,31 @@ export function startSound(): () => void {
     src.start(t, Math.random(), dur)
   }
   const onJump = () => burst(1800, 0.09, 0.5) // relay click
+  // CRT power: pitch sweep (flyback whine) + thump; hum follows the screen
+  const sweep = (from: number, to: number, dur: number, v: number) => {
+    const o = ac.createOscillator()
+    const g = gain(0)
+    o.connect(g)
+    const t = ac.currentTime
+    o.frequency.setValueAtTime(from, t)
+    o.frequency.exponentialRampToValueAtTime(to, t + dur)
+    g.gain.setValueAtTime(v, t)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    o.start(t)
+    o.stop(t + dur)
+  }
+  const onOff = () => {
+    burst(300, 0.12, 0.35)
+    sweep(1400, 60, 0.35, 0.08)
+    humG.gain.setTargetAtTime(0, ac.currentTime, 0.08)
+  }
+  const onOn = () => {
+    burst(220, 0.08, 0.5)
+    sweep(80, 9000, 0.42, 0.05)
+    humG.gain.setTargetAtTime(0.03, ac.currentTime + 0.1, 0.1)
+  }
+  addEventListener('tv:power-off', onOff)
+  addEventListener('tv:power-on', onOn)
   // Tick once on entering an interactive element: pointerover also fires between its children, so track the current one.
   let hovered: Element | null = null
   const onOver = (e: PointerEvent) => {
@@ -89,6 +115,8 @@ export function startSound(): () => void {
   return () => {
     off()
     removeEventListener('tv:jump', onJump)
+    removeEventListener('tv:power-off', onOff)
+    removeEventListener('tv:power-on', onOn)
     removeEventListener('pointerover', onOver)
     root.style.removeProperty('--snd')
     void ac.close()
