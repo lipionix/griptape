@@ -135,6 +135,9 @@ html[data-field="on"] .backdrop {
 html[data-fx="off"] .crt {
   display: none;
 }
+html[data-tier="static"] .crt::after {
+  animation: none;
+}
 html[data-fx="off"] *,
 html[data-fx="off"] *::before,
 html[data-fx="off"] *::after {
@@ -198,4 +201,8 @@ html[data-fx="off"] .fringe {
   ::view-transition-new(root) {
     animation: none;
   }
+}
+html[data-fx="off"]::view-transition-old(root),
+html[data-fx="off"]::view-transition-new(root) {
+  animation: none;
 }

@@ -18,6 +18,7 @@ export function bindPointer() {
     'pointerdown',
     (e) => {
       pointer.downs.push({ x: e.clientX, y: e.clientY })
+      if (pointer.downs.length > 8) pointer.downs.shift() // field stopped consuming (FX off): stay bounded
     },
     { passive: true },
   )
