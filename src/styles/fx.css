@@ -242,11 +242,23 @@
   }
 }
 
-/* Discoverable HUD signal meter trigger (D-60) */
+/* Discoverable UI easter egg hover breadcrumbs (D-61) */
 .sig-meter[data-breach-trigger] {
   cursor: pointer;
   border: 1px solid transparent;
 }
 .sig-meter[data-breach-trigger]:hover {
   border-color: var(--color-signal);
+}
+.foot-note,
+.hud .brand .cwd,
+[data-contact] .privacy {
+  cursor: pointer;
+}
+.foot-note:hover,
+.hud .brand .cwd:hover {
+  color: var(--color-ink);
+}
+[data-contact] .privacy:hover {
+  --b: var(--color-signal);
 }
