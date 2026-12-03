@@ -16,7 +16,9 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
     ><span class="dot" aria-hidden="true"></span><span class="brand-text">{t('site.short')}</span></a
   >
   <details class="menu">
-    <summary>{t('site.channels')} ▾</summary>
+    <summary>
+      <span aria-hidden="true">{t('site.channels')} ▾</span><span class="sr-only">{t('site.nav_label')}</span>
+    </summary>
     <nav aria-label={t('site.nav_label')}>
       <ul>
         {blocks.map((b, i) => (
@@ -33,15 +35,9 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
     <ul>
       {locales.map((l) => (
         <li>
-          <a
-            href={localePath(l)}
-            hreflang={l}
-            lang={l}
-            data-lang={l}
-            aria-current={l === locale ? 'true' : undefined}
-            title={t(`lang.${l}`)}
-          >
+          <a href={localePath(l)} hreflang={l} lang={l} data-lang={l} aria-current={l === locale ? 'true' : undefined}>
             {l.toUpperCase()}
+            <span class="sr-only"> {t(`lang.${l}`)}</span>
           </a>
         </li>
       ))}
@@ -52,7 +48,6 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
     type="button"
     data-fx-toggle
     aria-pressed="true"
-    aria-label={t('site.fx_label')}
     data-on={t('site.fx_on')}
     data-off={t('site.fx_off')}
   >
@@ -74,7 +69,7 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-ink-2);
-  background: linear-gradient(var(--color-bg), color-mix(in srgb, var(--color-bg) 70%, transparent));
+  background: var(--color-bg);
   border-bottom: 1px solid var(--color-line);
 }
 a,
@@ -82,19 +77,19 @@ summary,
 button {
   color: inherit;
   text-decoration: none;
-  min-height: 32px;
+  min-height: var(--tap-min);
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
 }
 .brand {
   color: var(--color-ink);
-  gap: 8px;
+  gap: calc(var(--spacing) * 2);
   margin-inline-end: auto;
 }
 .dot {
-  width: 8px;
-  height: 8px;
+  width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 2);
   background: var(--color-signal);
 }
 .menu {
@@ -103,7 +98,7 @@ button {
 summary {
   cursor: pointer;
   list-style: none;
-  padding-inline: 8px;
+  padding-inline: calc(var(--spacing) * 2);
 }
 summary::-webkit-details-marker {
   display: none;
@@ -111,16 +106,16 @@ summary::-webkit-details-marker {
 .menu nav {
   position: absolute;
   inset-inline-end: 0;
-  top: calc(100% + 4px);
-  min-width: 220px;
+  top: calc(100% + var(--spacing));
+  min-width: var(--menu-w);
   background: var(--color-bg-raised);
   border: 1px solid var(--color-line-strong);
-  padding: 8px;
+  padding: calc(var(--spacing) * 2);
 }
 .menu a {
   width: 100%;
-  padding-inline: 8px;
-  gap: 8px;
+  padding-inline: calc(var(--spacing) * 2);
+  gap: calc(var(--spacing) * 2);
 }
 .menu a span {
   color: var(--color-ink-3);
@@ -135,7 +130,7 @@ summary::-webkit-details-marker {
   gap: 2px;
 }
 .langs a {
-  padding-inline: 8px;
+  padding-inline: calc(var(--spacing) * 2);
 }
 .langs a:hover {
   background: var(--color-ink);
@@ -150,7 +145,7 @@ summary::-webkit-details-marker {
   letter-spacing: inherit;
   background: none;
   border: 1px solid var(--color-line-strong);
-  padding-inline: 8px;
+  padding-inline: calc(var(--spacing) * 2);
   cursor: pointer;
 }
 .fx:hover {
@@ -164,7 +159,7 @@ summary::-webkit-details-marker {
   .fx,
   .langs a,
   summary {
-    padding-inline: 6px;
+    padding-inline: calc(var(--spacing) * 1.5);
   }
   /* keep the accessible name, show only the mark */
   .brand-text {

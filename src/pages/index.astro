@@ -1,6 +1,8 @@
 ---
 // Static language picker for "/": no server redirect needed (works on any static host).
 // Order: saved choice (localStorage.locale) -> browser languages -> en.
+import '../styles/global.css'
+import { localePath, locales, useT } from '../i18n'
 ---
 
 <!doctype html>
@@ -8,12 +10,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Alexander Chernov</title>
+    <title>{useT('en')('meta.title')}</title>
     <meta name="robots" content="noindex">
-    <script is:inline>
+    <script is:inline define:vars={{ ok: locales }}>
     ;(function () {
-      var ok = ['en', 'kk', 'ru'],
-        pick = 'en'
+      var pick = 'en'
       try {
         var s = localStorage.getItem('locale')
         if (ok.indexOf(s) > -1) pick = s
@@ -32,22 +33,28 @@
     })()
     </script>
     <noscript><meta http-equiv="refresh" content="0; url=/en/"></noscript>
-    <style>
-    html {
-      background: #0b0b0a;
-      color: #e9e5da;
-      font-family: monospace;
-    }
-    a {
-      color: inherit;
-    }
-    </style>
   </head>
   <body>
-    <ul>
-      <li><a href="/en/" hreflang="en">English</a></li>
-      <li><a href="/kk/" hreflang="kk" lang="kk">Қазақша</a></li>
-      <li><a href="/ru/" hreflang="ru" lang="ru">Русский</a></li>
-    </ul>
+    <main class="pick">
+      <ul>
+        {locales.map((l) => (
+          <li>
+            <a href={localePath(l)} hreflang={l} lang={l}>
+              {useT(l)(`lang.${l}`)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </main>
   </body>
 </html>
+
+<style>
+.pick {
+  padding: calc(var(--spacing) * 8) var(--margin);
+  font-size: var(--text-lead);
+}
+.pick li {
+  padding-block: calc(var(--spacing) * 2);
+}
+</style>

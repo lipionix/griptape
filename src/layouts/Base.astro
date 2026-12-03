@@ -63,10 +63,10 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined)
 <style>
 .skip {
   position: fixed;
-  top: 8px;
-  left: 8px;
+  top: calc(var(--spacing) * 2);
+  left: calc(var(--spacing) * 2);
   z-index: var(--z-skip);
-  padding: 8px 12px;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
   background: var(--color-ink);
   color: var(--color-bg);
   transform: translateY(-200%);
