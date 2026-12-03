@@ -18,13 +18,13 @@ const external = href.startsWith('https://')
     <slot /> [{href}]
   </span>
 ) : external ? (
-  <a class="ext" href={href} target="_blank" rel="noopener noreferrer">
+  <a class="ext print" href={href} target="_blank" rel="noopener noreferrer">
     <slot />
     <span class="sr-only"> {t('site.new_tab')}</span>
     <span aria-hidden="true"> ↗</span>
   </a>
 ) : (
-  <a class="ext" href={href}>
+  <a class="ext print" href={href}>
     <slot />
   </a>
 )}
@@ -32,11 +32,6 @@ const external = href.startsWith('https://')
 <style>
 .ext {
   color: var(--color-ink);
-}
-.ext:hover {
-  color: var(--color-bg);
-  background: var(--color-ink);
-  text-decoration: none;
 }
 .todo {
   color: var(--color-ink-3);

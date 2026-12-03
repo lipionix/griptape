@@ -7,7 +7,7 @@ Updated: 2026-12-03 (session: T-01, F-01..F-04, M-01/M-02, P-01). Overwrite this
 - i18n en/kk/ru with typed `t()`, `/` picker, trilingual 404, language links keep `#hash`.
 - Design tokens, Channel frame + HUD, block registry, `hero` block (name logo, `TODO(owner)` copy).
 - Field core: one WebGL2 canvas, one ticker, tiers + `?tier=`, FX toggle (persisted), visibility pause, quiet zones, name echo mask, governor, context-loss fallback.
-- Intro (F-01): once per session, skippable, `?intro=1` replays. Cursor reticle (F-02).
+- Intro (F-01): once per session, skippable, `?intro=1` replays. Cursor reticle (F-02). Link print + h2 lock-in + title type-in (F-03/F-04, CSS only).
 - Effect lifecycle + lazy loader + example `scramble` effect (HUD only).
 - Gates: `pnpm verify` (incl. design-law and registry checks) and 5-test smoke. `pnpm knip` clean.
 - Content model ready (`docs/content.md`): JSON for UI words, typed `data.ts` + `L10n` for lists, `ExtLink`, `Figure` (astro:assets), `pnpm new:block <id> [--list]`, kk review in `src/i18n/review.json`. Cold-agent simulation (education, projects with images, bio) passes verify.
@@ -26,5 +26,5 @@ Updated: 2026-12-03 (session: T-01, F-01..F-04, M-01/M-02, P-01). Overwrite this
 
 ## Next
 1. B-07 + B-01..B-06 as soon as owner content arrives: `pnpm new:block`, one block per commit.
-2. F-03/F-04 hover and type-in, M-01/M-02 media shelf, P-01 OG.
+2. M-01/M-02 media shelf, P-01 OG.
 3. Propose tag `v0.1.0` (owner approval).

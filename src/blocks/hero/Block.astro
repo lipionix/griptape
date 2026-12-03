@@ -32,9 +32,9 @@ const t = useT(locale)
 }
 /* F-01: the etched field name locks into the real h1 */
 :global(html[data-intro]) .name {
-  animation: lock-in var(--dur-intro) var(--ease-out) both;
+  animation: name-lock var(--dur-intro) var(--ease-out) both;
 }
-@keyframes lock-in {
+@keyframes name-lock {
   0%,
   72% {
     font-weight: 800;
