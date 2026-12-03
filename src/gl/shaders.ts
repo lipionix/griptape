@@ -121,6 +121,8 @@ void main() {
 export const display = /* glsl */ `#version 300 es
 precision highp float;
 uniform sampler2D uSim;
+uniform sampler2D uGlyphMask; // screen-space text contours
+uniform float uGlyphAlpha;
 uniform vec2 uGrid;      // cells
 uniform vec2 uRes;       // device px
 uniform float uDpr;
@@ -213,5 +215,7 @@ void main() {
   float vig = smoothstep(0.55, 1.45, r2);
   col *= 1.0 - 0.55 * uCrt * vig;
   col *= edge.x * edge.y;
+  float glyph = texelFetch(uGlyphMask, ivec2(int(gl_FragCoord.x / uDpr), int(gl_FragCoord.y / uDpr)), 0).r * uGlyphAlpha;
+  col = mix(col, uPhos[0], glyph);
   o = vec4(col, 1.0);
 }`
