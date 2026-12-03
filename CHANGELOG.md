@@ -5,6 +5,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Added
+- `sitemap.xml` for the three locale pages with `xhtml:link` alternates (`src/pages/sitemap.xml.ts`), emitted once `SITE_URL` is set.
 - Pure procedural retro/8-bit + CRT hardware Web Audio sound system (`src/client/sound/`, D-59): 40 cues across HUD, channels, 3D shelves, bespoke channel widgets, Linux/IT easter eggs, and live rewind/scan/activity-only room bed, with CRT speaker shaper, `-3 dBFS` limiter, round-robin micro-variation, spatial micro-pan, and zero audio files.
 - Miniature 8-bit pixel-art Viking with 2D drag/throw/gravity/bounce physics and autonomous horizon patrol in CH-09 Future (`src/blocks/future/Viking.astro`, `src/effects/viking/index.ts`), with a calm static fallback in `?tier=static` / `FX: OFF` / reduced motion.
 - Owner photos and screenshots with cohesive CRT/dither filters (`Figure.astro`, `.crt-frame`): portrait in Hero, KBTU facade in Education, Omarchy fastfetch monitor in Learning, and Word Capture screenshot in Projects.

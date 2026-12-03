@@ -26,7 +26,6 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] S-07 audition & mix pass: owner audition on laptop speakers, phone and headphones via `?debug` `window.__sound`; tune peaks in `docs/specs/sound-cues.md` if needed.
 
 ## L2: polish
-- [ ] P-02 `sitemap.xml` (needs `SITE_URL`)
 - [ ] P-03 lens effect on project images (WebGL in the shared field)
 - [ ] P-04 Lighthouse pass (mobile >= 95)
 
@@ -64,6 +63,7 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [x] F-04 channel title type-in: `animation-timeline: view()` steps(14); no support or reduced motion = static visible
 - [x] M-01 `MediaItem`/`MediaKind` in `blocks/types.ts`, `components/MediaShelf.astro` (list + panel + CSS cards, Esc closes), dev-only demo `src/pages/demo/` (DEMO=1 or dev)
 - [x] M-02 `effects/media3d` shelf objects (now three.js, W-07)
+- [x] P-02 `sitemap.xml`: `src/pages/sitemap.xml.ts` endpoint, 3 locale URLs + xhtml alternates, no dependency; empty urlset without `SITE_URL` (2026-12-03)
 - [x] P-01 OG: `public/og.png` 1200x630 from our hero + field (`pnpm og` after build), og/twitter meta x3 locales, JSON-LD `Person` (name + url) only when `SITE_URL` set
 - [x] W-01 channel remote: 1-9, PageUp/PageDown, HUD menu, CH-0N OSD; no empty-field gap; tear only on real jumps
 - [x] W-02 VHS rewind: `gl/tape.ts` scroll velocity -> bands, smear, head-switch shear, stepped frame catch; ~0 below 2500 px/s
