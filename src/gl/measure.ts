@@ -10,6 +10,27 @@ export function readQuiet(): Rect[] {
   })
 }
 
+/** Map a document-space quiet rect through the display bend, using a conservative bound. */
+export function bendRect(r: Rect, sy: number, w: number, h: number, bend: number): Rect {
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity
+  for (let iy = 0; iy <= 2; iy++)
+    for (let ix = 0; ix <= 2; ix++) {
+      const x = r.x0 + ((r.x1 - r.x0) * ix) / 2
+      const y = r.y0 - sy + ((r.y1 - r.y0) * iy) / 2
+      const nx = (x / w) * 2 - 1
+      const ny = (y / h) * 2 - 1
+      const scale = (1 + bend * (nx * nx + ny * ny)) / (1 + bend)
+      x0 = Math.min(x0, ((nx * scale + 1) * w) / 2)
+      y0 = Math.min(y0, ((ny * scale + 1) * h) / 2)
+      x1 = Math.max(x1, ((nx * scale + 1) * w) / 2)
+      y1 = Math.max(y1, ((ny * scale + 1) * h) / 2)
+    }
+  return { x0, y0, x1, y1, cap: r.cap }
+}
+
 /** Rasterise [data-mask] text with its real font into a cell-resolution mask. data = null when there is no mask. */
 export function rasterMask(cell: number, gw: number): { h: number; data: Uint8Array | null } {
   const els = [...document.querySelectorAll<HTMLElement>('[data-mask]')]

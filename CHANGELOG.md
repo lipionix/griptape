@@ -11,4 +11,4 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Trilingual 404 page.
 
 ### Changed
-- Footer notice uses sentence case, stronger text contrast and a quiet field zone for readability.
+- Footer notice uses sentence case and clearer contrast; footer and channel-link quiet zones stay aligned through the CRT bend.

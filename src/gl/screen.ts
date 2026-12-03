@@ -11,7 +11,7 @@ import type { Tokens } from '../lib/tokens'
 import { compile, makeTex, type Rect } from './core'
 import { createGovernor, type Quality } from './governor'
 import { createMarks } from './marks'
-import { rasterMask, readQuiet } from './measure'
+import { bendRect, rasterMask, readQuiet } from './measure'
 import { display, MAX_QUIET, sim, vert } from './shaders'
 import { createTape } from './tape'
 import { createTargets } from './targets'
@@ -149,14 +149,15 @@ export function mountScreen(
 
     marks.update(dt, time)
 
-    // visible quiet rects in cells (top-left origin)
+    // Map DOM quiet zones through the display bend so the dim field stays under text.
     const sy = scrollY
     let qn = 0
     for (const r of quiet) {
       if (qn >= MAX_QUIET) break
       if (r.y1 - sy < 0 || r.y0 - sy > cssH) continue
+      const rBend = bendRect(r, sy, cssW, cssH, q.bend)
       capBuf[qn] = r.cap
-      quietBuf.set([r.x0 / cell, (r.y0 - sy) / cell, r.x1 / cell, (r.y1 - sy) / cell], qn++ * 4)
+      quietBuf.set([rBend.x0 / cell, rBend.y0 / cell, rBend.x1 / cell, rBend.y1 / cell], qn++ * 4)
     }
 
     // pass A: sim

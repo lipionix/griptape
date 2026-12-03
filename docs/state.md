@@ -12,7 +12,7 @@ Updated: 2026-12-03 (session: F-08 footer readability). Overwrite this file each
 - OG image + meta + JSON-LD with `SITE_URL` (P-01).
 - Photo pipeline: `pnpm media:add`, `Figure` = `<Picture>` AVIF/WebP + treatments, `check:media` gate (`docs/media.md`, D-36).
 - Handoff: `docs/brief.md` (traceability, open questions, anti-jobs), `docs/owner.md` (taste), `docs/requirements.md`. Cold read test (README + AGENTS only: done, next, how built, tools, rules) passes after fixing stale AGENTS rules (canvas, deps, shortcuts, flashes) and adding Status + Stack to README.
-- F-08: footer notice uses sentence case, 14px secondary text, and a quiet field zone.
+- F-08: footer notice uses sentence case and 14px secondary text; footer and channel-link quiet zones follow DOM text through CRT bend.
 - D-38/F-07 track prose line-break review: source-level NBSP for confirmed pairs, no automatic rewrite; see `docs/content.md`.
 - Sound redesign accepted (D-37, option B, owner t41u): `docs/specs/sound.md`, `docs/specs/sound-engine.md`. Implementation is S-04..S-07 (not started).
 - Gates: `pnpm verify` (check:dist: first-screen JS 15.7 kB gz / 40, lazy 3D 130.8 kB gz / 180) + 5-test smoke.
