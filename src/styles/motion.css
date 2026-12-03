@@ -41,7 +41,7 @@ html[data-intro] body::after {
 }
 @keyframes intro-show {
   0%,
-  78% {
+  72% {
     opacity: 0;
   }
   100% {

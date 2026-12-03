@@ -21,7 +21,7 @@ uniform vec4 uStamps[${MAX_STAMPS}]; // x, y, age (s), on
 uniform vec4 uQuiet[${MAX_QUIET}];   // x0, y0, x1, y1 (cells, top-left origin)
 uniform float uQuietCap[${MAX_QUIET}]; // max level inside: 1 = text (default), 2 = display type
 uniform int uQuietN;
-uniform sampler2D uMask;     // intro etch, document space
+uniform sampler2D uMask;     // text twin, document space
 uniform vec3 uMaskInfo;      // mask height in cells, scroll offset in cells, on
 uniform int uOctaves;
 uniform float uIntro;        // F-01 power-on progress 0..1, 1 = done
@@ -81,7 +81,16 @@ void main() {
     v += pow(max(1.0 - k, 0.0), 1.7) * smoothstep(1.6, 0.0, abs(length(cell - s.xy) - rr)) * 1.2;
   }
 
-  // intro: dither fade-in, then the name etched from the mask in Bayer order at crest level
+  // text twin (etched name), offset by one cell
+  if (uMaskInfo.z > 0.5) {
+    float my = cell.y + uMaskInfo.y - 1.0;
+    if (my >= 0.0 && my < uMaskInfo.x) {
+      float m = texelFetch(uMask, ivec2(int(cell.x) - 1, int(my)), 0).r;
+      v = max(v, m * 0.5);
+    }
+  }
+
+  // intro: dither fade-in, then the name etched from the mask in Bayer order at crest level (text is hidden meanwhile)
   float cap = 4.0;
   bool intro = uIntro < 1.0;
   if (intro) {
@@ -89,8 +98,7 @@ void main() {
     float my = cell.y + uMaskInfo.y;
     if (uMaskInfo.z > 0.5 && my >= 0.0 && my < uMaskInfo.x) {
       float m = texelFetch(uMask, ivec2(int(cell.x), int(my)), 0).r;
-      float etch = step(bayer8(cell + 3.0), smoothstep(0.2, 0.8, uIntro)) * (1.0 - smoothstep(0.8, 0.91, uIntro));
-      v = max(v, m * etch);
+      v = max(v, m * step(bayer8(cell + 3.0), smoothstep(0.2, 0.8, uIntro)));
     }
   }
 

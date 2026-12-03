@@ -172,8 +172,7 @@ export function mountScreen(
     gl.uniform2f(u.s.uProg2, cur.level, cur.speed)
     gl.uniform3f(u.s.uLamp, marks.lamp.x, marks.lamp.y, marks.lamp.s)
     gl.uniform4fv(u.s.uStamps, marks.stampBuf)
-    const intro = Math.min(1, Math.max(0, (performance.now() - introT0) / 1200))
-    gl.uniform1f(u.s.uIntro, intro)
+    gl.uniform1f(u.s.uIntro, Math.min(1, Math.max(0, (performance.now() - introT0) / 1200)))
     gl.uniform4fv(u.s.uQuiet, quietBuf)
     gl.uniform1fv(u.s.uQuietCap, capBuf)
     gl.uniform1i(u.s.uQuietN, qn)
@@ -185,7 +184,7 @@ export function mountScreen(
     gl.activeTexture(gl.TEXTURE1)
     gl.bindTexture(gl.TEXTURE_2D, tg.previous())
     gl.uniform1i(u.s.uPrev, 1)
-    gl.uniform1f(u.s.uPersist, dt > 0 && intro >= 1 ? 0.86 ** (dt * 60) : 0) // no phosphor trails during the intro etch
+    gl.uniform1f(u.s.uPersist, dt > 0 ? 0.86 ** (dt * 60) : 0) // phosphor decay per frame, off in static frames
     gl.activeTexture(gl.TEXTURE0)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 

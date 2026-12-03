@@ -5,14 +5,14 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 ## Palette (contrast on `--color-bg`)
 - Text: `ink` 15.6, `ink-2` 7.9 (secondary), `ink-3` 5.9 (meta/HUD, smallest allowed). `ink-4` 3.7 = decoration only, never text.
 - `signal` #ff3b1f 5.5: one accent. Exactly these uses: channel numbers `CH-nn`, the current-language underline, the brand mark. Never red text on an `ink` chip (2.8).
-- Field ramp `phos-0..3`. Under text the field is capped at `phos-0` (ink 13.5, ink-3 5.1 still pass). The hero name uses this text cap, not the brighter display cap.
+- Field ramp `phos-0..3`. Under text the field is capped at `phos-0` (ink 13.5, ink-3 5.1 still pass).
 - No other hues. Single exception: the <= 1 px red/blue fringe on lit canvas pixels and on Handjet display type (`.fringe`).
 - Dark only. No light theme, no theme switch.
 
 ## Type
 - Geist Mono: everything (body 16/1.55, `--measure` 62ch, HUD 12 px caps +0.08em).
 - Handjet: h1/h2 only, >= 32 px, weight 500-700 at rest; may animate `wght` up to 800 (lock-in, hover), never below 400. Pinned ELGR=1/ELSH=2 in the subset (ELSH=0 is invisible).
-- Same fonts in every locale. Sentence case for prose. Tabular figures for numbers in HUD. Hero metadata uses body size and secondary color, not smaller type.
+- Same fonts in every locale. Sentence case for prose. Tabular figures for numbers in HUD.
 
 ## Grid and shape
 - Unit 4 px: `calc(var(--spacing) * n)`. Raw px only as 0/1/2 px (hairline, focus ring) or in `@media`; other sizes get a token in `tokens.css`. Margins `--margin`, max width `--max-w`.
