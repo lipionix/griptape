@@ -1,0 +1,24 @@
+# Images
+
+Read when placing images, screenshots, previews and background graphics. Permissions for shooting and generating images — [G-09](design-foundation.md); for icons the [icon rules](icons.md) additionally apply.
+
+## IM-01. Resolution for the display size and screen density
+
+Match the source resolution of the image with its actual display size and the device pixel density. The image must stay sharp without unnecessarily loading a large original where a small preview would suffice. Scaling is not a mistake in itself: responsive layout may shrink an image if the result stays high-quality.
+
+### How to apply
+
+1. Before placing, find out the source dimensions in pixels, its proportions and quality. Determine the size of the display area at different screen widths, including the maximum size, and the fitting method. Keep the proportions; when cropping, account for the resolution of the remaining area and the upscaling with `object-fit: cover`.
+2. For raster, aim for the **display size in CSS pixels × DPR** on each side. For example, for an area of 300 × 200 CSS pixels at DPR 2 you need a variant of about 600 × 400 pixels with the same proportions. Account for normal and high density, including DPR 3, if target devices require it. The "4K" label describes the resolution of the whole screen and does not by itself determine DPR or the needed image size. The basis of the calculation is the [ratio of physical and CSS pixels](https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio).
+3. Prepare size variants from a high-quality original for the real places of use: preview, card, large image. Keep the original; do not create another variant from an already reduced and compressed copy. Do not upscale a small source just to get a file labelled `2x`: it does not restore detail. If the resolution is insufficient, state the limitation and propose a higher-quality source or a smaller display size. Preparing sizes of an existing asset does not require generating a new image.
+4. Leave the choice of a suitable resolution to the browser via `srcset`: for changing width use `w` descriptors and a correct `sizes`, for a fixed size use density descriptors `1x`/`2x`/`3x`. Do not mix `w` and `x` in one list. In `sizes` describe the width of the image in the layout, not automatically the whole viewport; `w` values must match the real width of the files. The browser chooses from the provided variants, accounting for display size, DPR and its own loading conditions. Do not replace this mechanism with manual `src` switching via JavaScript without a concrete need, and do not load all variants at once. `srcset` does not create assets: the files must be prepared in advance or served by an optimiser. A standard optimiser of the chosen stack with the same result is acceptable; for backgrounds — the corresponding CSS mechanism. Mechanics: [responsive images](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images).
+5. Distinguish choosing a resolution from choosing a file format. If you provide alternative formats, for example AVIF and WebP, use `<picture>` with `<source type="…" srcset="…">` and a fallback `<img src="…">`. The browser chooses the first suitable source accounting for order, conditions and format support, then a variant from its `srcset`; it does not compare the visual quality of the files for the author. Check the validity of the format and compression when preparing assets. Mechanics: [source and format selection in picture](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/picture).
+6. Choose compression by the viewing result: reducing weight must not smear detail, especially text and thin lines on screenshots. Avoid unnecessary CSS transforms and repeated scaling; when blurring occurs, also check the fractional size and position of the image. Do not introduce a ban on all fractional sizes and do not break responsiveness for the sake of pixel matching.
+
+### Check
+
+- In the browser, the small preview and the largest display have been checked at normal and high density: the image is sharp, proportions and cropping are correct.
+- The actually chosen file (`currentSrc` for `img`), its resolution, size on the page and DPR have been checked. A sufficient file size does not replace a visual quality check.
+- All `srcset` candidates exist, their descriptors are correct, and `sizes` matches the layout. When using `<picture>`, the order of sources, format support and the fallback have been checked.
+- On a fresh load under different conditions, a small container does not get a large original unnecessarily; a sufficient variant is available for high DPR. Note that the browser may reuse an already cached large file.
+- If the source or the environment does not allow checking the needed quality, the limitation is stated explicitly; a visual check that was not performed is not claimed as done.

@@ -27,6 +27,7 @@ griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:5
 | Third-party code, fonts, assets | `docs/credits.md` |
 | Cleanup, audit, maintenance pass | `docs/maintenance.md` |
 | Owner names a reference site (optional, never required) | `docs/references/README.md` |
+| Any UI, layout, component, form, copy or interface audit | `.agents/skills/norm-interface/SKILL.md`, then the `references/` file its map names |
 
 ## Commands (Node >=22.23.4 = `.nvmrc` 22, pnpm)
 ```
