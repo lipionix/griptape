@@ -29,6 +29,11 @@ export function initNav(opts: NavOpts) {
           hudCh.textContent = `${hudCh.dataset.prefix ?? 'CH'}-${active.dataset.channel} ${active.dataset.name ?? ''}`
           if (changed) dispatchEvent(new CustomEvent('pixel:etch', { detail: hudCh }))
         }
+        const cwd = document.querySelector<HTMLElement>('[data-hud-cwd]')
+        if (cwd && active.id) {
+          cwd.textContent = `~/${active.id}`
+          if (changed) dispatchEvent(new CustomEvent('pixel:etch', { detail: cwd }))
+        }
         if (changed) {
           const h2 = active.querySelector<HTMLElement>('.strip .h2')
           if (h2) dispatchEvent(new CustomEvent('pixel:etch', { detail: h2 }))

@@ -186,3 +186,40 @@
     opacity: 0;
   }
 }
+
+/* Live broadcast / Linux prompt brand in HUD */
+.hud .brand {
+  padding-inline: calc(var(--spacing) * 2);
+  border: 1px solid transparent;
+  transition: border-color var(--dur-out) var(--ease-out);
+}
+.hud .brand:hover {
+  border-color: var(--color-line-strong);
+}
+.hud .brand .dot {
+  animation: rec-pulse 2.4s steps(2, end) infinite;
+}
+.hud .brand:hover .dot {
+  animation: none;
+  opacity: 1;
+}
+.hud .brand .cwd {
+  color: var(--color-ink-3);
+  text-transform: lowercase;
+  letter-spacing: 0.04em;
+}
+@keyframes rec-pulse {
+  0%,
+  72% {
+    opacity: 1;
+  }
+  73%,
+  100% {
+    opacity: 0.35;
+  }
+}
+@media (max-width: 960px) {
+  .hud .brand .cwd {
+    display: none;
+  }
+}

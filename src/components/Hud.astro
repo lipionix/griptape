@@ -13,9 +13,10 @@ const first = blocks[0]
 ---
 
 <header class="hud">
-  <a class="brand" href={localePath(locale)}>
+  <a class="brand" href="#top" data-jump>
     <span class="dot" aria-hidden="true"></span>
-    <span class="brand-text">{t('site.short')}</span>
+    <span class="brand-text" data-etch>{t('site.short')}</span>
+    <span class="cwd" data-hud-cwd aria-hidden="true">{`~/${first?.id ?? ''}`}</span>
   </a>
 
   <button type="button" class="clock" data-session-clock aria-label={t('site.degauss')} title={t('site.degauss')}>

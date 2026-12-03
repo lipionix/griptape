@@ -2,7 +2,7 @@
 import { prefs } from '../lib/prefs'
 
 const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'CANVAS', 'SVG'])
-const SKIP_ATTRS = ['data-session-clock', 'data-crt-bars', 'data-readout', 'data-almaty-clock']
+const SKIP_ATTRS = ['data-session-clock', 'data-crt-bars', 'data-readout', 'data-almaty-clock', 'data-hud-cwd']
 const SYNC_ATTRS = [
   'aria-label',
   'title',
