@@ -8,6 +8,7 @@
   --color-ink-4: #6e6b64; /* decorative only, never text: 3.7:1 */
   --color-line: #e9e5da29;
   --color-line-strong: #e9e5da66;
+  --color-vcr-flash: #1438ff; /* one frame in the channel switch only (owner t27u) */
   --color-signal: #ff3b1f; /* the only accent, dark backgrounds only: 5.5:1 */
   --color-phos-0: #1d1c1a; /* field ramp: dim (max under text) */
   --color-phos-1: #4a4843; /* mid */

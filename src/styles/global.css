@@ -207,6 +207,7 @@ html[data-fx="off"] .fringe {
     rgb(0 0 0) calc(var(--cell) * 7.5) calc(var(--cell) * 12),
     rgb(0 0 0 / 0) calc(var(--cell) * 12) calc(var(--cell) * 13)
   );
+  --snow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1'/><feColorMatrix values='0 0 0 0 .8 0 0 0 0 .8 0 0 0 0 .8 0 0 0 1.4 -.3'/></filter><rect width='180' height='180' filter='url(%23s)'/></svg>");
   --fringe-r: rgb(255 40 70 / 0.6);
   --fringe-b: rgb(40 150 255 / 0.6);
 }
