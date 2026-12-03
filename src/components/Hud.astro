@@ -66,6 +66,20 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
 </header>
 
 <style>
+.fx[data-waiting] {
+  animation: snd-wait 1s steps(2, jump-none) infinite;
+}
+@keyframes snd-wait {
+  to {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx[data-waiting] {
+    animation: none;
+    opacity: 0.5;
+  }
+}
 .hud {
   position: fixed;
   inset: 0 0 auto;

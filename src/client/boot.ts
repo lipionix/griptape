@@ -171,6 +171,7 @@ function paintSnd() {
 function syncSound() {
   stopSound?.()
   stopSound = undefined
+  delete sndBtn?.dataset.waiting // browsers allow audio only after a gesture; blink until then
   if (prefs.sndOn()) void import('./sound').then((m) => (stopSound ??= m.startSound()))
 }
 sndBtn?.addEventListener('click', () => {
@@ -179,6 +180,7 @@ sndBtn?.addEventListener('click', () => {
   syncSound()
 })
 paintSnd()
+if (prefs.sndOn() && sndBtn) sndBtn.dataset.waiting = ''
 if (prefs.sndOn())
   for (const e of ['pointerdown', 'keydown'] as const)
     addEventListener(e, () => stopSound || syncSound(), { once: true, passive: true })
