@@ -38,7 +38,8 @@ export function startSound(): () => void {
   const hiss = ac.createBufferSource()
   hiss.buffer = noise
   hiss.loop = true
-  hiss.connect(filter('highpass', 4500)).connect(gain(0.012))
+  const hissG = gain(0.012)
+  hiss.connect(filter('highpass', 4500)).connect(hissG)
   // rewind whir: triangle swept by scroll speed
   const whir = ac.createOscillator()
   whir.type = 'triangle'
@@ -74,11 +75,13 @@ export function startSound(): () => void {
     burst(300, 0.12, 0.35)
     sweep(1400, 60, 0.35, 0.08)
     humG.gain.setTargetAtTime(0, ac.currentTime, 0.08)
+    hissG.gain.setTargetAtTime(0, ac.currentTime, 0.08)
   }
   const onOn = () => {
     burst(220, 0.08, 0.5)
     sweep(80, 9000, 0.42, 0.05)
     humG.gain.setTargetAtTime(0.03, ac.currentTime + 0.1, 0.1)
+    hissG.gain.setTargetAtTime(0.012, ac.currentTime + 0.1, 0.1)
   }
   addEventListener('tv:power-off', onOff)
   addEventListener('tv:power-on', onOn)

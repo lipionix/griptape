@@ -41,7 +41,7 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 - `src/client/power.ts` sets `html[data-power=off|on]`; `.power` (motion.css) collapses to a line then a dot (`--dur-power`), wakes on any input (`--dur-power-on`). Not during the intro.
 
 ## Sound (W-05)
-- HUD `SND` toggle (`prefs.sndOn`, default off). `src/client/sound.ts` (lazy) = hum, hiss, click on `tv:jump`, power thump + sweep on `tv:power-off`/`tv:power-on` (from `power.ts`, hum mutes while off), hover tick, rewind whir; SND button blinks (`data-waiting`) until the first gesture; writes `--snd` (overlay grain). Never starts without a gesture.
+- HUD `SND` toggle (`prefs.sndOn`, default off). `src/client/sound.ts` (lazy) = hum, hiss, click on `tv:jump`, power thump + sweep on `tv:power-off`/`tv:power-on` (from `power.ts`, hum and hiss mute while off), hover tick, rewind whir; SND button blinks (`data-waiting`) until the first gesture; writes `--snd` (overlay grain). Never starts without a gesture.
 
 ## Performance
 - Budget: sim + display <= 3 ms/frame on an integrated GPU at 1080p.
