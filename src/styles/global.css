@@ -84,6 +84,9 @@ canvas {
     color: inherit;
     text-underline-offset: 0.2em;
   }
+  a:visited {
+    color: inherit;
+  }
   h1,
   h2 {
     font-family: var(--font-display);

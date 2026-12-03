@@ -23,7 +23,10 @@ import { localePath, locales, useT } from '../i18n'
           <section lang={l}>
             <h2>{t('notfound.title')}</h2>
             <p>
-              {t('notfound.body')} <a href={localePath(l)}>{t('notfound.home')}</a>
+              {t('notfound.body')}{' '}
+              <a class="home" href={localePath(l)}>
+                {t('notfound.home')}
+              </a>
             </p>
           </section>
         )
@@ -51,5 +54,8 @@ h2 {
 }
 p {
   color: var(--color-ink-2);
+}
+.home {
+  white-space: nowrap;
 }
 </style>

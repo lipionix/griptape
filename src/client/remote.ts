@@ -1,4 +1,4 @@
-/** Channel remote: 1-9 = channel N, PageUp/PageDown = prev/next. FX OFF turns the shortcuts off (WCAG 2.1.4). */
+/** Channel remote: 1-9 = channels 0-8, 0 = channel 10, PageUp/PageDown = prev/next. FX OFF turns the shortcuts off (WCAG 2.1.4). */
 import type { initNav } from './nav'
 
 type Nav = ReturnType<typeof initNav>
@@ -12,6 +12,7 @@ export function initRemote(nav: Nav, enabled: () => boolean) {
     const at = Math.max(0, list.indexOf(nav.active() ?? list[0] ?? document.body))
     let to = -1
     if (/^[1-9]$/.test(e.key)) to = Number(e.key) - 1
+    else if (e.key === '0') to = 9
     else if (e.key === 'PageDown') to = Math.min(list.length - 1, at + 1)
     else if (e.key === 'PageUp') to = Math.max(0, at - 1)
     const target = list[to]

@@ -13,16 +13,16 @@ const t = useT(locale)
   <ul class="list">
     {items.map((item) => (
       <li class="item" id={`contact-${item.id}`}>
-        <h3 class="title">
+        <h3 class="title">{pick(item.title, locale)}</h3>
+        <p>
           {item.url ? (
             <ExtLink href={item.url} locale={locale}>
-              {pick(item.title, locale)}
+              {pick(item.text, locale)}
             </ExtLink>
           ) : (
-            pick(item.title, locale)
+            pick(item.text, locale)
           )}
-        </h3>
-        <p>{pick(item.text, locale)}</p>
+        </p>
       </li>
     ))}
   </ul>

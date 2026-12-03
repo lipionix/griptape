@@ -37,7 +37,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - Durations and easings only from tokens: enter `--dur-in` + `--ease-out`, leave `--dur-out` + `--ease-in` (arcmarumo values, D-35); feature tokens beside them. Springs critically damped, omega 7-16.
 - Animate transform/opacity (and Handjet `wght`). List transition properties.
 - Channel switch: arcmarumo-grade VCR glitch (`--dur-channel`, steps, band mask, RGB split, colour/luminance flashes, snow, one blue frame; owner t27u accepts the flash risk, D-32) + field tear. Reduced motion / FX off: none.
-- Remote (`src/client/remote.ts`): keys and HUD CH menu jump like a TV; big CH-0N OSD fades (`--dur-osd`). Tear only on real jumps/selection, never on plain scroll.
+- Remote (`src/client/remote.ts`): keys (1-9, 0 for channel 10, PageUp/PageDown) and HUD CH menu jump like a TV; big CH-0N OSD fades (`--dur-osd`). Tear only on real jumps/selection, never on plain scroll.
 - `.glitch` hover (step-end, 360 ms): HUD-style labels and shelf captions only. The link or button is the hit area, not the glyphs.
 - Cursor (`src/client/cursor.ts`): keep the real pointer untouched; pull the visual reticle toward the nearest interactive target within 4 cells, capped at half a cell; omega-24 spring moves corner brackets onto the hovered border box, 1 px outside it (D-42). Fine pointer + animated tier only; native cursor hides only after mount.
 - Links: content links use `.print` (via `ExtLink`): hairline at rest, 2px bar prints in 6 steps. HUD links invert.
@@ -58,7 +58,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - New colours outside tokens; raw hex or ad-hoc px/z/durations in components; utility classes; `transition: all`.
 - Eyebrow labels, pill badges, emoji icons, decorative middle-dot chains, fake live indicators, hype copy, invented facts or social proof.
 - Light theme. Second accent colour. Third font.
-- Single-key shortcuts outside the channel remote (1-9, PageUp/PageDown; off with FX OFF and inside inputs, WCAG 2.1.4); cursor tricks that hide the native cursor before the custom one works.
+- Single-key shortcuts outside the channel remote (1-9, 0 for channel 10, PageUp/PageDown; off with FX OFF and inside inputs, WCAG 2.1.4); cursor tricks that hide the native cursor before the custom one works.
 
 ## How to add a visual element
 1. Find the closest existing piece (Channel strip, HUD item, hero name) and reuse its classes/tokens.

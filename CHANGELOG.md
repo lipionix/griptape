@@ -21,6 +21,12 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Trilingual 404 page.
 
 ### Changed
+- The channel menu stays inside the screen on a phone. Kazakh effect and sound labels are short enough to fit the header.
+- Contact links are the address, the GitHub path and the Telegram handle. The words above them are labels.
+- The VCR hint says to choose a film, then press Insert. Opening a film brings that Insert button into view.
+- A disabled Eject label stays readable. Visited links keep the same colour.
+- The brand mark reloads the home page. The 404 home links no longer split mid-phrase.
+- Key 0 opens the contact channel. Keys 1–9 are unchanged.
 - Film and book shelves show the official title in each language. Kazakh uses the Russian title when there is no Kazakh edition.
 - Learning channel lists the subjects only. The line above them says he is studying them, not doing the jobs.
 - Life no longer says he reads biology, neuroscience and psychology on the side. He said he likes them.

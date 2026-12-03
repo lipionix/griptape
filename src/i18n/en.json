@@ -42,7 +42,7 @@
     "play": "PLAY",
     "eject": "EJECT",
     "insert": "Insert into the VCR",
-    "hint": "Drag a cassette here or use its Insert button"
+    "hint": "Choose a film, then press Insert. You can also drag a cassette here."
   },
   "education": {
     "title": "Education",

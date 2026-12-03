@@ -12,7 +12,7 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
 ---
 
 <header class="hud">
-  <a class="brand" href="#top" data-jump
+  <a class="brand" href={localePath(locale)}
     ><span class="dot" aria-hidden="true"></span><span class="brand-text">{t('site.short')}</span></a
   >
   <details class="menu">
@@ -129,9 +129,9 @@ summary::-webkit-details-marker {
 }
 .menu nav {
   position: absolute;
-  inset-inline-end: 0;
+  inset-inline-start: 0;
   top: calc(100% + var(--spacing));
-  min-width: var(--menu-w);
+  width: min(var(--menu-w), calc(100vw - var(--margin) * 2));
   background: var(--color-bg-raised);
   border: 1px solid var(--color-line-strong);
   padding: calc(var(--spacing) * 2);
@@ -140,6 +140,7 @@ summary::-webkit-details-marker {
   width: 100%;
   padding-inline: calc(var(--spacing) * 2);
   gap: calc(var(--spacing) * 2);
+  white-space: normal;
 }
 .menu a span {
   color: var(--color-ink-3);
@@ -184,6 +185,9 @@ summary::-webkit-details-marker {
   .langs a,
   summary {
     padding-inline: calc(var(--spacing) * 1.5);
+  }
+  .fx {
+    letter-spacing: 0;
   }
   /* keep the accessible name, show only the mark */
   .brand-text {

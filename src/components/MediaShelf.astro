@@ -77,6 +77,7 @@ for (const shelf of document.querySelectorAll<HTMLElement>('.shelf')) {
     for (const d of panel?.querySelectorAll<HTMLElement>('[data-for]') ?? [])
       d.hidden = d.dataset.for !== btn?.dataset.item
     if (panel) panel.hidden = !btn
+    if (panel && btn) panel.scrollIntoView({ block: 'nearest', behavior: 'instant' })
   }
   for (const b of buttons)
     b.addEventListener('click', () => select(b.getAttribute('aria-expanded') === 'true' ? null : b))
@@ -185,6 +186,17 @@ button[aria-expanded="true"] .t {
   padding: calc(var(--spacing) * 4);
   border: 1px solid var(--color-line-strong);
   max-width: var(--measure);
+}
+.panel:not([hidden]) {
+  animation: panel-open var(--dur-print) steps(6, end);
+}
+@keyframes panel-open {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .pt {
   color: var(--color-ink);

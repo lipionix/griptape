@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-03 (session: media shelves). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-03 (session: narrow HUD and contact). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + tokens (D-21). i18n en/kk/ru, `/` picker, trilingual 404, language links keep `#hash`.
@@ -11,6 +11,7 @@ Updated: 2026-12-03 (session: media shelves). Overwrite this file each session; 
 - Channel frame + HUD, block registry, field, motion, intro, remote, CRT idle, procedural sound (S-04..S-07 not started).
 - Media renderer: shelf + lazy three.js `media3d` (W-07, D-34), VCR (W-06). Photo pipeline (D-36). OG when `SITE_URL` is set (P-01).
 - Gates: `pnpm verify` + smoke. `pnpm look` into `scratch/look/` (D-43).
+- Narrow HUD: channel menu stays on screen at 390 px. kk SND/FX labels are short. Brand reloads the locale home. Key 0 opens CH-10 (D-31). Contact values are the links. VCR hint matches Insert.
 
 ## In progress
 - Nothing.
@@ -18,7 +19,6 @@ Updated: 2026-12-03 (session: media shelves). Overwrite this file each session; 
 ## Known issues
 - fps only measured with software GL in headless Chrome.
 - kk machine-drafted; `SITE_URL` unset.
-- Remote digit keys stop at 9. Contact is CH-10 (PageDown or the channel menu). F-09.
 - 3D stickers clip titles to 22 characters. The caption under the object keeps the full title.
 
 ## Next
