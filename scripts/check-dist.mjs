@@ -3,8 +3,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
+import { locales as LOCALES } from '../src/i18n/locales.ts'
+
 const DIST = 'dist'
-const LOCALES = ['en', 'kk', 'ru']
 const JS_BUDGET = 40 * 1024 // gz, all JS (conservative: includes lazy chunks)
 const FONT_BUDGET = 120 * 1024
 const errors = []
@@ -21,6 +22,21 @@ const read = (p) => readFileSync(p, 'utf8')
 const registry = read('src/blocks/index.ts')
 const blockIds = [...registry.matchAll(/^import \w+ from '\.\/([\w-]+)\/block'/gm)].map((m) => m[1])
 if (!blockIds.length) errors.push('no blocks found in src/blocks/index.ts')
+// the registry must use exactly: `import <name> from './<id>/block'` + one array entry per import
+const entries = (registry.match(/export const blocks[^=]*=\s*\[([^\]]*)\]/)?.[1] ?? '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean)
+if (entries.length !== blockIds.length)
+  errors.push(
+    `registry: ${entries.length} array entries vs ${blockIds.length} block imports (use the import form in docs/blocks.md)`,
+  )
+for (const id of blockIds) {
+  if (!/^[a-z][a-z0-9_]*$/.test(id)) errors.push(`block id "${id}": must be snake_case [a-z][a-z0-9_]*`)
+  const def = existsSync(`src/blocks/${id}/block.ts`) ? read(`src/blocks/${id}/block.ts`) : ''
+  if (!new RegExp(`id:\\s*'${id}'`).test(def))
+    errors.push(`src/blocks/${id}/block.ts: id must equal the folder name "${id}"`)
+}
 
 for (const p of ['index.html', '404.html']) if (!existsSync(join(DIST, p))) errors.push(`missing ${p}`)
 
