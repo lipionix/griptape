@@ -24,14 +24,14 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 - New look = new numbers, not a new shader. New mode = one more weight in `shaders.ts` + `program.ts` + this list.
 
 ## Quiet zones and masks
-- `[data-quiet]`: field capped at level 1 (`phos-0`) inside, released over ~4 cells. `data-quiet="display"`: cap level 2 (big type).
+- `[data-quiet]`: field capped at level 1 (`phos-0`) inside, released over ~4 cells. `data-quiet="display"`: cap level 2 (big type); the hero name uses the stricter text cap.
 - Max 16 visible rects (`MAX_QUIET`). Rects are measured on resize/ResizeObserver, scrolled per frame.
-- `[data-mask]`: element text rasterised with its real font into a cell mask, drawn one cell down-right (the hero name "echo").
+- `[data-mask]`: element text rasterised with its real font into a cell mask for the intro etch only; it clears before the hero title appears.
 
 ## Intro (F-01)
 - Head script in `Base.astro` sets `html[data-intro]=<t0 ms>` once per session (`sessionStorage.intro-seen`); not with FX off, reduced motion, `#hash`, `?tier=static`, `?intro=0`. `?intro=1` replays.
-- CSS (`src/styles/motion.css`): 1px line opens the field, chrome/text fade in at 72% of `--dur-intro`; hero h1 `wght` locks in. Ends visible even without JS.
-- Field: `uIntro` (0..1 over 1.2 s) fades the dither in and etches `[data-mask]` in Bayer order. `boot.ts` ends it on timeout, key/pointer/wheel or static tier.
+- CSS (`src/styles/motion.css`): 1px line opens the field, chrome/text fade in at 78% of `--dur-intro`; hero h1 `wght` locks in. Ends visible even without JS.
+- Field: `uIntro` (0..1 over 1.2 s) fades the dither in and etches `[data-mask]` in Bayer order, then clears it before the title appears. Phosphor persistence is off during the etch so it cannot leave a bright duplicate behind the text. `boot.ts` ends it on timeout, key/pointer/wheel or static tier.
 
 ## Tape and persistence (W-02, W-03)
 - `src/gl/tape.ts` -> display `uTape` (rewind, catch, tear, seed). Rewind = smoothed scroll speed: 0 below 2500 px/s, 1 at 9000; bands shift, lit cells smear 4 cells, bottom 4.5% shears (head switch); stopping after a rewind triggers a 0.36 s stepped frame catch. Tear = `FieldHost.glitch()` only.
