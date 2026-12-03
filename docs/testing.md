@@ -23,12 +23,12 @@ Purpose: catch heavy breakage cheaply. Not coverage. Agents must not grow this.
 - Run once after the fix. Never loop the suite.
 
 ## Forbidden without owner approval
-New test files, unit/snapshot/visual/per-block/per-effect tests, WebGL mocks, coverage thresholds, test frameworks or deps, extra cases in `smoke.spec.ts` (hard cap 6), loosening `scripts/check-*.mjs`. Debug scripts go to `scratch/` (git-ignored).
+New test files, unit/snapshot/visual/per-block/per-effect tests, WebGL mocks, coverage thresholds, test frameworks or deps, extra cases in `smoke.spec.ts` (hard cap 6), loosening `scripts/check-*.mjs`. Do not write a Playwright script to screenshot the site: use `pnpm look`. A one-off measurement may still live in `scratch/` (git-ignored) and must be deleted before commit.
 
 ## Notes
 - Smoke builds, then serves `dist/` on port 4329 via `scripts/serve-dist.mjs` (no clash with a running `astro preview`).
 - `PW_CHANNEL` overrides the browser channel. Headless Chrome uses SwiftShader: GPU-stall console warnings are not errors; fps there is not representative.
-- Ad-hoc screenshots (`scratch/`): `chromium.launch({ channel: 'chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })`; the bundled Playwright browser is not installed. Open `?tier=full&intro=0`.
+- `pnpm look` (needs `pnpm dev`): en/kk/ru at 1440 and 390, plus en at `?tier=static`. PNGs land in `scratch/look/`. Adds `intro=0`. Headless system Chrome via `scripts/chrome.mjs` (SwiftShader; fps is not representative). Narrow with `--locale`, `--width`, `--tier`, one path (`pnpm look -- /kk/#hero`), `--full-page`, `--base`. Read the PNGs; do not commit them.
 - Shelf demo: `DEMO=1 pnpm build` then `pnpm preview` (4321) -> `/demo/media/`. A plain `pnpm verify` rebuilds `dist/` without the demo.
 - `style-ok` on a line silences `check:style` for that line; justify it in the same line.
 

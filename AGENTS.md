@@ -37,6 +37,7 @@ pnpm knip           # unused files/exports/deps; manual, not in verify
 pnpm audit:entropy  # health report for docs/maintenance.md
 pnpm new:block <id> [--list]   # scaffold a block (docs/blocks.md)
 pnpm media:add <block> <file>  # clean + add a photo (docs/media.md)
+pnpm look           # screenshots of the dev server into scratch/look (docs/testing.md)
 ```
 Debug URL params: `?tier=static|lite|full`, `?intro=0|1`, `?crt=0..1`, `?debug` (`window.__field()`). Dev facts (headless Chrome, ports, demo): `docs/testing.md` Notes.
 
@@ -47,7 +48,7 @@ Debug URL params: `?tier=static|lite|full`, `?intro=0|1`, `?crt=0..1`, `?debug` 
 
 ## Done means (every task)
 - `pnpm verify` passes; smoke too when `docs/testing.md` says so.
-- Visual change: looked at en/kk/ru at 1440 and 390 px, and once with `?tier=static`.
+- Visual change: `pnpm look` (en/kk/ru at 1440 and 390, plus `?tier=static`). Read the PNGs.
 - Docs updated in the same commit (see Docs rules).
 
 ## Session end (all must be true before you stop)

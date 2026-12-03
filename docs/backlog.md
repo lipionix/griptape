@@ -47,6 +47,7 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] R-02 acceptance checklist + `docs/release.md`, tag `v1.0.0` (approval)
 
 ## Done
+- [x] T-15 `pnpm look`: shared headless screenshots (`scripts/look.mjs`) so agents stop writing one-off Playwright scripts (D-43)
 - [x] F-08 add tight DOM backing to footer notice and channel labels; bracket the top link
 - [x] T-14 handoff docs (`docs/brief.md`, `docs/owner.md`, `docs/requirements.md`) + photo pipeline (`docs/media.md`)
 - [x] S-00 repo, toolchain, i18n x3, tokens, Channel/HUD, block registry, hero, field core, FX toggle, gates, docs (v0.1.0 candidate)

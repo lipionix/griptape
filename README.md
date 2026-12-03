@@ -10,6 +10,7 @@ Live: not deployed yet (hosting undecided).
     pnpm dev          # http://localhost:4321
     pnpm verify       # types, i18n parity, docs, style, build, dist checks
     pnpm test:smoke   # one browser smoke file (system Chrome)
+    pnpm look         # screenshots into scratch/look (dev server must be running)
 
 Requires Node 22.23.4 or newer and pnpm. Optional `SITE_URL` (see `.env.example`).
 

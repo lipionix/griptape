@@ -28,6 +28,7 @@
     "audit:entropy": "node scripts/audit-entropy.mjs",
     "new:block": "node scripts/new-block.mjs",
     "og": "node scripts/build-og.mjs",
+    "look": "node scripts/look.mjs",
     "media:add": "node scripts/media-add.mjs"
   },
   "devDependencies": {

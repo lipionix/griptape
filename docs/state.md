@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-03 (session: CRT power-off waits for idle). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-03 (session: pnpm look). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + `tokens.css` (D-21). i18n en/kk/ru with typed `t()`, `/` picker, trilingual 404, language links keep `#hash`.
@@ -16,6 +16,7 @@ Updated: 2026-12-03 (session: CRT power-off waits for idle). Overwrite this file
 - D-38/F-07 track prose line-break review: source-level NBSP for confirmed pairs, no automatic rewrite; see `docs/content.md`.
 - Sound redesign accepted (D-37, option B, owner t41u): `docs/specs/sound.md`, `docs/specs/sound-engine.md`. Implementation is S-04..S-07 (not started).
 - Gates: `pnpm verify` (check:dist: first-screen JS 15.7 kB gz / 40, lazy 3D 130.8 kB gz / 180) + 5-test smoke.
+- `pnpm look`: headless screenshots of the dev server into `scratch/look/` (D-43). Agents do not write their own Playwright screenshot scripts.
 
 ## In progress
 - Nothing.
