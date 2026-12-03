@@ -12,7 +12,7 @@ How owner photos get onto the site. Content model and alt rules: `docs/content.m
 
 ## Rules
 - Originals only in `src/assets/<block_id>/`, never in `public/` (only `og.png`, `favicon.svg` live there).
-- No stock photos, no real covers/posters/scans, no photos showing private documents, addresses, plates or grades.
+- No stock photos, no photos showing private documents, addresses, plates or grades. Official covers/posters for shelves live in `src/assets/{albums,films,books}/` (D-58).
 - `sharp` comes with Astro (resolved through `astro`, `scripts/sharp.mjs`, D-36); no image deps.
 
 ## Figure
@@ -22,7 +22,7 @@ How owner photos get onto the site. Content model and alt rules: `docs/content.m
 | `width` | largest rendered CSS px (default 720); widths 0.5x / 1x / 2x generated as AVIF + WebP (+ jpg fallback) |
 | `sizes` | override when the layout is not "full width up to `width`" |
 | `eager` | only the hero image: eager + `fetchpriority="high"`; all others lazy |
-| `treatment` | `mono` (default, grayscale), `dither` (grayscale, pixelated, half-cell screen-door `.dither-mask`), `none` |
+| `treatment` | `mono` (grayscale), `dither` (high-contrast mono + half-cell screen-door `.dither-mask` + `.crt-frame`), `crt` (terminal phosphor grade + `.crt-frame`), `none` |
 | `caption` | optional `L10n` |
 
 ## Gate (`scripts/check-media.mjs`)

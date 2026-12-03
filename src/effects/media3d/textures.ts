@@ -1,5 +1,8 @@
-/** Procedural Canvas2D textures for 3D shelf objects (no external images or covers). */
-import { CanvasTexture, NearestFilter, RepeatWrapping } from 'three'
+/** Procedural + real-cover Canvas2D textures for 3D shelf objects (dithered in post.ts). */
+import { type CanvasTexture, RepeatWrapping } from 'three'
+import { drawCoverFit, hashId, loadCover, makeCanvas, toTex } from './canvas'
+
+export { hashId }
 
 export interface Label {
   id: string
@@ -7,34 +10,12 @@ export interface Label {
   sub: string
   note?: string | undefined
   signal: boolean
+  cover?: string | undefined
 }
 
 export interface Fonts {
   mono: string
   display: string
-}
-
-/** Deterministic 32-bit hash for per-item geometric & graphic variation. */
-export function hashId(s: string): number {
-  let h = 2166136261
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i)
-    h = Math.imul(h, 16777619)
-  }
-  return h >>> 0
-}
-
-function makeCanvas(w: number, h: number) {
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  return { c, g: c.getContext('2d') }
-}
-
-function toTex(c: HTMLCanvasElement, nearest = true) {
-  const t = new CanvasTexture(c)
-  if (nearest) t.magFilter = NearestFilter
-  return t
 }
 
 let cachedGrooves: CanvasTexture | undefined
@@ -80,29 +61,43 @@ export function pageEdgeTexture(): CanvasTexture {
   return cachedPages
 }
 
-/** Crisp VHS front sticker (Geist Mono bold, readable at half-cell pixelation). */
-export function vhsLabelTexture(l: Label, fonts: Fonts): CanvasTexture {
+/** Crisp VHS front sticker: poster thumbnail on left + Geist Mono title block on right. */
+export function vhsLabelTexture(l: Label, fonts: Fonts, onLoad?: () => void): CanvasTexture {
   const { c, g } = makeCanvas(512, 160)
-  if (g) {
+  const drawText = (x: number, w: number) => {
+    if (!g) return
     g.fillStyle = l.signal ? '#ff2a10' : '#e6e2d6'
-    g.fillRect(0, 0, 512, 160)
+    g.fillRect(x, 0, w, 160)
     g.fillStyle = '#0b0b0a'
-    g.fillRect(0, 0, 512, 16)
-    g.fillRect(0, 126, 512, 5)
-    g.fillStyle = '#0b0b0a'
-    g.font = `700 44px ${fonts.mono}`
+    g.fillRect(x, 0, w, 14)
+    g.fillRect(x, 126, w, 5)
+    g.font = `700 40px ${fonts.mono}`
     g.textBaseline = 'top'
-    g.fillText(l.title.slice(0, 24).toUpperCase(), 20, 30, 472)
-    g.font = `500 24px ${fonts.mono}`
-    g.fillText(l.sub.slice(0, 34), 20, 86, 472)
-    g.font = `600 18px ${fonts.mono}`
-    g.fillText(`VHS // ${(hashId(l.id) % 900) + 100}`, 20, 136, 472)
+    g.fillText(l.title.slice(0, 22).toUpperCase(), x + 16, 28, w - 32)
+    g.font = `500 22px ${fonts.mono}`
+    g.fillText(l.sub.slice(0, 30), x + 16, 84, w - 32)
+    g.font = `600 17px ${fonts.mono}`
+    g.fillText(`VHS // ${(hashId(l.id) % 900) + 100}`, x + 16, 136, w - 32)
   }
-  return toTex(c)
+  drawText(0, 512)
+  const t = toTex(c)
+  loadCover(
+    l.cover,
+    t,
+    (img) => {
+      if (!g) return
+      drawCoverFit(g, img, 0, 0, 204, 160, 0.2)
+      g.fillStyle = '#0b0b0a'
+      g.fillRect(200, 0, 6, 160)
+      drawText(206, 306)
+    },
+    onLoad,
+  )
+  return t
 }
 
-/** Procedural constructivist monochrome sleeve art (5 geometric archetypes, zero real covers). */
-export function vinylSleeveTexture(l: Label, fonts: Fonts): CanvasTexture {
+/** Album sleeve front: procedural fallback immediately, replaced by real album art on load. */
+export function vinylSleeveTexture(l: Label, fonts: Fonts, onLoad?: () => void): CanvasTexture {
   const { c, g } = makeCanvas(512, 512)
   const h = hashId(l.id)
   const variant = h % 5
@@ -113,9 +108,8 @@ export function vinylSleeveTexture(l: Label, fonts: Fonts): CanvasTexture {
     g.fillStyle = '#d8d3c6'
     g.lineWidth = 5
     g.strokeRect(18, 18, 476, 476)
-    if (variant === 0) {
-      for (let i = 0; i < 6; i++) g.fillRect(36, 220 + i * 38, 440 - i * 48, 18)
-    } else if (variant === 1) {
+    if (variant === 0) for (let i = 0; i < 6; i++) g.fillRect(36, 220 + i * 38, 440 - i * 48, 18)
+    else if (variant === 1) {
       for (let r = 130; r >= 26; r -= 26) {
         g.beginPath()
         g.arc(330, 340, r, 0, Math.PI * 2)
@@ -134,10 +128,7 @@ export function vinylSleeveTexture(l: Label, fonts: Fonts): CanvasTexture {
       g.fillRect(36, 230, 200, 230)
       g.strokeRect(260, 230, 216, 230)
       g.fillRect(310, 290, 116, 110)
-    } else {
-      for (let i = 0; i < 5; i++) g.strokeRect(36 + i * 24, 226 + i * 20, 440 - i * 48, 236 - i * 40)
-    }
-    // Top typographic plate
+    } else for (let i = 0; i < 5; i++) g.strokeRect(36 + i * 24, 226 + i * 20, 440 - i * 48, 236 - i * 40)
     g.fillStyle = l.signal ? '#ff2a10' : '#e6e2d6'
     g.fillRect(18, 18, 476, 174)
     g.fillStyle = '#0b0b0a'
@@ -148,7 +139,20 @@ export function vinylSleeveTexture(l: Label, fonts: Fonts): CanvasTexture {
     g.fillText(l.sub.slice(0, 28), 34, 100, 444)
     g.fillRect(34, 148, 444, 4)
   }
-  return toTex(c)
+  const t = toTex(c)
+  loadCover(
+    l.cover,
+    t,
+    (img) => {
+      if (!g) return
+      drawCoverFit(g, img, 0, 0, 512, 512, 0.5)
+      g.strokeStyle = '#0b0b0a'
+      g.lineWidth = 10
+      g.strokeRect(5, 5, 502, 502)
+    },
+    onLoad,
+  )
+  return t
 }
 
 /** Circular vinyl spindle label with dark center hole. */
@@ -200,8 +204,8 @@ export function bookSpineTexture(l: Label, fonts: Fonts, bgHex: string): CanvasT
   return toTex(c)
 }
 
-/** Archival book front cover. */
-export function bookCoverTexture(l: Label, fonts: Fonts, bgHex: string): CanvasTexture {
+/** Archival book front cover (real edition cover when available, typographic fallback otherwise). */
+export function bookCoverTexture(l: Label, fonts: Fonts, bgHex: string, onLoad?: () => void): CanvasTexture {
   const { c, g } = makeCanvas(384, 512)
   if (g) {
     g.fillStyle = bgHex
@@ -220,7 +224,20 @@ export function bookCoverTexture(l: Label, fonts: Fonts, bgHex: string): CanvasT
     g.fillStyle = '#a8a49a'
     g.fillRect(42, 430, 300, 4)
   }
-  return toTex(c)
+  const t = toTex(c)
+  loadCover(
+    l.cover,
+    t,
+    (img) => {
+      if (!g) return
+      drawCoverFit(g, img, 0, 0, 384, 512, 0.5)
+      g.strokeStyle = '#0b0b0a'
+      g.lineWidth = 8
+      g.strokeRect(4, 4, 376, 504)
+    },
+    onLoad,
+  )
+  return t
 }
 
 /** Printed first page revealed when the book cover opens (~105°). */

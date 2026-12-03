@@ -1,10 +1,17 @@
 ---
+import portrait from '../../assets/hero/portrait.png'
 import ChannelDirectory from '../../components/ChannelDirectory.astro'
+import Figure from '../../components/Figure.astro'
 import { useT } from '../../i18n'
 import type { BlockProps } from '../types'
 
 const { locale } = Astro.props as BlockProps
 const t = useT(locale)
+const portraitAlt = {
+  en: 'Portrait of Alexander Chernov',
+  kk: 'Александр Черновтың портреті',
+  ru: 'Портрет Александра Чернова',
+}
 ---
 
 <div class="hero">
@@ -17,7 +24,12 @@ const t = useT(locale)
   </div>
   <div class="split">
     <div class="copy" data-quiet>
-      <p class="lead">{t('hero.lead')}</p>
+      <div class="id-row">
+        <div class="portrait brackets">
+          <Figure src={portrait} alt={portraitAlt} locale={locale} width={240} eager treatment="dither" />
+        </div>
+        <p class="lead">{t('hero.lead')}</p>
+      </div>
       <div class="station">
         <span class="meta">{t('hero.meta')}</span>
         <span class="clock" data-almaty-clock>{t('hero.clock_zone')}</span>
@@ -99,6 +111,21 @@ const t = useT(locale)
   gap: calc(var(--spacing) * 6);
   padding-right: calc(var(--spacing) * 6);
   border-right: 1px solid var(--color-line);
+}
+.id-row {
+  display: grid;
+  grid-template-columns: calc(var(--spacing) * 32) minmax(0, 1fr);
+  gap: calc(var(--spacing) * 5);
+  align-items: start;
+}
+.portrait {
+  position: relative;
+  --b: var(--color-signal);
+  --bi: calc(var(--spacing) * -1);
+}
+.portrait :global(img) {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
 }
 .lead {
   font-size: var(--text-lead);

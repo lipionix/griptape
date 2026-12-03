@@ -5,6 +5,8 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Added
+- Owner photos and screenshots with cohesive CRT/dither filters (`Figure.astro`, `.crt-frame`): portrait in Hero, KBTU facade in Education, Omarchy fastfetch monitor in Learning, and Word Capture screenshot in Projects.
+- Official album covers, film posters, and original-language book covers rendered onto the 3D vinyl sleeves, VHS stickers, and book covers (`textures.ts`, `canvas.ts`) plus static fallback cards (`MediaShelf.astro`).
 - Context-aware cursor reticle with 3-echo phosphor trail, 3D-shelf drag brackets, etch-target blink, and hold-to-scan oscilloscope crosshair (`src/client/cursor.ts`, `src/styles/fx.css`).
 - Real CRT degauss coil wave in the WebGL display shader (`display.ts`, triggered by session clock, background double-click, and easter eggs), live 6-bar HUD signal meter (`Hud.astro`, `readout.ts`), and stepped row scanline sweeps.
 - Subtle Linux/IT easter eggs (`src/client/eggs.ts`): DevTools `uname` note, HTML `<head>` comment, typed commands (`:q!`, `wq`, `arch`, `btw`, `sudo`, `ping`, `uptime`, `rmrf`, Konami), HUD brand dot triple-click, and footer `/dev/null` click.

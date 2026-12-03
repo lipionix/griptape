@@ -71,13 +71,18 @@ export default function media3d(): Effect {
         ro.observe(shelf)
         const kind = (shelf.dataset.media ?? 'vhs') as Kind
         const models = [...shelf.querySelectorAll<HTMLElement>('li[data-item]')].map((li) =>
-          renderer.add(kind, {
-            id: li.dataset.item ?? '',
-            title: li.dataset.title ?? '',
-            sub: li.dataset.sub ?? '',
-            note: li.dataset.note || undefined,
-            signal: li.dataset.tone === 'signal',
-          }),
+          renderer.add(
+            kind,
+            {
+              id: li.dataset.item ?? '',
+              title: li.dataset.title ?? '',
+              sub: li.dataset.sub ?? '',
+              note: li.dataset.note || undefined,
+              signal: li.dataset.tone === 'signal',
+              cover: li.dataset.cover || undefined,
+            },
+            markDirty,
+          ),
         )
         const initIdx = Number(shelf.dataset.active || 0)
         const st: ShelfState = {

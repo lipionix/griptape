@@ -249,6 +249,29 @@ html[data-fx="off"] .fringe {
 /* Figure treatment="dither": screen-door at half a field cell, reads as the same pixel screen */
 .dither-mask {
   mask:
-    repeating-conic-gradient(rgb(0 0 0 / 1) 0 25%, rgb(0 0 0 / 0.6) 0 50%) 0 0 / calc(var(--cell) / 2)
+    repeating-conic-gradient(rgb(0 0 0 / 1) 0 25%, rgb(0 0 0 / 0.62) 0 50%) 0 0 / calc(var(--cell) / 2)
     calc(var(--cell) / 2);
+}
+/* CRT photo/screen frame: scanline grille + edge vignette over Figure */
+.crt-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-bg);
+}
+.crt-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 110% 100% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.48) 100%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--scan-period) - 1px),
+      rgb(0 0 0 / 0.24) calc(var(--scan-period) - 1px) var(--scan-period)
+    );
+}
+html[data-fx="off"] .crt-frame::after {
+  display: none;
 }

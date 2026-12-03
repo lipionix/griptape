@@ -76,7 +76,7 @@ export function createShelfRenderer(tokens: Tokens) {
   const camera = new PerspectiveCamera(20, 1, 0.1, 60)
   camera.position.z = 8.4
   const post = createPost(tokens)
-  const pixel = Math.max(2, Math.min(3, Math.round(tokens.cellPx / 2)))
+  const pixel = Math.max(1, Math.min(2, Math.round(tokens.cellPx / 3)))
   const css = getComputedStyle(document.documentElement)
   const fonts = { mono: css.getPropertyValue('--font-mono'), display: css.getPropertyValue('--font-display') }
   let w = 0
@@ -95,8 +95,8 @@ export function createShelfRenderer(tokens: Tokens) {
 
   return {
     resize,
-    add(kind: Kind, label: Label): Model {
-      const m = buildModel(kind, label, fonts)
+    add(kind: Kind, label: Label, onLoad?: () => void): Model {
+      const m = buildModel(kind, label, fonts, onLoad)
       m.root.visible = false
       scene.add(m.root)
       return m

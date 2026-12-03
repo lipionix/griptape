@@ -16,6 +16,7 @@ import { initNav } from './nav'
 import { initPower } from './power'
 import { syncReadout } from './readout'
 import { initRemote, osdChannel } from './remote'
+import { initShelves } from './shelf'
 
 const root = document.documentElement
 const locale = locales.find((l) => l === root.lang) ?? defaultLocale
@@ -220,6 +221,7 @@ afterPaint(() => {
   syncReadout(readoutOn())
 })
 startEffects()
+initShelves()
 
 // debug: ?debug exposes window.__field() -> { tier, reason, fps }
 if (new URLSearchParams(location.search).has('debug')) {

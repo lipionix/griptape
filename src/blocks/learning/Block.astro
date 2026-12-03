@@ -1,4 +1,6 @@
 ---
+import fastfetch from '../../assets/learning/omarchy-fastfetch.png'
+import Figure from '../../components/Figure.astro'
 import { useT } from '../../i18n'
 import { pick } from '../../i18n/l10n'
 import type { BlockProps } from '../types'
@@ -8,6 +10,11 @@ const { locale } = Astro.props as BlockProps
 const t = useT(locale)
 const pad = (i: number) => String(i + 1).padStart(2, '0')
 const waves = [t('learning.wave_0'), t('learning.wave_1'), t('learning.wave_2')]
+const fastfetchAlt = {
+  en: 'Fastfetch terminal output showing Omarchy Linux, Hyprland, and hardware specs',
+  kk: 'Omarchy Linux, Hyprland және жүйе сипаттамалары бар fastfetch терминал скриншоты',
+  ru: 'Скриншот fastfetch с Omarchy Linux, Hyprland и характеристиками системы',
+}
 ---
 
 <div class="rack" data-rack data-wave="0">
@@ -21,29 +28,34 @@ const waves = [t('learning.wave_0'), t('learning.wave_1'), t('learning.wave_2')]
       ))}
     </div>
   </div>
-  <ol class="bands" data-quiet>
-    {items.map((item, i) => (
-      <li class="band" id={`learning-${item.id}`} data-tune data-active={i === 0 ? 'true' : 'false'}>
-        <button type="button" class="hit">
-          <span class="num" aria-hidden="true">
-            {pad(i)}
-          </span>
-          <h3 class="title" data-etch>
-            {pick(item.title, locale)}
-          </h3>
-          <span class="detent" aria-hidden="true">
-            <span class="bar"></span>
-            <span class="tag">
-              {t('learning.band')} {pad(i)}
+  <div class="rack-grid">
+    <ol class="bands" data-quiet>
+      {items.map((item, i) => (
+        <li class="band" id={`learning-${item.id}`} data-tune data-active={i === 0 ? 'true' : 'false'}>
+          <button type="button" class="hit">
+            <span class="num" aria-hidden="true">
+              {pad(i)}
             </span>
-          </span>
-        </button>
-      </li>
-    ))}
-  </ol>
-  <button type="button" class="arch" data-quiet data-etch>
-    {t('learning.arch_btw')}
-  </button>
+            <h3 class="title" data-etch>
+              {pick(item.title, locale)}
+            </h3>
+            <span class="detent" aria-hidden="true">
+              <span class="bar"></span>
+              <span class="tag">
+                {t('learning.band')} {pad(i)}
+              </span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ol>
+    <div class="monitor brackets" data-quiet>
+      <Figure src={fastfetch} alt={fastfetchAlt} locale={locale} width={540} treatment="crt" />
+      <button type="button" class="arch" data-etch>
+        {t('learning.arch_btw')}
+      </button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -183,6 +195,21 @@ for (const rack of document.querySelectorAll<HTMLElement>('[data-rack]')) {
 .band[data-active="true"] .tag {
   color: var(--color-ink);
 }
+.rack-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: calc(var(--spacing) * 6);
+  align-items: center;
+}
+.monitor {
+  position: relative;
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-bg);
+  --bi: calc(var(--spacing) * -1);
+}
 .arch {
   justify-self: start;
   font-size: var(--text-micro);
@@ -191,6 +218,11 @@ for (const rack of document.querySelectorAll<HTMLElement>('[data-rack]')) {
 }
 .arch:hover {
   color: var(--color-signal);
+}
+@media (max-width: 900px) {
+  .rack-grid {
+    grid-template-columns: 1fr;
+  }
 }
 @media (max-width: 640px) {
   .hit {

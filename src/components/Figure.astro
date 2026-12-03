@@ -18,8 +18,8 @@ interface Props {
   sizes?: string
   /** Above the fold (hero): eager + high fetch priority. Everything else stays lazy. */
   eager?: boolean
-  /** mono (default): grayscale; dither: grayscale + pixelated screen-door to match the field; none: as shot. */
-  treatment?: 'mono' | 'dither' | 'none'
+  /** mono: grayscale; dither: high-contrast monochrome + pixel screen-door; crt: terminal phosphor grade; none: raw. */
+  treatment?: 'mono' | 'dither' | 'crt' | 'none'
 }
 const { src, alt, locale, caption, width = 720, sizes, eager = false, treatment = 'mono' } = Astro.props
 const w = Math.min(width, src.width)
@@ -27,17 +27,18 @@ const widths = [...new Set([Math.round(w / 2), w, Math.min(w * 2, src.width)])]
 ---
 
 <figure class="fig" data-treatment={treatment}>
-  <Picture
-    src={src}
-    alt={pick(alt, locale)}
-    formats={['avif', 'webp']}
-    widths={widths}
-    sizes={sizes ?? `(max-width: ${w}px) 100vw, ${w}px`}
-    width={w}
-    loading={eager ? 'eager' : 'lazy'}
-    fetchpriority={eager ? 'high' : 'auto'}
-    class={treatment === 'dither' ? 'dither-mask' : undefined}
-  />
+  <div class:list={['frame', treatment !== 'none' && 'crt-frame']}>
+    <Picture
+      src={src}
+      alt={pick(alt, locale)}
+      formats={['avif', 'webp']}
+      widths={widths}
+      sizes={sizes ?? `(max-width: ${w}px) 100vw, ${w}px`}
+      width={w}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+    />
+  </div>
   {caption && <figcaption>{pick(caption, locale)}</figcaption>}
 </figure>
 
@@ -46,17 +47,34 @@ const widths = [...new Set([Math.round(w / 2), w, Math.min(w * 2, src.width)])]
   display: grid;
   gap: calc(var(--spacing) * 2);
 }
+.frame :global(picture) {
+  display: block;
+}
 .fig :global(img) {
   display: block;
   width: 100%;
   height: auto;
+  transition: filter var(--dur-out) var(--ease-out);
 }
 .fig[data-treatment="mono"] :global(img) {
-  filter: grayscale(1) contrast(1.05);
+  filter: grayscale(1) contrast(1.18) brightness(0.96);
 }
 .fig[data-treatment="dither"] :global(img) {
-  filter: grayscale(1) contrast(1.4);
+  filter: contrast(1.06) brightness(0.95);
   image-rendering: pixelated;
+}
+.fig[data-treatment="dither"]:hover :global(img) {
+  filter: contrast(1.12) brightness(1.02);
+}
+.fig[data-treatment="crt"] :global(img) {
+  filter: saturate(0.82) contrast(1.14) brightness(0.96);
+}
+.fig[data-treatment="crt"]:hover :global(img) {
+  filter: saturate(1.04) contrast(1.18) brightness(1.03);
+}
+:global(html[data-fx="off"]) .fig[data-treatment="dither"] :global(img) {
+  filter: grayscale(1) contrast(1.1);
+  mask: none;
 }
 figcaption {
   font-size: var(--text-micro);

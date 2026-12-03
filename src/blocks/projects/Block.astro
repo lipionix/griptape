@@ -1,5 +1,6 @@
 ---
 import ExtLink from '../../components/ExtLink.astro'
+import Figure from '../../components/Figure.astro'
 import { useT } from '../../i18n'
 import { pick } from '../../i18n/l10n'
 import type { BlockProps } from '../types'
@@ -8,7 +9,7 @@ import { items } from './data'
 const { locale } = Astro.props as BlockProps
 const t = useT(locale)
 const pad = (i: number) => String(i + 1).padStart(2, '0')
-const words = ['i use arch btw', 'griptape', 'Omarchy', 'Almaty', 'Anki']
+const words = ['Papanatas', 'griptape', 'Omarchy', 'Almaty', 'Anki']
 ---
 
 <div class="projects">
@@ -49,8 +50,13 @@ const words = ['i use arch btw', 'griptape', 'Omarchy', 'Almaty', 'Anki']
           <span class="arrow">→</span>
           <span class="step">03 {t('projects.step_3')}</span>
         </div>
-        <div class="window" aria-hidden="true">
-          <span class="captured" data-word>
+        <div class="window">
+          {item.photo ? (
+            <div class="shot">
+              <Figure src={item.photo.src} alt={item.photo.alt} locale={locale} width={460} treatment="crt" />
+            </div>
+          ) : null}
+          <span class="captured" data-word aria-hidden="true">
             {words[0]}
           </span>
         </div>
@@ -178,16 +184,21 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-capture]')) {
 }
 .window {
   display: grid;
-  place-items: center;
-  min-height: calc(var(--spacing) * 44);
+  justify-items: center;
+  align-content: center;
+  gap: calc(var(--spacing) * 3);
+  padding-block: calc(var(--spacing) * 4);
+}
+.shot {
+  width: 100%;
+  max-width: calc(var(--spacing) * 108);
 }
 .captured {
-  font-family: var(--font-display);
-  font-size: var(--text-h2);
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
   color: var(--color-ink);
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  padding: var(--spacing) calc(var(--spacing) * 3);
   border: 1px solid var(--color-line-strong);
   background: var(--color-bg);
 }

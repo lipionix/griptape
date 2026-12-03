@@ -32,7 +32,7 @@ export function createPost(tokens: Tokens) {
       ${bayer8}
       float luma(vec3 rgb) {
         float y = dot(rgb, vec3(0.299, 0.587, 0.114));
-        return pow(clamp(y / (y + 0.42), 0.0, 1.0), 1.0 / 2.2);
+        return pow(clamp(y / (y + 0.85), 0.0, 1.0), 1.0 / 2.0);
       }
       void main() {
         vec4 c = texture(tSrc, vUv);
@@ -47,18 +47,24 @@ export function createPost(tokens: Tokens) {
 
         float lum = luma(c.rgb);
         float grad = abs(luma(nR.rgb) - luma(nL.rgb)) + abs(luma(nU.rgb) - luma(nD.rgb));
-        lum = clamp(lum + grad * 0.14 + (rim ? 0.06 : 0.0), 0.0, 1.0);
+        lum = clamp(lum + grad * 0.16 + (rim ? 0.05 : 0.0), 0.0, 1.0);
 
         float d = bayer8(px);
-        // Allow interior recesses to drop to uPal[0], but keep the 1-texel outer silhouette >= uPal[1]
-        float l = floor(lum * 4.0 + d * 0.999);
-        if (rim) l = max(l, 1.0);
+        // 9-step phosphor ramp with controlled Bayer dither so real album/film/book covers stay crisp
+        float q = clamp(floor(lum * 8.0 + (d - 0.5) * 0.72 + 0.5) / 8.0, 0.0, 1.0);
+        if (rim) q = max(q, 0.25);
 
-        vec3 col = l < 0.5 ? uPal[0] : l < 1.5 ? uPal[1] : l < 2.5 ? uPal[2] : l < 3.5 ? uPal[3] : uPal[4];
-        bool isRed = c.r > 0.08 && c.r / (c.g + c.b + 0.02) > 2.4;
+        float s = q * 4.0;
+        int i0 = int(floor(s));
+        float f = fract(s);
+        vec3 c0 = i0 == 0 ? uPal[0] : i0 == 1 ? uPal[1] : i0 == 2 ? uPal[2] : i0 == 3 ? uPal[3] : uPal[4];
+        vec3 c1 = i0 == 0 ? uPal[1] : i0 == 1 ? uPal[2] : i0 == 2 ? uPal[3] : uPal[4];
+        vec3 col = mix(c0, c1, f);
+
+        bool isRed = c.r > 0.14 && c.r / (c.g + c.b + 0.04) > 3.2;
         if (isRed) {
-          float rl = floor(clamp(lum * 1.15, 0.0, 1.0) * 2.0 + d * 0.999);
-          col = uSignal * (0.58 + 0.21 * rl);
+          float rl = floor(clamp(lum, 0.0, 1.0) * 2.0 + d * 0.85);
+          col = uSignal * (0.38 + 0.16 * rl);
         }
         outColor = vec4(col, 1.0);
       }`,

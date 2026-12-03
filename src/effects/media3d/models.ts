@@ -51,7 +51,7 @@ const BOOK_TONES: [number, string][] = [
   [0x59564f, '#59564f'],
 ]
 
-export function buildModel(kind: Kind, l: Label, fonts: Fonts): Model {
+export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => void): Model {
   const root = new Group()
   const body = new Group()
   root.add(body)
@@ -97,10 +97,10 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts): Model {
         body.add(at(new Mesh(geo(new BoxGeometry(0.016, 0.035, 0.2)), flap), sx, -0.32 + i * 0.12, 0))
     // Iconic red write-protect tab on top-left notch
     body.add(at(new Mesh(geo(new BoxGeometry(0.11, 0.055, 0.08)), signal), -0.78, 0.49, 0.06))
-    // Crisp top sticker
-    const lblTex = tex(vhsLabelTexture(l, fonts))
-    const lblMat = track(new MeshStandardMaterial({ map: lblTex, roughness: 0.72 }))
-    body.add(at(new Mesh(geo(new BoxGeometry(1.32, 0.36, 0.014)), lblMat), 0.02, 0.2, 0.128))
+    // Crisp top sticker with poster thumbnail
+    const lblTex = tex(vhsLabelTexture(l, fonts, onLoad))
+    const lblMat = track(new MeshStandardMaterial({ map: lblTex, roughness: 0.82 }))
+    body.add(at(new Mesh(geo(new BoxGeometry(1.38, 0.42, 0.014)), lblMat), 0.02, 0.2, 0.128))
     // Recessed dual-window bay + beveled frame + magnetic tape bridge
     body.add(at(new Mesh(geo(new BoxGeometry(1.3, 0.42, 0.016)), flap), 0, -0.22, 0.122))
     body.add(at(new Mesh(geo(new BoxGeometry(1.22, 0.35, 0.022)), recess), 0, -0.22, 0.124))
@@ -173,10 +173,10 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts): Model {
     disc.add(at(new Mesh(geo(new CylinderGeometry(0.036, 0.036, 0.026, 14).rotateX(Math.PI / 2)), recess), 0, 0, 0.004))
     body.add(at(disc, 0.22, 0, -0.022))
 
-    // Square jacket with procedural constructivist monochrome cover
-    const sleeveTex = tex(vinylSleeveTexture(l, fonts))
+    // Square jacket with album cover
+    const sleeveTex = tex(vinylSleeveTexture(l, fonts, onLoad))
     const sleeveSide = matte(0x4a4843)
-    const sleeveFront = track(new MeshStandardMaterial({ map: sleeveTex, roughness: 0.78 }))
+    const sleeveFront = track(new MeshStandardMaterial({ map: sleeveTex, roughness: 0.82 }))
     const sleeveGeo = geo(new BoxGeometry(1.38, 1.38, 0.056))
     const sleeve = new Mesh(sleeveGeo, [sleeveSide, sleeveSide, sleeveSide, sleeveSide, sleeveFront, sleeveSide])
     body.add(at(sleeve, -0.2, 0, 0.02))
@@ -193,8 +193,8 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts): Model {
   const coverMat = shell(toneNum, 0.35)
   const spineTex = tex(bookSpineTexture(l, fonts, toneHex))
   const spineMat = track(new MeshStandardMaterial({ map: spineTex, roughness: 0.72 }))
-  const coverTex = tex(bookCoverTexture(l, fonts, toneHex))
-  const frontMat = track(new MeshStandardMaterial({ map: coverTex, roughness: 0.72 }))
+  const coverTex = tex(bookCoverTexture(l, fonts, toneHex, onLoad))
+  const frontMat = track(new MeshStandardMaterial({ map: coverTex, roughness: 0.82 }))
   const pageTex = tex(bookPageTexture(l, fonts))
   const firstPageMat = track(new MeshStandardMaterial({ map: pageTex, roughness: 0.85 }))
   const pageSides = track(new MeshStandardMaterial({ map: pageEdgeTexture(), roughness: 0.88 }))

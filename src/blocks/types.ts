@@ -55,6 +55,8 @@ export interface MediaItem extends Item {
   creator: string | L10n
   /** Optional owner note, all 3 locales. */
   note?: L10n
+  /** Optional cover/poster image from src/assets/<block>/ rendered on 3D & fallback cards. */
+  cover?: import('astro').ImageMetadata
 }
 
 const URL_OK = /^(https:\/\/|mailto:|TODO\(owner\))/
