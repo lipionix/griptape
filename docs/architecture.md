@@ -22,8 +22,16 @@ Static Astro site. One long page per locale (`/en/ /kk/ /ru/`), each block = a "
 | `src/effects/` | `types.ts` (Effect lifecycle), `loader.ts` (lazy, per block), `<name>/index.ts` |
 | `scripts/` | `check-*.mjs` gates, `build-fonts.sh` |
 
-## Dependency direction
-Build side: `pages -> layouts/components -> blocks -> (i18n, lib/program)`. Browser side: `client -> effects/gl -> lib`. Never import upward. Client code imports `src/i18n/locales.ts` and types only (no JSON in the bundle).
+## Dependency direction (enforced by `check:arch`)
+Build side: `pages -> layouts/components -> blocks -> (i18n, lib/program)`. Browser side: `client -> effects/gl -> lib`. Never import upward.
+| From | May import |
+|---|---|
+| `blocks/<id>/` | own folder, `blocks/types.ts`, `components/`, `i18n/`, `lib/program.ts`, `assets/<id>/`. Never another block |
+| `components/` | `components/`, `blocks/index.ts`, `blocks/types.ts`, `i18n/`, `lib/program.ts` |
+| `effects/<name>/` | own folder, `effects/types.ts`, `lib/`, `i18n/locales.ts`. Never blocks, components, gl, another effect |
+| `client/` | `lib/`, `gl/`, `effects/loader.ts` + `types.ts`, `i18n/locales.ts` (no JSON) |
+| `gl/` / `lib/` / `i18n/` | themselves (`gl` also `lib`; `lib` also `i18n/locales.ts`) |
+- Shared code lives only in `lib/` (runtime), `components/` (markup), `i18n/` (text), `blocks/types.ts` (block contract). No `utils/`/`helpers/`: new top-level `src/` folders fail the gate.
 
 ## Flow
 ```mermaid

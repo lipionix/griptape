@@ -19,8 +19,9 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "check:style": "node scripts/check-style.mjs",
+    "check:arch": "node scripts/check-arch.mjs",
     "check:dist": "node scripts/check-dist.mjs",
-    "verify": "pnpm check && pnpm lint && pnpm check:i18n && pnpm check:docs && pnpm check:style && pnpm build && pnpm check:dist",
+    "verify": "pnpm check && pnpm lint && pnpm check:i18n && pnpm check:docs && pnpm check:style && pnpm check:arch && pnpm build && pnpm check:dist",
     "test:smoke": "playwright test",
     "knip": "knip",
     "new:block": "node scripts/new-block.mjs"

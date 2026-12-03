@@ -34,6 +34,9 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] P-03 lens effect on project images (WebGL in the shared field)
 - [ ] P-04 Lighthouse pass (mobile >= 95)
 
+## Tech debt (fix when touching the file)
+- [ ] T-01 split `src/gl/screen.ts` (367 lines) below 300: measuring (quiet/mask) and governor into their own modules; then drop its `OVER_LIMIT` entry in `scripts/check-arch.mjs`
+
 ## Release (needs owner)
 - [ ] R-01 choose host, set `SITE_URL`, deploy, post-deploy checks (`docs/deploy.md`)
 - [ ] R-02 acceptance checklist + `docs/release.md`, tag `v1.0.0` (approval)

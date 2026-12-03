@@ -24,7 +24,7 @@ griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:5
 ## Commands (Node >=22.23.4 = `.nvmrc` 22, pnpm)
 ```
 pnpm dev            # http://localhost:4321
-pnpm verify         # check, lint, check:i18n, check:docs, check:style, build, check:dist  <- done gate
+pnpm verify         # check, lint, check:i18n, check:docs, check:style, check:arch, build, check:dist  <- done gate
 pnpm test:smoke     # 1 Playwright file, system Chrome, ~10 s
 pnpm format         # biome: format + safe fixes
 pnpm knip           # unused files/exports/deps; manual, not in verify
