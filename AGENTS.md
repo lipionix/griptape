@@ -21,6 +21,7 @@ griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:5
 | Why something is the way it is | `docs/decisions.md` |
 | Third-party code, fonts, assets | `docs/credits.md` |
 | Cleanup, audit, maintenance pass | `docs/maintenance.md` |
+| Owner names a reference site (optional, never required) | `docs/references/README.md` |
 
 ## Commands (Node >=22.23.4 = `.nvmrc` 22, pnpm)
 ```
