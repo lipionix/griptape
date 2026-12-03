@@ -1,7 +1,7 @@
 /** Opt-in procedural sound (W-05): CRT hum, tape hiss, channel click, hover tick, rewind whir. Lazy; started by a gesture. */
 import { ticker } from '../lib/ticker'
 
-const TARGETS = 'a, button, summary, [data-cursor]'
+const TARGETS = 'a, button, summary, [data-cursor]:not(html)'
 
 export function startSound(): () => void {
   const root = document.documentElement
@@ -56,11 +56,13 @@ export function startSound(): () => void {
     src.start(t, Math.random(), dur)
   }
   const onJump = () => burst(1800, 0.09, 0.5) // relay click
-  let lastTick = 0
+  // Tick once on entering an interactive element: pointerover also fires between its children, so track the current one.
+  let hovered: Element | null = null
   const onOver = (e: PointerEvent) => {
-    if (!(e.target instanceof Element) || !e.target.closest(TARGETS) || ac.currentTime - lastTick < 0.05) return
-    lastTick = ac.currentTime
-    burst(5200, 0.015, 0.12)
+    const el = e.target instanceof Element ? e.target.closest(TARGETS) : null
+    if (el === hovered) return
+    hovered = el
+    if (el) burst(5200, 0.015, 0.12)
   }
   addEventListener('tv:jump', onJump)
   addEventListener('pointerover', onOver, { passive: true })
