@@ -2,6 +2,7 @@
 // Dev-only demo of the media shelf: built by `pnpm dev` or `DEMO=1 pnpm build`, never by a plain production build.
 // Remove the whole src/pages/demo/ folder to drop it. Open /demo/media/ (add ?tier=full in headless browsers).
 import MediaShelf from '../../components/MediaShelf.astro'
+import Vcr from '../../components/Vcr.astro'
 import { pick } from '../../i18n/l10n'
 import Base from '../../layouts/Base.astro'
 import { shelves, title } from './_media-data'
@@ -16,6 +17,7 @@ const locale = 'en'
 <Base locale={locale}>
   <div class="demo">
     <h1>{pick(title, locale)}</h1>
+    <Vcr locale={locale} />
     {shelves.map((s) => (
       <section class="block" aria-label={pick(s.label, locale)}>
         <MediaShelf id={s.id} kind={s.kind} items={[...s.items]} locale={locale} label={pick(s.label, locale)} />

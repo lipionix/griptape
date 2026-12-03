@@ -2,7 +2,7 @@
 // Media shelf (docs/specs/media-3d.md): accessible list + detail panel. Works with no JS/WebGL (CSS sticker cards);
 // the lazy `media3d` effect draws low-poly objects behind each .slot and sets [data-live].
 import type { MediaItem, MediaKind } from '../blocks/types'
-import { type Locale } from '../i18n'
+import { type Locale, useT } from '../i18n'
 import { pick } from '../i18n/l10n'
 
 interface Props {
@@ -15,13 +15,21 @@ interface Props {
   label: string
 }
 const { id, kind, items, locale, label } = Astro.props
+const t = useT(locale)
 ---
 
 <div class="shelf" data-media={kind} data-effect="media3d">
   <ul class="row" aria-label={label}>
     {items.map((item) => (
       <li data-tone={item.tone ?? 'ink'}>
-        <button type="button" data-item={item.id} aria-expanded="false" aria-controls={`${id}-panel`}>
+        <button
+          type="button"
+          data-item={item.id}
+          data-title={item.title}
+          draggable={kind === 'vhs' ? 'true' : undefined}
+          aria-expanded="false"
+          aria-controls={`${id}-panel`}
+        >
           <span class="slot" aria-hidden="true">
             <span class={`card card-${kind}`}>
               <span class="sticker">{item.title}</span>
@@ -40,6 +48,11 @@ const { id, kind, items, locale, label } = Astro.props
       <div data-for={item.id} hidden>
         <p class="pt">{`${item.title} (${item.year}), ${item.creator}`}</p>
         {item.note && <p>{pick(item.note, locale)}</p>}
+        {kind === 'vhs' && (
+          <button type="button" class="insert" data-vcr-insert={item.id}>
+            {t('vcr.insert')}
+          </button>
+        )}
       </div>
     ))}
   </div>
@@ -144,6 +157,12 @@ button[aria-expanded="true"] .t {
 }
 .pt {
   color: var(--color-ink);
+}
+.insert {
+  margin-top: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line-strong);
+  min-height: var(--tap-min);
 }
 @media (max-width: 560px) {
   .row {

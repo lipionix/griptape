@@ -24,3 +24,16 @@ const defaultProgram: Required<FieldProgram> = {
 }
 
 export const resolveProgram = (p: FieldProgram = {}): Required<FieldProgram> => ({ ...defaultProgram, ...p })
+
+/** W-06: a deterministic "tape" look per cassette, from its id hash (0..1). `signal` tapes get louder rings. */
+export function programFromSeed(seed: number, signal = false): FieldProgram {
+  const r = (k: number) => (Math.sin(seed * 9301 + k * 49297) * 0.5 + 0.5) % 1
+  return {
+    noise: 0.3 + r(1) * 0.6,
+    scan: r(2) * 0.8,
+    rain: r(3) > 0.5 ? r(4) : 0,
+    rings: signal ? 0.9 : r(5) > 0.6 ? r(6) * 0.7 : 0,
+    level: 0.7 + r(7) * 0.3,
+    speed: 0.6 + r(8) * 1.4,
+  }
+}

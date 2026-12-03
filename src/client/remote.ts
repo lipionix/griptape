@@ -21,15 +21,21 @@ export function initRemote(nav: Nav, enabled: () => boolean) {
   })
 }
 
-/** Big CH-0N on-screen display, top right; fades by CSS (motion.css). */
-export function showOsd(section: HTMLElement | null) {
+/** Big on-screen display, top right (CH-0N + name, or PLAY + title); fades by CSS (motion.css). */
+export function showOsd(big: string, small: string) {
   const osd = document.querySelector<HTMLElement>('[data-osd]')
-  if (!osd || !section) return
-  osd.textContent = `${osd.dataset.prefix ?? 'CH'}-${section.dataset.channel ?? ''}`
-  const name = document.createElement('small')
-  name.textContent = section.dataset.name ?? ''
-  osd.append(name)
+  if (!osd) return
+  osd.textContent = big
+  const sub = document.createElement('small')
+  sub.textContent = small
+  osd.append(sub)
   osd.removeAttribute('data-show')
   void osd.offsetWidth // restart the animation
   osd.setAttribute('data-show', '')
+}
+
+/** OSD text for a channel section: `CH-03` + its nav name. */
+export function osdChannel(section: HTMLElement | null) {
+  const prefix = document.querySelector<HTMLElement>('[data-osd]')?.dataset.prefix ?? 'CH'
+  if (section) showOsd(`${prefix}-${section.dataset.channel ?? ''}`, section.dataset.name ?? '')
 }

@@ -66,5 +66,8 @@ export interface MediaItem extends Item {   // Item = { id (snake_case), tone?: 
 - `media3d` chunk <= 15 kB gz; total JS still <= 40 kB gz (`check:dist`). Draw cost <= 1 ms/frame with 8 objects. Idle (no hover/select) = no extra draws.
 - No new tests: `check:dist` already sees the blocks; check by hand at 1440/390, en/kk/ru, `?tier=static`, keyboard only.
 
+## VCR (W-06)
+- `src/components/Vcr.astro` next to a `vhs` shelf: drag a cassette onto the slot, or select it and press its Insert button (keyboard, touch). Fires `vcr:play` `{ seed, signal, title, label }`; `boot.ts` sets `programFromSeed` (lib/program.ts) over the channel look, tears the field, shows the OSD. Eject = `null`.
+
 ## Open (owner)
 - Item lists per block (title, year, creator, optional note). Decided: at most one red (`signal`) sticker per shelf.

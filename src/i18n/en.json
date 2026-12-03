@@ -35,5 +35,13 @@
     "title": "No signal",
     "body": "This channel does not exist.",
     "home": "Go to the start"
+  },
+  "vcr": {
+    "label": "VCR",
+    "empty": "NO TAPE",
+    "play": "PLAY",
+    "eject": "EJECT",
+    "insert": "Insert into the VCR",
+    "hint": "Drag a cassette here or use its Insert button"
   }
 }

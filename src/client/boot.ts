@@ -5,13 +5,13 @@ import type { ScreenApi } from '../gl/screen'
 import { defaultLocale, locales } from '../i18n/locales'
 import { bindPointer } from '../lib/pointer'
 import { prefs } from '../lib/prefs'
-import type { FieldProgram } from '../lib/program'
+import { type FieldProgram, programFromSeed } from '../lib/program'
 import { ticker } from '../lib/ticker'
 import { detectTier, type TierInfo } from '../lib/tier'
 import { readTokens } from '../lib/tokens'
 import { initNav } from './nav'
 import { initPower } from './power'
-import { initRemote, showOsd } from './remote'
+import { initRemote, osdChannel, showOsd } from './remote'
 
 const root = document.documentElement
 const locale = locales.find((l) => l === root.lang) ?? defaultLocale
@@ -112,16 +112,17 @@ fxBtn?.addEventListener('click', () => {
 })
 paintFx()
 
+let tape: FieldProgram | null = null // W-06: a playing cassette overrides the channel look
 const nav = initNav({
   onChannel: (p) => {
     program = p
-    screen?.setProgram(p)
+    if (!tape) screen?.setProgram(p)
   },
   onJump: (section) => {
     dispatchEvent(new Event('tv:jump'))
     if (!prefs.fxOn() || info.reducedMotion) return
     screen?.glitch()
-    showOsd(section)
+    osdChannel(section)
   },
   motion: () => prefs.fxOn() && !info.reducedMotion,
 })
@@ -146,6 +147,17 @@ function syncTimecode() {
     { fps: 1 },
   )
 }
+
+// W-06 VCR (src/components/Vcr.astro dispatches vcr:play with { seed, signal, title } or null = eject)
+addEventListener('vcr:play', (e) => {
+  const d = (e as CustomEvent<{ seed: number; signal: boolean; title: string; label: string } | null>).detail
+  tape = d ? programFromSeed(d.seed, d.signal) : null
+  screen?.setProgram(tape ?? program)
+  dispatchEvent(new Event('tv:jump'))
+  if (!prefs.fxOn() || info.reducedMotion) return
+  screen?.glitch()
+  if (d) showOsd(d.label, d.title)
+})
 
 // W-05 sound: opt-in, default off, never autoplays (starts on the toggle click or the first gesture)
 const sndBtn = document.querySelector<HTMLButtonElement>('[data-snd-toggle]')
