@@ -39,7 +39,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - Channel switch: arcmarumo-grade VCR glitch (`--dur-channel`, steps, band mask, RGB split, colour/luminance flashes, snow, one blue frame; owner t27u accepts the flash risk, D-32) + field tear. Reduced motion / FX off: none.
 - Remote (`src/client/remote.ts`): keys and HUD CH menu jump like a TV; big CH-0N OSD fades (`--dur-osd`). Tear only on real jumps/selection, never on plain scroll.
 - `.glitch` hover (step-end, 360 ms): HUD-style labels and shelf captions only.
-- Cursor (`src/client/cursor.ts`): reticle quantised to cells, brackets around `a, button, summary, [data-cursor]`; `html[data-cursor=on]` hides the native cursor only after mount. Fine pointer + animated tier only.
+- Cursor (`src/client/cursor.ts`): reticle follows the pointer 1:1 (owner: lag felt sluggish); spring omega 24 + cell quantise only while snapping to/from targets; brackets around `a, button, summary, [data-cursor]`; `html[data-cursor=on]` hides the native cursor only after mount. Fine pointer + animated tier only.
 - Links: content links use `.print` (via `ExtLink`): hairline at rest, 2px bar prints in 6 steps. HUD links invert.
 - Channel titles type in and h2 `wght` locks 800 -> 600 on scroll (`Channel.astro`, CSS scroll timeline only, no JS).
 - Intro: <= 1.4 s (`--dur-intro`), one line flash, skippable; see `docs/effects.md`.

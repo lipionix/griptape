@@ -1,9 +1,9 @@
-/** F-02 cursor reticle: critically damped spring quantised to field cells, brackets around targets. */
+/** F-02 cursor reticle: follows the pointer 1:1; springs (quantised to field cells) only when snapping to/from targets. */
 import { bindPointer, pointer } from '../lib/pointer'
 import { ticker } from '../lib/ticker'
 
 const TARGETS = 'a, button, summary, [data-cursor]:not(html)'
-const W = 16 // spring rate (rad/s), arcmarumo caption spring; critically damped
+const W = 24 // spring rate (rad/s) for target snaps; critically damped
 
 export function mountCursor(cell: number): () => void {
   bindPointer()
@@ -36,6 +36,12 @@ export function mountCursor(cell: number): () => void {
       } else goal = [pointer.x - cell, pointer.y - cell, cell * 2, cell * 2]
       if (fresh) p.splice(0, 4, ...goal)
       fresh = false
+      // free pointer: no lag, no grid steps (a lagging cursor reads as a slow page)
+      const free = !target && Math.abs((p[0] ?? 0) - (goal[0] ?? 0)) + Math.abs((p[2] ?? 0) - (goal[2] ?? 0)) < cell * 2
+      if (free) {
+        p.splice(0, 4, ...goal)
+        v.fill(0)
+      }
       // semi-implicit Euler in <= 4 ms substeps: stable at any frame rate
       const n = Math.ceil(Math.min(dt, 0.1) / 0.004)
       const h = Math.min(dt, 0.1) / n
@@ -44,7 +50,7 @@ export function mountCursor(cell: number): () => void {
           v[i] = (v[i] ?? 0) + (W * W * ((goal[i] ?? 0) - (p[i] ?? 0)) - 2 * W * (v[i] ?? 0)) * h
           p[i] = (p[i] ?? 0) + (v[i] ?? 0) * h
         }
-      const [x = 0, y = 0, w = 0, hh = 0] = p.map(q)
+      const [x = 0, y = 0, w = 0, hh = 0] = free ? p : p.map(q)
       el.style.transform = `translate(${x}px, ${y}px)`
       el.style.width = `${Math.max(cell * 2, w)}px`
       el.style.height = `${Math.max(cell * 2, hh)}px`
