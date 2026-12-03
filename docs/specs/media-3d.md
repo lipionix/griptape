@@ -1,22 +1,23 @@
 # Spec: 3D media shelves (films, albums, books)
 
-Status: base built (M-01/M-02, D-28); blocks M-03..M-06 wait for owner lists. Demo: `pnpm dev` -> `/demo/media/`. Read with `docs/blocks.md`, `docs/effects.md`, `docs/design.md`.
+Status: base built (M-01/M-02, three.js W-07, D-34); blocks M-03..M-06 wait for owner lists. Demo: `pnpm dev` -> `/demo/media/`. Read with `docs/blocks.md`, `docs/effects.md`, `docs/design.md`.
 
 ## What
 - Three blocks: `films` (VHS cassettes), `albums` (vinyl: sleeve + disc), `books` (books). One shared renderer.
 - Owner decision: NO real covers, posters or scans. Every object wears our own generated label/sticker: title + year + creator (director / artist / author) in Geist Mono, title may use Handjet when the label is >= 32 px on screen.
 - Look: low-poly, not realistic. Rendered at field cell resolution and Bayer-dithered with the field ramp, so it reads as the same pixel screen. Grain/scanlines come from the existing display pass.
 
-## Tech decision (D-24)
-- Raw WebGL2 inside the existing field canvas, not three.js.
-- Why: three r187 tree-shaken (renderer + box + cylinder + basic material + canvas texture) = 131 kB gz, measured 2026-12-03. That is 3x the whole 40 kB JS budget (`check:dist` counts lazy chunks too), and it needs a second WebGL context, which breaks the one-canvas rule.
-- Geometry is trivial: boxes (cassette, sleeve, book block, covers), a flat cylinder (disc). Own code: `mat4` helpers + box/disc generators + one shader pair. Target <= 15 kB gz.
-- Lazy: `effect: 'media3d'` on each block; the loader imports it when the section is within one viewport. Nothing loads on the first screen.
+## Tech decision (D-34, replaces D-24/D-28)
+- three.js 0.187 in a lazy chunk (`scene.ts` + `models.ts` + `post.ts` + three, ~130 kB gz). `index.ts` (DOM, springs) is small and loads with the effect; it imports `./scene` only once a shelf is within one viewport (`effects/loader.ts`).
+- One fixed transparent canvas `.shelf3d` (`--z-shelf`, under content, over the field) shared by every shelf: the documented one-canvas exception. It exists only after a shelf comes near.
+- Render: each `.slot` rect is a viewport/scissor in a low-res target (pixel = half a field cell), then a post pass Bayer-dithers to the phosphor ramp, keeps red stickers as signal, adds grain (`post.ts`, shared `bayer8`).
+- Look (arcmarumo study, own code): PerspectiveCamera fov 14 at z 10 (telephoto, flat silhouettes), MeshPhysicalMaterial clearcoat 0.4 / roughness 0.45 on shells, key + rim light.
+- Demand rendering: draws only while a spring moves, a reel spins, or on scroll/resize. Idle = no draws.
+- Budgets in `check:dist`: first-screen/all other JS <= 40 kB gz; 3D chunk <= 180 kB gz.
 
 ## Files
-- `src/components/MediaShelf.astro`: list, panel, CSS cards; carries `data-effect="media3d"`.
-- `src/effects/media3d/`: `index.ts` (springs, DOM state), `render.ts` (program, parts, draw), `geometry.ts`, `mat.ts`. Registers via `ctx.field()?.addLayer()` (D-28).
-- Stickers are procedural (bright plate + dark text lines, red when `signal`); rest pose is a 3/4 view.
+- `src/components/MediaShelf.astro`: list, panel, CSS cards, `.shelf3d` canvas style; carries `data-effect="media3d"`.
+- `src/effects/media3d/`: `index.ts` (springs, DOM state, one shared loop), `scene.ts` (renderer, camera, target), `models.ts` (cassette with 6-spoke reels, record sleeve + disc, book with hinged cover; canvas-text labels in our fonts), `post.ts` (dither pass).
 - `src/blocks/<id>/data.ts`: the items. `src/blocks/<id>/Block.astro`: the DOM list (the real UI).
 
 ## Data model
@@ -46,11 +47,11 @@ export interface MediaItem extends Item {   // Item = { id (snake_case), tone?: 
 | VHS | spine-out on a shelf, sticker on spine | lift 1 cell + tilt 8° toward pointer | slides out, turns 90° to show the front label, tape window reels turn |
 | Vinyl | sleeve face-on, sticker on sleeve | lift + tilt | disc slides out of the sleeve and spins (33 rpm look), centre label shows title |
 | Book | spine-out, title on spine | lift + tilt | rotates to face, cover opens ~110°, first page shows note |
-- Low poly: <= 200 triangles per object; bevels by geometry, not normal maps. Labels: one 512x512 atlas drawn with Canvas 2D after `document.fonts.ready`, nearest filtering.
+- Low poly: rounded boxes + cylinders, bevels by geometry. Labels: Canvas 2D textures (title, creator line) after `document.fonts.ready`, nearest filtering.
 - One object selected at a time; selecting another reverses the first.
 
 ## Motion
-- Analog personality: critically damped springs (no overshoot > 4%), select 600-900 ms (`--dur-*` tokens, add when built). Hover tilt follows pointer only for `pointer: fine`.
+- Critically damped springs at arcmarumo rates: select omega 7 (~0.8 s settle), hover 12, tilt 10; substepped so low fps never explodes. Hover tilt follows pointer only for `pointer: fine` on the full tier.
 - Nothing flashes; spin is constant speed, no strobe.
 
 ## Tiers and fallbacks
@@ -63,7 +64,7 @@ export interface MediaItem extends Item {   // Item = { id (snake_case), tone?: 
 - Mobile 390 px: one row, scroll-snap, panel below the row; no hover states.
 
 ## Budget and checks
-- `media3d` chunk <= 15 kB gz; total JS still <= 40 kB gz (`check:dist`). Draw cost <= 1 ms/frame with 8 objects. Idle (no hover/select) = no extra draws.
+- `media3d` entry small; three chunk <= 180 kB gz, other JS <= 40 kB gz (`check:dist`). Idle (no hover/select/scroll) = no draws.
 - No new tests: `check:dist` already sees the blocks; check by hand at 1440/390, en/kk/ru, `?tier=static`, keyboard only.
 
 ## VCR (W-06)

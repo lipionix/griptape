@@ -105,6 +105,15 @@ button {
   place-items: center;
   aspect-ratio: 4 / 3;
 }
+:global(.shelf3d) {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-shelf);
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
 .shelf[data-live] .card {
   visibility: hidden;
 }

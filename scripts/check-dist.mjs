@@ -6,7 +6,8 @@ import { gzipSync } from 'node:zlib'
 import { locales as LOCALES } from '../src/i18n/locales.ts'
 
 const DIST = 'dist'
-const JS_BUDGET = 40 * 1024 // gz, all JS (conservative: includes lazy chunks)
+const JS_BUDGET = 40 * 1024 // gz, all JS except the lazy 3D chunk (includes other lazy chunks)
+const JS_3D_BUDGET = 180 * 1024 // gz, three.js shelf chunk(s), loaded only near a shelf (D-34)
 const FONT_BUDGET = 120 * 1024
 const errors = []
 const warnings = []
@@ -102,9 +103,13 @@ for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
 }
 
 const gz = (list) => list.reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0)
-const js = gz(files.filter((f) => f.endsWith('.js')))
+const allJs = files.filter((f) => f.endsWith('.js'))
+const is3d = (f) => read(f).includes('__THREE__')
+const js = gz(allJs.filter((f) => !is3d(f)))
+const js3d = gz(allJs.filter(is3d))
 const fonts = files.filter((f) => f.endsWith('.woff2')).reduce((n, f) => n + statSync(f).size, 0)
 if (js > JS_BUDGET) errors.push(`JS ${(js / 1024).toFixed(1)} kB gz > ${JS_BUDGET / 1024} kB`)
+if (js3d > JS_3D_BUDGET) errors.push(`3D JS ${(js3d / 1024).toFixed(1)} kB gz > ${JS_3D_BUDGET / 1024} kB`)
 if (fonts > FONT_BUDGET) errors.push(`fonts ${(fonts / 1024).toFixed(1)} kB > ${FONT_BUDGET / 1024} kB`)
 
 if (!site) warnings.push('SITE_URL unset: canonical/hreflang/og:url omitted (fine locally, required for release)')
@@ -116,5 +121,5 @@ if (errors.length) {
   process.exit(1)
 }
 console.log(
-  `dist ok: ${LOCALES.length} locales, ${blockIds.length} blocks, JS ${(js / 1024).toFixed(1)} kB gz, fonts ${(fonts / 1024).toFixed(1)} kB`,
+  `dist ok: ${LOCALES.length} locales, ${blockIds.length} blocks, JS ${(js / 1024).toFixed(1)} kB gz + lazy 3D ${(js3d / 1024).toFixed(1)} kB gz, fonts ${(fonts / 1024).toFixed(1)} kB`,
 )

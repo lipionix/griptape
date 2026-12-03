@@ -55,6 +55,7 @@
   --crt: 0.75; /* master CRT dial 0..1 (?crt= overrides) */
 
   --z-field: 0;
+  --z-shelf: 5; /* three.js shelf canvas (D-34) */
   --z-content: 10;
   --z-hud: 20;
   --z-cursor: 30;

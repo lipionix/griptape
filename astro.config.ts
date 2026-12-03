@@ -15,4 +15,6 @@ export default defineConfig({
     routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
   },
   devToolbar: { enabled: false },
+  // the lazy three.js shelf chunk is ~520 kB raw / ~131 kB gz; check:dist enforces the real gz budgets (D-34)
+  vite: { build: { chunkSizeWarningLimit: 600 } },
 })

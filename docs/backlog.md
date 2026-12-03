@@ -23,7 +23,7 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] M-06 tune at 390 px + lite tier; keyboard-only pass
 
 ## L1: wow effects (owner t25u)
-- [ ] W-07 three.js shelves + post dither (owner t27u, replaces D-24/D-28)
+- [x] W-07 three.js shelves + post dither (D-34, replaces D-24/D-28)
 
 ## L2: polish
 - [ ] P-02 `sitemap.xml` (needs `SITE_URL`)
@@ -44,7 +44,7 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [x] F-03 hover: `.print` stepped underline (ExtLink), Handjet `wght` lock-in on channel h2 enter (scroll-driven)
 - [x] F-04 channel title type-in: `animation-timeline: view()` steps(14); no support or reduced motion = static visible
 - [x] M-01 `MediaItem`/`MediaKind` in `blocks/types.ts`, `components/MediaShelf.astro` (list + panel + CSS cards, Esc closes), dev-only demo `src/pages/demo/` (DEMO=1 or dev)
-- [x] M-02 `effects/media3d` (3.4 kB gz) draws into the field via `ctx.field().addLayer`; signal red via sim g flag
+- [x] M-02 `effects/media3d` shelf objects (now three.js, W-07)
 - [x] P-01 OG: `public/og.png` 1200x630 from our hero + field (`pnpm og` after build), og/twitter meta x3 locales, JSON-LD `Person` (name + url) only when `SITE_URL` set
 - [x] W-01 channel remote: 1-9, PageUp/PageDown, HUD menu, CH-0N OSD; no empty-field gap; tear only on real jumps
 - [x] W-02 VHS rewind: `gl/tape.ts` scroll velocity -> bands, smear, head-switch shear, stepped frame catch; ~0 below 2500 px/s

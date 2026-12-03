@@ -3,7 +3,7 @@
  * Pass A renders the cell-resolution simulation into a texture; pass B draws it to the screen with the CRT look.
  */
 
-import type { FieldHost, FieldLayer } from '../lib/field'
+import type { FieldHost } from '../lib/field'
 import { type FieldProgram, resolveProgram } from '../lib/program'
 import { type Tick, ticker } from '../lib/ticker'
 import type { Tier } from '../lib/tier'
@@ -140,7 +140,6 @@ export function mountScreen(
   const phosBuf = new Float32Array(tokens.phos.flat())
 
   let time = 0
-  const layers = new Set<FieldLayer>()
   function render(dt: number) {
     time += dt
     const k = dt === 0 ? 1 : 1 - Math.exp(-dt / 0.18) // ~500 ms settle; static frames jump
@@ -188,15 +187,6 @@ export function mountScreen(
     gl.uniform1f(u.s.uPersist, dt > 0 ? 0.86 ** (dt * 60) : 0) // phosphor decay per frame, off in static frames
     gl.activeTexture(gl.TEXTURE0)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
-
-    // effect layers (media3d) draw into the sim target; restore field state after
-    for (const l of layers) l.draw({ gl, gw, gh, cell, time, dt })
-    if (layers.size) {
-      gl.bindVertexArray(null) // the field's quad lives in the default VAO
-      gl.disable(gl.DEPTH_TEST)
-      gl.disable(gl.SCISSOR_TEST)
-      gl.disable(gl.CULL_FACE)
-    }
 
     // pass B: display
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
@@ -283,10 +273,6 @@ export function mountScreen(
     },
     glitch() {
       tape.tear(time)
-    },
-    addLayer(layer) {
-      layers.add(layer)
-      return () => layers.delete(layer)
     },
     endIntro() {
       introT0 = -1e9

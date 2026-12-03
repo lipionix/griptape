@@ -1,62 +1,58 @@
 /**
- * media3d: low-poly VHS / vinyl / books for `.shelf` lists (src/components/MediaShelf.astro).
- * The DOM list is the UI (selection = aria-expanded); this effect only draws objects into the field behind each `.slot`.
+ * media3d: three.js cassettes / records / books for `.shelf` lists (src/components/MediaShelf.astro), D-34.
+ * The DOM list is the UI (selection = aria-expanded); this effect draws objects behind each `.slot` and renders on demand.
  */
-import type { FieldView } from '../../lib/field'
 import type { Effect } from '../types'
-import { createRenderer, type Kind, type Pose } from './render'
+import type { Kind, Model } from './models'
 
+type Renderer = ReturnType<typeof import('./scene').createShelfRenderer>
 interface Obj {
   btn: HTMLButtonElement
   slot: HTMLElement
-  pose: Pose
+  kind: Kind
+  model?: Model
   hover: boolean
   picked: boolean
+  x: { h: number; s: number; tx: number; ty: number }
   v: { h: number; s: number; tx: number; ty: number }
   goal: { tx: number; ty: number }
 }
+const REST = { vhs: -0.55, vinyl: -0.35, book: 0.5 }
+const FACE = { vhs: 0, vinyl: 0, book: 0.15 }
+// arcmarumo motion: critically damped springs, omega 7 for the deck (select), faster for hover/tilt
+const W = { h: 12, s: 7, tx: 10, ty: 10 }
 
-const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) / 9973
-
-/** Critically damped spring step (substepped: stable at any frame rate). */
-function spring(x: number, v: number, goal: number, w: number, dt: number): [number, number] {
-  const n = Math.ceil(dt / 0.004)
-  const h = dt / n
-  for (let i = 0; i < n; i++) {
-    v += (w * w * (goal - x) - 2 * w * v) * h
-    x += v * h
-  }
-  return [x, v]
-}
+// one renderer + one loop for every shelf on the page (each shelf is its own effect instance)
+const objs = new Set<Obj>()
+let r: Renderer | undefined
+let loading: Promise<Renderer | undefined> | undefined
+let off: (() => void) | undefined
+let users = 0
+let dirty = true
+let lastY = -1
 
 export default function media3d(): Effect {
-  let objs: Obj[] = []
+  const mine: Obj[] = []
   let shelves: HTMLElement[] = []
-  let off: (() => void) | undefined
-  let remove: (() => void) | undefined
-  let host: unknown
-  let renderer: ReturnType<typeof createRenderer> | undefined
-  let paused = false
   const ac = new AbortController()
 
   return {
-    mount(el, ctx) {
+    async mount(el, ctx) {
       shelves = el.matches('.shelf') ? [el] : [...el.querySelectorAll<HTMLElement>('.shelf')]
       const tilt = ctx.tier === 'full' && matchMedia('(hover: hover) and (pointer: fine)').matches
-      const W = ctx.tier === 'full' ? 9 : 14 // select spring: ~700 ms full, shorter on lite
       for (const shelf of shelves)
         for (const btn of shelf.querySelectorAll<HTMLButtonElement>('button[data-item]')) {
           const slot = btn.querySelector<HTMLElement>('.slot')
           if (!slot) continue
-          const kind = (shelf.dataset.media ?? 'vhs') as Kind
-          const signal = btn.closest('li')?.dataset.tone === 'signal'
+          const z = { h: 0, s: 0, tx: 0, ty: 0 }
           const o: Obj = {
             btn,
             slot,
-            pose: { kind, h: 0, s: 0, tx: 0, ty: 0, spin: 0, t: 0, signal, seed: hash(btn.dataset.item ?? '') },
+            kind: (shelf.dataset.media ?? 'vhs') as Kind,
             hover: false,
             picked: false,
-            v: { h: 0, s: 0, tx: 0, ty: 0 },
+            x: { ...z },
+            v: { ...z },
             goal: { tx: 0, ty: 0 },
           }
           const on = (e: string, f: (ev: PointerEvent) => void) =>
@@ -70,65 +66,91 @@ export default function media3d(): Effect {
           on('blur', () => (o.hover = false))
           if (tilt)
             on('pointermove', (e) => {
-              const r = slot.getBoundingClientRect()
-              o.goal = { tx: ((e.clientX - r.left) / r.width) * 2 - 1, ty: ((e.clientY - r.top) / r.height) * 2 - 1 }
+              const b = slot.getBoundingClientRect()
+              o.goal = { tx: ((e.clientX - b.left) / b.width) * 2 - 1, ty: ((e.clientY - b.top) / b.height) * 2 - 1 }
             })
-          objs.push(o)
+          mine.push(o)
         }
-
-      const layer = {
-        draw: (v: FieldView) => {
-          if (paused) return
-          if (renderer?.gl !== v.gl) {
-            renderer?.dispose()
-            renderer = createRenderer(v.gl)
-          }
-          const vh = innerHeight
-          const live = objs.flatMap((o) => {
-            const rect = o.slot.getBoundingClientRect()
-            return rect.bottom < 0 || rect.top > vh ? [] : [{ rect, pose: o.pose }]
-          })
-          renderer.draw(v, live)
-        },
+      users++
+      loading ??= import('./scene')
+        .then(async ({ createShelfRenderer }) => {
+          await document.fonts.ready
+          return createShelfRenderer(ctx.tokens)
+        })
+        .catch((err) => {
+          console.warn('media3d disabled:', err)
+          return undefined
+        })
+      r = await loading
+      if (!r || ac.signal.aborted) return
+      for (const o of mine) {
+        const li = o.btn.closest('li')
+        objs.add(o)
+        o.model = r.add(o.kind, {
+          title: o.btn.dataset.title ?? '',
+          sub: o.btn.querySelector('.c')?.textContent ?? '',
+          signal: li?.dataset.tone === 'signal',
+        })
       }
-
-      off = ctx.ticker.add((_t, dt) => {
-        const field = ctx.field()
-        if (field !== host) {
-          remove?.()
-          host = field
-          remove = field?.addLayer(layer)
-          for (const s of shelves) s.toggleAttribute('data-live', !!field)
-        }
-        if (paused || !field) return
+      for (const s of shelves) s.setAttribute('data-live', '')
+      dirty = true
+      if (off) return
+      off = ctx.ticker.add((t, dt) => {
+        if (!r) return
         const d = Math.min(dt, 0.1)
+        let moving = dirty || scrollY !== lastY
+        lastY = scrollY
         for (const o of objs) {
-          const p = o.pose
-          p.t += d
           const picked = o.btn.getAttribute('aria-expanded') === 'true'
-          if (picked && !o.picked) field.glitch() // VCR "play": short tear across the field
+          if (picked && !o.picked) ctx.field()?.glitch() // VCR "play": short tear across the field
           o.picked = picked
-          ;[p.h, o.v.h] = spring(p.h, o.v.h, o.hover ? 1 : 0, 11, d)
-          ;[p.s, o.v.s] = spring(p.s, o.v.s, picked ? 1 : 0, W, d)
-          ;[p.tx, o.v.tx] = spring(p.tx, o.v.tx, o.goal.tx, 10, d)
-          ;[p.ty, o.v.ty] = spring(p.ty, o.v.ty, o.goal.ty, 10, d)
-          p.spin -= d * (p.kind === 'vinyl' ? 3.5 : 2.4) * p.s // record ~33 rpm, tape reels; constant speed
+          const goal = { h: o.hover ? 1 : 0, s: picked ? 1 : 0, tx: o.goal.tx, ty: o.goal.ty }
+          for (const k of ['h', 's', 'tx', 'ty'] as const) {
+            const n = Math.ceil(d / 0.004)
+            for (let i = 0; i < n; i++) {
+              o.v[k] += (W[k] * W[k] * (goal[k] - o.x[k]) - 2 * W[k] * o.v[k]) * (d / n)
+              o.x[k] += o.v[k] * (d / n)
+            }
+            if (Math.abs(o.v[k]) > 1e-3 || Math.abs(goal[k] - o.x[k]) > 1e-3) moving = true
+          }
+          const m = o.model
+          if (!m) continue
+          const { h, s, tx, ty } = o.x
+          m.root.position.set(o.kind === 'vinyl' ? -0.4 * s : 0, 0.12 * h, 0.6 * s)
+          m.root.rotation.set(0.12 - ty * 0.2 * h, REST[o.kind] + (FACE[o.kind] - REST[o.kind]) * s + tx * 0.3 * h, 0)
+          if (s > 0.01) moving = true
+          for (const p of m.spin) p.rotation.z -= d * (o.kind === 'vinyl' ? 3.5 : 2.4) * s
+          if (m.slide) m.slide.position.x = 0.12 + 0.8 * s
+          if (m.hinge) m.hinge.rotation.y = -1.9 * s
         }
+        if (!moving) return // render on demand, like arcmarumo's frameloop "demand"
+        dirty = false
+        const vh = innerHeight
+        r.render(
+          [...objs].flatMap((o) => {
+            const rect = o.slot.getBoundingClientRect()
+            return o.model && rect.bottom > 0 && rect.top < vh ? [{ model: o.model, rect }] : []
+          }),
+          t / 1000,
+        )
       })
     },
-    pause() {
-      paused = true
-    },
     resume() {
-      paused = false
+      dirty = true
     },
     destroy() {
-      off?.()
-      remove?.()
-      renderer?.dispose()
       ac.abort()
+      for (const o of mine) {
+        objs.delete(o)
+        if (o.model) o.model.root.removeFromParent()
+      }
       for (const s of shelves) s.removeAttribute('data-live')
-      objs = []
+      if (--users > 0) return
+      off?.()
+      off = undefined
+      r?.dispose()
+      r = undefined
+      loading = undefined
     },
   }
 }
