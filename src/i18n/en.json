@@ -72,12 +72,12 @@
     "card_label": "Interest card"
   },
   "albums": {
-    "title": "Music & artists",
+    "title": "Favorite artists & albums",
     "nav": "Music",
-    "lead": "Hip-hop and rap, country, and a little rock — pick an artist to jump to their records.",
+    "lead": "My favorite artists and the albums of theirs I love most — hip-hop, rap, country, and a little rock.",
     "genres_label": "Genres",
-    "artists_label": "Artists",
-    "records_note": "Records on the turntable"
+    "artists_label": "Favorite artists",
+    "records_note": "Favorite albums"
   },
   "films": {
     "title": "Favorite films",
@@ -104,7 +104,9 @@
     "nav": "Future",
     "destination": "NORWAY",
     "bearing": "43°N → 60°N",
-    "body": "He would like to move to a Scandinavian country, probably Norway. He likes overcast weather and calm people, and he is an introvert. He wants to be a good person with a good, loving family."
+    "body": "He would like to move to a Scandinavian country, probably Norway. He likes overcast weather and calm people, and he is an introvert. He wants to be a good person with a good, loving family.",
+    "viking_label": "8-bit Viking — drag and toss",
+    "viking_hint": "DRAG"
   },
   "contact": {
     "title": "Reach out",

@@ -5,6 +5,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Added
+- Miniature 8-bit pixel-art Viking with 2D drag/throw/gravity/bounce physics and autonomous horizon patrol in CH-09 Future (`src/blocks/future/Viking.astro`, `src/effects/viking/index.ts`), with a calm static fallback in `?tier=static` / `FX: OFF` / reduced motion.
 - Owner photos and screenshots with cohesive CRT/dither filters (`Figure.astro`, `.crt-frame`): portrait in Hero, KBTU facade in Education, Omarchy fastfetch monitor in Learning, and Word Capture screenshot in Projects.
 - Official album covers, film posters, and original-language book covers rendered onto the 3D vinyl sleeves, VHS stickers, and book covers (`textures.ts`, `canvas.ts`) plus static fallback cards (`MediaShelf.astro`).
 - Context-aware cursor reticle with 3-echo phosphor trail, 3D-shelf drag brackets, etch-target blink, and hold-to-scan oscilloscope crosshair (`src/client/cursor.ts`, `src/styles/fx.css`).
@@ -19,6 +20,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Eliminated hover and click layout jumps sitewide across all locales: pixel-etch (`src/client/etch.ts`) and HUD scramble (`src/effects/scramble/index.ts`) now render via a `::after` overlay (`[data-etch-live]`) with exact line-break preservation and width-matched glyphs without mutating `textContent`; locked Handjet weight/bar geometry in Learning, reserved border space on HUD language tabs, and fixed button min-width on Contact copy buttons.
 
 ### Changed
+- Updated CH-05 Music (`albums`) heading, lead description, and labels across `en`/`kk`/`ru` to clearly frame the section as favorite artists and their favorite albums rather than a music player.
 - Instant in-place language switching (`src/client/lang.ts`): prefetches sibling locales and morphs text/attributes in ~2ms without reloading the page or restarting WebGL.
 - Click-origin visual feedback (`src/client/clickfx.ts`) with directional micro-recoil and exact-point square CRT burst, plus upgraded Omarchy-style pixel text effects (`src/client/etch.ts`) reacting to click coordinates and hover.
 - Deep rendering optimization: replaced full-screen animated SVG `feTurbulence` grain with 1-line GPU shader grain in `display.ts`, rendered `.shelf3d` at native `1/pixel` backing resolution (9x less post work) and hid it off-shelf, scoped `readQuiet()` to the active channel, and capped 3D shelves at 30 fps.

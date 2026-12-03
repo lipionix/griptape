@@ -1,13 +1,16 @@
 ---
 import { useT } from '../../i18n'
 import type { BlockProps } from '../types'
+import Viking from './Viking.astro'
 
 const { locale } = Astro.props as BlockProps
 const t = useT(locale)
 ---
 
 <div class="future">
-  <div class="sky" aria-hidden="true"></div>
+  <div class="sky" data-viking-arena>
+    <Viking locale={locale} />
+  </div>
   <div class="horizon">
     <p class="dest" data-mask data-quiet="display">{t('future.destination')}</p>
     <div class="bearing" data-quiet>
@@ -23,11 +26,18 @@ const t = useT(locale)
 <style>
 .future {
   display: grid;
-  grid-template-rows: minmax(calc(var(--spacing) * 20), 1fr) auto auto;
-  gap: calc(var(--spacing) * 8);
+  grid-template-rows: minmax(calc(var(--spacing) * 36), 1fr) auto auto;
+  gap: calc(var(--spacing) * 6);
   width: 100%;
   min-height: calc(var(--spacing) * 110);
   align-content: end;
+}
+.sky {
+  position: relative;
+  width: 100%;
+  min-height: calc(var(--spacing) * 36);
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-line);
 }
 .horizon {
   display: grid;
