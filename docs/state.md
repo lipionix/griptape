@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-03 (session: audit fixes). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-03 (session: content readiness, guardrails, references). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Repo scaffold: Astro, TypeScript, pnpm (pins: `package.json`), plain CSS + `tokens.css` (no Tailwind, D-21).
@@ -9,6 +9,9 @@ Updated: 2026-12-03 (session: audit fixes). Overwrite this file each session; ke
 - Field core: one WebGL2 canvas, one ticker, tiers + `?tier=`, FX toggle (persisted), visibility pause, quiet zones, name echo mask, governor, context-loss fallback.
 - Effect lifecycle + lazy loader + example `scramble` effect (HUD only).
 - Gates: `pnpm verify` (incl. design-law and registry checks) and 5-test smoke. `pnpm knip` clean.
+- Content model ready (`docs/content.md`): JSON for UI words, typed `data.ts` + `L10n` for lists, `ExtLink`, `Figure` (astro:assets), `pnpm new:block <id> [--list]`, kk review in `src/i18n/review.json`. Cold-agent simulation (education, projects with images, bio) passes verify.
+- Guardrails: `check:arch` in verify, `pnpm audit:entropy`, session-end checklist, `docs/maintenance.md`.
+- Specs: `docs/specs/media-3d.md` (films/albums/books shelves). Optional references in `docs/references/`.
 - Tooling: Biome, knip, optional Astro docs MCP, opencode `/verify`. Remote `origin` set (not pushed).
 
 ## In progress
@@ -17,10 +20,11 @@ Updated: 2026-12-03 (session: audit fixes). Overwrite this file each session; ke
 ## Known issues
 - fps only measured with software GL in headless Chrome (not representative).
 - Content blocks B-01..B-06 not started: waiting for owner facts.
-- kk strings machine-drafted.
+- kk strings machine-drafted (`check:i18n` lists unreviewed groups).
+- `src/gl/screen.ts` over 300 lines (grandfathered, T-01).
 - `SITE_URL` unset (hosting undecided): no canonical/hreflang in builds.
 
 ## Next
-1. B-07 + B-01..B-06 as soon as owner content arrives (one block per commit).
+1. B-07 + B-01..B-06 as soon as owner content arrives: `pnpm new:block`, one block per commit.
 2. F-01 intro, F-02 cursor.
 3. Propose tag `v0.1.0` (owner approval).
