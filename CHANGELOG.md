@@ -5,6 +5,9 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Added
+- Context-aware cursor reticle with 3-echo phosphor trail, 3D-shelf drag brackets, etch-target blink, and hold-to-scan oscilloscope crosshair (`src/client/cursor.ts`, `src/styles/fx.css`).
+- Real CRT degauss coil wave in the WebGL display shader (`display.ts`, triggered by session clock, background double-click, and easter eggs), live 6-bar HUD signal meter (`Hud.astro`, `readout.ts`), and stepped row scanline sweeps.
+- Subtle Linux/IT easter eggs (`src/client/eggs.ts`): DevTools `uname` note, HTML `<head>` comment, typed commands (`:q!`, `wq`, `arch`, `btw`, `sudo`, `ping`, `uptime`, `rmrf`, Konami), HUD brand dot triple-click, and footer `/dev/null` click.
 - Fixed bottom `01..10` channel tuner rail alongside the site notice; Hero channel directory matrix with live WebGL field preview and Almaty clock.
 - Two-column 3D inspection bay on the media shelves with drag-to-orbit inspection and close button.
 - Bespoke layouts and interactions for every non-media channel: vernier timeline (Education), 5-band tuner rack (Learning), CRT Anki 3-card deck with stepped wipe (Life), Omarchy monograph + capture aperture (Projects), overcast horizon (Future), and signal-lock contact patch panel with copy buttons and rewind trigger (Contact).

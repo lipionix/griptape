@@ -49,68 +49,6 @@ html[data-intro] body::after {
   }
 }
 
-/* Omarchy-style click-origin etch on pixel display type (src/client/etch.ts) */
-[data-etching] {
-  text-shadow:
-    calc(var(--fringe) * 2.5 * var(--crt)) 0 var(--fringe-r),
-    calc(var(--fringe) * -2.5 * var(--crt)) 0 var(--fringe-b);
-}
-[data-etching="hot"] {
-  color: var(--color-signal) !important;
-  transform: translate3d(var(--etch-dx, 0px), var(--etch-dy, 0px), 0) skewX(var(--etch-skew, 0deg));
-}
-[data-etching="cool"] {
-  transform: none;
-  transition: transform var(--dur-out) var(--ease-out);
-}
-
-/* Click-origin directional recoil + exact-point square CRT impact burst (src/client/clickfx.ts) */
-[data-hit] {
-  animation: hit-recoil var(--dur-print) steps(4, end);
-}
-@keyframes hit-recoil {
-  0% {
-    transform: translate3d(var(--hit-dx, 0px), var(--hit-dy, 0px), 0) skewX(var(--hit-skew, 0deg));
-  }
-  55% {
-    transform: translate3d(calc(var(--hit-dx, 0px) * -0.35), calc(var(--hit-dy, 0px) * -0.35), 0);
-  }
-  100% {
-    transform: none;
-  }
-}
-.hit-pulse.brackets {
-  --b: var(--color-signal);
-  --a: calc(var(--spacing) * 2);
-  --bi: 0;
-  position: fixed;
-  top: var(--hy, 0px);
-  left: var(--hx, 0px);
-  width: calc(var(--spacing) * 6);
-  height: calc(var(--spacing) * 6);
-  z-index: var(--z-cursor);
-  pointer-events: none;
-  transform: translate(-50%, -50%) scale(0.35);
-  opacity: 0;
-}
-.hit-pulse[data-pop] {
-  animation: hit-pop var(--dur-out) steps(5, end) both;
-}
-@keyframes hit-pop {
-  0% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(0.35);
-  }
-  45% {
-    opacity: 0.9;
-    transform: translate(-50%, -50%) scale(1.25);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.9);
-  }
-}
-
 /* F-02 cursor reticle (src/client/cursor.ts). Native cursor hides only once the reticle runs. */
 html[data-cursor="on"],
 html[data-cursor="on"] * {

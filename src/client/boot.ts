@@ -10,6 +10,7 @@ import { ticker } from '../lib/ticker'
 import { detectTier, type TierInfo } from '../lib/tier'
 import { readTokens } from '../lib/tokens'
 import { initClickFx } from './clickfx'
+import { initEggs } from './eggs'
 import { initEtch } from './etch'
 import { initNav } from './nav'
 import { initPower } from './power'
@@ -138,7 +139,8 @@ addEventListener('lang:changed', () => {
 })
 document.querySelector<HTMLButtonElement>('[data-session-clock]')?.addEventListener('click', () => {
   if (!prefs.fxOn() || info.reducedMotion) return
-  screen?.glitch()
+  dispatchEvent(new Event('hud:spike'))
+  screen?.degauss()
 })
 const CRT_STEPS: [number, string][] = [
   [0.2, '▮▯▯▯'],
@@ -159,6 +161,11 @@ initRemote(nav, () => prefs.fxOn())
 initPower(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
 initEtch(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
 initClickFx(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
+initEggs({
+  enabled: () => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion,
+  degauss: () => screen?.degauss(),
+  glitch: () => screen?.glitch(),
+})
 
 // W-05 sound: opt-in, default off, never autoplays (starts on the toggle click or the first gesture)
 const sndBtn = document.querySelector<HTMLButtonElement>('[data-snd-toggle]')

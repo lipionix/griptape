@@ -9,11 +9,16 @@ export function createTape(animate: boolean) {
   let peak = 0
   let catchT = 0
   let tearAt = -9
+  let degaussAt = -9
   const out = new Float32Array(4) // rewind 0..1, catch 0..1 (stepped), tear 0..1, step seed
-  return {
+  const state = {
     out,
+    degaussVal: 0,
     tear(time: number) {
       if (animate && time > 1.5) tearAt = time // not during the intro
+    },
+    degauss(time: number) {
+      if (animate && time > 1.5) degaussAt = time
     },
     update(dt: number, time: number) {
       const y = pos()
@@ -32,6 +37,9 @@ export function createTape(animate: boolean) {
       out[1] = Math.ceil((catchT / 0.36) * 4) / 4
       out[2] = Math.max(0, 1 - (time - tearAt) / 0.4)
       out[3] = Math.floor(time * 24)
+      const dg = Math.max(0, 1 - (time - degaussAt) / 0.55)
+      state.degaussVal = animate ? dg * dg : 0
     },
   }
+  return state
 }

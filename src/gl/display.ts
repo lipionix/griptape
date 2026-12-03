@@ -17,6 +17,7 @@ uniform vec3 uBg;
 uniform vec3 uPhos[4];
 uniform vec3 uSignal;
 uniform vec4 uTape;       // rewind 0..1, frame catch 0..1, VCR tear 0..1, step seed (24/s)
+uniform float uDegauss;   // CRT degauss coil decay 0..1
 out vec4 o;
 
 vec3 pal(float l) {
@@ -48,6 +49,11 @@ void main() {
     p.x += step(1.0 - 0.4 * rew, h) * (h - 0.5) * 16.0 * uCell * rew;
     if (p.y > size.y * 0.955) p.x += (h - 0.5) * uCell * 8.0 * rew;
   }
+  if (uDegauss > 0.0) {
+    float wave = sin(p.y * 0.038 + uTape.w * 1.8) * cos(r2 * 3.0 - uTape.w * 0.7);
+    p.x += wave * uCell * 4.5 * uDegauss;
+    p.y += sin(p.x * 0.025 + uTape.w) * uCell * 1.6 * uDegauss;
+  }
   vec2 cellF = p / uCell;
   vec2 cid = floor(cellF);
   vec2 f = fract(cellF);
@@ -64,13 +70,15 @@ void main() {
   float inside = step(gap, f.x) * step(gap, f.y);
   col = mix(uBg, col, mix(1.0, 0.25 + 0.75 * inside, 0.85 * step(0.5, l)));
 
-  // chromatic fringe on dark side of lit cell edges
-  if (l < 2.5) {
-    float fr = uCrt;
+  // chromatic fringe on dark side of lit cell edges (expands during CRT degauss)
+  if (l < 2.5 || uDegauss > 0.05) {
+    float fr = uCrt + uDegauss * 5.5;
     float lr = lvlAt(floor((p + vec2(fr, 0.0)) / uCell));
     float lb = lvlAt(floor((p - vec2(fr, 0.0)) / uCell));
-    if (lr >= 2.5) col += vec3(0.85, 0.08, 0.12) * 0.45 * uCrt;
-    if (lb >= 2.5) col += vec3(0.08, 0.35, 0.85) * 0.40 * uCrt;
+    float strength = uCrt + uDegauss * 0.9;
+    if (lr >= 2.5) col += vec3(0.85, 0.08, 0.12) * 0.45 * strength;
+    if (lb >= 2.5) col += vec3(0.08, 0.35, 0.85) * 0.40 * strength;
+    col += uPhos[2] * 0.1 * uDegauss;
   }
 
   // Fast 9-tap phosphor bloom (replaces 25-tap 5x5 loop -> ~2.8x fewer texture fetches)

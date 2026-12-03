@@ -6,6 +6,9 @@ let stopTick: (() => void) | undefined
 let cell = 0
 let x = 0
 let y = 0
+let lastX = 0
+let lastY = 0
+let energy = 0.15
 let has = false
 
 function measureCell() {
@@ -32,9 +35,15 @@ function digits(n: number): string {
 }
 
 function onMove(e: PointerEvent) {
-  x = e.clientX
-  y = e.clientY
+  const spd = Math.hypot(e.clientX - lastX, e.clientY - lastY)
+  lastX = x = e.clientX
+  lastY = y = e.clientY
+  energy = Math.min(1, Math.max(energy, spd * 0.014))
   has = true
+}
+
+function onSpike() {
+  energy = 1
 }
 
 function onLeave() {
@@ -72,6 +81,20 @@ function paint() {
     const now = `${almatyFmt.format(new Date())} UTC+5`
     if (clock.textContent !== now) clock.textContent = now
   }
+  const meter = document.querySelector<HTMLElement>('[data-sig-meter]')
+  if (meter) {
+    energy = Math.max(0.12, energy * 0.84)
+    const bars = meter.children
+    const t = performance.now() * 0.008
+    for (let i = 0; i < bars.length; i++) {
+      const b = bars[i] as HTMLElement | undefined
+      if (!b) continue
+      const wave = 0.25 + 0.75 * Math.abs(Math.sin(t + i * 1.15))
+      const lvl = Math.max(0.15, Math.min(1, energy * wave + 0.08))
+      b.style.transform = `scaleY(${lvl.toFixed(2)})`
+      b.toggleAttribute('data-peak', lvl > 0.78)
+    }
+  }
   const node = el()
   if (!node || !has || !(cell > 0)) return
   const text = `${digits(x / cell)} ${digits(y / cell)}`
@@ -80,6 +103,9 @@ function paint() {
 
 function unbind() {
   window.removeEventListener('pointermove', onMove)
+  window.removeEventListener('pointerdown', onSpike)
+  window.removeEventListener('tv:jump', onSpike)
+  window.removeEventListener('hud:spike', onSpike)
   window.removeEventListener('pointerleave', onLeave)
   root.removeEventListener('pointerleave', onLeave)
   window.removeEventListener('resize', measureCell)
@@ -94,13 +120,19 @@ export function syncReadout(on: boolean) {
   const node = el()
   if (!node) return
   node.textContent = ''
+  const meter = document.querySelector<HTMLElement>('[data-sig-meter]')
   if (!on) {
     node.hidden = true
+    if (meter) meter.hidden = true
     return
   }
   node.hidden = false
+  if (meter) meter.hidden = false
   measureCell()
   window.addEventListener('pointermove', onMove, { passive: true })
+  window.addEventListener('pointerdown', onSpike, { passive: true })
+  window.addEventListener('tv:jump', onSpike)
+  window.addEventListener('hud:spike', onSpike)
   window.addEventListener('pointerleave', onLeave, { passive: true })
   root.addEventListener('pointerleave', onLeave, { passive: true })
   window.addEventListener('resize', measureCell, { passive: true })

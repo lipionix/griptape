@@ -20,6 +20,7 @@ import { createTargets } from './targets'
 export interface ScreenApi extends FieldHost {
   setProgram(p: FieldProgram): void
   setCrt(v: number): void
+  degauss(): void
   /** Skip the intro etch (key/click/hash). */
   endIntro(): void
   destroy(): void
@@ -199,6 +200,7 @@ export function mountScreen(
     gl.uniform3fv(u.d.uPhos, phosBuf)
     gl.uniform3f(u.d.uSignal, ...tokens.signal)
     gl.uniform4fv(u.d.uTape, tape.out)
+    gl.uniform1f(u.d.uDegauss, tape.degaussVal)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     tg.swap()
   }
@@ -280,6 +282,9 @@ export function mountScreen(
     },
     glitch() {
       tape.tear(time)
+    },
+    degauss() {
+      tape.degauss(time)
     },
     endIntro() {
       introT0 = -1e9
