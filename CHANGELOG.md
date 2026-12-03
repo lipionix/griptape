@@ -11,4 +11,5 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Trilingual 404 page.
 
 ### Changed
+- Cursor target frames now align to the field grid by rounding their edges outward.
 - Footer notice and channel links use tight DOM-backed text labels; `Back to top` gets a bracketed intro lock-in while the animated field stays visible around them.

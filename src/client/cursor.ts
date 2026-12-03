@@ -18,13 +18,18 @@ export function mountCursor(cell: number): () => void {
   const v = [0, 0, 0, 0]
   let target: Element | null = null
   let fresh = true
+  const snap = (x: number, y: number, w: number, h: number): [number, number, number, number] => {
+    const left = Math.floor(x / cell) * cell
+    const top = Math.floor(y / cell) * cell
+    const right = Math.ceil((x + w) / cell) * cell
+    const bottom = Math.ceil((y + h) / cell) * cell
+    return [left, top, right - left, bottom - top]
+  }
   const over = (e: PointerEvent) => {
     target = e.target instanceof Element ? e.target.closest(TARGETS) : null
   }
   addEventListener('pointerover', over, { passive: true })
   root.dataset.cursor = 'on'
-  const q = (n: number) => Math.round(Math.round(n / cell) * cell)
-
   const off = ticker.add(
     (_t, dt) => {
       el.hidden = !pointer.active
@@ -50,7 +55,7 @@ export function mountCursor(cell: number): () => void {
           v[i] = (v[i] ?? 0) + (W * W * ((goal[i] ?? 0) - (p[i] ?? 0)) - 2 * W * (v[i] ?? 0)) * h
           p[i] = (p[i] ?? 0) + (v[i] ?? 0) * h
         }
-      const [x = 0, y = 0, w = 0, hh = 0] = free ? p : p.map(q)
+      const [x = 0, y = 0, w = 0, hh = 0] = free ? p : snap(p[0] ?? 0, p[1] ?? 0, p[2] ?? 0, p[3] ?? 0)
       el.style.transform = `translate(${x}px, ${y}px)`
       el.style.width = `${Math.max(cell * 2, w)}px`
       el.style.height = `${Math.max(cell * 2, hh)}px`
