@@ -1,4 +1,5 @@
 import type { Locale } from '../i18n' // type-only: no JSON in the client bundle
+import type { FieldHost } from '../lib/field'
 import type { ticker } from '../lib/ticker'
 import type { Tier } from '../lib/tier'
 import type { Tokens } from '../lib/tokens'
@@ -10,6 +11,8 @@ export interface EffectContext {
   tokens: Tokens
   ticker: typeof ticker
   locale: Locale
+  /** The live field, if mounted (it mounts late and can be replaced): re-read every frame. */
+  field: () => FieldHost | undefined
 }
 
 /**

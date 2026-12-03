@@ -68,6 +68,7 @@ function startEffects() {
     tokens: readTokens(),
     ticker,
     locale,
+    field: () => screen,
   })
 }
 

@@ -2,7 +2,7 @@
 
 ## Rules
 - Use `ticker.add(fn, { fps })` from `src/lib/ticker.ts`; never your own rAF/interval. Unsubscribe in `destroy()`.
-- Never create a canvas or WebGL context. Change the field with a block `program`, or extend `src/gl/shaders.ts` uniforms.
+- Never create a canvas or WebGL context (use `ctx.field()?.addLayer`). Change the field with a block `program`, or extend `src/gl/shaders.ts` uniforms.
 - Respect `ctx.tier` and `ctx.reducedMotion`. Static tier loads no effects at all.
 - Effect chunk <= 15 kB gz. Pause when off-screen (`pause/resume`).
 - Free listeners, timers, DOM changes in `destroy()` (restore original text).
@@ -12,7 +12,7 @@
 interface Effect { mount(el, ctx): void | Promise<void>; pause?(); resume?(); destroy() }
 type EffectFactory = () => Effect   // default export of src/effects/<name>/index.ts
 ```
-`ctx = { tier, reducedMotion, tokens, ticker, locale }`. `el` = the block's `<section>`.
+`ctx = { tier, reducedMotion, tokens, ticker, locale, field }`. `field()` = live field or undefined; draw into it with `addLayer` (`src/lib/field.ts`), re-check every frame. `el` = the block's `<section>`.
 
 ## Add an effect
 1. `src/effects/<name>/index.ts` default-exporting an `EffectFactory` (copy `scramble/`).

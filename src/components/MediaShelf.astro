@@ -1,0 +1,159 @@
+---
+// Media shelf (docs/specs/media-3d.md): accessible list + detail panel. Works with no JS/WebGL (CSS sticker cards);
+// the lazy `media3d` effect draws low-poly objects behind each .slot and sets [data-live].
+import type { MediaItem, MediaKind } from '../blocks/types'
+import { type Locale } from '../i18n'
+import { pick } from '../i18n/l10n'
+
+interface Props {
+  /** Unique on the page (used for panel ids). */
+  id: string
+  kind: MediaKind
+  items: MediaItem[]
+  locale: Locale
+  /** Accessible name of the list, already translated. */
+  label: string
+}
+const { id, kind, items, locale, label } = Astro.props
+---
+
+<div class="shelf" data-media={kind} data-effect="media3d">
+  <ul class="row" aria-label={label}>
+    {items.map((item) => (
+      <li data-tone={item.tone ?? 'ink'}>
+        <button type="button" data-item={item.id} aria-expanded="false" aria-controls={`${id}-panel`}>
+          <span class="slot" aria-hidden="true">
+            <span class={`card card-${kind}`}>
+              <span class="sticker">{item.title}</span>
+            </span>
+          </span>
+          <span class="cap" data-quiet>
+            <span class="t">{`${item.title} (${item.year})`}</span>
+            <span class="c">{item.creator}</span>
+          </span>
+        </button>
+      </li>
+    ))}
+  </ul>
+  <div class="panel" id={`${id}-panel`} role="region" aria-label={label} aria-live="polite" data-quiet hidden>
+    {items.map((item) => (
+      <div data-for={item.id} hidden>
+        <p class="pt">{`${item.title} (${item.year}), ${item.creator}`}</p>
+        {item.note && <p>{pick(item.note, locale)}</p>}
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+// One selection per shelf; Enter/Space via <button>, Esc closes. The effect reads aria-expanded.
+for (const shelf of document.querySelectorAll<HTMLElement>('.shelf')) {
+  const panel = shelf.querySelector<HTMLElement>('.panel')
+  const buttons = [...shelf.querySelectorAll<HTMLButtonElement>('button[data-item]')]
+  const select = (btn: HTMLButtonElement | null) => {
+    for (const b of buttons) b.setAttribute('aria-expanded', String(b === btn))
+    for (const d of panel?.querySelectorAll<HTMLElement>('[data-for]') ?? [])
+      d.hidden = d.dataset.for !== btn?.dataset.item
+    if (panel) panel.hidden = !btn
+  }
+  for (const b of buttons)
+    b.addEventListener('click', () => select(b.getAttribute('aria-expanded') === 'true' ? null : b))
+  shelf.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return
+    const open = buttons.find((b) => b.getAttribute('aria-expanded') === 'true')
+    select(null)
+    open?.focus()
+  })
+}
+</script>
+
+<style>
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 52), 1fr));
+  gap: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+button {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.slot {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+}
+.shelf[data-live] .card {
+  visibility: hidden;
+}
+/* static sticker cards: flat, tokens only */
+.card {
+  display: grid;
+  align-content: start;
+  width: 80%;
+  aspect-ratio: 16 / 9;
+  padding: calc(var(--spacing) * 2);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-bg);
+}
+.card-vinyl {
+  width: 66%;
+  aspect-ratio: 1;
+}
+.card-book {
+  width: 50%;
+  aspect-ratio: 3 / 4;
+}
+.sticker {
+  padding: var(--spacing) calc(var(--spacing) * 2);
+  background: var(--color-ink);
+  color: var(--color-bg);
+  font-size: var(--text-micro);
+  text-transform: uppercase;
+}
+[data-tone="signal"] .sticker {
+  background: var(--color-signal);
+}
+[data-tone="phos"] .sticker {
+  background: var(--color-ink-3);
+}
+.cap {
+  display: grid;
+  font-size: var(--text-small);
+}
+.c {
+  color: var(--color-ink-3);
+}
+button[aria-expanded="true"] .t {
+  text-decoration: underline 2px;
+}
+.panel {
+  margin-top: calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 4);
+  border: 1px solid var(--color-line-strong);
+  max-width: var(--measure);
+}
+.pt {
+  color: var(--color-ink);
+}
+@media (max-width: 560px) {
+  .row {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  li {
+    flex: 0 0 70%;
+    scroll-snap-align: start;
+  }
+}
+</style>

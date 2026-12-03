@@ -1,6 +1,6 @@
 # Spec: 3D media shelves (films, albums, books)
 
-Status: planned (backlog M-01..M-06). Read with `docs/blocks.md`, `docs/effects.md`, `docs/design.md`.
+Status: base built (M-01/M-02, D-28); blocks M-03..M-06 wait for owner lists. Demo: `pnpm dev` -> `/demo/media/`. Read with `docs/blocks.md`, `docs/effects.md`, `docs/design.md`.
 
 ## What
 - Three blocks: `films` (VHS cassettes), `albums` (vinyl: sleeve + disc), `books` (books). One shared renderer.
@@ -14,16 +14,14 @@ Status: planned (backlog M-01..M-06). Read with `docs/blocks.md`, `docs/effects.
 - Lazy: `effect: 'media3d'` on each block; the loader imports it when the section is within one viewport. Nothing loads on the first screen.
 
 ## Files
-- `src/effects/media3d/index.ts`: Effect (mount/destroy); measures item rects, drives springs via `ctx.ticker`, hands a scene to the field.
-- `src/gl/media.ts`: geometry, matrices, label atlas, draw call into the sim FBO (before dither). Exposed by `ScreenApi.setScene(scene | null)`.
-- `src/gl/shaders.ts`: one extra program `mediaVert/mediaFrag` (flat + 1 directional light, quantised to 4 levels).
+- `src/components/MediaShelf.astro`: list, panel, CSS cards; carries `data-effect="media3d"`.
+- `src/effects/media3d/`: `index.ts` (springs, DOM state), `render.ts` (program, parts, draw), `geometry.ts`, `mat.ts`. Registers via `ctx.field()?.addLayer()` (D-28).
+- Stickers are procedural (bright plate + dark text lines, red when `signal`); rest pose is a 3/4 view.
 - `src/blocks/<id>/data.ts`: the items. `src/blocks/<id>/Block.astro`: the DOM list (the real UI).
 
 ## Data model
 ```ts
-// shared type for the three blocks: src/blocks/media.ts (create with M-01)
-import type { L10n } from '../i18n/l10n'
-import type { Item } from './types'
+// src/blocks/types.ts
 export interface MediaItem extends Item {   // Item = { id (snake_case), tone?: 'ink' | 'signal' | 'phos' }
   title: string         // as published; proper name, not translated
   year: number

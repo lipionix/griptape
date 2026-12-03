@@ -3,16 +3,18 @@
  * Pass A renders the cell-resolution simulation into a texture; pass B draws it to the screen with the CRT look.
  */
 
+import type { FieldHost, FieldLayer } from '../lib/field'
 import { type FieldProgram, resolveProgram } from '../lib/program'
 import { type Tick, ticker } from '../lib/ticker'
 import type { Tier } from '../lib/tier'
 import type { Tokens } from '../lib/tokens'
 import { compile, makeTex, type Rect } from './core'
+import { createGovernor, type Quality } from './governor'
 import { createMarks } from './marks'
 import { rasterMask, readQuiet } from './measure'
 import { display, MAX_QUIET, sim, vert } from './shaders'
 
-export interface ScreenApi {
+export interface ScreenApi extends FieldHost {
   setProgram(p: FieldProgram): void
   /** Skip the intro etch (key/click/hash). */
   endIntro(): void
@@ -38,10 +40,12 @@ export function mountScreen(
   const { tier, tokens } = opts
   const full = tier === 'full'
   const cell = Math.round(tokens.cellPx * (tier === 'lite' ? 1.5 : 1)) // fixed for the session
-  let dpr = Math.min(devicePixelRatio || 1, full ? 1.5 : 1)
-  let fpsCap = full ? 60 : 30
-  let bloom = full ? 1 : 0
-  let bend = full ? 0.1 * tokens.crt : 0
+  const q: Quality = {
+    dpr: Math.min(devicePixelRatio || 1, full ? 1.5 : 1),
+    fpsCap: full ? 60 : 30,
+    bloom: full ? 1 : 0,
+    bend: full ? 0.1 * tokens.crt : 0,
+  }
 
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1) // R8 rows are not 4-byte aligned
   const simP = compile(gl, vert, sim)
@@ -69,8 +73,8 @@ export function mountScreen(
   function resize() {
     cssW = innerWidth
     cssH = Math.max(innerHeight, document.documentElement.clientHeight)
-    canvas.width = Math.round(cssW * dpr)
-    canvas.height = Math.round(cssH * dpr)
+    canvas.width = Math.round(cssW * q.dpr)
+    canvas.height = Math.round(cssH * q.dpr)
     gw = Math.ceil(cssW / cell) + 1
     gh = Math.ceil(cssH / cell) + 1
     if (simTex) gl.deleteTexture(simTex)
@@ -113,7 +117,19 @@ export function mountScreen(
     'uOctaves',
     'uIntro',
   ] as const
-  const DISP_U = ['uSim', 'uGrid', 'uRes', 'uDpr', 'uCell', 'uCrt', 'uBend', 'uBloom', 'uBg', 'uPhos'] as const
+  const DISP_U = [
+    'uSim',
+    'uGrid',
+    'uRes',
+    'uDpr',
+    'uCell',
+    'uCrt',
+    'uBend',
+    'uBloom',
+    'uBg',
+    'uPhos',
+    'uSignal',
+  ] as const
   // null = uniform optimised out by the driver; gl.uniform* ignores null
   const locs = <N extends string>(p: WebGLProgram, names: readonly N[]) =>
     Object.fromEntries(names.map((n) => [n, loc(p, n)])) as Record<N, WebGLUniformLocation | null>
@@ -123,6 +139,7 @@ export function mountScreen(
   const phosBuf = new Float32Array(tokens.phos.flat())
 
   let time = 0
+  const layers = new Set<FieldLayer>()
   function render(dt: number) {
     time += dt
     const k = dt === 0 ? 1 : 1 - Math.exp(-dt / 0.18) // ~500 ms settle; static frames jump
@@ -165,6 +182,15 @@ export function mountScreen(
     gl.uniform1i(u.s.uMask, 0)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
+    // effect layers (media3d) draw into the sim target; restore field state after
+    for (const l of layers) l.draw({ gl, gw, gh, cell, time, dt })
+    if (layers.size) {
+      gl.bindVertexArray(null) // the field's quad lives in the default VAO
+      gl.disable(gl.DEPTH_TEST)
+      gl.disable(gl.SCISSOR_TEST)
+      gl.disable(gl.CULL_FACE)
+    }
+
     // pass B: display
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, canvas.width, canvas.height)
@@ -176,45 +202,19 @@ export function mountScreen(
     gl.uniform1f(u.d.uDpr, canvas.width / cssW)
     gl.uniform1f(u.d.uCell, cell)
     gl.uniform1f(u.d.uCrt, tokens.crt)
-    gl.uniform1f(u.d.uBend, bend)
-    gl.uniform1f(u.d.uBloom, bloom)
+    gl.uniform1f(u.d.uBend, q.bend)
+    gl.uniform1f(u.d.uBloom, q.bloom)
     gl.uniform3f(u.d.uBg, ...tokens.bg)
     gl.uniform3fv(u.d.uPhos, phosBuf)
+    gl.uniform3f(u.d.uSignal, ...tokens.signal)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
 
-  // governor: step down fps, then DPR, then bloom/bend. Never changes the cell size.
-  let acc = 0,
-    frames = 0,
-    fps = 0,
-    slow = 0
-  function govern(dt: number) {
-    acc += dt
-    frames++
-    if (acc < 1) return
-    fps = frames / acc
-    const avgMs = (acc / frames) * 1000
-    acc = 0
-    frames = 0
-    if (!full) return
-    slow = avgMs > (1000 / fpsCap) * 1.25 && avgMs > 20 ? slow + 1 : 0
-    if (slow < 2) return
-    slow = 0
-    if (fpsCap > 30) {
-      fpsCap = 30
-      ticker.setFps(tick, fpsCap)
-    } else if (dpr > 1) {
-      dpr = 1
-      resize()
-    } else if (bloom || bend) {
-      bloom = 0
-      bend = 0
-    }
-  }
+  const gov = createGovernor(full, q, { fps: (cap) => ticker.setFps(tick, cap), dpr: resize })
 
   const tick: Tick = (_t, dt) => {
     render(dt)
-    govern(dt)
+    gov.govern(dt)
   }
   let off: (() => void) | undefined
   let pending: (() => void) | undefined
@@ -252,7 +252,7 @@ export function mountScreen(
   resize()
   measureQuiet()
   measureMask()
-  if (opts.animate) off = ticker.add(tick, { fps: fpsCap, priority: 10 })
+  if (opts.animate) off = ticker.add(tick, { fps: q.fpsCap, priority: 10 })
   else {
     time = 4
     render(0)
@@ -272,11 +272,15 @@ export function mountScreen(
       canvas.removeEventListener('webglcontextlost', lost)
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     },
+    addLayer(layer) {
+      layers.add(layer)
+      return () => layers.delete(layer)
+    },
     endIntro() {
       introT0 = -1e9
     },
     get fps() {
-      return fps
+      return gov.state.fps
     },
   }
   return api

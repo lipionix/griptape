@@ -17,8 +17,6 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] F-06 measure fps on a real integrated GPU; tune governor thresholds
 
 ## L1: media shelves (`docs/specs/media-3d.md`)
-- [ ] M-01 shared `MediaItem` type + DOM list/panel pattern + CSS static cards (works with no WebGL)
-- [ ] M-02 `media3d` renderer in the field canvas: geometry, label atlas, springs, `ScreenApi.setScene` (<= 15 kB gz)
 - [ ] M-03 `films` block: VHS cassettes (needs owner list)
 - [ ] M-04 `albums` block: vinyl sleeve + disc (needs owner list)
 - [ ] M-05 `books` block: books that open (needs owner list)
@@ -43,3 +41,5 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [x] F-02 cursor reticle: `src/client/cursor.ts`, substepped critically damped spring quantised to cells, brackets on a/button/summary/[data-cursor], native cursor hidden only after mount, off on touch/static
 - [x] F-03 hover: `.print` stepped underline (ExtLink), Handjet `wght` lock-in on channel h2 enter (scroll-driven)
 - [x] F-04 channel title type-in: `animation-timeline: view()` steps(14); no support or reduced motion = static visible
+- [x] M-01 `MediaItem`/`MediaKind` in `blocks/types.ts`, `components/MediaShelf.astro` (list + panel + CSS cards, Esc closes), dev-only demo `src/pages/demo/` (DEMO=1 or dev)
+- [x] M-02 `effects/media3d` (3.4 kB gz) draws into the field via `ctx.field().addLayer`; signal red via sim g flag

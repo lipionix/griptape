@@ -1,4 +1,5 @@
 import type { Locale, MessageKey } from '../i18n'
+import type { L10n } from '../i18n/l10n'
 import type { FieldProgram } from '../lib/program'
 
 export interface BlockProps {
@@ -33,6 +34,20 @@ export interface Item {
   /** snake_case, unique in the list, stable (used for anchors and keys). */
   id: string
   tone?: Tone
+}
+
+/** @public Media shelf object kind (docs/specs/media-3d.md). */
+export type MediaKind = 'vhs' | 'vinyl' | 'book'
+
+/** @public One film / album / book on a media shelf. Use `defineItems<MediaItem>(id, [...], 8)`. */
+export interface MediaItem extends Item {
+  /** As published; a proper name, not translated. */
+  title: string
+  year: number
+  /** Director / artist / author, as published. */
+  creator: string
+  /** Optional owner note, all 3 locales. */
+  note?: L10n
 }
 
 const URL_OK = /^(https:\/\/|mailto:|TODO\(owner\))/

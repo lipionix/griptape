@@ -60,7 +60,7 @@ const allowed = (from) => {
       client: ['client/', 'lib/', 'gl/', 'effects/loader.ts', 'effects/types.ts', 'i18n/locales.ts'],
       i18n: ['i18n/'],
       layouts: ['layouts/', 'components/', 'i18n/', 'lib/', 'styles/', 'client/'],
-      pages: ['pages/', 'layouts/', 'components/', 'blocks/index.ts', 'i18n/', 'styles/'],
+      pages: ['pages/', 'layouts/', 'components/', 'blocks/index.ts', 'blocks/types.ts', 'i18n/', 'styles/'],
       styles: ['styles/'],
     }[area] ?? []
   )
@@ -84,13 +84,13 @@ for (const f of files.filter((f) => f.startsWith('src/'))) {
   }
 }
 
-// 4. every effect folder is used by a block (no half-done features)
-const blockDefs = walk('src/blocks')
-  .filter((f) => f.endsWith('block.ts'))
+// 4. every effect folder is used by a block (or a shared component via data-effect) (no half-done features)
+const blockDefs = [...walk('src/blocks'), ...walk('src/components')]
+  .filter((f) => f.endsWith('block.ts') || f.endsWith('.astro'))
   .map((f) => readFileSync(f, 'utf8'))
   .join('\n')
 for (const e of readdirSync('src/effects').filter((d) => statSync(join('src/effects', d)).isDirectory()))
-  if (!blockDefs.includes(`effect: '${e}'`))
+  if (!blockDefs.includes(`effect: '${e}'`) && !blockDefs.includes(`data-effect="${e}"`))
     errors.push(`src/effects/${e}/: no block uses it. Wire it up or delete it.`)
 
 // 5. code TODOs must point at a backlog item; no silenced type errors

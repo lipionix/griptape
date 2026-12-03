@@ -1,4 +1,6 @@
 // GLSL for the global field. Pass A (sim) runs at cell resolution, pass B (display) at screen resolution.
+import { bayer8 } from '../lib/glsl'
+
 // Levels: 0 = background, 1 = phos-0 (max under text), 2 = phos-1, 3 = phos-2, 4 = phos-3 (crest).
 
 export const vert = /* glsl */ `#version 300 es
@@ -35,12 +37,7 @@ float fbm(vec2 p) {
   for (int i = 0; i < 3; i++) { if (i >= uOctaves) break; v += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; }
   return v / (uOctaves == 1 ? 0.55 : uOctaves == 2 ? 0.825 : 0.9625);
 }
-float bayer8(vec2 p) {
-  ivec2 q = ivec2(mod(p, 8.0));
-  int m[64] = int[64](0,32,8,40,2,34,10,42, 48,16,56,24,50,18,58,26, 12,44,4,36,14,46,6,38, 60,28,52,20,62,30,54,22,
-                      3,35,11,43,1,33,9,41, 51,19,59,27,49,17,57,25, 15,47,7,39,13,45,5,37, 63,31,55,23,61,29,53,21);
-  return (float(m[q.y * 8 + q.x]) + 0.5) / 64.0;
-}
+${bayer8}
 float rectDist(vec2 p, vec4 r) { vec2 d = max(max(r.xy - p, p - r.zw), 0.0); return length(d); }
 
 void main() {
@@ -127,6 +124,7 @@ uniform float uBend;     // barrel K (0 = off)
 uniform float uBloom;    // 0 = off
 uniform vec3 uBg;
 uniform vec3 uPhos[4];
+uniform vec3 uSignal;
 out vec4 o;
 
 vec3 pal(float l) {
@@ -156,6 +154,9 @@ void main() {
 
   float l = lvlAt(cid);
   vec3 col = pal(l);
+  // g channel = signal flag from effect layers (one red sticker per shelf)
+  if (l > 0.5 && cid.x >= 0.0 && cid.y >= 0.0 && cid.x < uGrid.x && cid.y < uGrid.y &&
+      texelFetch(uSim, ivec2(int(cid.x), int(uGrid.y - 1.0 - cid.y)), 0).g > 0.5) col = uSignal * (0.5 + l / 8.0);
 
   // LED cells: square pixels with a dark gap (visible lattice)
   float gap = 1.0 / uCell;
