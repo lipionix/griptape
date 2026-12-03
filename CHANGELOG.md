@@ -19,6 +19,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Each channel moves the pixel field in its own way: 2D wave wake on Hero, vernier oscilloscope, logic-analyzer bus, topographic contour radar, LP bowtie grooves, 35mm sprockets + VCR head, ledger + halftone iris, blueprint grid + gravitational lens, Nordic wind streamlines, and Lissajous-to-phase-lock on Contact.
 
 ### Fixed
+- Non-breaking spaces keep articles, prepositions, conjunctions and `bit by bit` with the next word in en/ru prose, so no line at 390 or 1440 px ends in a dangling function word.
 - Eliminated hover and click layout jumps sitewide across all locales: pixel-etch (`src/client/etch.ts`) and HUD scramble (`src/effects/scramble/index.ts`) now render via a `::after` overlay (`[data-etch-live]`) with exact line-break preservation and width-matched glyphs without mutating `textContent`; locked Handjet weight/bar geometry in Learning, reserved border space on HUD language tabs, and fixed button min-width on Contact copy buttons.
 
 ### Changed

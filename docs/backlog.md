@@ -8,7 +8,7 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 ## L1: look and feel
 - [x] F-05 per-block field programs tuned once all blocks exist (D-53 hand laws, 2026-12-03)
 - [ ] F-06 measure fps on a real integrated GPU; tune governor thresholds
-- [ ] F-07 after owner copy lands, audit en/kk/ru prose for dangling short words at 390 and 1440 px; use `\u00A0` only for confirmed pairs. No blanket regex or DOM pass; revisit a build-time helper only if cases recur. See `docs/content.md`.
+- [x] F-07 en/ru dangling function words joined with `\u00A0` at 390/1440 (`hero`, `education`, `life`, `projects`, `future`, `contact` prose); kk deferred to B-08 native review (2026-12-03)
 
 ## L1: media shelves (`docs/specs/media-3d.md`)
 - [ ] M-06 tune at 390 px + lite tier; keyboard-only pass

@@ -15,9 +15,9 @@ export const items = defineItems<Entry>('education', [
     tone: 'signal',
     title: { en: 'KBTU', kk: 'ҚБТУ', ru: 'КБТУ' },
     text: {
-      en: "Bachelor's in Computer Engineering and Software. Admitted in the 2024–2025 academic year.",
+      en: "Bachelor's in Computer Engineering and Software. Admitted in\u00A0the\u00A02024–2025 academic year.",
       kk: 'Бакалавриат, «Есептеу техникасы және бағдарламалық қамтамасыз ету». Түскен оқу жылы: 2024–2025.',
-      ru: 'Бакалавриат, «Вычислительная техника и программное обеспечение». Год поступления: 2024–2025.',
+      ru: 'Бакалавриат, «Вычислительная техника и\u00A0программное обеспечение». Год поступления: 2024–2025.',
     },
     photo: {
       src: kbtuFacade,

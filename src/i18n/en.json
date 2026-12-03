@@ -36,7 +36,7 @@
   "hero": {
     "title": "Home",
     "nav": "Home",
-    "lead": "A quiet, kind person who likes digging into settings and taking hard things apart until they work well. Studies DevOps, site reliability and Linux, and keeps looking for something new.",
+    "lead": "A quiet, kind person who likes digging into settings and\u00A0taking hard things apart until they work well. Studies DevOps, site reliability and\u00A0Linux, and\u00A0keeps looking for\u00A0something\u00A0new.",
     "meta": "Almaty, KBTU",
     "clock_zone": "UTC+5",
     "index_label": "Channel directory"
@@ -49,14 +49,14 @@
   "education": {
     "title": "Where I studied",
     "nav": "Education",
-    "lead": "Eleven grades in Almaty, then straight into computer engineering at KBTU.",
+    "lead": "Eleven grades in Almaty, then straight into computer engineering at\u00A0KBTU.",
     "span_school": "2013—2024",
     "span_uni": "2024—"
   },
   "learning": {
     "title": "What I study",
     "nav": "Learning",
-    "lead": "What he is studying on his own, next to the degree.",
+    "lead": "What he is studying on his own, next to\u00A0the degree.",
     "band": "BAND",
     "wave_0": "BUS",
     "wave_1": "WAVE",
@@ -74,7 +74,7 @@
   "albums": {
     "title": "Favorite artists & albums",
     "nav": "Music",
-    "lead": "My favorite artists and the albums of theirs I love most — hip-hop, rap, country, and a little rock.",
+    "lead": "My favorite artists and the albums of\u00A0theirs I love most — hip-hop, rap, country, and a little rock.",
     "genres_label": "Genres",
     "artists_label": "Favorite artists",
     "records_note": "Favorite albums"
@@ -104,7 +104,7 @@
     "nav": "Future",
     "destination": "NORWAY",
     "bearing": "43°N → 60°N",
-    "body": "He would like to move to a Scandinavian country, probably Norway. He likes overcast weather and calm people, and he is an introvert. He wants to be a good person with a good, loving family.",
+    "body": "He would like to move to\u00A0a\u00A0Scandinavian country, probably Norway. He likes overcast weather and calm people, and\u00A0he\u00A0is\u00A0an\u00A0introvert. He\u00A0wants to\u00A0be a\u00A0good person with a\u00A0good, loving family.",
     "viking_label": "8-bit Viking — drag and toss",
     "viking_hint": "DRAG"
   },
@@ -115,6 +115,6 @@
     "copied": "Copied",
     "end_reel": "End of reel",
     "rewind": "Rewind to start",
-    "privacy": "No forms, no analytics, no third-party requests. On this device the site remembers the language, the effects toggle and the sound toggle, and whether the intro already played in this tab."
+    "privacy": "No forms, no analytics, no third-party requests. On this device the\u00A0site remembers the language, the\u00A0effects toggle and the\u00A0sound toggle, and whether the intro already played in this tab."
   }
 }

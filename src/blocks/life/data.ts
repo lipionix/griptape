@@ -16,7 +16,7 @@ export const items = defineItems<Entry>('life', [
       ru: 'Биология, нейронаука, психология',
     },
     text: {
-      en: 'Curious about how the brain, body and mind actually work under the hood.',
+      en: 'Curious about how the brain, body and mind actually work under the\u00A0hood.',
       kk: 'Ми, дене және психиканың іштен қалай жұмыс істейтіні қызықтырады.',
       ru: 'Интересно, как на самом деле устроены мозг, тело и психика изнутри.',
     },
@@ -25,7 +25,7 @@ export const items = defineItems<Entry>('life', [
     id: 'spanish',
     title: { en: 'Spanish', kk: 'Испан тілі', ru: 'Испанский' },
     text: {
-      en: 'Picking up Spanish bit by bit at an unhurried pace.',
+      en: 'Picking up Spanish bit\u00A0by\u00A0bit at\u00A0an\u00A0unhurried pace.',
       kk: 'Испан тілін асықпай, біртіндеп үйреніп жүр.',
       ru: 'Понемногу и без спешки учит испанский язык.',
     },
@@ -34,9 +34,9 @@ export const items = defineItems<Entry>('life', [
     id: 'anki',
     title: { en: 'Anki', kk: 'Anki', ru: 'Anki' },
     text: {
-      en: 'Likes collecting new words and reviewing them with spaced repetition in Anki.',
+      en: 'Likes collecting new words and\u00A0reviewing them with spaced repetition in Anki.',
       kk: 'Жаңа сөздерді жинап, Anki-де аралық қайталау арқылы есте сақтағанды ұнатады.',
-      ru: 'Любит собирать новые слова и закреплять их интервальным повторением в Anki.',
+      ru: 'Любит собирать новые слова и\u00A0закреплять их интервальным повторением в Anki.',
     },
   },
 ])
