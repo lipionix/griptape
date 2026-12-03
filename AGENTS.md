@@ -9,8 +9,8 @@ griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:5
 
 | Task | Read |
 |---|---|
-| Add/edit a content block | `docs/blocks.md`, `docs/i18n.md`, `docs/design.md` (run its checklist) |
-| Text or translation only | `docs/i18n.md` |
+| Add/edit a content block | `docs/blocks.md`, `docs/content.md`, `docs/design.md` (run its checklist) |
+| Add/change owner info, text, links, images | `docs/content.md`, `docs/i18n.md` |
 | Any UI or visual work | `docs/design.md` first; run its checklist before commit |
 | Films / albums / books 3D shelves | `docs/specs/media-3d.md`, then the block row above |
 | Field, shaders, effects, tiers | `docs/effects.md`, `docs/architecture.md` |
@@ -28,6 +28,7 @@ pnpm verify         # check, lint, check:i18n, check:docs, check:style, build, c
 pnpm test:smoke     # 1 Playwright file, system Chrome, ~10 s
 pnpm format         # biome: format + safe fixes
 pnpm knip           # unused files/exports/deps; manual, not in verify
+pnpm new:block <id> [--list]   # scaffold a block (docs/blocks.md)
 ```
 Debug URL params: `?tier=static|lite|full`, `?crt=0..1`, `?debug` (`window.__field()`).
 

@@ -21,22 +21,23 @@ Status: planned (backlog M-01..M-06). Read with `docs/blocks.md`, `docs/effects.
 
 ## Data model
 ```ts
-// src/blocks/media.ts (shared type)
-export interface MediaItem {
-  id: string            // snake_case, stable: anchor + i18n note key
+// shared type for the three blocks: src/blocks/media.ts (create with M-01)
+import type { L10n } from '../i18n/l10n'
+import type { Item } from './types'
+export interface MediaItem extends Item {   // Item = { id (snake_case), tone?: 'ink' | 'signal' | 'phos' }
   title: string         // as published; proper name, not translated
   year: number
   creator: string       // director / artist / author, as published
-  tone?: 'ink' | 'signal' | 'phos'  // label colour from tokens only (palette law)
-  note?: true           // has `<block>.notes.<id>` in all 3 JSON files
+  note?: L10n           // optional owner note, all 3 locales
 }
 ```
-- `data.ts` exports `items: MediaItem[]` (order = shelf order). Max 8 per block.
-- Titles/creators are data, not UI copy: they live in `data.ts`, never in `.astro`. Notes and all UI text go through `t()`.
+- `src/blocks/<id>/data.ts`: `export const items = defineItems<MediaItem>('<id>', [...], 8)` (order = shelf order, max 8). Model: `docs/content.md`.
+- Red sticker: `tone: 'signal'` on at most ONE item per shelf; `defineItems` fails the build otherwise. Default label tone `ink`.
+- Titles/creators live in `data.ts`, never in `.astro`. UI text goes through `t()`.
 - Facts come from the owner only; until then one `TODO(owner)` item.
 
 ## DOM (accessible baseline, always rendered)
-- `<ul>` of `<li><button aria-expanded aria-controls>` with visible `title (year), creator` text (no middle-dot chains). Detail panel `<div id role="region" data-quiet>` shows the note.
+- `<ul>` of `<li><button aria-expanded aria-controls>` with visible `title (year), creator` text (no middle-dot chains). Detail panel `<div id role="region" data-quiet>` shows the note (`pick(item.note, locale)`).
 - Keyboard: Tab/Shift+Tab between items, Enter/Space selects, Esc closes. No single-key shortcuts. Focus ring = `--color-ink`.
 - The canvas only draws; hit testing is the DOM. Each button rect is a slot: the object is drawn behind it, the button background stays transparent.
 - Text never over lit pixels: labels are part of the object; the list text and panel carry `data-quiet`.
@@ -68,4 +69,4 @@ export interface MediaItem {
 - No new tests: `check:dist` already sees the blocks; check by hand at 1440/390, en/kk/ru, `?tier=static`, keyboard only.
 
 ## Open (owner)
-- Item lists per block (title, year, creator, optional note). Whether `tone` may use `signal` on more than one sticker per shelf (palette law: few red uses).
+- Item lists per block (title, year, creator, optional note). Decided: at most one red (`signal`) sticker per shelf.
