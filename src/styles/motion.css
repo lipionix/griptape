@@ -1,0 +1,50 @@
+/* Page-level motion: F-01 intro. Imported by global.css. Off with FX off / reduced motion (global.css). */
+/* F-01 intro (html[data-intro], set before paint, removed by boot.ts on end or skip).
+   Power-on: a 1px line opens into the field, chrome and text arrive last. Pure CSS: ends visible even if JS fails. */
+html[data-intro] :is(.field, .backdrop) {
+  animation: intro-power calc(var(--dur-intro) * 0.3) var(--ease-out) both;
+}
+html[data-intro] :is(.hud, main, .site-foot) {
+  animation: intro-show var(--dur-intro) var(--ease-out) both;
+}
+html[data-intro] body::after {
+  content: "";
+  position: fixed;
+  inset: 50% 0 auto;
+  z-index: var(--z-field);
+  height: 1px;
+  background: var(--color-phos-3);
+  pointer-events: none;
+  animation: intro-line calc(var(--dur-intro) * 0.3) var(--ease-out) both;
+}
+@keyframes intro-power {
+  0%,
+  30% {
+    clip-path: inset(50% 0 calc(50% - 1px));
+  }
+  100% {
+    clip-path: inset(0);
+  }
+}
+@keyframes intro-line {
+  0% {
+    transform: scaleX(0);
+  }
+  30% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes intro-show {
+  0%,
+  72% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}

@@ -33,13 +33,24 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined)
     <meta property="og:locale" content={ogLocale[locale]}>
     <meta property="og:type" content="website">
     {site && <meta property="og:url" content={abs(localePath(locale))} />}
-    <!-- Before paint: js flag + FX preference (localStorage.fx). Keep tiny. -->
+    <!-- Before paint: js flag, FX preference (localStorage.fx), intro once per session (sessionStorage.intro-seen; ?intro=1 replays, ?intro=0 skips). Keep tiny. -->
     <script is:inline>
     ;(function () {
       var d = document.documentElement
       d.classList.add('js')
       try {
         if (localStorage.getItem('fx') === 'off') d.dataset.fx = 'off'
+        var q = location.search
+        var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&](tier=static|intro=0)/.test(q)
+        if (
+          d.dataset.fx !== 'off' &&
+          !calm &&
+          !location.hash &&
+          (/[?&]intro=1/.test(q) || !sessionStorage.getItem('intro-seen'))
+        ) {
+          sessionStorage.setItem('intro-seen', '1')
+          d.dataset.intro = String(Math.round(performance.now()))
+        }
       } catch (e) {}
     })()
     </script>

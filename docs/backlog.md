@@ -13,7 +13,6 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] B-08 kk native review (needs owner to arrange)
 
 ## L1: look and feel
-- [ ] F-01 intro: CRT power-on + name etch once per session (`sessionStorage.intro-seen`), power-on = scanline expand + cell dither fade-in <= 1.2 s, name etched from the mask then locked into the h1; skip on key/click/hash; none in static tier, reduced motion or FX off; no luminance swing > 3x/s
 - [ ] F-02 cursor reticle: cell-quantised spring, target brackets, native cursor until mounted; touch = tap stamps (already stamps)
 - [ ] F-03 hover: stepped underline print on links; Handjet `wght` lock-in on h2 enter
 - [ ] F-04 channel header type-in on enter (scroll-driven, `@supports` fallback)
@@ -35,7 +34,6 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] P-04 Lighthouse pass (mobile >= 95)
 
 ## Tech debt (fix when touching the file)
-- [x] T-01 split `src/gl/screen.ts` (367 lines) below 300: measuring (quiet/mask) and governor into their own modules; then drop its `OVER_LIMIT` entry in `scripts/check-arch.mjs`
 
 ## Release (needs owner)
 - [ ] R-01 choose host, set `SITE_URL`, deploy, post-deploy checks (`docs/deploy.md`)
@@ -43,3 +41,5 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 
 ## Done
 - [x] S-00 repo, toolchain, i18n x3, tokens, Channel/HUD, block registry, hero, field core, FX toggle, gates, docs (v0.1.0 candidate)
+- [x] T-01 screen.ts split into core/measure/marks modules; no OVER_LIMIT entries left
+- [x] F-01 intro: CSS power-on + field etch (uIntro), once per session, `?intro=1|0`, skip on input, none in static/reduced motion/FX off

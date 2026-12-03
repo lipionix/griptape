@@ -3,17 +3,19 @@
  * Pass A renders the cell-resolution simulation into a texture; pass B draws it to the screen with the CRT look.
  */
 
-import { pointer } from '../lib/pointer'
 import { type FieldProgram, resolveProgram } from '../lib/program'
 import { type Tick, ticker } from '../lib/ticker'
 import type { Tier } from '../lib/tier'
 import type { Tokens } from '../lib/tokens'
 import { compile, makeTex, type Rect } from './core'
+import { createMarks } from './marks'
 import { rasterMask, readQuiet } from './measure'
-import { display, MAX_QUIET, MAX_STAMPS, sim, vert } from './shaders'
+import { display, MAX_QUIET, sim, vert } from './shaders'
 
 export interface ScreenApi {
   setProgram(p: FieldProgram): void
+  /** Skip the intro etch (key/click/hash). */
+  endIntro(): void
   destroy(): void
   /** Average fps over the last second (debug). */
   readonly fps: number
@@ -21,7 +23,7 @@ export interface ScreenApi {
 
 export function mountScreen(
   canvas: HTMLCanvasElement,
-  opts: { tier: Tier; tokens: Tokens; animate: boolean; onLost: () => void },
+  opts: { tier: Tier; tokens: Tokens; animate: boolean; introT0?: number; onLost: () => void },
 ): ScreenApi {
   const ctx = canvas.getContext('webgl2', {
     antialias: false,
@@ -93,8 +95,8 @@ export function mountScreen(
   // program crossfade
   let cur = resolveProgram()
   let target = cur
-  const stamps: { x: number; y: number; t0: number }[] = []
-  const lamp = { x: -1e4, y: -1e4, s: 0 }
+  const marks = createMarks(cell, full)
+  let introT0 = opts.introT0 ?? -1e9 // performance.now() when the intro started
 
   const SIM_U = [
     'uGrid',
@@ -109,6 +111,7 @@ export function mountScreen(
     'uMask',
     'uMaskInfo',
     'uOctaves',
+    'uIntro',
   ] as const
   const DISP_U = ['uSim', 'uGrid', 'uRes', 'uDpr', 'uCell', 'uCrt', 'uBend', 'uBloom', 'uBg', 'uPhos'] as const
   // null = uniform optimised out by the driver; gl.uniform* ignores null
@@ -117,7 +120,6 @@ export function mountScreen(
   const u = { s: locs(simP, SIM_U), d: locs(dispP, DISP_U) }
   const quietBuf = new Float32Array(MAX_QUIET * 4)
   const capBuf = new Float32Array(MAX_QUIET)
-  const stampBuf = new Float32Array(MAX_STAMPS * 4)
   const phosBuf = new Float32Array(tokens.phos.flat())
 
   let time = 0
@@ -128,20 +130,7 @@ export function mountScreen(
     for (const key of Object.keys(cur) as (keyof typeof cur)[]) next[key] = cur[key] + (target[key] - cur[key]) * k
     cur = next
 
-    // lamp follows the mouse (full tier), stamps from taps/clicks
-    if (full && pointer.active) {
-      lamp.x += (pointer.x / cell - lamp.x) * Math.min(1, dt * 18)
-      lamp.y += (pointer.y / cell - lamp.y) * Math.min(1, dt * 18)
-      lamp.s = Math.min(1, lamp.s + dt * 3)
-    } else lamp.s = Math.max(0, lamp.s - dt * 2)
-    if (lamp.x < -1e3 && pointer.active) {
-      lamp.x = pointer.x / cell
-      lamp.y = pointer.y / cell
-    }
-    for (const d of pointer.downs.splice(0)) {
-      stamps.push({ x: d.x / cell, y: d.y / cell, t0: time })
-      if (stamps.length > MAX_STAMPS) stamps.shift()
-    }
+    marks.update(dt, time)
 
     // visible quiet rects in cells (top-left origin)
     const sy = scrollY
@@ -152,11 +141,6 @@ export function mountScreen(
       capBuf[qn] = r.cap
       quietBuf.set([r.x0 / cell, (r.y0 - sy) / cell, r.x1 / cell, (r.y1 - sy) / cell], qn++ * 4)
     }
-    stampBuf.fill(0)
-    stamps.forEach((s, i) => {
-      const age = time - s.t0
-      if (age < 0.6) stampBuf.set([s.x, s.y, age, 1], i * 4)
-    })
 
     // pass A: sim
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
@@ -168,8 +152,9 @@ export function mountScreen(
     const still = !opts.animate
     gl.uniform4f(u.s.uProg, cur.noise, still ? 0 : cur.scan, still ? 0 : cur.rain, cur.rings)
     gl.uniform2f(u.s.uProg2, cur.level, cur.speed)
-    gl.uniform3f(u.s.uLamp, lamp.x, lamp.y, lamp.s)
-    gl.uniform4fv(u.s.uStamps, stampBuf)
+    gl.uniform3f(u.s.uLamp, marks.lamp.x, marks.lamp.y, marks.lamp.s)
+    gl.uniform4fv(u.s.uStamps, marks.stampBuf)
+    gl.uniform1f(u.s.uIntro, Math.min(1, Math.max(0, (performance.now() - introT0) / 1200)))
     gl.uniform4fv(u.s.uQuiet, quietBuf)
     gl.uniform1fv(u.s.uQuietCap, capBuf)
     gl.uniform1i(u.s.uQuietN, qn)
@@ -286,6 +271,9 @@ export function mountScreen(
       removeEventListener('scroll', renderOnce)
       canvas.removeEventListener('webglcontextlost', lost)
       gl.getExtension('WEBGL_lose_context')?.loseContext()
+    },
+    endIntro() {
+      introT0 = -1e9
     },
     get fps() {
       return fps

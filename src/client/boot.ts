@@ -39,6 +39,7 @@ async function startField() {
       tier: info.tier,
       tokens: readTokens(),
       animate: info.tier !== 'static',
+      ...(root.dataset.intro ? { introT0: Number(root.dataset.intro) } : {}),
       onLost: () => {
         screen = undefined
         root.dataset.field = 'off'
@@ -70,6 +71,21 @@ function startEffects() {
   })
 }
 
+// F-01 intro: CSS runs it (global.css); here we end it, skip it on input, or cancel it in static tier
+const SKIP = ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const
+function endIntro() {
+  delete root.dataset.intro
+  screen?.endIntro()
+  for (const e of SKIP) removeEventListener(e, endIntro)
+}
+if (root.dataset.intro) {
+  if (info.tier === 'static') endIntro()
+  else {
+    for (const e of SKIP) addEventListener(e, endIntro, { passive: true })
+    setTimeout(endIntro, Math.max(0, Number(root.dataset.intro) + 1400 - performance.now()))
+  }
+}
+
 // FX toggle
 const fxBtn = document.querySelector<HTMLButtonElement>('[data-fx-toggle]')
 function paintFx() {
@@ -80,6 +96,7 @@ function paintFx() {
 }
 fxBtn?.addEventListener('click', () => {
   const on = !prefs.fxOn()
+  endIntro()
   prefs.setFx(on)
   info = detectTier(on)
   root.dataset.tier = info.tier

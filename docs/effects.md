@@ -28,6 +28,11 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 - Max 16 visible rects (`MAX_QUIET`). Rects are measured on resize/ResizeObserver, scrolled per frame.
 - `[data-mask]`: element text rasterised with its real font into a cell mask, drawn one cell down-right (the hero name "echo").
 
+## Intro (F-01)
+- Head script in `Base.astro` sets `html[data-intro]=<t0 ms>` once per session (`sessionStorage.intro-seen`); not with FX off, reduced motion, `#hash`, `?tier=static`, `?intro=0`. `?intro=1` replays.
+- CSS (`src/styles/motion.css`): 1px line opens the field, chrome/text fade in at 72% of `--dur-intro`; hero h1 `wght` locks in. Ends visible even without JS.
+- Field: `uIntro` (0..1 over 1.2 s) fades the dither in and etches `[data-mask]` in Bayer order. `boot.ts` ends it on timeout, key/pointer/wheel or static tier.
+
 ## Performance
 - Budget: sim + display <= 3 ms/frame on an integrated GPU at 1080p.
 - Governor (full tier): average frame > 20 ms for 2 s -> fps 30 -> DPR 1 -> bloom/bend off. Never touches `--cell`.

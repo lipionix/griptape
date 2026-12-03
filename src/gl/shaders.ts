@@ -22,6 +22,7 @@ uniform int uQuietN;
 uniform sampler2D uMask;     // text twin, document space
 uniform vec3 uMaskInfo;      // mask height in cells, scroll offset in cells, on
 uniform int uOctaves;
+uniform float uIntro;        // F-01 power-on progress 0..1, 1 = done
 out vec4 o;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -90,10 +91,22 @@ void main() {
     }
   }
 
-  // quiet zones: cap the level inside text rects, released smoothly over ~4 cells
+  // intro: dither fade-in, then the name etched from the mask in Bayer order at crest level (text is hidden meanwhile)
   float cap = 4.0;
+  bool intro = uIntro < 1.0;
+  if (intro) {
+    v *= smoothstep(0.08, 0.6, uIntro);
+    float my = cell.y + uMaskInfo.y;
+    if (uMaskInfo.z > 0.5 && my >= 0.0 && my < uMaskInfo.x) {
+      float m = texelFetch(uMask, ivec2(int(cell.x), int(my)), 0).r;
+      v = max(v, m * step(bayer8(cell + 3.0), smoothstep(0.2, 0.8, uIntro)));
+    }
+  }
+
+  // quiet zones: cap the level inside text rects, released smoothly over ~4 cells
   for (int i = 0; i < ${MAX_QUIET}; i++) {
     if (i >= uQuietN) break;
+    if (intro) break;
     cap = min(cap, floor(mix(uQuietCap[i], 4.0, smoothstep(0.0, 4.0, rectDist(cell + 0.5, uQuiet[i]))) + 0.001));
   }
 

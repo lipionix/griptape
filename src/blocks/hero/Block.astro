@@ -30,6 +30,21 @@ const t = useT(locale)
   white-space: nowrap;
   color: var(--color-ink);
 }
+/* F-01: the etched field name locks into the real h1 */
+:global(html[data-intro]) .name {
+  animation: lock-in var(--dur-intro) var(--ease-out) both;
+}
+@keyframes lock-in {
+  0%,
+  72% {
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+  100% {
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+}
 .copy {
   display: grid;
   gap: calc(var(--spacing) * 3);

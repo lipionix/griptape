@@ -37,6 +37,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --dur-3: 600ms;
+  --dur-intro: 1400ms; /* F-01 total; field etch runs 1200ms */
 
   --cell: clamp(6px, 0.5vw, 10px); /* field cell; fixed per session (never change at runtime) */
   --margin: clamp(16px, 4vw, 64px);

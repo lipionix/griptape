@@ -38,6 +38,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - Animate transform/opacity (and Handjet `wght`). List transition properties.
 - Channel switch: 600 ms banded clip + slight skew, no bright frame. Reduced motion: none.
 - Cursor (backlog): reticle quantised to cells, brackets around targets, native cursor stays until the reticle mounts.
+- Intro: <= 1.4 s (`--dur-intro`), one line flash, skippable; see `docs/effects.md`.
 - Photosensitivity: nothing changes luminance > 10% more than 3x/s.
 
 ## Project overrides of the generic anti-slop rules
