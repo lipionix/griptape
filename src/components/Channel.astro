@@ -54,7 +54,7 @@ const titleId = `${block.id}-title`
       </a>
     ) : (
       <a class="next" href="#top" data-jump>
-        <span class="next-label">
+        <span class="next-label top-label brackets">
           {t('site.top')} <span aria-hidden="true">↑</span>
         </span>
       </a>
@@ -135,6 +135,25 @@ const titleId = `${block.id}-title`
   line-height: 1;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+}
+.top-label {
+  position: relative;
+  display: inline-block;
+  --a: calc(var(--spacing) * 2);
+  --bi: calc(var(--spacing) * -1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-intro]) .top-label::before {
+    animation: label-lock var(--dur-print) steps(4, end) both;
+  }
+}
+@keyframes label-lock {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 .next:hover {
   color: var(--color-bg);

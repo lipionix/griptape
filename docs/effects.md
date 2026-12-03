@@ -26,7 +26,7 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 ## Quiet zones and masks
 - `[data-quiet]`: field capped at level 1 (`phos-0`) inside, released over ~4 cells. `data-quiet="display"`: cap level 2 (big type).
 - Max 16 visible rects (`MAX_QUIET`). Rects are measured on resize/ResizeObserver and mapped through the CRT bend.
-- Short labels over the field use a tight opaque `--color-bg` inline backing with `box-decoration-break: clone`; keep it on the text span, not the padded link hit-area.
+- Short labels over the field use a tight opaque `--color-bg` inline backing with `box-decoration-break: clone`; keep it on the text span, not the padded link hit-area. `Back to top` uses the existing corner-bracket frame, locked in once during intro; reduced motion/FX OFF show it static.
 - `[data-mask]`: element text rasterised with its real font into a cell mask, drawn one cell down-right (the hero name "echo").
 
 ## Intro (F-01)
