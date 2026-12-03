@@ -42,12 +42,12 @@ export const CUES = {
   },
 
   // B. Broadcast, TV & Field System
-  'channel.switch': { bus: 'fx', db: -14, variants: 3, detune: 20, limitMs: 80, voices: 1, duck: true, pokeBed: true },
+  'channel.switch': { bus: 'fx', db: -21, variants: 3, detune: 20, limitMs: 80, voices: 1, duck: true, pokeBed: true },
   'channel.preview': { bus: 'ui', db: -27, variants: 2, detune: 8, limitMs: 70, voices: 2, noTouch: true },
   'tape.rewind': { bus: 'bed', db: -26, variants: 1, detune: 0, limitMs: 0, voices: 1, animOnly: true, live: true },
   'tape.catch': { bus: 'fx', db: -21, variants: 2, detune: 25, limitMs: 120, voices: 1, animOnly: true },
-  'power.off': { bus: 'fx', db: -16, variants: 2, detune: 15, limitMs: 200, voices: 1, duck: true, animOnly: true },
-  'power.on': { bus: 'fx', db: -15, variants: 2, detune: 8, limitMs: 200, voices: 1, duck: true, pokeBed: true },
+  'power.off': { bus: 'fx', db: -22, variants: 2, detune: 15, limitMs: 200, voices: 1, duck: true, animOnly: true },
+  'power.on': { bus: 'fx', db: -22, variants: 2, detune: 8, limitMs: 200, voices: 1, duck: true, pokeBed: true },
   'crt.degauss': {
     bus: 'fx',
     db: -14,
@@ -88,6 +88,10 @@ export const CUES = {
   'life.card.flip': { bus: 'ui', db: -20, variants: 2, detune: 10, limitMs: 60, voices: 2 },
   'music.artist': { bus: 'ui', db: -20, variants: 2, detune: 12, limitMs: 60, voices: 2 },
   'projects.capture': { bus: 'ui', db: -18, variants: 2, detune: 8, limitMs: 80, voices: 2 },
+  'viking.grab': { bus: 'ui', db: -20, variants: 3, detune: 25, limitMs: 40, voices: 2 },
+  'viking.throw': { bus: 'fx', db: -20, variants: 3, detune: 22, limitMs: 60, voices: 2 },
+  'viking.bounce': { bus: 'fx', db: -21, variants: 3, detune: 35, limitMs: 45, voices: 3 },
+  'viking.bonk': { bus: 'fx', db: -20, variants: 3, detune: 35, limitMs: 45, voices: 3 },
 
   // E. Easter Eggs & Activity Bed
   'egg.konami': {

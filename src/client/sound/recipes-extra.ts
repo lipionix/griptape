@@ -3,7 +3,6 @@ import type { CueId } from './cues'
 import {
   bitcrush,
   createBp,
-  createHp,
   createLfsr,
   createLp,
   expDecay,
@@ -83,21 +82,22 @@ export function synthExtraCue(ac: BaseAudioContext, id: CueId, seed: number, par
       })
     }
     case 'shelf.book.step': {
-      const lp = createLp(700, ac.sampleRate)
-      const hp = createHp(2400, ac.sampleRate)
-      return renderBuffer(ac, 0.1, (t, _i, sr) => {
-        const wood = lp(tri4(t * 160)) * 0.45 * expDecay(t, 0.025)
-        const paper = hp(n15(10500, sr)) * 0.45 * expDecay(t, 0.04)
-        return wood + paper
+      const bp = createBp(3400, 1.1, ac.sampleRate)
+      const lp = createLp(900, ac.sampleRate)
+      return renderBuffer(ac, 0.095, (t, _i, sr) => {
+        const tap = t < 0.012 ? lp(n15(4200, sr)) * 0.45 * expDecay(t, 0.005) : 0
+        const paper = bp(n15(13500, sr)) * 0.72 * Math.sin(Math.min(1, t / 0.018) * Math.PI * 0.5) * expDecay(t, 0.032)
+        return tap + paper
       })
     }
     case 'shelf.book.open': {
       const open = param === 0
-      const hp = createHp(2000, ac.sampleRate)
-      return renderBuffer(ac, 0.185, (t, _i, sr) => {
-        if (!open) return tri4(t * 130) * 0.65 * expDecay(t, 0.04) + hp(n15(7000, sr)) * 0.2 * expDecay(t, 0.02)
-        const grain = (t % 0.055) / 0.055
-        return hp(n15(11000, sr)) * 0.65 * Math.sin(Math.PI * grain) * expDecay(t, 0.09)
+      const bp = createBp(2800, 0.9, ac.sampleRate)
+      const lp = createLp(620, ac.sampleRate)
+      return renderBuffer(ac, 0.175, (t, _i, sr) => {
+        if (!open) return lp(n15(3200, sr)) * 0.75 * expDecay(t, 0.028) + bp(n15(9000, sr)) * 0.25 * expDecay(t, 0.018)
+        const grain = (t % 0.05) / 0.05
+        return bp(n15(13000, sr)) * 0.78 * Math.sin(Math.PI * grain) * expDecay(t, 0.08)
       })
     }
     case 'shelf.drag': {
@@ -147,6 +147,33 @@ export function synthExtraCue(ac: BaseAudioContext, id: CueId, seed: number, par
     }
     case 'projects.capture':
       return arp(ac, [1046.5, 784, 1046.5, 1046.5], 34, 0.125, 0.025)
+    case 'viking.grab':
+      return arp(ac, [392, 587.3], 34, 0.25, 0.024)
+    case 'viking.throw': {
+      if (param === 1) return arp(ac, [293.7, 440, 587.3], 30, 0.25, 0.03)
+      let ph = 0
+      const bp = createBp(1900, 1.1, ac.sampleRate)
+      return renderBuffer(ac, 0.095, (t, _i, sr) => {
+        ph += stepEnv(t, [523.3, 659.3, 784], 34) / sr
+        return (pulse(ph, 0.25) * 0.48 + bp(n15(9500, sr)) * 0.45) * expDecay(t, 0.036)
+      })
+    }
+    case 'viking.bounce': {
+      let ph = 0
+      return renderBuffer(ac, 0.075, (t, _i, sr) => {
+        ph += stepEnv(t, [210, 140, 92], 55) / sr
+        const crunch = t < 0.01 ? n7(6000, sr) * 0.35 : 0
+        return crunch + tri4(ph) * 0.72 * expDecay(t, 0.026)
+      })
+    }
+    case 'viking.bonk': {
+      let ph = 0
+      return renderBuffer(ac, 0.07, (t, _i, sr) => {
+        ph += stepEnv(t, [329.6, 261.6], 36) / sr
+        const knock = t < 0.012 ? n7(7500, sr) * 0.55 : 0
+        return knock + pulse(ph, 0.5) * 0.52 * expDecay(t, 0.022)
+      })
+    }
     case 'egg.konami': {
       const notes = [523.3, 659.3, 784, 1046.5, 784, 1046.5]
       let ph = 0

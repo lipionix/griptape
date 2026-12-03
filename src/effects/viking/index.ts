@@ -52,6 +52,10 @@ export default function viking(): Effect {
       let animClock = 0
 
       const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
+      const emit = (action: 'grab' | 'throw' | 'hop' | 'bounce' | 'bonk') => {
+        const pan = clamp(((x + w * 0.5) / Math.max(1, aw) - 0.5) * 0.44, -0.22, 0.22)
+        dispatchEvent(new CustomEvent('tv:viking', { detail: { action, pan } }))
+      }
 
       const syncSize = () => {
         aw = Math.max(arena.clientWidth, w)
@@ -75,6 +79,7 @@ export default function viking(): Effect {
         vAngle = (dir || 1) * 90
         grounded = false
         patrolDir = 0
+        emit('hop')
       }
 
       const onDown = (e: PointerEvent) => {
@@ -100,6 +105,7 @@ export default function viking(): Effect {
         patrolDir = 0
         el.dataset.grabbed = 'true'
         el.setPointerCapture(e.pointerId)
+        emit('grab')
         paint('drag')
       }
 
@@ -135,6 +141,7 @@ export default function viking(): Effect {
         vx = stale ? 0 : clamp(throwVx, -MAX_THROW, MAX_THROW)
         vy = stale ? 0 : clamp(throwVy, -MAX_THROW, MAX_THROW)
         vAngle = clamp(vx * 0.22, -260, 260)
+        if (Math.hypot(vx, vy) > 120) emit('throw')
         patrolTimer = 1.6
       }
 
@@ -172,11 +179,13 @@ export default function viking(): Effect {
             // Walls
             if (x < 0) {
               x = 0
+              if (Math.abs(vx) > 90) emit('bonk')
               vx = Math.abs(vx) * WALL_BOUNCE
               vAngle = -vAngle * 0.6
               dir = 1
             } else if (x > maxX) {
               x = maxX
+              if (Math.abs(vx) > 90) emit('bonk')
               vx = -Math.abs(vx) * WALL_BOUNCE
               vAngle = -vAngle * 0.6
               dir = -1
@@ -185,6 +194,7 @@ export default function viking(): Effect {
             // Ceiling
             if (y < 0) {
               y = 0
+              if (Math.abs(vy) > 90) emit('bonk')
               vy = Math.abs(vy) * BOUNCE
             }
 
@@ -192,6 +202,7 @@ export default function viking(): Effect {
             if (y >= floor) {
               y = floor
               if (Math.abs(vy) > 130) {
+                emit('bounce')
                 vy = -vy * BOUNCE
                 vx *= FRICTION
                 vAngle *= 0.45

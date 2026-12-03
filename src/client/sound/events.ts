@@ -6,7 +6,7 @@ import { clamp } from './synth'
 const HOVER_TARGETS = 'a, button, summary, [data-cursor]:not(html)'
 const ETCH_TARGETS = 'h1.name, .strip .h2, [data-mask], [data-etch], .card-title, .pt'
 const SUPPRESS_CLICK =
-  '[data-snd-toggle], a[data-jump], [data-ch-step], a[data-lang], details.menu summary, [data-carousel-stage], [data-session-clock], .foot-note, .shelf [data-prev], .shelf [data-next], .shelf [data-pip], .shelf [data-select]'
+  '[data-snd-toggle], a[data-jump], [data-ch-step], a[data-lang], details.menu summary, [data-carousel-stage], [data-session-clock], .foot-note, [data-viking], .shelf [data-prev], .shelf [data-next], .shelf [data-pip], .shelf [data-select]'
 
 const panOf = (x: number) => clamp((x / Math.max(1, innerWidth) - 0.5) * 0.44, -0.22, 0.22)
 
@@ -174,6 +174,13 @@ export function bindSoundEvents(engine: SoundEngine): () => void {
     }
   }
 
+  const onViking = (e: Event) => {
+    const d = (e as CustomEvent<{ action: 'grab' | 'throw' | 'hop' | 'bounce' | 'bonk'; pan?: number }>).detail
+    if (!d) return
+    if (d.action === 'hop') play('viking.throw', { param: 1, pan: d.pan })
+    else play(`viking.${d.action}`, { pan: d.pan })
+  }
+
   const menu = document.querySelector<HTMLDetailsElement>('details.menu')
   const onMenuToggle = () => {
     if (!menu) return
@@ -190,6 +197,7 @@ export function bindSoundEvents(engine: SoundEngine): () => void {
   addEventListener('tv:degauss', onDegauss)
   addEventListener('tv:egg', onEgg)
   addEventListener('tv:shelf', onShelf)
+  addEventListener('tv:viking', onViking)
   menu?.addEventListener('toggle', onMenuToggle)
 
   return () => {
@@ -203,6 +211,7 @@ export function bindSoundEvents(engine: SoundEngine): () => void {
     removeEventListener('tv:degauss', onDegauss)
     removeEventListener('tv:egg', onEgg)
     removeEventListener('tv:shelf', onShelf)
+    removeEventListener('tv:viking', onViking)
     menu?.removeEventListener('toggle', onMenuToggle)
   }
 }
