@@ -31,6 +31,10 @@ How the owner's information is stored. Read before adding or changing any person
 - Outbound links: `src/components/ExtLink.astro` (`https://` opens a new tab with `rel="noopener"`, `mailto:` stays, `TODO(owner)` renders as text). `check:dist` fails an external `<a>` without `rel`.
 - Images: `src/components/Figure.astro` only (`<img>` is banned); pipeline, props and gate: `docs/media.md`.
 
+## Line breaks
+- In prose, join a confirmed dangling short word to the next word with a non-breaking space (`\u00A0` in JSON/TS source). Apply only to reviewed pairs, not every short word or UI/meta/attributes.
+- No blanket regex or client-side DOM pass. Do not infer word lists across locales; kk needs native-speaker review. Revisit a build-time helper only if real content repeatedly needs fixes.
+
 ## Placeholders
 - Unknown fact: `TODO(owner): <what is needed>` in every locale (or as the `url`). Never guess. List them in your summary.
 - `check:dist` counts them; `RELEASE=1 pnpm verify` fails while any remain.
