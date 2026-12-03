@@ -16,7 +16,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 
 ## Grid and shape
 - Unit 4 px: `calc(var(--spacing) * n)`. Raw px only as 0/1/2 px (hairline, focus ring) or in `@media`; other sizes get a token in `tokens.css`. Margins `--margin`, max width `--max-w`.
-- Styling pattern: scoped `<style>` in the component, token values only. No utility classes, no inline `style=`. Gradients only via `global.css` helpers (`.brackets`, `.dotfill`).
+- Styling pattern: scoped `<style>` in the component, token values only. `global.css` only for reset, base, field, overlay and shared helpers. No utility classes, no inline `style=`. Gradients only via `global.css` helpers (`.brackets`, `.dotfill`).
 - `--cell` = field pixel. Big chrome may snap to multiples of `--cell`.
 - Radius 0 everywhere. No shadows. Hairlines `--color-line`, frames = corner brackets, not boxes.
 

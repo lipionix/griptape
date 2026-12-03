@@ -20,6 +20,7 @@ griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:5
 | Deploy | `docs/deploy.md` |
 | Why something is the way it is | `docs/decisions.md` |
 | Third-party code, fonts, assets | `docs/credits.md` |
+| Cleanup, audit, maintenance pass | `docs/maintenance.md` |
 
 ## Commands (Node >=22.23.4 = `.nvmrc` 22, pnpm)
 ```
@@ -28,6 +29,7 @@ pnpm verify         # check, lint, check:i18n, check:docs, check:style, check:ar
 pnpm test:smoke     # 1 Playwright file, system Chrome, ~10 s
 pnpm format         # biome: format + safe fixes
 pnpm knip           # unused files/exports/deps; manual, not in verify
+pnpm audit:entropy  # health report for docs/maintenance.md
 pnpm new:block <id> [--list]   # scaffold a block (docs/blocks.md)
 ```
 Debug URL params: `?tier=static|lite|full`, `?crt=0..1`, `?debug` (`window.__field()`).
@@ -37,10 +39,25 @@ Debug URL params: `?tier=static|lite|full`, `?crt=0..1`, `?debug` (`window.__fie
 - Astro docs MCP `https://mcp.docs.astro.build/mcp`, off by default: opencode `opencode.jsonc` set `"disabled": false`; Claude Code reads `.mcp.json` (approve when asked); Cursor: copy `.mcp.json` to `.cursor/mcp.json`.
 - `.opencode/commands/verify.md` = `/verify`. Tool configs hold no rules: rules live only in this file.
 
-## Done means
+## Done means (every task)
 - `pnpm verify` passes; smoke too when `docs/testing.md` says so.
 - Visual change: looked at en/kk/ru at 1440 and 390 px, and once with `?tier=static`.
-- Docs updated in the same commit (see Docs rules). `docs/state.md` updated at session end.
+- Docs updated in the same commit (see Docs rules).
+
+## Session end (all must be true before you stop)
+- [ ] `pnpm verify` green on the last commit; `git status` clean (or the owner was told why not).
+- [ ] `docs/state.md` rewritten: done / in progress / issues / next.
+- [ ] `docs/backlog.md` ticked; new work found is an item, not a memory.
+- [ ] `docs/decisions.md` row for every decision; `CHANGELOG.md` `[Unreleased]` for user-visible changes.
+- [ ] Docs you made stale are fixed. Summary lists open `TODO(owner)` facts.
+
+## Keep it clean
+- No workarounds: fix the root cause. If you cannot, stop, add a backlog item and mark the spot `TODO(<id>)`; never silence a gate, type or test.
+- Leave each file you touch at least as clean as you found it; delete dead code in the same commit.
+- Reuse before adding: search `src/lib/`, `src/components/`, `src/blocks/types.ts` first. Shared code goes only there.
+- No half-done features on `main`: a feature lands wired, documented and verified, or stays on a branch.
+- `global.css` holds reset, base, field, overlay and shared helpers only; everything else is scoped `<style>`.
+- Every ~10 sessions or before a tag: run the maintenance pass (`docs/maintenance.md`).
 
 ## Architecture rules (break these and the site breaks)
 - One rAF: `src/lib/ticker.ts`. No other rAF/setInterval loops.
@@ -74,7 +91,6 @@ Debug URL params: `?tier=static|lite|full`, `?crt=0..1`, `?debug` (`window.__fie
 - Style: imperative bullets, no prose padding, no tutorials, paths in backticks, `##` headings agents can grep, examples only when shorter than words.
 - Feature specs: `docs/specs/<feature>.md`, routed from the table above; delete or trim when built.
 - New doc only for a new topic that no file owns and that needs > 10 lines; add it to the routing table. Otherwise extend the owner file.
-- Session end: update `docs/state.md` (done / in progress / issues / next), tick `docs/backlog.md`, add a `docs/decisions.md` row for any decision. Commit with the work.
 
 ## Content and locale rules
 - Never invent personal facts (school, grades, dates, awards, projects, employers, quotes). Use `TODO(owner): ...` and list them in your summary. `RELEASE=1 pnpm check:dist` fails while any remain.
