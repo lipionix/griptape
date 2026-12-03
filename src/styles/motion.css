@@ -51,8 +51,6 @@ html[data-intro] body::after {
 
 /* Omarchy-style click-origin etch on pixel display type (src/client/etch.ts) */
 [data-etching] {
-  display: inline-block;
-  font-weight: 800 !important;
   text-shadow:
     calc(var(--fringe) * 2.5 * var(--crt)) 0 var(--fringe-r),
     calc(var(--fringe) * -2.5 * var(--crt)) 0 var(--fringe-b);

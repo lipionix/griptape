@@ -15,10 +15,10 @@ const years = [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
   <p class="lead" data-quiet>{t('education.lead')}</p>
   <div class="monoliths" data-quiet="display">
     <div class="era era-school" data-era="school">
-      <span class="year" data-mask>{t('education.span_school')}</span>
+      <span class="year" data-etch>{t('education.span_school')}</span>
     </div>
     <div class="era era-uni brackets" data-era="uni" data-active="true">
-      <span class="year fringe" data-mask>{t('education.span_uni')}</span>
+      <span class="year fringe" data-etch>{t('education.span_uni')}</span>
       {uni && <span class="badge">{pick(uni.title, locale)}</span>}
     </div>
   </div>
@@ -100,7 +100,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-edu]')) {
   transition: opacity var(--dur-out) var(--ease-out);
 }
 .era[data-active="false"] {
-  opacity: 0.45;
+  opacity: 0.6;
 }
 .era-uni {
   --b: var(--color-signal);
@@ -113,11 +113,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-edu]')) {
   line-height: 0.9;
   color: var(--color-ink-2);
   font-variant-numeric: tabular-nums;
-  transition: font-weight var(--dur-out) var(--ease-out);
 }
 .era[data-active="true"] .year {
   color: var(--color-ink);
-  font-weight: 800;
 }
 .badge {
   font-family: var(--font-display);

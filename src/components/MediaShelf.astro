@@ -54,7 +54,6 @@ const caption = (item: MediaItem) => (item.year == null ? nameOf(item) : `${name
         </div>
       ))}
     </div>
-
     <ol class="pips" aria-label={label}>
       {items.map((item, i) => (
         <li>
@@ -216,7 +215,8 @@ for (const shelf of document.querySelectorAll<HTMLElement>('.shelf')) {
   color: var(--color-ink-3);
 }
 .readout-box {
-  min-height: calc(var(--spacing) * 20);
+  height: calc(var(--spacing) * 26);
+  overflow: hidden;
   display: grid;
   align-content: start;
   justify-items: center;

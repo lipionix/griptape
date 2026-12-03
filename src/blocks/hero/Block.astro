@@ -42,6 +42,7 @@ const t = useT(locale)
   padding-block: calc(var(--spacing) * 6);
   border-top: 1px solid var(--color-line);
   border-bottom: 1px solid var(--color-line);
+  overflow: hidden;
 }
 .reg {
   position: absolute;
@@ -72,10 +73,6 @@ const t = useT(locale)
   font-weight: 700;
   white-space: nowrap;
   color: var(--color-ink);
-  transition: font-weight var(--dur-out) var(--ease-out);
-}
-.name:hover {
-  font-weight: 800;
 }
 :global(html[data-intro]) .name {
   animation: name-lock var(--dur-intro) var(--ease-out) both;

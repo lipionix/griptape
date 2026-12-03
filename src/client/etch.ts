@@ -1,9 +1,10 @@
-/** Omarchy-style click-origin pixel etch & hover micro-sparkle on Handjet display titles. */
+/** Omarchy-style click-origin pixel etch & hover micro-sparkle using native Handjet ASCII glyphs (zero layout shift). */
 import { ticker } from '../lib/ticker'
 
-const PALETTES = ['█▓▒░▄▀■▪', '█▓#/+_01░', '▀▄▌▐█▓▒░'] as const
+// Native ASCII glyphs present in Handjet & Geist Mono so font-fallback never changes line-height or width
+const PALETTES = ['#/+*=:.-', '01/_#+=:', 'X*+=-:.|'] as const
 const SELECTOR = 'h1.name, .strip .h2, [data-mask], [data-etch], .card-title, .pt'
-const DURATION = 0.54
+const DURATION = 0.52
 
 interface Job {
   el: HTMLElement
@@ -14,11 +15,40 @@ interface Job {
   echo: boolean
 }
 
+interface HoverState {
+  orig: string
+  timer: number
+}
+
 export function initEtch(enabled: () => boolean): () => void {
   const jobs = new Map<HTMLElement, Job>()
+  const hovers = new Map<HTMLElement, HoverState>()
   let stopTick: (() => void) | undefined
   let mode = 0
   let lastHoverAt = 0
+
+  const cancelHover = (el: HTMLElement): string | undefined => {
+    const h = hovers.get(el)
+    if (!h) return undefined
+    clearTimeout(h.timer)
+    hovers.delete(el)
+    return h.orig
+  }
+
+  const restoreAll = () => {
+    for (const [el, h] of hovers) {
+      clearTimeout(h.timer)
+      el.textContent = h.orig
+    }
+    hovers.clear()
+    for (const [el, job] of jobs) {
+      el.textContent = job.orig
+      el.removeAttribute('data-etching')
+    }
+    jobs.clear()
+    stopTick?.()
+    stopTick = undefined
+  }
 
   const ensureTick = () => {
     if (stopTick) return
@@ -49,13 +79,13 @@ export function initEtch(enabled: () => boolean): () => void {
             const dist = Math.abs(i - job.origin)
             const l1 = wave1 - dist
             const l2 = wave2 - dist
-            const in1 = l1 > 0 && l1 < 4.8
+            const in1 = l1 > 0 && l1 < 4.6
             const in2 = l2 > 0 && l2 < 2.2
             if (in1 || in2) {
-              const span = in1 ? l1 / 4.8 : l2 / 2.2
+              const span = in1 ? l1 / 4.6 : l2 / 2.2
               const idx = Math.min(pal.length - 1, Math.floor(span * pal.length))
               const jitter = (Math.floor(job.t * 42) + i * 5) % 3
-              out += pal[Math.min(pal.length - 1, idx + jitter)] ?? '█'
+              out += pal[Math.min(pal.length - 1, idx + jitter)] ?? '#'
             } else {
               out += ch
             }
@@ -73,8 +103,9 @@ export function initEtch(enabled: () => boolean): () => void {
 
   const trigger = (el: HTMLElement, clickX?: number, clickY?: number, echo = true) => {
     if (!enabled() || el.childElementCount > 0) return
+    const hoverOrig = cancelHover(el)
     const existing = jobs.get(el)
-    const orig = existing ? existing.orig : (el.textContent ?? '')
+    const orig = existing ? existing.orig : (hoverOrig ?? el.textContent ?? '')
     if (!orig.trim()) return
 
     let origin = Math.floor(orig.length / 2)
@@ -95,7 +126,7 @@ export function initEtch(enabled: () => boolean): () => void {
 
     el.style.setProperty('--etch-dx', `${(-vx * 4).toFixed(1)}px`)
     el.style.setProperty('--etch-dy', `${(-vy * 2.5).toFixed(1)}px`)
-    el.style.setProperty('--etch-skew', `${(vx * 3.5).toFixed(1)}deg`)
+    el.style.setProperty('--etch-skew', `${(vx * 3).toFixed(1)}deg`)
     el.setAttribute('data-etching', 'hot')
     const palette = PALETTES[mode++ % PALETTES.length] ?? PALETTES[0]
     jobs.set(el, { el, orig, origin, palette, t: 0, echo })
@@ -107,29 +138,42 @@ export function initEtch(enabled: () => boolean): () => void {
     if (target) trigger(target, e.clientX, e.clientY, true)
   }
 
-  // Subtle single-glyph shimmer under pointer on big Handjet titles
+  // Safe single-glyph hover shimmer: always restores canonical orig from hovers Map
   const onMove = (e: PointerEvent) => {
     if (!enabled() || e.pointerType !== 'mouse') return
     const now = performance.now()
-    if (now - lastHoverAt < 95) return
+    if (now - lastHoverAt < 90) return
     const target =
       e.target instanceof Element ? e.target.closest<HTMLElement>('h1.name, .strip .h2, [data-etch]') : null
     if (!target || target.childElementCount > 0 || jobs.has(target)) return
-    const orig = target.textContent ?? ''
+
+    const prev = hovers.get(target)
+    const orig = prev ? prev.orig : (target.textContent ?? '')
     if (!orig.trim()) return
     const r = target.getBoundingClientRect()
     if (r.width <= 0) return
+
     lastHoverAt = now
+    if (prev) clearTimeout(prev.timer)
+
     const rx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))
-    const idx = Math.max(0, Math.min(orig.length - 1, Math.floor(rx * orig.length)))
     const chars = [...orig]
-    if (chars[idx] === ' ' || chars[idx] === '\u00A0') return
-    const spark = PALETTES[0][Math.floor(now / 50) % PALETTES[0].length] ?? '▓'
+    const idx = Math.max(0, Math.min(chars.length - 1, Math.floor(rx * chars.length)))
+    if (chars[idx] === ' ' || chars[idx] === '\u00A0') {
+      target.textContent = orig
+      hovers.delete(target)
+      return
+    }
+
+    const spark = PALETTES[0][Math.floor(now / 50) % PALETTES[0].length] ?? '#'
     chars[idx] = spark
     target.textContent = chars.join('')
-    window.setTimeout(() => {
-      if (!jobs.has(target) && target.textContent === chars.join('')) target.textContent = orig
-    }, 110)
+
+    const timer = window.setTimeout(() => {
+      hovers.delete(target)
+      if (!jobs.has(target)) target.textContent = orig
+    }, 130)
+    hovers.set(target, { orig, timer })
   }
 
   const onCustom = (e: Event) => {
@@ -140,16 +184,13 @@ export function initEtch(enabled: () => boolean): () => void {
   document.addEventListener('click', onClick)
   document.addEventListener('pointermove', onMove, { passive: true })
   addEventListener('pixel:etch', onCustom)
+  addEventListener('lang:changed', restoreAll)
 
   return () => {
     document.removeEventListener('click', onClick)
     document.removeEventListener('pointermove', onMove)
     removeEventListener('pixel:etch', onCustom)
-    stopTick?.()
-    for (const [el, job] of jobs) {
-      el.textContent = job.orig
-      el.removeAttribute('data-etching')
-    }
-    jobs.clear()
+    removeEventListener('lang:changed', restoreAll)
+    restoreAll()
   }
 }
