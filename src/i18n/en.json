@@ -14,7 +14,8 @@
     "top": "Back to top",
     "fx_on": "FX: ON",
     "fx_off": "FX: OFF",
-    "footer": "Static site, no cookies, no tracking."
+    "footer": "Static site, no cookies, no tracking.",
+    "new_tab": "(opens in a new tab)"
   },
   "lang": {
     "en": "English",

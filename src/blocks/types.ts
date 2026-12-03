@@ -24,3 +24,38 @@ export interface BlockDef {
 
 /** Identity helper that gives type-checking for block.ts files. */
 export const defineBlock = (def: BlockDef): BlockDef => def
+
+/** @public Label colour for list items (stickers, tags). Tokens only; `signal` at most once per list. */
+export type Tone = 'ink' | 'signal' | 'phos'
+
+/** @public Minimum shape of a list item in src/blocks/<id>/data.ts. Extend it per block. */
+export interface Item {
+  /** snake_case, unique in the list, stable (used for anchors and keys). */
+  id: string
+  tone?: Tone
+}
+
+const URL_OK = /^(https:\/\/|mailto:|TODO\(owner\))/
+
+/**
+ * @public
+ * Validates a block's item list when the site builds (a mistake fails `pnpm verify`):
+ * snake_case unique ids, at most `max` items, at most one `signal` tone, `url`/`href` fields are https:, mailto: or TODO(owner).
+ */
+export function defineItems<T extends Item>(block: string, items: T[], max = 12): T[] {
+  const fail = (msg: string) => {
+    throw new Error(`${block}/data.ts: ${msg}`)
+  }
+  if (items.length > max) fail(`${items.length} items > max ${max}`)
+  const seen = new Set<string>()
+  for (const item of items) {
+    if (!/^[a-z][a-z0-9_]*$/.test(item.id)) fail(`id "${item.id}" must be snake_case`)
+    if (seen.has(item.id)) fail(`duplicate id "${item.id}"`)
+    seen.add(item.id)
+    for (const [key, value] of Object.entries(item))
+      if ((key === 'url' || key === 'href') && typeof value === 'string' && !URL_OK.test(value))
+        fail(`${item.id}.${key} "${value}" must start with https://, mailto: or TODO(owner)`)
+  }
+  if (items.filter((i) => i.tone === 'signal').length > 1) fail('more than one item with tone "signal"')
+  return items
+}

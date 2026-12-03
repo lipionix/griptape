@@ -6,7 +6,15 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.md", "!pnpm-lock.yaml", "!public/fonts", "!public/favicon.svg"]
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!pnpm-lock.yaml",
+      "!public/fonts",
+      "!public/favicon.svg",
+      "!public/img",
+      "!src/assets"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

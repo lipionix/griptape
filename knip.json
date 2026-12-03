@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "astro": true,
-  "entry": ["src/effects/*/index.ts", "scripts/*.mjs"],
+  "entry": ["src/effects/*/index.ts", "scripts/*.mjs", "src/components/ExtLink.astro", "src/components/Figure.astro"],
   "project": ["src/**/*.{astro,ts}", "scripts/**/*.mjs", "tests/**/*.ts"]
 }

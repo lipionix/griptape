@@ -1,0 +1,44 @@
+---
+// Outbound link for block content. https: opens a new tab (rel noopener); mailto: stays; a TODO(owner) href renders as text.
+import { useT } from '../i18n'
+import { isTodo } from '../i18n/l10n'
+import type { Locale } from '../i18n/locales'
+
+interface Props {
+  href: string
+  locale: Locale
+}
+const { href, locale } = Astro.props
+const t = useT(locale)
+const external = href.startsWith('https://')
+---
+
+{isTodo(href) ? (
+  <span class="ext todo">
+    <slot /> [{href}]
+  </span>
+) : external ? (
+  <a class="ext" href={href} target="_blank" rel="noopener noreferrer">
+    <slot />
+    <span class="sr-only"> {t('site.new_tab')}</span>
+    <span aria-hidden="true"> ↗</span>
+  </a>
+) : (
+  <a class="ext" href={href}>
+    <slot />
+  </a>
+)}
+
+<style>
+.ext {
+  color: var(--color-ink);
+}
+.ext:hover {
+  color: var(--color-bg);
+  background: var(--color-ink);
+  text-decoration: none;
+}
+.todo {
+  color: var(--color-ink-3);
+}
+</style>
