@@ -20,6 +20,7 @@ griptape: personal site of Alexander Chernov (KBTU TSIS #01, due 2026-12-06 23:5
 | Field, shaders, effects, tiers | `docs/effects.md`, `docs/architecture.md` |
 | How parts connect | `docs/architecture.md` |
 | Tests, checks | `docs/testing.md` |
+| Screenshots of the running site | `docs/look.md` |
 | Commit, branch, version, release | `docs/git.md` |
 | Deploy | `docs/deploy.md` |
 | Why something is the way it is | `docs/decisions.md` |
@@ -37,7 +38,7 @@ pnpm knip           # unused files/exports/deps; manual, not in verify
 pnpm audit:entropy  # health report for docs/maintenance.md
 pnpm new:block <id> [--list]   # scaffold a block (docs/blocks.md)
 pnpm media:add <block> <file>  # clean + add a photo (docs/media.md)
-pnpm look           # screenshots of the dev server into scratch/look (docs/testing.md)
+pnpm look           # screenshots of the dev server into scratch/look (docs/look.md)
 ```
 Debug URL params: `?tier=static|lite|full`, `?intro=0|1`, `?crt=0..1`, `?debug` (`window.__field()`). Dev facts (headless Chrome, ports, demo): `docs/testing.md` Notes.
 
@@ -48,7 +49,7 @@ Debug URL params: `?tier=static|lite|full`, `?intro=0|1`, `?crt=0..1`, `?debug` 
 
 ## Done means (every task)
 - `pnpm verify` passes; smoke too when `docs/testing.md` says so.
-- Visual change: `pnpm look` (en/kk/ru at 1440 and 390, plus `?tier=static`). Read the PNGs.
+- Visual change: `pnpm look`, then read the PNGs (`docs/look.md`).
 - Docs updated in the same commit (see Docs rules).
 
 ## Session end (all must be true before you stop)

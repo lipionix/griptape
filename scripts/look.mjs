@@ -1,14 +1,10 @@
-// Screenshots of the running site for agents. Not a test.
-//   pnpm look
-//   pnpm look -- --locale en --width 1440 --tier full,static
-//   pnpm look -- /kk/#hero
-//   pnpm look -- --full-page --base http://127.0.0.1:4321
-// Writes PNGs under scratch/look/ (gitignored). Needs `pnpm dev` unless --base is already up.
+// Screenshots of the running site for agents. Not a test. Rules: docs/look.md.
 import { mkdirSync } from 'node:fs'
 import { chromium } from '@playwright/test'
+import { locales } from '../src/i18n/locales.ts'
 import { chromeLaunch } from './chrome.mjs'
 
-const LOCALES = ['en', 'kk', 'ru']
+const TIERS = ['static', 'lite', 'full']
 const noise = /swiftshader|software webgl|gpu stall|crbug\.com|GL_CLOSE_PATH/i
 
 function flag(argv, i) {
@@ -37,8 +33,11 @@ function parse(argv) {
     else if (a === '--locale') opt.locale = flag(argv, i++).split(',')
     else if (a === '--width') opt.width = flag(argv, i++).split(',').map(Number)
     else if (a === '--tier') opt.tier = flag(argv, i++).split(',')
-    else if (a === '--wait') opt.wait = Number(flag(argv, i++))
-    else if (a === '--full-page') opt.fullPage = true
+    else if (a === '--wait') {
+      const n = Number(flag(argv, i++))
+      if (!Number.isFinite(n) || n < 0) throw new Error('--wait needs milliseconds')
+      opt.wait = n
+    } else if (a === '--full-page') opt.fullPage = true
     else if (a === '--help') opt.help = true
     else if (a.startsWith('--')) throw new Error(`unknown flag ${a}`)
     else rest.push(a)
@@ -62,17 +61,31 @@ function withIntro(url) {
   return url
 }
 
+function known(name, value, allowed) {
+  if (!allowed.includes(value)) throw new Error(`unknown ${name} ${value}`)
+}
+
 function shots(opt) {
+  for (const tier of opt.tier ?? []) known('tier', tier, TIERS)
   if (opt.url) {
+    if (opt.locale) throw new Error('--locale does not apply to a path; put the locale in the path')
+    if (opt.tier && opt.tier.length !== 1) throw new Error('--tier takes one value with a path')
     const url = withIntro(new URL(opt.url, opt.base))
+    if (opt.tier) {
+      const want = opt.tier[0]
+      const has = url.searchParams.get('tier')
+      if (has && has !== want) throw new Error(`url already has tier=${has}`)
+      if (!has) url.searchParams.set('tier', want)
+    }
     return (opt.width ?? [1440]).map((width) => ({ url, width, file: fileFromUrl(url, width) }))
   }
-  const locales = opt.locale ?? LOCALES
+  const picked = opt.locale ?? [...locales]
+  for (const locale of picked) known('locale', locale, locales)
   const widths = opt.width ?? [1440, 390]
   const tiers = opt.tier ?? ['full']
   const list = []
   for (const tier of tiers)
-    for (const locale of locales) for (const width of widths) list.push(shot(opt.base, locale, width, tier))
+    for (const locale of picked) for (const width of widths) list.push(shot(opt.base, locale, width, tier))
   if (opt.tier == null && opt.locale == null && opt.width == null) list.push(shot(opt.base, 'en', 1440, 'static'))
   return list
 }
@@ -102,20 +115,31 @@ async function assertUp(base) {
 }
 
 const help = `pnpm look
-  en/kk/ru at 1440 and 390 (tier=full), plus en at tier=static. PNGs in scratch/look/.
+  en/kk/ru at 1440 and 390 (tier=full), plus en at 1440 tier=static. PNGs in scratch/look/.
+  Rules: docs/look.md
 pnpm look -- --locale en --width 1440 --tier full,static
 pnpm look -- /kk/#hero
-  --base URL   default http://localhost:4321 (must already be running)
-  --out DIR    default scratch/look
-  --full-page  capture the scrolled page
-  --wait MS    pause after the field is ready (default 1600, static 400)`
+  --base URL    default http://localhost:4321 (must already be running)
+  --out DIR     default scratch/look
+  --locale a,b  from src/i18n/locales.ts; not with a path
+  --width px    default 1440,390 (one path: 1440)
+  --tier a,b    static, lite or full; one value with a path
+  --full-page   capture the scrolled page
+  --wait MS     pause after the field is ready (default 1600, static 400)`
 
-const opt = parse(process.argv.slice(2))
-if (opt.help) {
-  console.log(help)
-  process.exit(0)
+let opt
+let jobs
+try {
+  opt = parse(process.argv.slice(2))
+  if (opt.help) {
+    console.log(help)
+    process.exit(0)
+  }
+  jobs = shots(opt)
+} catch (err) {
+  console.error(err instanceof Error ? err.message : err)
+  process.exit(1)
 }
-const jobs = shots(opt)
 await assertUp(opt.base)
 mkdirSync(opt.out, { recursive: true })
 
@@ -145,3 +169,4 @@ try {
   await browser.close()
 }
 for (const n of notes) console.error(n)
+if (notes.length) process.exit(1)

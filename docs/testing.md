@@ -28,7 +28,7 @@ New test files, unit/snapshot/visual/per-block/per-effect tests, WebGL mocks, co
 ## Notes
 - Smoke builds, then serves `dist/` on port 4329 via `scripts/serve-dist.mjs` (no clash with a running `astro preview`).
 - `PW_CHANNEL` overrides the browser channel. Headless Chrome uses SwiftShader: GPU-stall console warnings are not errors; fps there is not representative.
-- `pnpm look` (needs `pnpm dev`): en/kk/ru at 1440 and 390, plus en at `?tier=static`. PNGs land in `scratch/look/`. Adds `intro=0`. Headless system Chrome via `scripts/chrome.mjs` (SwiftShader; fps is not representative). Narrow with `--locale`, `--width`, `--tier`, one path (`pnpm look -- /kk/#hero`), `--full-page`, `--base`. Read the PNGs; do not commit them.
+- Screenshots: `pnpm look` (`docs/look.md`). Not a test.
 - Shelf demo: `DEMO=1 pnpm build` then `pnpm preview` (4321) -> `/demo/media/`. A plain `pnpm verify` rebuilds `dist/` without the demo.
 - `style-ok` on a line silences `check:style` for that line; justify it in the same line.
 
