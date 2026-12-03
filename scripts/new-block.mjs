@@ -37,6 +37,7 @@ import type { ImageMetadata } from 'astro'
 import type { L10n } from '../../i18n/l10n'
 import { defineItems, type Item } from '../types'
 
+// Drop a field you do not need here AND its line in Block.astro (astro check fails otherwise).
 interface Entry extends Item {
   title: L10n
   text: L10n
