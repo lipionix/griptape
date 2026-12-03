@@ -60,5 +60,10 @@
   "projects": {
     "title": "Projects",
     "nav": "Projects"
+  },
+  "future": {
+    "title": "Future",
+    "nav": "Future",
+    "body": "He would like to move to a Scandinavian country, probably Norway. He likes overcast weather and calm people, and he is an introvert. He wants to be a good person with a good, loving family."
   }
 }

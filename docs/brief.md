@@ -6,7 +6,7 @@ Deadline: 2026-12-06 23:59 Asia/Almaty. Tick a row only when its evidence exists
 | # | Requirement | Evidence / where | Status |
 |---|---|---|---|
 | D1 | Site in KK, RU, EN incl. titles, meta, alt, 404 | `src/i18n/*.json`, `check:i18n` parity | built (kk not native-checked) |
-| D2 | Content blocks: home, education, learning, life, projects, plans, contact | `docs/backlog.md` B-01..B-07 | home, education, learning, life, projects exist; previous school still TODO(owner); future and contact not done |
+| D2 | Content blocks: home, education, learning, life, projects, plans, contact | `docs/backlog.md` B-01..B-07 | home through future exist; previous school still TODO(owner); contact not done |
 | D3 | README + AGENTS.md (agent handoff) | `README.md`, `AGENTS.md`, `docs/` | built |
 | D4 | Tagged release `v1.0.0` | `docs/git.md`, `CHANGELOG.md` | not yet (owner approves tags) |
 | D5 | Deployed over HTTPS on a static host | `docs/deploy.md`, `SITE_URL` | hosting undecided |

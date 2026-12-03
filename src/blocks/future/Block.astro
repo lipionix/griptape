@@ -1,0 +1,19 @@
+---
+import { useT } from '../../i18n'
+import type { BlockProps } from '../types'
+
+const { locale } = Astro.props as BlockProps
+const t = useT(locale)
+---
+
+<div class="body" data-quiet>
+  <p>{t('future.body')}</p>
+</div>
+
+<style>
+.body {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  max-width: var(--measure);
+}
+</style>

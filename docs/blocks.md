@@ -23,4 +23,4 @@ Ids are snake_case `[a-z][a-z0-9_]*` (`education`, `side_projects`); the folder 
 - Layout inside the body: `calc(var(--spacing) * n)`, `--measure` for prose, mobile first (390 px).
 
 ## Planned blocks (brief)
-`hero` (done), `education` (KBTU done; previous school TODO(owner)), `learning` (done), `life` (done), `projects` (done), `future`, `contact` (mailto + privacy statement). Order = this list.
+`hero` (done), `education` (KBTU done; previous school TODO(owner)), `learning` (done), `life` (done), `projects` (done), `future` (done), `contact` (mailto + privacy statement). Order = this list.

@@ -5,6 +5,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Added
+- Future channel: a move to a Scandinavian country, probably Norway, and the family he wants.
 - Projects channel with Omarchy Word Capture.
 - Life channel lists biology, neuroscience, psychology, a little Spanish, and Anki.
 - Learning channel lists DevOps, SRE, platform, cloud, and Linux system administration.
