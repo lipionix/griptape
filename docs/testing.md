@@ -8,7 +8,7 @@ Purpose: catch heavy breakage cheaply. Not coverage. Agents must not grow this.
 | `pnpm check` | `astro check`: types, `.astro` diagnostics, i18n key types |
 | `pnpm lint` | `biome check .`: format + recommended lint (`.astro`: format only) |
 | `pnpm check:i18n` | key parity en/kk/ru, no empty values, literal keys exist |
-| `pnpm check:docs` | doc line limits (`AGENTS.md` 120, `docs/*.md` 100, `README.md` 60) |
+| `pnpm check:docs` | doc line limits (`AGENTS.md` 120, `docs/**/*.md` 100, `README.md` 60) |
 | `pnpm check:style` | design law: raw hex/rgb, named colours, gradients, raw px (only 0/1/2 px, `@media` exempt), inline `style=`, radius, shadows, `transition: all`, fonts, literal visible text in `.astro` |
 | `pnpm build` | static build |
 | `pnpm check:dist` | 3 locale pages, `lang`, utf-8, one h1, registry form (one import + one entry per block, snake_case id = folder), every block renders with a heading, links/anchors resolve, img alt, 404, no third-party URLs, JS <= 40 kB gz, fonts <= 120 kB; `TODO(owner)` warns (fails with `RELEASE=1`) |

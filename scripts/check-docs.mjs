@@ -1,10 +1,10 @@
-// Docs gate: agent docs stay small. Limits: AGENTS.md <= 120 lines, docs/*.md <= 100, README.md <= 60.
+// Docs gate: agent docs stay small. Limits: AGENTS.md <= 120 lines, docs/**/*.md <= 100, README.md <= 60.
 import { readdirSync, readFileSync } from 'node:fs'
 
 const limits = [
   ['AGENTS.md', 120],
   ['README.md', 60],
-  ...readdirSync('docs')
+  ...readdirSync('docs', { recursive: true })
     .filter((f) => f.endsWith('.md'))
     .map((f) => [`docs/${f}`, 100]),
 ]
