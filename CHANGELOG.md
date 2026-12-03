@@ -5,6 +5,9 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Added
+- Albums channel: hip-hop and rap, country, and a little rock, with ten records.
+- Films channel: four films and a VCR. No posters.
+- Books channel: hard science fiction, Russian classics, and the books he named. No covers.
 - Contact channel with email, GitHub, Telegram, and a privacy note.
 - Future channel: a move to a Scandinavian country, probably Norway, and the family he wants.
 - Projects channel with Omarchy Word Capture.

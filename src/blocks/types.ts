@@ -39,11 +39,14 @@ export interface Item {
 /** @public Media shelf object kind (docs/specs/media-3d.md). */
 export type MediaKind = 'vhs' | 'vinyl' | 'book'
 
-/** @public One film / album / book on a media shelf. Use `defineItems<MediaItem>(id, [...], 8)`. */
+/** @public One film / album / book on a media shelf. Use `defineItems<MediaItem>(id, [...], 12)`. */
 export interface MediaItem extends Item {
   /** As published; a proper name, not translated. */
   title: string
-  year: number
+  /**
+   * Publication year. Omit only when the owner named a body of work, not one edition.
+   */
+  year?: number
   /** Director / artist / author, as published. */
   creator: string
   /** Optional owner note, all 3 locales. */

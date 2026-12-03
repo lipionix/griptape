@@ -1,0 +1,24 @@
+---
+import MediaShelf from '../../components/MediaShelf.astro'
+import { useT } from '../../i18n'
+import type { BlockProps } from '../types'
+import { items } from './data'
+
+const { locale } = Astro.props as BlockProps
+const t = useT(locale)
+---
+
+<div class="body">
+  <p class="lead" data-quiet>{t('albums.lead')}</p>
+  <MediaShelf id="albums" kind="vinyl" items={items} locale={locale} label={t('albums.title')} />
+</div>
+
+<style>
+.body {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+}
+.lead {
+  max-width: var(--measure);
+}
+</style>

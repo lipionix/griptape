@@ -25,12 +25,12 @@ Status: base built (M-01/M-02, three.js W-07, D-34); blocks M-03..M-06 wait for 
 // src/blocks/types.ts
 export interface MediaItem extends Item {   // Item = { id (snake_case), tone?: 'ink' | 'signal' | 'phos' }
   title: string         // as published; proper name, not translated
-  year: number
+  year?: number         // omit only for a body of work, not one edition
   creator: string       // director / artist / author, as published
   note?: L10n           // optional owner note, all 3 locales
 }
 ```
-- `src/blocks/<id>/data.ts`: `export const items = defineItems<MediaItem>('<id>', [...], 8)` (order = shelf order, max 8). Model: `docs/content.md`.
+- `src/blocks/<id>/data.ts`: `export const items = defineItems<MediaItem>('<id>', [...], 12)` (order = shelf order, max 12, same as other lists). Model: `docs/content.md`.
 - Red sticker: `tone: 'signal'` on at most ONE item per shelf; `defineItems` fails the build otherwise. Default label tone `ink`.
 - Titles/creators live in `data.ts`, never in `.astro`. UI text goes through `t()`.
 - Facts come from the owner only; until then one `TODO(owner)` item.
@@ -71,4 +71,4 @@ export interface MediaItem extends Item {   // Item = { id (snake_case), tone?: 
 - `src/components/Vcr.astro` next to a `vhs` shelf: drag a cassette onto the slot, or select it and press its Insert button (keyboard, touch). Fires `vcr:play` `{ seed, signal, title, label }`; `boot.ts` sets `programFromSeed` (lib/program.ts) over the channel look, tears the field, shows the OSD. Eject = `null`.
 
 ## Open (owner)
-- Item lists per block (title, year, creator, optional note). Decided: at most one red (`signal`) sticker per shelf.
+- Cover images stay off until he adds them. At most one red (`signal`) sticker per shelf. No sticker is red yet: he did not pick a main item.

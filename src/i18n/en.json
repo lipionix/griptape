@@ -57,6 +57,20 @@
     "title": "Life",
     "nav": "Life"
   },
+  "albums": {
+    "title": "Albums",
+    "nav": "Albums",
+    "lead": "Hip-hop and rap, country, and a little rock."
+  },
+  "films": {
+    "title": "Films",
+    "nav": "Films"
+  },
+  "books": {
+    "title": "Books",
+    "nav": "Books",
+    "lead": "He loves hard science fiction and Russian classics, and he loves Dostoevsky's language."
+  },
   "projects": {
     "title": "Projects",
     "nav": "Projects"

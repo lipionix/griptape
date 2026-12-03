@@ -16,6 +16,9 @@ interface Props {
 }
 const { id, kind, items, locale, label } = Astro.props
 const t = useT(locale)
+const caption = (item: MediaItem) => (item.year == null ? item.title : `${item.title} (${item.year})`)
+const detail = (item: MediaItem) =>
+  item.year == null ? `${item.title}, ${item.creator}` : `${item.title} (${item.year}), ${item.creator}`
 ---
 
 <div class="shelf" data-media={kind} data-effect="media3d">
@@ -36,7 +39,7 @@ const t = useT(locale)
             </span>
           </span>
           <span class="cap" data-quiet>
-            <span class="t glitch">{`${item.title} (${item.year})`}</span>
+            <span class="t glitch">{caption(item)}</span>
             <span class="c">{item.creator}</span>
           </span>
         </button>
@@ -46,7 +49,7 @@ const t = useT(locale)
   <div class="panel" id={`${id}-panel`} role="region" aria-label={label} aria-live="polite" data-quiet hidden>
     {items.map((item) => (
       <div data-for={item.id} hidden>
-        <p class="pt">{`${item.title} (${item.year}), ${item.creator}`}</p>
+        <p class="pt">{detail(item)}</p>
         {item.note && <p>{pick(item.note, locale)}</p>}
         {kind === 'vhs' && (
           <button type="button" class="insert" data-vcr-insert={item.id}>
@@ -81,6 +84,10 @@ for (const shelf of document.querySelectorAll<HTMLElement>('.shelf')) {
 </script>
 
 <style>
+.shelf {
+  min-width: 0;
+  max-width: 100%;
+}
 .row {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 72), 1fr));
@@ -88,6 +95,7 @@ for (const shelf of document.querySelectorAll<HTMLElement>('.shelf')) {
   margin: 0;
   padding: 0;
   list-style: none;
+  min-width: 0;
 }
 button {
   display: grid;
@@ -150,7 +158,15 @@ button {
 }
 .cap {
   display: grid;
+  min-width: 0;
   font-size: var(--text-small);
+}
+.row > li {
+  min-width: 0;
+}
+.t {
+  display: block;
+  overflow-wrap: anywhere;
 }
 .c {
   color: var(--color-ink-3);

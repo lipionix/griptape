@@ -20,7 +20,7 @@ Deadline: 2026-12-06 23:59 Asia/Almaty. Tick a row only when its evidence exists
 - NFR: key parity; 360-1920 px, no overflow, 44 px targets; WCAG AA (focus, landmarks, alt, contrast 4.5:1, `lang`, UTF-8); reduced motion / FX off / no WebGL / no JS readable; HTTPS static; privacy (no third-party requests, storage allowlist, no secrets); first-screen JS <= 40 kB gz, fonts <= 120 kB; Kazakh letters render; maintainability; current Chrome/Firefox/Safari/Edge.
 
 ## Open questions for the owner
-1. Photos and media lists for M-03..M-05. Channel copy for the seven blocks has arrived.
+1. Photos, and cover images for the shelves if he wants them. Album, film and book lists are on the page. No covers in this pass.
 2. kk native-speaker check (who, when); until then kk stays machine-drafted.
 3. Hosting choice and `SITE_URL` (enables canonical, hreflang, og:image, JSON-LD, P-02 sitemap).
 4. Human tester for the release acceptance run (name, date).
