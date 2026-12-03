@@ -34,7 +34,9 @@
     "title": "Home",
     "nav": "Home",
     "lead": "A quiet, kind person who likes digging into settings and taking hard things apart until they work well. Studies DevOps, site reliability and Linux, and keeps looking for something new.",
-    "meta": "Almaty, KBTU"
+    "meta": "Almaty, KBTU",
+    "clock_zone": "UTC+5",
+    "index_label": "Channel directory"
   },
   "notfound": {
     "title": "No signal",
@@ -43,16 +45,22 @@
   },
   "education": {
     "title": "Education",
-    "nav": "Education"
+    "nav": "Education",
+    "span_school": "2013—2024",
+    "span_uni": "2024—"
   },
   "learning": {
     "title": "Learning",
     "nav": "Learning",
-    "lead": "What he is studying on his own, next to the degree."
+    "lead": "What he is studying on his own, next to the degree.",
+    "band": "BAND"
   },
   "life": {
     "title": "Life",
-    "nav": "Life"
+    "nav": "Life",
+    "flip": "Flip",
+    "next_card": "Next",
+    "card_label": "Interest card"
   },
   "albums": {
     "title": "Albums",
@@ -70,16 +78,27 @@
   },
   "projects": {
     "title": "Projects",
-    "nav": "Projects"
+    "nav": "Projects",
+    "open_repo": "Open on GitHub",
+    "capture_btn": "Capture word",
+    "step_1": "HOTKEY",
+    "step_2": "CAPTURE",
+    "step_3": "SAVE"
   },
   "future": {
     "title": "Future",
     "nav": "Future",
+    "destination": "NORWAY",
+    "bearing": "43°N → 60°N",
     "body": "He would like to move to a Scandinavian country, probably Norway. He likes overcast weather and calm people, and he is an introvert. He wants to be a good person with a good, loving family."
   },
   "contact": {
     "title": "Contact",
     "nav": "Contact",
+    "copy": "Copy",
+    "copied": "Copied",
+    "end_reel": "End of reel",
+    "rewind": "Rewind to start",
     "privacy": "No forms, no analytics, no third-party requests. On this device the site remembers the language, the effects toggle and the sound toggle, and whether the intro already played in this tab."
   }
 }

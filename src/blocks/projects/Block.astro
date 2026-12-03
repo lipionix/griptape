@@ -1,42 +1,236 @@
 ---
 import ExtLink from '../../components/ExtLink.astro'
+import { useT } from '../../i18n'
 import { pick } from '../../i18n/l10n'
 import type { BlockProps } from '../types'
 import { items } from './data'
 
 const { locale } = Astro.props as BlockProps
+const t = useT(locale)
+const pad = (i: number) => String(i + 1).padStart(2, '0')
+const words = ['griptape', 'Omarchy', 'Almaty', 'Anki', 'Norway']
 ---
 
-<ul class="list" data-quiet>
-  {items.map((item) => (
-    <li class="item" id={`projects-${item.id}`}>
-      <h3 class="title">
-        {item.url ? (
-          <ExtLink href={item.url} locale={locale}>
-            {pick(item.title, locale)}
-          </ExtLink>
-        ) : (
-          pick(item.title, locale)
+<div class="projects">
+  {items.map((item, i) => (
+    <article class="monograph" id={`projects-${item.id}`}>
+      <div class="left" data-quiet>
+        <div class="idx-row">
+          <span class:list={['idx', item.tone === 'signal' && 'is-signal']} aria-hidden="true">
+            {pad(i)}
+          </span>
+          <span class="dotfill fill" aria-hidden="true"></span>
+        </div>
+        <h3 class="title fringe" data-quiet="display">
+          {item.url ? (
+            <ExtLink href={item.url} locale={locale} mark={t('cursor.open')}>
+              <span data-mask>{pick(item.title, locale)}</span>
+            </ExtLink>
+          ) : (
+            <span data-mask>{pick(item.title, locale)}</span>
+          )}
+        </h3>
+        <p class="desc">{pick(item.text, locale)}</p>
+        {item.url && (
+          <div class="cta">
+            <ExtLink href={item.url} locale={locale} mark={t('cursor.open')}>
+              {t('projects.open_repo')}
+            </ExtLink>
+          </div>
         )}
-      </h3>
-      <p>{pick(item.text, locale)}</p>
-    </li>
+      </div>
+
+      <div class="aperture brackets" data-capture data-words={JSON.stringify(words)}>
+        <div class="steps" aria-hidden="true" data-quiet>
+          <span class="step">01 {t('projects.step_1')}</span>
+          <span class="arrow">→</span>
+          <span class="step is-sig">02 {t('projects.step_2')}</span>
+          <span class="arrow">→</span>
+          <span class="step">03 {t('projects.step_3')}</span>
+        </div>
+        <div class="window" aria-hidden="true">
+          <span class="captured" data-word>
+            {words[0]}
+          </span>
+        </div>
+        <div class="bar" data-quiet>
+          <button type="button" class="cap-btn" data-cap-btn>
+            {t('projects.capture_btn')}
+          </button>
+          <span class="count" data-cap-count aria-hidden="true">
+            01 / 0{words.length}
+          </span>
+        </div>
+      </div>
+    </article>
   ))}
-</ul>
+</div>
+
+<script>
+for (const box of document.querySelectorAll<HTMLElement>('[data-capture]')) {
+  let words: string[] = []
+  try {
+    words = JSON.parse(box.dataset.words || '[]')
+  } catch {
+    words = []
+  }
+  const out = box.querySelector<HTMLElement>('[data-word]')
+  const count = box.querySelector<HTMLElement>('[data-cap-count]')
+  const btn = box.querySelector<HTMLButtonElement>('[data-cap-btn]')
+  let idx = 0
+  btn?.addEventListener('click', () => {
+    if (!words.length || !out) return
+    idx = (idx + 1) % words.length
+    out.textContent = words[idx] ?? ''
+    out.setAttribute('data-flash', '')
+    setTimeout(() => out.removeAttribute('data-flash'), 240)
+    if (count) count.textContent = `0${idx + 1} / 0${words.length}`
+  })
+}
+</script>
 
 <style>
-.list {
+.projects {
   display: grid;
-  gap: calc(var(--spacing) * 8);
-  max-width: var(--measure);
+  gap: calc(var(--spacing) * 10);
+  width: 100%;
 }
-.item {
+.monograph {
   display: grid;
-  gap: calc(var(--spacing) * 2);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: calc(var(--spacing) * 8);
+  align-items: center;
+}
+.left {
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+}
+.idx-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+.idx {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-ink-3);
+}
+.idx.is-signal {
+  color: var(--color-signal);
+}
+.fill {
+  flex: 1;
 }
 .title {
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
+  font-size: var(--text-monolith);
+  font-weight: 700;
+  line-height: 0.92;
+  color: var(--color-ink);
+}
+.title :global(a) {
+  text-decoration: none;
+  background: none;
+}
+.desc {
   font-size: var(--text-lead);
-  font-weight: 500;
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+.cta {
+  padding-top: calc(var(--spacing) * 2);
+  font-size: var(--text-small);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.aperture {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: calc(var(--spacing) * 86);
+  padding: calc(var(--spacing) * 5);
+  border: 1px solid var(--color-line-strong);
+  --bi: calc(var(--spacing) * -1);
+}
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  padding-bottom: calc(var(--spacing) * 3);
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  color: var(--color-ink-3);
+}
+.step.is-sig {
+  color: var(--color-signal);
+}
+.arrow {
+  color: var(--color-ink-4);
+}
+.window {
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--spacing) * 44);
+}
+.captured {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-ink);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-bg);
+}
+.captured[data-flash] {
+  animation: cap-step var(--dur-print) steps(4, end);
+}
+@keyframes cap-step {
+  0% {
+    background: var(--color-signal);
+    color: var(--color-bg);
+  }
+  100% {
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  padding-top: calc(var(--spacing) * 3);
+  border-top: 1px solid var(--color-line);
+}
+.cap-btn {
+  min-height: var(--tap-min);
+  padding-inline: calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line-strong);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+.cap-btn:hover {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.count {
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-3);
+}
+@media (max-width: 860px) {
+  .monograph {
+    grid-template-columns: 1fr;
+  }
+  .aperture {
+    min-height: calc(var(--spacing) * 64);
+  }
 }
 </style>

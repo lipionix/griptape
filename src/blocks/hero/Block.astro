@@ -1,4 +1,5 @@
 ---
+import ChannelDirectory from '../../components/ChannelDirectory.astro'
 import { useT } from '../../i18n'
 import type { BlockProps } from '../types'
 
@@ -7,21 +8,63 @@ const t = useT(locale)
 ---
 
 <div class="hero">
-  <h1 class="name fringe" data-mask data-quiet="display">{t('site.name')}</h1>
-  <div class="copy" data-quiet>
-    <p class="lead">{t('hero.lead')}</p>
-    <p class="meta">{t('hero.meta')}</p>
+  <div class="plate">
+    <span class="reg tl" aria-hidden="true">+</span>
+    <span class="reg tr" aria-hidden="true">+</span>
+    <h1 class="name fringe" data-mask data-quiet="display">{t('site.name')}</h1>
+    <span class="reg bl" aria-hidden="true">+</span>
+    <span class="reg br" aria-hidden="true">+</span>
+  </div>
+  <div class="split">
+    <div class="copy" data-quiet>
+      <p class="lead">{t('hero.lead')}</p>
+      <div class="station">
+        <span class="meta">{t('hero.meta')}</span>
+        <span class="clock" data-almaty-clock>{t('hero.clock_zone')}</span>
+      </div>
+    </div>
+    <div class="index">
+      <ChannelDirectory locale={locale} />
+    </div>
   </div>
 </div>
 
 <style>
 .hero {
   display: grid;
-  gap: calc(var(--spacing) * 6);
-  padding-block: calc(var(--spacing) * 16) calc(var(--spacing) * 12);
-  min-height: calc(100svh - var(--hud-h) * 3);
+  gap: calc(var(--spacing) * 8);
+  padding-block: calc(var(--spacing) * 6);
   align-content: center;
   container-type: inline-size;
+}
+.plate {
+  position: relative;
+  padding-block: calc(var(--spacing) * 6);
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+}
+.reg {
+  position: absolute;
+  font-size: var(--text-micro);
+  line-height: 1;
+  color: var(--color-ink-4);
+  user-select: none;
+}
+.tl {
+  top: var(--spacing);
+  left: 0;
+}
+.tr {
+  top: var(--spacing);
+  right: 0;
+}
+.bl {
+  bottom: var(--spacing);
+  left: 0;
+}
+.br {
+  bottom: var(--spacing);
+  right: 0;
 }
 /* one line at 390px: 17 narrow Handjet chars, sized by the container */
 .name {
@@ -29,8 +72,11 @@ const t = useT(locale)
   font-weight: 700;
   white-space: nowrap;
   color: var(--color-ink);
+  transition: font-weight var(--dur-out) var(--ease-out);
 }
-/* F-01: the etched field name locks into the real h1 */
+.name:hover {
+  font-weight: 800;
+}
 :global(html[data-intro]) .name {
   animation: name-lock var(--dur-intro) var(--ease-out) both;
 }
@@ -45,18 +91,55 @@ const t = useT(locale)
     letter-spacing: 0;
   }
 }
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: calc(var(--spacing) * 8);
+  align-items: start;
+}
 .copy {
   display: grid;
-  gap: calc(var(--spacing) * 3);
-  max-width: var(--measure);
-  padding: calc(var(--spacing) * 3) 0;
+  gap: calc(var(--spacing) * 6);
+  padding-right: calc(var(--spacing) * 6);
+  border-right: 1px solid var(--color-line);
 }
 .lead {
   font-size: var(--text-lead);
+  line-height: 1.5;
   color: var(--color-ink);
 }
-.meta {
+.station {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  padding-top: calc(var(--spacing) * 3);
+  border-top: 1px solid var(--color-line);
   font-size: var(--text-small);
+}
+.meta {
   color: var(--color-ink-2);
+}
+.clock {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  color: var(--color-ink-3);
+}
+.index {
+  min-width: 0;
+}
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: 1fr;
+    gap: calc(var(--spacing) * 6);
+  }
+  .copy {
+    padding-right: 0;
+    border-right: 0;
+    padding-bottom: calc(var(--spacing) * 4);
+    border-bottom: 1px solid var(--color-line);
+  }
 }
 </style>

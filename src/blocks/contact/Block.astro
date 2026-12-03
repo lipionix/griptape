@@ -7,14 +7,20 @@ import { items } from './data'
 
 const { locale } = Astro.props as BlockProps
 const t = useT(locale)
+const pad = (i: number) => String(i + 1).padStart(2, '0')
 ---
 
-<div class="body" data-quiet>
-  <ul class="list">
-    {items.map((item) => (
-      <li class="item" id={`contact-${item.id}`}>
-        <h3 class="title">{pick(item.title, locale)}</h3>
-        <p>
+<div class="contact" data-contact>
+  <ul class="patch">
+    {items.map((item, i) => (
+      <li class="row" id={`contact-${item.id}`}>
+        <span class="tag" data-quiet>
+          <span class="num" aria-hidden="true">
+            {pad(i)}
+          </span>
+          <h3 class="title">{pick(item.title, locale)}</h3>
+        </span>
+        <span class="handle" data-quiet="display">
           {item.url ? (
             <ExtLink href={item.url} locale={locale} mark={t('cursor.open')}>
               {pick(item.text, locale)}
@@ -22,30 +28,170 @@ const t = useT(locale)
           ) : (
             pick(item.text, locale)
           )}
-        </p>
+        </span>
+        <button
+          type="button"
+          class="copy"
+          data-copy={pick(item.text, locale)}
+          data-label={t('contact.copy')}
+          data-done={t('contact.copied')}
+        >
+          {t('contact.copy')}
+        </button>
       </li>
     ))}
   </ul>
-  <p>{t('contact.privacy')}</p>
+
+  <div class="colophon">
+    <p class="privacy brackets" data-quiet>{t('contact.privacy')}</p>
+    <div class="signoff" data-quiet>
+      <span class="end">{t('contact.end_reel')}</span>
+      <a class="rewind" href="#top" data-jump> {t('contact.rewind')} ↑ </a>
+    </div>
+  </div>
 </div>
 
+<script>
+for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+  btn.addEventListener('click', async () => {
+    const val = btn.dataset.copy
+    if (!val) return
+    try {
+      await navigator.clipboard.writeText(val)
+      btn.textContent = btn.dataset.done ?? val
+      btn.dataset.copied = 'true'
+      setTimeout(() => {
+        btn.textContent = btn.dataset.label ?? ''
+        delete btn.dataset.copied
+      }, 1400)
+    } catch {
+      /* clipboard unavailable */
+    }
+  })
+}
+</script>
+
 <style>
-.body {
+.contact {
   display: grid;
   gap: calc(var(--spacing) * 8);
-  max-width: var(--measure);
+  width: 100%;
 }
-.list {
+.patch {
   display: grid;
-  gap: calc(var(--spacing) * 8);
+  border-top: 1px solid var(--color-line-strong);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.item {
+.row {
   display: grid;
-  gap: calc(var(--spacing) * 2);
+  grid-template-columns: calc(var(--spacing) * 34) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+  padding-block: calc(var(--spacing) * 5);
+  border-bottom: 1px solid var(--color-line);
+}
+.tag {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 3);
+}
+.num {
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-signal);
 }
 .title {
   font-family: var(--font-mono);
-  font-size: var(--text-lead);
+  font-size: var(--text-small);
   font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+.handle {
+  font-family: var(--font-display);
+  font-size: var(--text-handle);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+  transition: font-weight var(--dur-out) var(--ease-out);
+}
+.row:hover .handle,
+.row:focus-within .handle {
+  font-weight: 800;
+}
+.handle :global(a) {
+  text-decoration: none;
+}
+.copy {
+  min-height: var(--tap-min);
+  padding-inline: calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line-strong);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+.copy:hover,
+.copy[data-copied] {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.colophon {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: calc(var(--spacing) * 8);
+  align-items: end;
+}
+.privacy {
+  position: relative;
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5);
+  font-size: var(--text-small);
+  color: var(--color-ink-2);
+  --bi: 0;
+}
+.signoff {
+  display: grid;
+  justify-items: end;
+  gap: calc(var(--spacing) * 3);
+}
+.end {
+  font-size: var(--text-micro);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+.rewind {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding-inline: calc(var(--spacing) * 4);
+  border: 1px solid var(--color-signal);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-ink);
+}
+.rewind:hover {
+  background: var(--color-signal);
+  color: var(--color-bg);
+}
+@media (max-width: 760px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .tag {
+    grid-column: 1 / -1;
+  }
+  .colophon {
+    grid-template-columns: 1fr;
+  }
+  .signoff {
+    justify-items: start;
+  }
 }
 </style>

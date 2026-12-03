@@ -4,7 +4,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 
 ## Palette (contrast on `--color-bg`)
 - Text: `ink` 15.6, `ink-2` 7.9 (secondary), `ink-3` 5.9 (meta/HUD, smallest allowed). `ink-4` 3.7 = decoration only, never text.
-- `signal` #ff3b1f 5.5: one accent. Exactly these uses: channel numbers `CH-nn`, the current-language underline, the brand mark. Never red text on an `ink` chip (2.8).
+- `signal` #ff3b1f 5.5: one accent. Uses: channel numbers `CH-nn`, current-language underline, brand mark, active rail tick, and `tone: 'signal'` highlights (KBTU, tuned learning band, Omarchy `01`, 3D write-protect tab/bookmark/sticker). Never red text on an `ink` chip (2.8).
 - Field ramp `phos-0..3`. Under text the field is capped at `phos-0` (ink 13.5, ink-3 5.1 still pass).
 - No other hues. Single exception: the <= 1 px red/blue fringe on lit canvas pixels and on Handjet display type (`.fringe`).
 - Dark only. No light theme, no theme switch.
@@ -21,7 +21,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - Radius 0 everywhere. No shadows. Hairlines `--color-line`, frames = corner brackets, not boxes.
 
 ## Channel frame and HUD anatomy
-- Every block sits in `src/components/Channel.astro`: header strip `CH-nn` (signal) + title + dotted fill; body; footer link `NEXT: CH-nn …`. The channel number, the title and the next link carry `data-quiet`. Channels are a horizontal reel in `main#main` (one viewport each, scroll-snap). No timecode, no signal bars. The site note sits at the bottom left and is hidden under 560 px so it does not cover Next.
+- Every block sits in `src/components/Channel.astro`: full-height 3-row broadcast frame (header strip `CH-nn` + title + dotted fill; centered full-width stage body; footer link `NEXT: CH-nn …`). Channels are a horizontal reel in `main#main` (scroll-snap). Fixed bottom bar (`src/components/ChannelRail.astro`) holds the site note and the `01..10` tuner rail.
 - Top HUD (`src/components/Hud.astro`): brand mark + short name, channel menu, `EN KK RU`, `FX` toggle.
 - HUD text: Geist Mono 12 px, caps, `ink-2`/`ink-3`, decorative parts `aria-hidden`.
 

@@ -11,13 +11,13 @@ Status: base built (M-01/M-02, three.js W-07, D-34); blocks M-03..M-06 wait for 
 - three.js 0.187 in a lazy chunk (`scene.ts` + `models.ts` + `post.ts` + three, ~130 kB gz). `index.ts` (DOM, springs) is small and loads with the effect; it imports `./scene` only once a shelf is within one viewport (`effects/loader.ts`).
 - One fixed transparent canvas `.shelf3d` (`--z-shelf`, under content, over the field) shared by every shelf: the documented one-canvas exception. It exists only after a shelf comes near.
 - Render: each `.slot` rect is a viewport/scissor in a low-res target (pixel = half a field cell), then a post pass Bayer-dithers to the phosphor ramp, keeps red stickers as signal, adds grain (`post.ts`, shared `bayer8`).
-- Look (arcmarumo study, own code): PerspectiveCamera fov 14 at z 10 (telephoto, flat silhouettes), MeshPhysicalMaterial clearcoat 0.4 / roughness 0.45 on shells, key + rim light.
-- Demand rendering: draws only while a spring moves, a reel spins, or on scroll/resize. Idle = no draws.
+- Look: procedural studio softbox (`PMREMGenerator`) + 3-point lighting, telephoto camera (fov 14) with narrow-slot auto-pullback, ACES/gamma + 1-texel silhouette rim + Sobel crease boost in `post.ts` (no boiling per-element noise).
+- Demand rendering: draws only while a spring moves, a reel/disc spins, or on capture-scroll/resize; full 2D culling + clipped scissors to `.row`, `.channel`, and `--hud-h`; `pause()` halts off-screen shelves.
 - Budgets in `check:dist`: first-screen/all other JS <= 40 kB gz; 3D chunk <= 180 kB gz.
 
 ## Files
-- `src/components/MediaShelf.astro`: list, panel, CSS cards, `.shelf3d` canvas style; carries `data-effect="media3d"`.
-- `src/effects/media3d/`: `index.ts` (springs, DOM state, one shared loop), `scene.ts` (renderer, camera, target), `models.ts` (cassette with 6-spoke reels, record sleeve + disc, book with hinged cover; canvas-text labels in our fonts), `post.ts` (dither pass).
+- `src/components/MediaShelf.astro` + `src/components/MediaPanel.astro`: accessible list, 2-column orbit inspection bay (`.stage-slot` + metadata + close button), CSS cards; carries `data-effect="media3d"`.
+- `src/effects/media3d/`: `index.ts` (springs, shared loop, `pause()`), `input.ts` (slot tilt + stage drag-to-orbit + clip rects), `scene.ts` (renderer, studio softbox env, camera, clipped scissors), `models.ts` (VHS with twin asymmetric reels & red tab; square vinyl sleeve with procedural constructivist covers + smaller grooved disc; varied books with striated pages, ribbed spine & opened first-page note), `textures.ts` (procedural canvases), `post.ts` (ACES + rim + Bayer8 dither).
 - `src/blocks/<id>/data.ts`: the items. `src/blocks/<id>/Block.astro`: the DOM list (the real UI).
 
 ## Data model

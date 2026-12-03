@@ -43,7 +43,20 @@ function onLeave() {
   if (node) node.textContent = ''
 }
 
+const almatyFmt = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Almaty',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+})
+
 function paint() {
+  const clock = document.querySelector<HTMLElement>('[data-almaty-clock]')
+  if (clock) {
+    const now = `${almatyFmt.format(new Date())} UTC+5`
+    if (clock.textContent !== now) clock.textContent = now
+  }
   const node = el()
   if (!node || !has || !(cell > 0)) return
   const text = `${digits(x / cell)} ${digits(y / cell)}`

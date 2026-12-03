@@ -1,27 +1,193 @@
 ---
+import { useT } from '../../i18n'
 import { pick } from '../../i18n/l10n'
 import type { BlockProps } from '../types'
 import { items } from './data'
 
 const { locale } = Astro.props as BlockProps
+const t = useT(locale)
+const uni = items.find((i) => i.id === 'kbtu')
+const school = items.find((i) => i.id === 'school_121')
+const years = [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
 ---
 
-<ul class="list" data-quiet>
-  {items.map((item) => (
-    <li class="item" id={`education-${item.id}`}>
-      <h3 class="title">{pick(item.title, locale)}</h3>
-      <p>{pick(item.text, locale)}</p>
-    </li>
-  ))}
-</ul>
+<div class="edu" data-edu>
+  <div class="monoliths" data-quiet="display">
+    <div class="era era-school" data-era="school">
+      <span class="year" data-mask>{t('education.span_school')}</span>
+    </div>
+    <div class="era era-uni brackets" data-era="uni" data-active="true">
+      <span class="year fringe" data-mask>{t('education.span_uni')}</span>
+      {uni && <span class="badge">{pick(uni.title, locale)}</span>}
+    </div>
+  </div>
+
+  <div class="vernier" aria-hidden="true">
+    <div class="ticks">
+      {years.map((y) => (
+        <span class:list={['tick', y === 24 && 'seam']}>
+          <span class="mark"></span>
+          <span class="yr">{y}</span>
+        </span>
+      ))}
+    </div>
+  </div>
+
+  <ol class="cards" data-quiet>
+    {school && (
+      <li class="card" id={`education-${school.id}`} data-era-card="school">
+        <span class="idx" aria-hidden="true">
+          01
+        </span>
+        <div class="info">
+          <h3 class="title">{pick(school.title, locale)}</h3>
+          <p class="desc">{pick(school.text, locale)}</p>
+        </div>
+      </li>
+    )}
+    {uni && (
+      <li class="card is-signal" id={`education-${uni.id}`} data-era-card="uni" data-active="true">
+        <span class="idx" aria-hidden="true">
+          02
+        </span>
+        <div class="info">
+          <h3 class="title">{pick(uni.title, locale)}</h3>
+          <p class="desc">{pick(uni.text, locale)}</p>
+        </div>
+      </li>
+    )}
+  </ol>
+</div>
+
+<script>
+for (const root of document.querySelectorAll<HTMLElement>('[data-edu]')) {
+  const eras = [...root.querySelectorAll<HTMLElement>('[data-era]')]
+  const cards = [...root.querySelectorAll<HTMLElement>('[data-era-card]')]
+  const activate = (name: string) => {
+    for (const el of eras) el.dataset.active = String(el.dataset.era === name)
+    for (const el of cards) el.dataset.active = String(el.dataset.eraCard === name)
+  }
+  for (const el of [...eras, ...cards]) {
+    const key = el.dataset.era ?? el.dataset.eraCard
+    if (!key) continue
+    el.addEventListener('pointerenter', () => activate(key))
+    el.addEventListener('focusin', () => activate(key))
+  }
+}
+</script>
 
 <style>
-.list {
+.edu {
   display: grid;
-  gap: calc(var(--spacing) * 8);
-  max-width: var(--measure);
+  gap: calc(var(--spacing) * 6);
+  width: 100%;
 }
-.item {
+.monoliths {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: calc(var(--spacing) * 6);
+  align-items: end;
+}
+.era {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  transition: opacity var(--dur-out) var(--ease-out);
+}
+.era[data-active="false"] {
+  opacity: 0.45;
+}
+.era-uni {
+  --b: var(--color-signal);
+  --bi: 0;
+}
+.year {
+  font-family: var(--font-display);
+  font-size: var(--text-monolith);
+  font-weight: 700;
+  line-height: 0.9;
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+  transition: font-weight var(--dur-out) var(--ease-out);
+}
+.era[data-active="true"] .year {
+  color: var(--color-ink);
+  font-weight: 800;
+}
+.badge {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-signal);
+}
+.vernier {
+  border-top: 1px solid var(--color-line-strong);
+  padding-top: calc(var(--spacing) * 2);
+}
+.ticks {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+}
+.tick {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing);
+}
+.mark {
+  width: 1px;
+  height: calc(var(--spacing) * 3);
+  background: var(--color-line-strong);
+}
+.seam .mark {
+  width: 2px;
+  height: calc(var(--spacing) * 6);
+  background: var(--color-signal);
+}
+.yr {
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-3);
+}
+.seam .yr {
+  color: var(--color-signal);
+}
+.cards {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: calc(var(--spacing) * 6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: calc(var(--spacing) * 4);
+  padding-top: calc(var(--spacing) * 4);
+  border-top: 1px solid var(--color-line);
+  transition: opacity var(--dur-out) var(--ease-out);
+}
+.card[data-active="false"] {
+  opacity: 0.55;
+}
+.card.is-signal {
+  border-top-color: var(--color-signal);
+}
+.idx {
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-3);
+  padding-top: var(--spacing);
+}
+.is-signal .idx {
+  color: var(--color-signal);
+}
+.info {
   display: grid;
   gap: calc(var(--spacing) * 2);
 }
@@ -29,5 +195,21 @@ const { locale } = Astro.props as BlockProps
   font-family: var(--font-mono);
   font-size: var(--text-lead);
   font-weight: 500;
+  color: var(--color-ink);
+}
+.desc {
+  color: var(--color-ink-2);
+}
+@media (max-width: 780px) {
+  .monoliths,
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .ticks {
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .tick:nth-child(even):not(.seam) {
+    display: none;
+  }
 }
 </style>

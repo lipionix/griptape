@@ -5,7 +5,14 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Added
-- Each channel moves the pixel field in its own way: a wide lamp and an idle ghost on the home channel, year rulers, rain that gathers on a subject, rings from the pointer, record grooves, a tape head, a square page, a square lens, a slow weather ring, and a steady raster when a contact link is under the pointer. A click leaves a square stamp. The contact reticle says Open.
+- Fixed bottom `01..10` channel tuner rail alongside the site notice; Hero channel directory matrix with live WebGL field preview and Almaty clock.
+- Two-column 3D inspection bay on the media shelves with drag-to-orbit inspection and close button.
+- Bespoke layouts and interactions for every non-media channel: vernier timeline (Education), 5-band tuner rack (Learning), CRT Anki 3-card deck with stepped wipe (Life), Omarchy monograph + capture aperture (Projects), overcast horizon (Future), and signal-lock contact patch panel with copy buttons and rewind trigger (Contact).
+- Each channel moves the pixel field in its own way: 2D wave wake on Hero, vernier oscilloscope, logic-analyzer bus, topographic contour radar, LP bowtie grooves, 35mm sprockets + VCR head, ledger + halftone iris, blueprint grid + gravitational lens, Nordic wind streamlines, and Lissajous-to-phase-lock on Contact.
+
+### Changed
+- Rescued and upgraded 3D shelf models (VHS, vinyl, books) with studio softbox reflections, calibrated dithering, varied book dimensions, procedural constructivist sleeves, grooved vinyl discs, and scroll/HUD scissor clipping.
+- Channels now fill the full viewport height (`auto 1fr auto`) so the next-channel strip anchors cleanly at the bottom.
 - Albums channel: hip-hop and rap, country, and a little rock, with ten records.
 - Films channel: four films. No posters.
 - Books channel: hard science fiction, Russian classics, and the books he named. No covers.

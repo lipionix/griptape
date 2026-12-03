@@ -6,14 +6,77 @@ const { locale } = Astro.props as BlockProps
 const t = useT(locale)
 ---
 
-<div class="body" data-quiet>
-  <p>{t('future.body')}</p>
+<div class="future">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="horizon">
+    <p class="dest" data-mask data-quiet="display">{t('future.destination')}</p>
+    <div class="bearing" data-quiet>
+      <span class="dotfill line" aria-hidden="true"></span>
+      <span class="coords">{t('future.bearing')}</span>
+    </div>
+  </div>
+  <div class="prose" data-quiet>
+    <p class="body">{t('future.body')}</p>
+  </div>
 </div>
 
 <style>
-.body {
+.future {
   display: grid;
+  grid-template-rows: minmax(calc(var(--spacing) * 20), 1fr) auto auto;
+  gap: calc(var(--spacing) * 8);
+  width: 100%;
+  min-height: calc(var(--spacing) * 110);
+  align-content: end;
+}
+.horizon {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: calc(var(--spacing) * 6);
+  padding-bottom: calc(var(--spacing) * 4);
+  border-bottom: 1px solid var(--color-line-strong);
+}
+.dest {
+  font-family: var(--font-display);
+  font-size: var(--text-horizon);
+  font-weight: 600;
+  line-height: 0.85;
+  color: var(--color-ink-2);
+  max-width: none;
+}
+.bearing {
+  display: flex;
+  align-items: center;
   gap: calc(var(--spacing) * 4);
-  max-width: var(--measure);
+  min-width: 0;
+}
+.line {
+  flex: 1;
+}
+.coords {
+  font-size: var(--text-micro);
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-3);
+  white-space: nowrap;
+}
+.prose {
+  display: grid;
+  justify-items: start;
+}
+.body {
+  font-size: var(--text-lead);
+  line-height: 1.65;
+  color: var(--color-ink);
+}
+@media (max-width: 720px) {
+  .future {
+    min-height: calc(var(--spacing) * 80);
+  }
+  .horizon {
+    grid-template-columns: 1fr;
+    gap: calc(var(--spacing) * 3);
+  }
 }
 </style>

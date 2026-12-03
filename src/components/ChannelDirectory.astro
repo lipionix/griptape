@@ -1,0 +1,101 @@
+---
+// Hero channel directory matrix: 2x5 hairline index with live WebGL field program preview on hover.
+import { blocks } from '../blocks'
+import { type Locale, useT } from '../i18n'
+import { resolveProgram } from '../lib/program'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const t = useT(locale)
+const ch = (i: number) => String(i + 1).padStart(2, '0')
+---
+
+<nav class="dir" aria-label={t('hero.index_label')} data-quiet>
+  <ul class="grid">
+    {blocks.map((b, i) => (
+      <li>
+        <a
+          href={`#${b.id}`}
+          data-jump
+          data-preview={JSON.stringify(resolveProgram(b.program))}
+          class:list={['cell', i === 0 && 'is-home']}
+        >
+          <span class="num" aria-hidden="true">
+            {ch(i)}
+          </span>
+          <span class="lbl">{t(b.navKey)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+for (const nav of document.querySelectorAll<HTMLElement>('.dir')) {
+  const send = (raw: string | undefined) => {
+    try {
+      const detail = raw ? JSON.parse(raw) : null
+      dispatchEvent(new CustomEvent('field:preview', { detail }))
+    } catch {
+      /* ignore */
+    }
+  }
+  for (const a of nav.querySelectorAll<HTMLAnchorElement>('a[data-preview]')) {
+    a.addEventListener('pointerenter', () => send(a.dataset.preview))
+    a.addEventListener('focus', () => send(a.dataset.preview))
+    a.addEventListener('pointerleave', () => send(undefined))
+    a.addEventListener('blur', () => send(undefined))
+  }
+}
+</script>
+
+<style>
+.dir {
+  width: 100%;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--color-line);
+  border-left: 1px solid var(--color-line);
+}
+.cell {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-height: calc(var(--spacing) * 10);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-right: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+  text-decoration: none;
+  font-size: var(--text-small);
+  color: var(--color-ink-2);
+  transition:
+    background-color var(--dur-print) steps(2, end),
+    color var(--dur-print) steps(2, end);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-micro);
+  color: var(--color-ink-3);
+}
+.is-home .num {
+  color: var(--color-signal);
+}
+.cell:hover,
+.cell:focus-visible {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.cell:hover .num,
+.cell:focus-visible .num {
+  color: var(--color-bg);
+}
+@media (max-width: 560px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

@@ -1,31 +1,23 @@
 # State
 
-Updated: 2026-12-03 (session: per-channel field hands). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-03 (session: 3D shelf rescue, broadcast frame, 10 field worlds & bespoke channels). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + tokens (D-21). i18n en/kk/ru, `/` picker, trilingual 404, language links keep `#hash`.
-- Hero through contact (B-01..B-07) are on the page. kk is a machine draft, not reviewed.
-- Albums (M-04): hip-hop/rap, country, a little rock. Ten records. Shelf cap is 12 (D-44). No cover images. Layout is large square sleeves.
-- Films (M-03): I Am Legend, Amour, The Grey, The Revenant. Titles are official per locale (D-45). No Kazakh release titles found, so kk uses the Russian ones. No posters. Wide tape row. The insert deck is gone (D-46).
-- Books (M-05): The Martian, The Life of Arseniev, three Dostoevsky novels, Chekhov's stories (no year), The Long Walk. Kazakh titles only where a Kazakh edition name exists. No covers. Packed spines.
-- Channels are a horizontal snap reel inside `main` (D-49). Document `scrollWidth` stays within the viewport. No per-channel clock or signal bars. No text plates (D-48).
-- Language loads crossfade. FX off fades the CRT and the canvas. Channel jumps keep the VCR glitch (D-50).
-- HUD shows pointer cell digits when FX is on, motion is allowed, and the pointer is fine (D-51). Hidden under 560 px.
-- Quiet zones and the hero-name mask follow the reel scroll (D-52). Channel number, title and next link are quiet, so they stay readable on a bright field.
-- Shelf tilt is quicker and slightly underdamped (D-47). Select stays calm.
-- Each channel has a field hand (D-53): lamp, ruler, tune, radar, groove, head, page, lens, weather, lock. Off when the field is not animating. Stamps are square. Contact reticle says Open.
-- Channel frame + HUD, block registry, field, motion, intro, remote, CRT idle, procedural sound (S-04..S-07 not started).
-- Gates: `pnpm verify` + smoke. `pnpm look` into `scratch/look/` (D-43).
+- All 10 channels redesigned with distinct broadcast/hardware archetypes (D-55): Hero test-card + live `ChannelDirectory` field preview + Almaty clock; Education proportional vernier timeline (`2013—2024—`); Learning 5-band hardware tuner rack; Life brutalist CRT Anki 3-card deck with stepped wipe; Projects Omarchy Word Capture monograph + capture aperture; Future overcast horizon (`NORWAY` + `43°N → 60°N`); Contact signal-lock patch panel with `[COPY]` + rewind.
+- Full-height 3-row `Channel.astro` frame + fixed bottom `01..10` tuner rail (`ChannelRail.astro`); per-channel `[data-mask]` etching.
+- 10 visible-at-rest + interactive WebGL2 field worlds in `src/gl/sim.ts` + `display.ts` (2D rubber-sheet wave on Hero, vernier oscilloscope on Education, logic-analyzer bus on Learning, topo contour radar on Life, LP bowtie grooves on Albums, 35mm sprockets + VCR head on Films, dotted ledger + Haoqi halftone iris on Books, blueprint grid + Jesper Landberg gravitational lens on Projects, Nordic wind streamlines on Future, Lissajous-to-phase-lock on Contact).
+- 3D shelves rescued and upgraded (D-54): procedural studio softbox (`PMREMGenerator`), ACES/gamma + silhouette rim + crease boost in `post.ts`, physically accurate VHS/vinyl/book models (`textures.ts`, `input.ts`), capture-scroll + 2D culling + clipped scissors, and 2-column drag-to-orbit inspection bay (`MediaPanel.astro`).
+- Procedural sound (S-04..S-07 not started), remote, CRT idle, gates (`pnpm verify` + smoke + `pnpm look`).
 
 ## In progress
 - Nothing.
 
 ## Known issues
 - fps only measured with software GL in headless Chrome.
-- kk machine-drafted; `SITE_URL` unset.
-- 3D stickers clip titles to 22 characters. The caption under the object keeps the full title.
+- kk machine-drafted (needs native review); `SITE_URL` unset.
 
 ## Next
-1. S-04 sources + `pnpm audio:build`, then S-05 engine, S-06 events, S-07 mix. No VCR load/eject cues.
-2. M-06 tune shelves at 390 px + lite tier; keyboard-only pass. Cover images only when he sends them.
+1. S-04 sources + `pnpm audio:build`, then S-05 engine, S-06 events, S-07 mix.
+2. M-06 tune shelves at 390 px + lite tier; keyboard-only pass.
 3. Release: acceptance, `docs/release.md`, `docs/ai-evidence.md`, tag `v1.0.0` (owner go).

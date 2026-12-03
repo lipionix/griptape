@@ -6,38 +6,139 @@ import { items } from './data'
 
 const { locale } = Astro.props as BlockProps
 const t = useT(locale)
+const pad = (i: number) => String(i + 1).padStart(2, '0')
 ---
 
-<div class="body">
-  <p data-quiet>{t('learning.lead')}</p>
-  <ul class="list">
-    {items.map((item) => (
-      <li class="item" id={`learning-${item.id}`} data-tune>
-        <h3 class="title" data-quiet>
-          {pick(item.title, locale)}
-        </h3>
+<div class="rack" data-rack>
+  <p class="lead" data-quiet>{t('learning.lead')}</p>
+  <ol class="bands">
+    {items.map((item, i) => (
+      <li class="band" id={`learning-${item.id}`} data-tune data-active={i === 0 ? 'true' : 'false'}>
+        <button type="button" class="hit">
+          <span class="num" aria-hidden="true" data-quiet>
+            {pad(i)}
+          </span>
+          <h3 class="title" data-quiet="display">
+            {pick(item.title, locale)}
+          </h3>
+          <span class="detent" aria-hidden="true">
+            <span class="bar"></span>
+            <span class="tag">
+              {t('learning.band')} {pad(i)}
+            </span>
+          </span>
+        </button>
       </li>
     ))}
-  </ul>
+  </ol>
 </div>
 
+<script>
+for (const rack of document.querySelectorAll<HTMLElement>('[data-rack]')) {
+  const bands = [...rack.querySelectorAll<HTMLElement>('[data-tune]')]
+  const latch = (target: HTMLElement) => {
+    for (const b of bands) b.dataset.active = String(b === target)
+  }
+  for (const b of bands) {
+    b.addEventListener('pointerenter', () => latch(b))
+    b.addEventListener('click', () => latch(b))
+    b.addEventListener('focusin', () => latch(b))
+  }
+}
+</script>
+
 <style>
-.body {
+.rack {
   display: grid;
-  gap: calc(var(--spacing) * 8);
-  max-width: var(--measure);
+  gap: calc(var(--spacing) * 5);
+  width: 100%;
 }
-.list {
-  display: grid;
-  gap: calc(var(--spacing) * 8);
+.lead {
+  color: var(--color-ink-2);
+  font-size: var(--text-small);
 }
-.item {
+.bands {
   display: grid;
-  gap: calc(var(--spacing) * 2);
+  border-top: 1px solid var(--color-line-strong);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.band {
+  border-bottom: 1px solid var(--color-line);
+  border-left: 2px solid transparent;
+  transition: border-color var(--dur-print) steps(3, end);
+}
+.band[data-active="true"] {
+  border-left-color: var(--color-signal);
+  border-bottom-color: var(--color-line-strong);
+}
+.hit {
+  display: grid;
+  grid-template-columns: calc(var(--spacing) * 14) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+  width: 100%;
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+  text-align: left;
+}
+.num {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-3);
+}
+.band[data-active="true"] .num {
+  color: var(--color-signal);
 }
 .title {
-  font-family: var(--font-mono);
-  font-size: var(--text-lead);
+  font-family: var(--font-display);
+  font-size: var(--text-rack);
   font-weight: 500;
+  line-height: 0.96;
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+  transition:
+    font-weight var(--dur-out) var(--ease-out),
+    color var(--dur-print) steps(2, end);
+}
+.band[data-active="true"] .title {
+  font-weight: 800;
+  color: var(--color-ink);
+}
+.detent {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+.bar {
+  width: calc(var(--spacing) * 12);
+  height: 1px;
+  background: var(--color-line-strong);
+  transition: background-color var(--dur-print) steps(2, end);
+}
+.band[data-active="true"] .bar {
+  height: 2px;
+  background: var(--color-signal);
+}
+.tag {
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.band[data-active="true"] .tag {
+  color: var(--color-ink);
+}
+@media (max-width: 640px) {
+  .hit {
+    grid-template-columns: calc(var(--spacing) * 10) minmax(0, 1fr);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 2);
+  }
+  .detent {
+    display: none;
+  }
 }
 </style>

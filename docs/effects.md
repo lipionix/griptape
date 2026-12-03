@@ -21,7 +21,7 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 
 ## Field programs
 - `FieldProgram` (`src/lib/program.ts`): weights `noise`, `scan`, `rain`, `rings`, `level`, `speed`, plus `hand` (D-53).
-- Hands, one per channel, in the sim shader: `lamp` (wide lamp, idle ghost on the name), `ruler` (two steady bands, bright head on the pointer), `tune` (rain gathers on `[data-tune]`), `radar` (three rings from the pointer), `groove` (tight rings; pointer x sets the rate, a hovered vinyl button holds it; `src/lib/groove.ts` spins that disc), `head` (a short mark and a shear on the pointer row), `page` (square invert under the pointer), `lens` (square bend of the pattern around the pointer), `weather` (one slow ring, huge dim lamp), `lock` (noise falls and a still raster rises while a `#contact` link is hovered or focused).
+- Hands, one per channel, in `src/gl/sim.ts` (visible at rest + reactive to pointer): `lamp` (corner crosshairs + 2D rubber-sheet wave wake in `uPrev.g/.a` + idle ghost), `ruler` (vernier graduation rail + sine carrier + caliper), `tune` (logic-analyzer packet bus resonating on `[data-tune]`), `radar` (topographic elevation contours + rotating sonar sweep), `groove` (LP micro-grooves + rotating specular bowtie; `groove.rate` syncs 3D vinyl), `head` (35mm film-gate sprockets + telecine sweep + pointer-Y tracking shear), `page` (dotted ledger + Haoqi halftone iris loupe), `lens` (architectural blueprint grid bent by Jesper Landberg gravitational lens + Einstein ring), `weather` (Nordic wind streamlines + low-pressure vortex), `lock` (dual-trace Lissajous wave snapping to phase-locked horizontal carrier bars on `#contact a` hover).
 - A hand fades in about 400 ms. Hands are off when the field is not animating (static, reduced motion, FX off). Click stamps are square outlines.
 - New look = new numbers or a hand. A new pattern weight is one more term in `shaders.ts` + `program.ts`.
 
@@ -29,7 +29,7 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 - `[data-quiet]`: field capped at level 1 (`phos-0`) inside, released over ~4 cells. `data-quiet="display"`: cap level 2 (big type).
 - Max 16 visible rects (`MAX_QUIET`). Empty rects are skipped. Measured on resize, ResizeObserver and any scroll (the reel and a channel's own scroller), then mapped through the CRT bend. The name mask uses the same events, so the hero echo does not stay on later channels.
 - No opaque plate under text. `data-quiet` is the contrast tool. `Back to top` keeps its corner brackets, locked in once during intro; reduced motion/FX OFF show them static.
-- `[data-mask]`: element text rasterised with its real font into a cell mask, drawn one cell down-right (the hero name "echo").
+- `[data-mask]`: visible element text in the active channel rasterised with its real font into a cell mask, drawn one cell down-right (Hero name, Education years, Projects title, Future horizon).
 
 ## Intro (F-01)
 - Head script in `Base.astro` sets `html[data-intro]=<t0 ms>` once per session (`sessionStorage.intro-seen`); not with FX off, reduced motion, `#hash`, `?tier=static`, `?intro=0`. `?intro=1` replays.
