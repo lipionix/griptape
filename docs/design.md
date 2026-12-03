@@ -36,7 +36,8 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - Two personalities, never mixed on one element: digital (steps, 8-30 fps: HUD, scramble) and analog (critically damped springs, `--ease-out`: cursor, field, anything the hand drives).
 - Durations and easings only from tokens (`--dur-3`, `--ease-out|in`). Add a token with the feature that needs it.
 - Animate transform/opacity (and Handjet `wght`). List transition properties.
-- Channel switch: 600 ms banded clip + slight skew, no bright frame. Reduced motion: none.
+- Channel switch: VCR glitch (`--dur-channel`, steps, band mask, 1px RGB split) + field tear; luminance flat, no flash. Reduced motion / FX off: none.
+- `.glitch` hover (step-end, 360 ms): HUD-style labels and shelf captions only.
 - Cursor (`src/client/cursor.ts`): reticle quantised to cells, brackets around `a, button, summary, [data-cursor]`; `html[data-cursor=on]` hides the native cursor only after mount. Fine pointer + animated tier only.
 - Links: content links use `.print` (via `ExtLink`): hairline at rest, 2px bar prints in 6 steps. HUD links invert.
 - Channel titles type in and h2 `wght` locks 800 -> 600 on scroll (`Channel.astro`, CSS scroll timeline only, no JS).

@@ -1,4 +1,4 @@
-/* Page-level motion: F-01 intro, F-02 reticle. Imported by global.css. Off with FX off / reduced motion (global.css). */
+/* Page-level motion: F-01 intro, F-02 reticle, VCR channel switch, hover glitch. Imported by global.css. Off with FX off / reduced motion (global.css). */
 /* F-01 intro (html[data-intro], set before paint, removed by boot.ts on end or skip).
    Power-on: a 1px line opens into the field, chrome and text arrive last. Pure CSS: ends visible even if JS fails. */
 html[data-intro] :is(.field, .backdrop) {
@@ -77,4 +77,106 @@ html[data-cursor="on"] * {
 .reticle[data-on]::after,
 .reticle[hidden] {
   display: none;
+}
+
+/* VCR channel switch (docs/references/arcmarumo.md). Steps, not tweens: horizontal jumps + skew, band mask on
+   alternate frames, a 1px RGB split. Luminance stays flat (no brightness/contrast filters, no blue frame). */
+@keyframes vcr-out {
+  0% {
+    transform: translateX(-2%) skewX(-3deg);
+    filter: drop-shadow(1px 0 var(--fringe-r)) drop-shadow(-1px 0 var(--fringe-b));
+  }
+  8% {
+    transform: translateX(3%) skewX(4deg);
+    mask-image: var(--bands);
+  }
+  16% {
+    transform: translate(-1%, -1%);
+    mask-image: none;
+  }
+  24% {
+    transform: translateX(2.5%) skewX(-5deg);
+    mask-image: var(--bands);
+    clip-path: inset(0 0 40%);
+  }
+  32% {
+    transform: translateX(-1.5%);
+    clip-path: inset(55% 0 0);
+    mask-image: none;
+  }
+  40%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes vcr-in {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+    transform: translate(-3%, 1%) skewX(-4deg);
+    mask-image: var(--bands);
+    filter: drop-shadow(1px 0 var(--fringe-r)) drop-shadow(-1px 0 var(--fringe-b));
+  }
+  55% {
+    transform: translateX(2%) skewX(3deg);
+    mask-image: none;
+  }
+  65% {
+    transform: translateX(-1.2%);
+    mask-image: var(--bands);
+  }
+  75% {
+    transform: translateX(0.6%) skewX(-1deg);
+    mask-image: none;
+  }
+  85%,
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+
+/* stays inline for text flow; transform needs a box */
+.glitch {
+  display: inline-block;
+}
+/* Hover glitch (opt-in: .glitch on the element; HUD-style labels and shelf captions only, not body links). */
+.glitch:hover,
+:focus-visible > .glitch,
+:hover > .glitch {
+  animation: glitch var(--dur-glitch) step-end;
+}
+@keyframes glitch {
+  0% {
+    transform: translateX(calc(var(--cell) * -1)) skewX(-6deg);
+    text-shadow:
+      -0.08em 0 var(--fringe-r),
+      0.08em 0 var(--fringe-b);
+  }
+  20% {
+    transform: translateX(var(--cell)) skewX(5deg);
+    clip-path: inset(0 0 50%);
+  }
+  40% {
+    transform: translateX(calc(var(--cell) * -0.5));
+    clip-path: inset(50% 0 0);
+  }
+  60% {
+    transform: translateX(calc(var(--cell) * 0.5)) skewX(-2deg);
+    clip-path: none;
+    text-shadow:
+      0.06em 0 var(--fringe-r),
+      -0.06em 0 var(--fringe-b);
+  }
+  80% {
+    transform: translateX(-1px);
+    text-shadow: none;
+  }
+  90%,
+  100% {
+    transform: none;
+  }
 }

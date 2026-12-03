@@ -129,6 +129,7 @@ export function mountScreen(
     'uBg',
     'uPhos',
     'uSignal',
+    'uGlitch',
   ] as const
   // null = uniform optimised out by the driver; gl.uniform* ignores null
   const locs = <N extends string>(p: WebGLProgram, names: readonly N[]) =>
@@ -140,6 +141,7 @@ export function mountScreen(
 
   let time = 0
   const layers = new Set<FieldLayer>()
+  let glitchAt = -9 // last VCR tear start (animated tiers only)
   function render(dt: number) {
     time += dt
     const k = dt === 0 ? 1 : 1 - Math.exp(-dt / 0.18) // ~500 ms settle; static frames jump
@@ -207,6 +209,7 @@ export function mountScreen(
     gl.uniform3f(u.d.uBg, ...tokens.bg)
     gl.uniform3fv(u.d.uPhos, phosBuf)
     gl.uniform3f(u.d.uSignal, ...tokens.signal)
+    gl.uniform2f(u.d.uGlitch, Math.max(0, 1 - (time - glitchAt) / 0.4), Math.floor(time * 24))
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
 
@@ -261,6 +264,7 @@ export function mountScreen(
   const api: ScreenApi = {
     setProgram(p) {
       target = resolveProgram(p)
+      api.glitch()
       renderOnce()
     },
     destroy() {
@@ -271,6 +275,9 @@ export function mountScreen(
       removeEventListener('scroll', renderOnce)
       canvas.removeEventListener('webglcontextlost', lost)
       gl.getExtension('WEBGL_lose_context')?.loseContext()
+    },
+    glitch() {
+      if (opts.animate && time > 1.5) glitchAt = time // not during the intro
     },
     addLayer(layer) {
       layers.add(layer)

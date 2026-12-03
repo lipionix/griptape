@@ -12,7 +12,7 @@
 interface Effect { mount(el, ctx): void | Promise<void>; pause?(); resume?(); destroy() }
 type EffectFactory = () => Effect   // default export of src/effects/<name>/index.ts
 ```
-`ctx = { tier, reducedMotion, tokens, ticker, locale, field }`. `field()` = live field or undefined; draw into it with `addLayer` (`src/lib/field.ts`), re-check every frame. `el` = the block's `<section>`.
+`ctx = { tier, reducedMotion, tokens, ticker, locale, field }`. `field()` = live field or undefined; draw into it with `addLayer`, `glitch()` = 0.4 s VCR tear (`src/lib/field.ts`); re-check every frame. `el` = the block's `<section>`.
 
 ## Add an effect
 1. `src/effects/<name>/index.ts` default-exporting an `EffectFactory` (copy `scramble/`).

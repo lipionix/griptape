@@ -16,10 +16,11 @@ URL: https://arcmarumo.com (Next.js, React Three Fiber for a 3D tape deck; the r
   5. Grain: SVG fractal-noise tile (base frequency 0.85, 2 octaves), 240 px, opacity 0.05, jumped to 8 random offsets per 0.9 s.
   6. Chromatic text: ±0.6 px red/blue text-shadow + faint bloom on chrome text.
   7. Barrel bend of the DOM with an SVG displacement map (desktop non-Safari only).
-- Hover glitch on links: 0.36 s step-end skew/clip slices + RGB shadow.
-- Page transition "channel switch" (CSS View Transitions): snow background, one blue frame, old page leaves in horizontal bands with clip collapse, new page mirrors it; 0.9 s.
+- Hover glitch (re-checked live CSS 2026-12-03): 0.36 s `step-end`, 6 keyframes: horizontal jumps of ~0.1 em with skew -8..6 deg, clip-path slices (top 55 % / bottom 45 %) for one step each, red/blue text-shadow ±0.08 em at ~70 % alpha that flips side halfway, settles by 84 %.
+- Channel switch (View Transitions, `--channel-ms` 0.9 s, `steps(1)`): old page holds ~50 % while it jumps every ~3.7 % (translate ±1-5 %, skew ±3-6 deg, scale 1.03-1.1), alternate frames masked by uneven horizontal bands (repeating gradient, 14/5/28/2/34/7 px), then collapses by clip-path; behind it a snow tile jumps to 6 offsets; one blue frame. New page mirrors the jumps in reverse. Each frame also swaps `filter` (grayscale/sepia + hue-rotate + brightness 1.2-1.6 + contrast 1.4-2.2): big luminance flicker.
+- Media blocks: "tracking" bar (14 % high soft band, 2.4 s linear down), sleeve-in 6 % rise, tear stripes (`mix-blend-mode: difference`, 0.3 s step-end).
 - Motion: critically damped spring (omega 7 for the deck, 16 for the cursor caption); swap-in 0.8 s `cubic-bezier(.16,1,.3,1)`, swap-out 0.42 s `cubic-bezier(.7,0,.84,0)`. VCR session clock `00:00:00`.
-- Tape deck: boxes with procedurally drawn wear, on an arc carousel, drag tilt/squash, renders only while moving; weak GPU -> flat 2D fallback.
+- 3D (React Three Fiber, three.js ~900 kB raw chunk, lazy): detailed modelled cassette (shell box + 6-spoke reels, torus flanges, tape as a 220-segment tube, screws, window) and CD/jewel cases (wall-thickness boxes). PBR: `MeshPhysicalMaterial` with clearcoat 0.25-0.5, roughness 0.14-0.8, metal parts metalness 1, generated normal/roughness maps, canvas-printed card textures. Telephoto camera fov 14 deg at z 10 (flat, graphic silhouettes), `frameloop: demand` (renders only while moving), damping `1 - exp(-k dt)`; post pass into a half-float target for the bent-screen look. Weak GPU -> flat 2D.
 
 ## Parameters
 | Name | Value |
@@ -32,5 +33,7 @@ URL: https://arcmarumo.com (Next.js, React Three Fiber for a 3D tape deck; the r
 
 ## Our adaptation (status)
 - Built: heavy CRT only inside the field canvas (K 0.10, bloom, scanlines, fringe); a capped `.crt` overlay above text (scanline 15% x `--crt`, grain 6%, corner vignette, no blend modes, no flicker); `.fringe` on Handjet display type only; calm 600 ms channel switch without the blue frame; session timecode in channel strips; same two easings as tokens.
-- Planned: media shelves (M-01..M-06) with low-poly dithered cassettes and our own labels.
-- Not taken: rolling bar, aperture flicker, DOM barrel bend, hover glitch on every link, blue screen.
+- Built (owner t26u): VCR channel switch `vcr-out`/`vcr-in` (`motion.css`, `--dur-channel` 720 ms, `steps(1)`): jumps ±0.6-3 % + skew ±1-5 deg, `--bands` mask in cell units on alternate frames, 1 px RGB drop-shadow split; plus a field tear (display pass, `uGlitch`: bands of 3 rows jump sideways by up to ~1.7 cells, 24 steps/s, 0.4 s) on every channel change and on shelf select ("VCR play"). Luminance stays flat: no filter flashes, snow or blue frame (photosensitivity rule).
+- Built: `.glitch` hover (0.36 s step-end, offsets in cells, red/blue fringe) on shelf captions only, not on body links.
+- Built: media3d toward their look: telephoto camera (fov ~17 deg at z 7.9), bigger slots (min 288 px), lit bevel rim for silhouettes, tape reels with spokes that turn on select, idle sway, softer springs (hover omega 11, tilt 10, select 9). Still cell-resolution dither, no PBR/textures (40 kB budget: three.js alone is 131 kB gz).
+- Not taken: rolling bar, aperture flicker, DOM barrel bend, glitch on every link, brightness/hue filter flashes, blue screen, real tape wear textures.

@@ -125,6 +125,7 @@ uniform float uBloom;    // 0 = off
 uniform vec3 uBg;
 uniform vec3 uPhos[4];
 uniform vec3 uSignal;
+uniform vec2 uGlitch;     // VCR tear: amount 0..1, step seed (24/s)
 out vec4 o;
 
 vec3 pal(float l) {
@@ -148,6 +149,12 @@ void main() {
   // corner falloff (bend pushes corners outside)
   vec2 edge = smoothstep(vec2(0.0), vec2(0.015), bent) * smoothstep(vec2(0.0), vec2(0.015), 1.0 - bent);
   vec2 p = bent * size;
+  // VCR tear on channel switch / tape select: some bands of rows jump sideways, stepped, luminance unchanged
+  if (uGlitch.x > 0.0) {
+    float band = floor(p.y / (uCell * 3.0));
+    float h = fract(sin(dot(vec2(band, uGlitch.y), vec2(12.9898, 78.233))) * 43758.5453);
+    p.x += step(0.62, h) * (h - 0.81) * 9.0 * uCell * uGlitch.x;
+  }
   vec2 cellF = p / uCell;
   vec2 cid = floor(cellF);
   vec2 f = fract(cellF);

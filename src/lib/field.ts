@@ -19,4 +19,6 @@ export interface FieldLayer {
 
 export interface FieldHost {
   addLayer(layer: FieldLayer): () => void
+  /** Short stepped VCR tear across the field (~0.4 s). No-op in static frames. */
+  glitch(): void
 }
