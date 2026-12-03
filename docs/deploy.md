@@ -6,7 +6,7 @@ Hosting undecided. `dist/` is plain static files and must run on any static host
 ```
 SITE_URL=https://<final-origin> RELEASE=1 pnpm verify
 ```
-- `SITE_URL` enables canonical, hreflang, `og:url`. Unset = omitted (fine locally).
+- `SITE_URL` enables canonical, hreflang, `og:url`, `og:image`, `twitter:image`, JSON-LD. Unset = omitted (fine locally).
 - `RELEASE=1` makes leftover `TODO(owner)` fail `check:dist`.
 
 ## Host requirements (all hosts)
