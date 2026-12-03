@@ -53,7 +53,7 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [x] S-00 repo, toolchain, i18n x3, tokens, Channel/HUD, block registry, hero, field core, FX toggle, gates, docs (v0.1.0 candidate)
 - [x] T-01 screen.ts split into core/measure/marks modules; no OVER_LIMIT entries left
 - [x] F-01 intro: CSS power-on + field etch (uIntro), once per session, `?intro=1|0`, skip on input, none in static/reduced motion/FX off
-- [x] F-02 cursor reticle: `src/client/cursor.ts`, follows pointer 1:1 with a visual pull toward interactive targets within 4 cells (max half-cell); springs to target brackets on hover; native cursor hidden only after mount, off on touch/static
+- [x] F-02 cursor reticle: `src/client/cursor.ts`, follows pointer 1:1 with a visual pull toward interactive targets within 4 cells (max half-cell); springs brackets to the hovered border box, 1 px outside (D-42); native cursor hidden only after mount, off on touch/static
 - [x] F-03 hover: `.print` stepped underline (ExtLink), Handjet `wght` lock-in on channel h2 enter (scroll-driven)
 - [x] F-04 channel title type-in: `animation-timeline: view()` steps(14); no support or reduced motion = static visible
 - [x] M-01 `MediaItem`/`MediaKind` in `blocks/types.ts`, `components/MediaShelf.astro` (list + panel + CSS cards, Esc closes), dev-only demo `src/pages/demo/` (DEMO=1 or dev)

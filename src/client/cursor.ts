@@ -5,6 +5,7 @@ import { ticker } from '../lib/ticker'
 const TARGETS =
   'a:not([aria-disabled="true"]), button:not(:disabled):not([aria-disabled="true"]), summary:not([aria-disabled="true"]), [data-cursor]:not(html):not([aria-disabled="true"])'
 const W = 24 // spring rate (rad/s) for target snaps; critically damped
+const OUTSET = 1 // brackets sit in the 1px ring just outside the border box
 
 export function mountCursor(cell: number): () => void {
   bindPointer()
@@ -22,7 +23,6 @@ export function mountCursor(cell: number): () => void {
   let fresh = true
   let magnetDirty = true
   let offset: [number, number] = [0, 0]
-  const q = (n: number) => Math.round(Math.round(n / cell) * cell)
   const magnet = (x: number, y: number): [number, number] => {
     const range = cell * 4
     let best = range
@@ -65,7 +65,7 @@ export function mountCursor(cell: number): () => void {
       let goal: number[]
       if (target?.isConnected) {
         const r = target.getBoundingClientRect()
-        goal = [r.left - cell, r.top - cell, r.width + cell * 2, r.height + cell * 2]
+        goal = [r.left - OUTSET, r.top - OUTSET, r.width + OUTSET * 2, r.height + OUTSET * 2]
       } else {
         if (magnetDirty) {
           offset = magnet(pointer.x, pointer.y)
@@ -75,7 +75,7 @@ export function mountCursor(cell: number): () => void {
       }
       if (fresh) p.splice(0, 4, ...goal)
       fresh = false
-      // free pointer: no lag, no grid steps (a lagging cursor reads as a slow page)
+      // free pointer: no lag (a lagging cursor reads as a slow page)
       const free = !target && Math.abs((p[0] ?? 0) - (goal[0] ?? 0)) + Math.abs((p[2] ?? 0) - (goal[2] ?? 0)) < cell * 2
       if (free) {
         p.splice(0, 4, ...goal)
@@ -89,10 +89,10 @@ export function mountCursor(cell: number): () => void {
           v[i] = (v[i] ?? 0) + (W * W * ((goal[i] ?? 0) - (p[i] ?? 0)) - 2 * W * (v[i] ?? 0)) * h
           p[i] = (p[i] ?? 0) + (v[i] ?? 0) * h
         }
-      const [x = 0, y = 0, w = 0, hh = 0] = free ? p : p.map(q)
+      const [x = 0, y = 0, w = 0, hh = 0] = p
       el.style.transform = `translate(${x}px, ${y}px)`
-      el.style.width = `${Math.max(cell * 2, w)}px`
-      el.style.height = `${Math.max(cell * 2, hh)}px`
+      el.style.width = `${w}px`
+      el.style.height = `${hh}px`
       el.toggleAttribute('data-on', !!target)
     },
     { priority: 5 },
