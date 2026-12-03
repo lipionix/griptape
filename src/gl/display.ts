@@ -1,0 +1,93 @@
+// Pass B (screen-resolution CRT display): barrel bend, LED cell lattice, chromatic fringe, bloom, scanlines, tape tear.
+export const vert = /* glsl */ `#version 300 es
+in vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
+
+export const display = /* glsl */ `#version 300 es
+precision highp float;
+uniform sampler2D uSim;
+uniform vec2 uGrid;
+uniform vec2 uRes;
+uniform float uDpr;
+uniform float uCell;
+uniform float uCrt;
+uniform float uBend;
+uniform float uBloom;
+uniform vec3 uBg;
+uniform vec3 uPhos[4];
+uniform vec3 uSignal;
+uniform vec4 uTape;       // rewind 0..1, frame catch 0..1, VCR tear 0..1, step seed (24/s)
+out vec4 o;
+
+vec3 pal(float l) {
+  if (l < 0.5) return uBg;
+  if (l < 1.5) return uPhos[0];
+  if (l < 2.5) return uPhos[1];
+  if (l < 3.5) return uPhos[2];
+  return uPhos[3];
+}
+float lvlAt(vec2 c) {
+  if (c.x < 0.0 || c.y < 0.0 || c.x >= uGrid.x || c.y >= uGrid.y) return 0.0;
+  return texelFetch(uSim, ivec2(int(c.x), int(uGrid.y - 1.0 - c.y)), 0).r * 4.0;
+}
+
+void main() {
+  vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
+  vec2 size = uRes / uDpr;
+  vec2 cc = px / size * 2.0 - 1.0;
+  float r2 = dot(cc, cc);
+  vec2 bent = (cc * (1.0 + uBend * r2) / (1.0 + uBend)) * 0.5 + 0.5;
+  vec2 edge = smoothstep(vec2(0.0), vec2(0.015), bent) * smoothstep(vec2(0.0), vec2(0.015), 1.0 - bent);
+  vec2 p = bent * size;
+  float rew = uTape.x;
+  p.y += uTape.y * uCell * 10.0;
+  if (uTape.z > 0.0 || rew > 0.0) {
+    float band = floor(p.y / (uCell * (rew > 0.0 ? 2.0 : 3.0)));
+    float h = fract(sin(dot(vec2(band, uTape.w), vec2(12.9898, 78.233))) * 43758.5453);
+    p.x += step(0.62, h) * (h - 0.81) * 9.0 * uCell * uTape.z;
+    p.x += step(1.0 - 0.4 * rew, h) * (h - 0.5) * 16.0 * uCell * rew;
+    if (p.y > size.y * 0.955) p.x += (h - 0.5) * uCell * 8.0 * rew;
+  }
+  vec2 cellF = p / uCell;
+  vec2 cid = floor(cellF);
+  vec2 f = fract(cellF);
+
+  float l = lvlAt(cid);
+  for (int k = 1; k <= 4; k++) {
+    if (rew <= 0.0) break;
+    l = max(l, floor(lvlAt(cid - vec2(float(k), 0.0)) * (1.0 - float(k) * 0.2) * rew + 0.5));
+  }
+  vec3 col = pal(l);
+
+  // LED cells: square pixels with a dark gap
+  float gap = 1.0 / uCell;
+  float inside = step(gap, f.x) * step(gap, f.y);
+  col = mix(uBg, col, mix(1.0, 0.25 + 0.75 * inside, 0.85 * step(0.5, l)));
+
+  // chromatic fringe on dark side of lit cell edges
+  if (l < 2.5) {
+    float fr = uCrt;
+    float lr = lvlAt(floor((p + vec2(fr, 0.0)) / uCell));
+    float lb = lvlAt(floor((p - vec2(fr, 0.0)) / uCell));
+    if (lr >= 2.5) col += vec3(0.85, 0.08, 0.12) * 0.45 * uCrt;
+    if (lb >= 2.5) col += vec3(0.08, 0.35, 0.85) * 0.40 * uCrt;
+  }
+
+  // phosphor bloom from lit neighbours
+  if (uBloom > 0.0) {
+    float g = 0.0;
+    for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+      float n = lvlAt(cid + vec2(x, y));
+      float w = 1.0 / (1.0 + float(x * x + y * y));
+      g += w * max(n - 2.0, 0.0);
+    }
+    col += uPhos[2] * g * 0.045 * uBloom;
+  }
+
+  float sl = step(2.0, mod(px.y, 3.0));
+  col *= 1.0 - 0.32 * uCrt * sl;
+  float vig = smoothstep(0.55, 1.45, r2);
+  col *= 1.0 - 0.55 * uCrt * vig;
+  col *= edge.x * edge.y;
+  o = vec4(col, 1.0);
+}`

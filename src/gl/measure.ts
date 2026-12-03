@@ -31,9 +31,12 @@ export function bendRect(r: Rect, sy: number, w: number, h: number, bend: number
   return { x0, y0, x1, y1, cap: r.cap }
 }
 
-/** Rasterise [data-mask] text with its real font into a cell-resolution mask. data = null when there is no mask. */
+/** Rasterise visible [data-mask] text with its real font into a cell-resolution mask. */
 export function rasterMask(cell: number, gw: number): { h: number; data: Uint8Array | null } {
-  const els = [...document.querySelectorAll<HTMLElement>('[data-mask]')]
+  const els = [...document.querySelectorAll<HTMLElement>('[data-mask]')].filter((el) => {
+    const r = el.getBoundingClientRect()
+    return r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth
+  })
   if (!els.length) return { h: 0, data: null }
   const sy = scrollY
   const bottom = Math.max(...els.map((e) => e.getBoundingClientRect().bottom + sy))

@@ -34,6 +34,10 @@
   --text-h2: clamp(32px, 4vw, 56px); /* Handjet floor 32px */
   --text-h1: clamp(48px, 9.5vw, 136px);
   --text-name: clamp(48px, 11.5cqi, 168px); /* hero name; needs a container-type parent */
+  --text-monolith: clamp(44px, 7.8vw, 124px); /* education years, project hero title */
+  --text-rack: clamp(32px, 4.4vw, 64px); /* learning tuner bands */
+  --text-handle: clamp(32px, 4vw, 56px); /* contact clickable handles */
+  --text-horizon: clamp(56px, 11vw, 168px); /* future horizon display word */
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);

@@ -1,6 +1,7 @@
 ---
 // Owns <html lang>, meta, hreflang, fonts, skip link, HUD, field canvas, CRT overlay and the client boot script.
 import '../styles/global.css'
+import ChannelRail from '../components/ChannelRail.astro'
 import Hud from '../components/Hud.astro'
 import { type Locale, localePath, locales, ogLocale, useT } from '../i18n'
 
@@ -84,9 +85,7 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined)
         <slot />
       </div>
     </main>
-    <footer class="site-foot">
-      <p data-quiet>{t('site.footer')}</p>
-    </footer>
+    <ChannelRail locale={locale} />
     <div class="osd fringe" aria-hidden="true" data-osd data-prefix={t('site.channels')}></div>
     <div class="crt" aria-hidden="true"></div>
     <div class="power" aria-hidden="true"></div>
@@ -129,20 +128,5 @@ main {
 }
 .reel {
   display: contents;
-}
-.site-foot {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: var(--z-content);
-  width: min(42ch, 46%);
-  padding: calc(var(--spacing) * 2) var(--margin);
-  font-size: var(--text-small);
-  color: var(--color-ink-2);
-  pointer-events: none;
-}
-@media (max-width: 560px) {
-  .site-foot {
-    display: none;
-  }
 }
 </style>

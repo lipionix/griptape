@@ -155,7 +155,7 @@ export function mountScreen(
     approachProgram(cur, target, k)
 
     marks.update(dt, time)
-    const handU = handFx.update(dt, time, target.hand, marks.lamp, { w: gw, h: gh }, cssW)
+    const handU = handFx.update(dt, time, target.hand, marks.lamp, { w: gw, h: gh }, cssW, cssH)
 
     // Map DOM quiet zones through the display bend so the dim field stays under text.
     const sy = scrollY

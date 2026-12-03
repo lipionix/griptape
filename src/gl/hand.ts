@@ -13,6 +13,7 @@ export function createHand(animate: boolean, full: boolean) {
   let amt = 0
   let want = 0
   let lock = 0
+  let lockY = 0
   let held = -1
   let idle = 0
 
@@ -23,6 +24,7 @@ export function createHand(animate: boolean, full: boolean) {
     lamp: { x: number; y: number; s: number },
     grid: { w: number; h: number },
     cssW: number,
+    cssH: number,
   ): [number, number, number, number] {
     const k = dt === 0 ? 1 : 1 - Math.exp(-dt / 0.16)
     want = animate ? handIndex(hand) : 0
@@ -34,8 +36,12 @@ export function createHand(animate: boolean, full: boolean) {
       }
     } else amt += (1 - amt) * k
 
-    const onLink = !!document.querySelector('#contact a:is(:hover, :focus-visible)')
-    lock += ((onLink && mode === LOCK ? 1 : 0) - lock) * k
+    const hotLink = document.querySelector<HTMLElement>('#contact a:is(:hover, :focus-visible)')
+    lock += ((hotLink && mode === LOCK ? 1 : 0) - lock) * k
+    if (hotLink) {
+      const r = hotLink.getBoundingClientRect()
+      if (r.height > 0) lockY = (r.top + r.bottom) / 2 / (cssH / Math.max(grid.h, 1))
+    }
 
     if (pointer.active) idle = 0
     else idle += dt
@@ -48,20 +54,16 @@ export function createHand(animate: boolean, full: boolean) {
 
     let param = 0
     if (mode === TUNE) {
-      const x = pointer.active ? pointer.x : cssW * 0.5
-      let best = x
-      let bestD = 1e9
-      for (const el of document.querySelectorAll<HTMLElement>('[data-tune]')) {
-        const r = el.getBoundingClientRect()
-        if (!r.width) continue
-        const cx = (r.left + r.right) / 2
-        const d = Math.abs(cx - x)
-        if (d < bestD) {
-          bestD = d
-          best = cx
-        }
+      const activeBand =
+        document.querySelector<HTMLElement>('[data-tune][data-active="true"]') ??
+        document.querySelector<HTMLElement>('[data-tune]:is(:hover, :focus-within)')
+      if (activeBand) {
+        const r = activeBand.getBoundingClientRect()
+        if (r.height > 0) param = (r.top + r.bottom) / 2 / (cssH / Math.max(grid.h, 1))
+      } else {
+        const y = pointer.active ? pointer.y : cssH * 0.5
+        param = y / (cssH / Math.max(grid.h, 1))
       }
-      param = best / (cssW / Math.max(grid.w, 1))
     }
     if (mode === GROOVE) {
       const hot = document.querySelector('[data-media="vinyl"] button:is(:hover, :focus-visible)')
@@ -73,6 +75,7 @@ export function createHand(animate: boolean, full: boolean) {
       groove.rate = rate
       param = 0.05 + rate * 0.22
     }
+    if (mode === LOCK) param = lockY
     return [mode, amt, param, lock]
   }
 

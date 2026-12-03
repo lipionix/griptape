@@ -126,6 +126,10 @@ const nav = initNav({
   },
   motion: () => prefs.fxOn() && !info.reducedMotion,
 })
+addEventListener('field:preview', (e) => {
+  const detail = (e as CustomEvent<FieldProgram | null>).detail
+  screen?.setProgram(detail ?? program)
+})
 initRemote(nav, () => prefs.fxOn())
 initPower(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
 
