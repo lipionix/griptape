@@ -3,7 +3,7 @@ import { bindPointer, pointer } from '../lib/pointer'
 import { ticker } from '../lib/ticker'
 
 const TARGETS = 'a, button, summary, [data-cursor]'
-const W = 32 // spring stiffness (rad/s); critically damped
+const W = 16 // spring rate (rad/s), arcmarumo caption spring; critically damped
 
 export function mountCursor(cell: number): () => void {
   bindPointer()

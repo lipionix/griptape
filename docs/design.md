@@ -34,7 +34,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 
 ## Motion
 - Two personalities, never mixed on one element: digital (steps, 8-30 fps: HUD, scramble) and analog (critically damped springs, `--ease-out`: cursor, field, anything the hand drives).
-- Durations and easings only from tokens (`--dur-3`, `--ease-out|in`). Add a token with the feature that needs it.
+- Durations and easings only from tokens: enter `--dur-in` + `--ease-out`, leave `--dur-out` + `--ease-in` (arcmarumo values, D-35); feature tokens beside them. Springs critically damped, omega 7-16.
 - Animate transform/opacity (and Handjet `wght`). List transition properties.
 - Channel switch: arcmarumo-grade VCR glitch (`--dur-channel`, steps, band mask, RGB split, colour/luminance flashes, snow, one blue frame; owner t27u accepts the flash risk, D-32) + field tear. Reduced motion / FX off: none.
 - Remote (`src/client/remote.ts`): keys and HUD CH menu jump like a TV; big CH-0N OSD fades (`--dur-osd`). Tear only on real jumps/selection, never on plain scroll.

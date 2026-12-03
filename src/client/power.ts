@@ -1,6 +1,6 @@
 /** Screen off/on (W-04): tab hidden or 60 s idle -> CRT collapses to a line, then a dot; any input -> short power-on. */
 const IDLE_MS = 60_000
-const ON_MS = 450
+const ON_MS = 420 // = --dur-power-on (--dur-out)
 const WAKE = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const
 
 export function initPower(enabled: () => boolean) {
