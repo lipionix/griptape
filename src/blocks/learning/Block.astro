@@ -1,0 +1,42 @@
+---
+import { useT } from '../../i18n'
+import { pick } from '../../i18n/l10n'
+import type { BlockProps } from '../types'
+import { items } from './data'
+
+const { locale } = Astro.props as BlockProps
+const t = useT(locale)
+---
+
+<div class="body" data-quiet>
+  <p>{t('learning.lead')}</p>
+  <ul class="list">
+    {items.map((item) => (
+      <li class="item" id={`learning-${item.id}`}>
+        <h3 class="title">{pick(item.title, locale)}</h3>
+        <p>{pick(item.text, locale)}</p>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+.body {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+  max-width: var(--measure);
+}
+.list {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+}
+.item {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+.title {
+  font-family: var(--font-mono);
+  font-size: var(--text-lead);
+  font-weight: 500;
+}
+</style>

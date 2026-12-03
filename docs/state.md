@@ -1,11 +1,12 @@
 # State
 
-Updated: 2026-12-03 (session: education block). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-03 (session: learning block). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + tokens (D-21). i18n en/kk/ru, `/` picker, trilingual 404, language links keep `#hash`.
 - Hero (B-07): name logo plus who he is, Almaty / KBTU, `meta.description`. kk is a machine draft, not reviewed.
 - Education (B-01): KBTU bachelor's in Computer Engineering and Software, admitted in the 2024–2025 academic year. No street, campus, or computed study year. Previous school is still `TODO(owner)`.
+- Learning (B-02): self-study next to the degree. DevOps, SRE, platform engineering, cloud engineering, Linux system administration. Interests, not job titles. No links, tools, certificates, or levels.
 - Channel frame + HUD, block registry, `pnpm new:block`. Field: one WebGL2 canvas, ticker, tiers, governor, quiet zones, name echo, context-loss fallback, phosphor (W-03), VHS rewind (W-02).
 - Motion: intro (F-01), reticle (F-02, D-42), link print + h2 lock-in (F-03/F-04), channel-switch glitch (D-30, D-32), shelf caption glitch, TV remote + OSD (W-01, D-31), CRT screen-off after 60 s idle (W-04, D-41), arcmarumo timings (D-35).
 - Sound: opt-in procedural WebAudio, SND toggle (W-05, D-33). Redesign accepted (D-37, option B); S-04..S-07 not started.
@@ -13,15 +14,15 @@ Updated: 2026-12-03 (session: education block). Overwrite this file each session
 - Handoff docs. F-08/D-39 footer backing. D-38/F-07 NBSP policy. Gates: `pnpm verify` + smoke. `pnpm look` into `scratch/look/` (D-43).
 
 ## In progress
-- Education is on the page. The previous-school item is still `TODO(owner): name, city, years`.
+- Education previous-school item is still `TODO(owner): name, city, years`.
 
 ## Known issues
 - fps only measured with software GL in headless Chrome.
-- B-02..B-06 (learning, life, projects, future, contact) and shelves M-03..M-05 are not done.
+- B-03..B-06 (life, projects, future, contact) and shelves M-03..M-05 are not done.
 - kk machine-drafted; `SITE_URL` unset (hosting undecided).
 
 ## Next
-0. B-02..B-06 when the owner supplies facts. Fill `previous_school` when he names it. One block per commit (`docs/blocks.md`).
+0. B-03..B-06 when the owner supplies facts. Fill `previous_school` when he names it. One block per commit (`docs/blocks.md`).
 1. S-04 sources + `pnpm audio:build`, then S-05 engine, S-06 events, S-07 mix.
 2. M-03..M-06 shelves; tune 390 px + lite tier.
 3. Release: acceptance, `docs/release.md`, `docs/ai-evidence.md`, tag `v1.0.0` (owner go).

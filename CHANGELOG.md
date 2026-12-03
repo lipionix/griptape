@@ -5,6 +5,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Added
+- Learning channel lists DevOps, SRE, platform, cloud, and Linux system administration.
 - Education channel: KBTU bachelor's and the 2024–2025 admission year; previous school still TODO(owner).
 - Home channel now says who he is, plus Almaty / KBTU, and the page description is filled in.
 - Site in English, Kazakh and Russian with a language switcher that keeps your place.

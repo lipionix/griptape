@@ -47,5 +47,10 @@
   "education": {
     "title": "Education",
     "nav": "Education"
+  },
+  "learning": {
+    "title": "Learning",
+    "nav": "Learning",
+    "lead": "What he is studying on his own, next to the degree."
   }
 }
