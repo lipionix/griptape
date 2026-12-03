@@ -9,3 +9,6 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Hero channel with the name logo in Handjet.
 - Animated pixel field with a CRT look, a visual effects (FX) toggle and a static mode for reduced motion.
 - Trilingual 404 page.
+
+### Changed
+- Footer notice uses sentence case, stronger text contrast and a quiet field zone for readability.
