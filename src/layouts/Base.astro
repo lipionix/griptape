@@ -82,7 +82,9 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined)
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer class="site-foot"><p data-quiet>{t('site.footer')}</p></footer>
+    <footer class="site-foot">
+      <p><span class="foot-note">{t('site.footer')}</span></p>
+    </footer>
     <div class="osd fringe" aria-hidden="true" data-osd data-prefix={t('site.channels')}></div>
     <div class="crt" aria-hidden="true"></div>
     <div class="power" aria-hidden="true"></div>
@@ -120,5 +122,11 @@ main {
   padding: calc(var(--spacing) * 8) var(--margin);
   font-size: var(--text-small);
   color: var(--color-ink-2);
+}
+.foot-note {
+  background: var(--color-bg);
+  line-height: 1;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 </style>

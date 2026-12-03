@@ -11,4 +11,4 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Trilingual 404 page.
 
 ### Changed
-- Footer notice uses sentence case and clearer contrast; footer and channel-link quiet zones stay aligned through the CRT bend.
+- Footer notice and channel links use tight DOM-backed text labels; the animated field stays visible around them.

@@ -63,7 +63,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 ## How to add a visual element
 1. Find the closest existing piece (Channel strip, HUD item, hero name) and reuse its classes/tokens.
 2. Need a new value? Add a token in `tokens.css` with a comment, never inline.
-3. Text on it? Check contrast vs the table above; add `data-quiet` to its container.
+3. Text over the field? Check contrast; use `data-quiet` for prose blocks and a tight inline backing for short labels.
 4. Motion? Pick digital or analog, a `--dur-*` and an `--ease-*`; add a `FX: OFF` / reduced-motion state.
 5. Check 1440 + 390 px, en/kk/ru (Kazakh letters, long Russian words), `?tier=static`.
 6. Run the checklist below, then `pnpm verify`.

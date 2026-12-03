@@ -47,12 +47,16 @@ const titleId = `${block.id}-title`
   <footer class="strip foot">
     <span class="fill dotfill" aria-hidden="true"></span>
     {next ? (
-      <a class="next" href={`#${next.id}`} data-jump data-quiet>
-        {t('site.next')}: {t('site.channels')}-{ch(index + 1)} {t(next.navKey)} <span aria-hidden="true">→</span>
+      <a class="next" href={`#${next.id}`} data-jump>
+        <span class="next-label">
+          {t('site.next')}: {t('site.channels')}-{ch(index + 1)} {t(next.navKey)} <span aria-hidden="true">→</span>
+        </span>
       </a>
     ) : (
-      <a class="next" href="#top" data-jump data-quiet>
-        {t('site.top')} <span aria-hidden="true">↑</span>
+      <a class="next" href="#top" data-jump>
+        <span class="next-label">
+          {t('site.top')} <span aria-hidden="true">↑</span>
+        </span>
       </a>
     )}
   </footer>
@@ -126,9 +130,18 @@ const titleId = `${block.id}-title`
   text-decoration: none;
   padding: calc(var(--spacing) * 2) 0;
 }
+.next-label {
+  background: var(--color-bg);
+  line-height: 1;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
 .next:hover {
   color: var(--color-bg);
   background: var(--color-ink);
+}
+.next:hover .next-label {
+  background: transparent;
 }
 /* F-03 h2 wght lock-in + F-04 header type-in, driven by scroll. No support or reduced motion: static, fully visible. */
 @supports (animation-timeline: view()) {
