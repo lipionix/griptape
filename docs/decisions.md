@@ -6,7 +6,7 @@ Short ADR log. Append; to reverse one, add a row and mark the old one `supersede
 |---|---|---|---|---|
 | D-01 | 2026-12-03 | Astro 7 static output, no adapter | content site; static runs on any host | active |
 | D-02 | 2026-12-03 | TypeScript pinned `6.0.3` | `@astrojs/check` supports ^5/^6 only; TS 7 breaks `astro check` | active |
-| D-03 | 2026-12-03 | Tailwind 4 via `@tailwindcss/vite` only, tokens in `@theme static` | Vite 8 path; tokens readable by WebGL | active |
+| D-03 | 2026-12-03 | Tailwind 4 via `@tailwindcss/vite`, tokens in `@theme static` | tokens readable by WebGL | superseded by D-21 |
 | D-04 | 2026-12-03 | Zero runtime dependencies (no GSAP/Motion/three/Lenis/UI framework) | nothing in scope needs them; smaller, fewer breakages | active |
 | D-05 | 2026-12-03 | One long page per locale, blocks = channels; no ClientRouter | simplest nav; one canvas lives on one page | active |
 | D-06 | 2026-12-03 | One global WebGL2 field, 2 passes (cell sim + CRT display) | one context, consistent look, cheap | active |
@@ -24,3 +24,6 @@ Short ADR log. Append; to reverse one, add a row and mark the old one `supersede
 | D-18 | 2026-12-03 | knip 6 as a manual `pnpm knip`, not in verify | dead code check without slowing the gate | active |
 | D-19 | 2026-12-03 | Astro docs MCP optional (off by default); opencode/Claude configs hold no rules | AGENTS.md stays the single source of truth | active |
 | D-20 | 2026-12-03 | Smoke serves `dist/` with `scripts/serve-dist.mjs` | `astro preview` allows one server per project | active |
+| D-21 | 2026-12-03 | Drop Tailwind. Style in scoped `<style>` with `tokens.css` custom properties and a small reset in `global.css` | audit: no component used a utility; two styling patterns confuse agents; built CSS was preflight only | active |
+| D-22 | 2026-12-03 | `check:style` enforces the design law (px, colours, gradients, inline style, literal text); 0/1/2 px and `@media` breakpoints exempt | docs must not claim gates that do not exist | active |
+| D-23 | 2026-12-03 | Locale list only in `src/i18n/locales.ts`; block ids are snake_case | one source; ids double as i18n key prefixes | active |

@@ -1,10 +1,10 @@
 # Design law
 
-Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, a CRT you can still read. Tokens: `src/styles/tokens.css` (the only source of values). Gate: `pnpm check:style`.
+Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, a CRT you can still read. Tokens: `src/styles/tokens.css` (the only source of values). Gate: `pnpm check:style` (px, colours, gradients, inline style, literal text, radius, shadows).
 
 ## Palette (contrast on `--color-bg`)
 - Text: `ink` 15.6, `ink-2` 7.9 (secondary), `ink-3` 5.9 (meta/HUD, smallest allowed). `ink-4` 3.7 = decoration only, never text.
-- `signal` #ff3b1f 5.5: one accent. Max 3 uses per viewport: active channel, current language, the brand mark, hover chips. Never red text on an `ink` chip (2.8).
+- `signal` #ff3b1f 5.5: one accent. Exactly these uses: channel numbers `CH-nn`, the current-language underline, the brand mark. Never red text on an `ink` chip (2.8).
 - Field ramp `phos-0..3`. Under text the field is capped at `phos-0` (ink 13.5, ink-3 5.1 still pass).
 - No other hues. Single exception: the <= 1 px red/blue fringe on lit canvas pixels and on Handjet display type (`.fringe`).
 - Dark only. No light theme, no theme switch.
@@ -15,7 +15,8 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - Same fonts in every locale. Sentence case for prose. Tabular figures for numbers in HUD.
 
 ## Grid and shape
-- Unit 4 px (`--spacing`: `p-4` = 16 px). Margins `--margin`, max width `--max-w`.
+- Unit 4 px: `calc(var(--spacing) * n)`. Raw px only as 0/1/2 px (hairline, focus ring) or in `@media`; other sizes get a token in `tokens.css`. Margins `--margin`, max width `--max-w`.
+- Styling pattern: scoped `<style>` in the component, token values only. No utility classes, no inline `style=`. Gradients only via `global.css` helpers (`.brackets`, `.dotfill`).
 - `--cell` = field pixel. Big chrome may snap to multiples of `--cell`.
 - Radius 0 everywhere. No shadows. Hairlines `--color-line`, frames = corner brackets, not boxes.
 
@@ -32,8 +33,8 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - `--crt` default 0.75; `?crt=` debug; `FX: OFF` removes overlay, motion and the field loop.
 
 ## Motion
-- Two personalities, never mixed on one element: digital (steps, `--ease-step`, 8-30 fps: HUD, scramble) and analog (critically damped springs, `--ease-out`: cursor, field, anything the hand drives).
-- Durations `--dur-1..4` (120/240/600/900 ms). Easings `--ease-out|in|inout|step`. Nothing else.
+- Two personalities, never mixed on one element: digital (steps, 8-30 fps: HUD, scramble) and analog (critically damped springs, `--ease-out`: cursor, field, anything the hand drives).
+- Durations and easings only from tokens (`--dur-3`, `--ease-out|in`). Add a token with the feature that needs it.
 - Animate transform/opacity (and Handjet `wght`). List transition properties.
 - Channel switch: 600 ms banded clip + slight skew, no bright frame. Reduced motion: none.
 - Cursor (backlog): reticle quantised to cells, brackets around targets, native cursor stays until the reticle mounts.
@@ -49,7 +50,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 ## Bans (project-specific)
 - Constant/looping glitch, RGB fringe on body text, flicker, fake loading percentages, Matrix-style green rain, VHS cliché stacks (tracking bars + chroma bleed + REC dot + date stamp).
 - Rounded corners, shadows, glass, gradients outside the field/overlay, hue gradients, glow on UI.
-- New colours outside tokens; raw hex or ad-hoc px/z/durations in components; Tailwind arbitrary values; `transition: all`.
+- New colours outside tokens; raw hex or ad-hoc px/z/durations in components; utility classes; `transition: all`.
 - Eyebrow labels, pill badges, emoji icons, decorative middle-dot chains, fake live indicators, hype copy, invented facts or social proof.
 - Light theme. Second accent colour. Third font.
 - Single-key shortcuts; cursor tricks that hide the native cursor before the custom one works.

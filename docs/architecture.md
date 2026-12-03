@@ -13,8 +13,8 @@ Static Astro site. One long page per locale (`/en/ /kk/ /ru/`), each block = a "
 | `src/components/Hud.astro` | top bar: channel menu, language links, FX toggle |
 | `src/blocks/index.ts` | ordered registry; index = channel number |
 | `src/blocks/<id>/` | `block.ts` (`defineBlock`) + `Block.astro` (body) |
-| `src/i18n/` | `en.json` (source), `kk.json`, `ru.json`, `useT`, `MessageKey` type |
-| `src/styles/tokens.css` | all design values (`@theme static`); `global.css` base, field fallback, `.crt`, view transitions |
+| `src/i18n/` | `locales.ts` (the one locale list), `en.json` (source), `kk.json`, `ru.json`, `useT`, `MessageKey` type |
+| `src/styles/tokens.css` | all design values (`:root` custom properties); `global.css` reset, base, field fallback, `.crt`, view transitions, helpers (`.brackets` `.dotfill` `.sr-only`) |
 | `src/client/boot.ts` | client entry: prefs -> tier -> nav -> field -> effects |
 | `src/client/nav.ts` | active channel, view-transition jumps, language links keep `#hash` |
 | `src/lib/` | `ticker` (only rAF), `tier`, `prefs` (storage allowlist), `tokens` (CSS -> GL), `pointer`, `program` |
@@ -23,7 +23,7 @@ Static Astro site. One long page per locale (`/en/ /kk/ /ru/`), each block = a "
 | `scripts/` | `check-*.mjs` gates, `build-fonts.sh` |
 
 ## Dependency direction
-`pages -> layouts/components -> blocks -> (i18n, lib/program)`; client: `client -> effects/gl -> lib`. Lower layers never import upward. Client code imports `src/i18n` types only (no JSON in the bundle).
+Build side: `pages -> layouts/components -> blocks -> (i18n, lib/program)`. Browser side: `client -> effects/gl -> lib`. Never import upward. Client code imports `src/i18n/locales.ts` and types only (no JSON in the bundle).
 
 ## Flow
 ```mermaid

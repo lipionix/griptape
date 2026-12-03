@@ -6,17 +6,17 @@ Purpose: catch heavy breakage cheaply. Not coverage. Agents must not grow this.
 | Command | Checks |
 |---|---|
 | `pnpm check` | `astro check`: types, `.astro` diagnostics, i18n key types |
-| `pnpm lint` | `biome check .`: format + recommended lint (`.astro`: format + Tailwind class order only) |
+| `pnpm lint` | `biome check .`: format + recommended lint (`.astro`: format only) |
 | `pnpm check:i18n` | key parity en/kk/ru, no empty values, literal keys exist |
 | `pnpm check:docs` | doc line limits (`AGENTS.md` 120, `docs/*.md` 100, `README.md` 60) |
-| `pnpm check:style` | design-law greps: raw hex, radius, shadows, `transition: all`, arbitrary values, fonts |
+| `pnpm check:style` | design law: raw hex/rgb, named colours, gradients, raw px (only 0/1/2 px, `@media` exempt), inline `style=`, radius, shadows, `transition: all`, fonts, literal visible text in `.astro` |
 | `pnpm build` | static build |
-| `pnpm check:dist` | 3 locale pages, `lang`, utf-8, one h1, every registry block renders with a heading, links/anchors resolve, img alt, 404, no third-party URLs, JS <= 40 kB gz, fonts <= 120 kB; `TODO(owner)` warns (fails with `RELEASE=1`) |
+| `pnpm check:dist` | 3 locale pages, `lang`, utf-8, one h1, registry form (one import + one entry per block, snake_case id = folder), every block renders with a heading, links/anchors resolve, img alt, 404, no third-party URLs, JS <= 40 kB gz, fonts <= 120 kB; `TODO(owner)` warns (fails with `RELEASE=1`) |
 | `pnpm verify` | all of the above, fail fast: the done gate |
 | `pnpm test:smoke` | `tests/smoke.spec.ts`, 5 tests on system Chrome: each locale renders with the field (`?tier=full`), no console/page errors, no overflow at 390 px; language link keeps `#hash`; static tier + reduced motion work |
 
 ## When
-- Every change: `pnpm verify`.
+- Every change: `pnpm verify` is the done gate.
 - Smoke: when touching `src/lib`, `src/gl`, `src/client`, `src/layouts`, `src/effects`, fonts, i18n loading, `astro.config.ts`; before any tag.
 - Run once after the fix. Never loop the suite.
 
