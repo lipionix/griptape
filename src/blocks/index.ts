@@ -4,6 +4,7 @@ import education from './education/block'
 import hero from './hero/block'
 import learning from './learning/block'
 import life from './life/block'
+import projects from './projects/block'
 import type { BlockDef } from './types'
 
-export const blocks: BlockDef[] = [hero, education, learning, life]
+export const blocks: BlockDef[] = [hero, education, learning, life, projects]

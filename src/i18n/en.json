@@ -56,5 +56,9 @@
   "life": {
     "title": "Life",
     "nav": "Life"
+  },
+  "projects": {
+    "title": "Projects",
+    "nav": "Projects"
   }
 }

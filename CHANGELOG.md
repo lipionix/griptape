@@ -5,6 +5,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Added
+- Projects channel with Omarchy Word Capture.
 - Life channel lists biology, neuroscience, psychology, a little Spanish, and Anki.
 - Learning channel lists DevOps, SRE, platform, cloud, and Linux system administration.
 - Education channel: KBTU bachelor's and the 2024–2025 admission year; previous school still TODO(owner).
