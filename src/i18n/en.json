@@ -43,5 +43,9 @@
     "eject": "EJECT",
     "insert": "Insert into the VCR",
     "hint": "Drag a cassette here or use its Insert button"
+  },
+  "education": {
+    "title": "Education",
+    "nav": "Education"
   }
 }

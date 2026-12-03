@@ -1,6 +1,7 @@
 // Ordered block registry. Position = channel number (CH-01, CH-02, ...). One line per block.
 
+import education from './education/block'
 import hero from './hero/block'
 import type { BlockDef } from './types'
 
-export const blocks: BlockDef[] = [hero]
+export const blocks: BlockDef[] = [hero, education]

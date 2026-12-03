@@ -3,7 +3,6 @@
 Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladder: L0 must (content + structure), L1 field polish, L2 extras. Freeze 2026-12-06 12:00.
 
 ## L0: required content (blocks need owner facts)
-- [ ] B-01 `education` block: KBTU, major, previous school (needs owner)
 - [ ] B-02 `learning` block: subjects / learning portfolio (needs owner)
 - [ ] B-03 `life` block: hobbies, achievements, extracurricular (needs owner)
 - [ ] B-04 `projects` block: projects with safe links (needs owner)
@@ -46,6 +45,7 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] R-02 acceptance checklist + `docs/release.md`, tag `v1.0.0` (approval)
 
 ## Done
+- [x] B-01 `education` block: KBTU bachelor's, admission year 2024–2025; previous school still TODO(owner) (2026-12-03)
 - [x] B-07 hero copy: lead, Almaty / KBTU place line, and `meta.description` from owner facts (2026-12-03)
 - [x] T-15 `pnpm look`: shared headless screenshots (`scripts/look.mjs`, `docs/look.md`) so agents stop writing one-off Playwright scripts (D-43)
 - [x] F-08 add tight DOM backing to footer notice and channel labels; bracket the top link
