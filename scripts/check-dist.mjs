@@ -72,6 +72,8 @@ for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/<a\b[^>]*>/g, '')
         .replace(/<link[^>]*rel="(?:canonical|alternate)"[^>]*>/g, '')
+        .replace(/<meta\b[^>]*>/g, '') // og/twitter URLs are metadata, not requests
+        .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
     : text.replace(/\/\*[\s\S]*?\*\//g, '') // licence comments are fine
   for (const m of code.matchAll(/https?:\/\/([a-z0-9.-]+)/gi))
     if (!allowedHosts.includes(m[1])) errors.push(`${f}: third-party request ${m[0]}`)

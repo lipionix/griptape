@@ -23,7 +23,6 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] M-06 tune at 390 px + lite tier; keyboard-only pass
 
 ## L2: polish
-- [ ] P-01 OG image (1200x630, one shared) + JSON-LD `Person` (name, links only)
 - [ ] P-02 `sitemap.xml` (needs `SITE_URL`)
 - [ ] P-03 lens effect on project images (WebGL in the shared field)
 - [ ] P-04 Lighthouse pass (mobile >= 95)
@@ -43,3 +42,4 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [x] F-04 channel title type-in: `animation-timeline: view()` steps(14); no support or reduced motion = static visible
 - [x] M-01 `MediaItem`/`MediaKind` in `blocks/types.ts`, `components/MediaShelf.astro` (list + panel + CSS cards, Esc closes), dev-only demo `src/pages/demo/` (DEMO=1 or dev)
 - [x] M-02 `effects/media3d` (3.4 kB gz) draws into the field via `ctx.field().addLayer`; signal red via sim g flag
+- [x] P-01 OG: `public/og.png` 1200x630 from our hero + field (`pnpm og` after build), og/twitter meta x3 locales, JSON-LD `Person` (name + url) only when `SITE_URL` set

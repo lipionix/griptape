@@ -25,7 +25,8 @@
     "test:smoke": "playwright test",
     "knip": "knip",
     "audit:entropy": "node scripts/audit-entropy.mjs",
-    "new:block": "node scripts/new-block.mjs"
+    "new:block": "node scripts/new-block.mjs",
+    "og": "node scripts/build-og.mjs"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

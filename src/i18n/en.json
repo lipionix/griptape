@@ -1,7 +1,8 @@
 {
   "meta": {
     "title": "Alexander Chernov",
-    "description": "Personal site of Alexander Chernov. TODO(owner): one-sentence description."
+    "description": "Personal site of Alexander Chernov. TODO(owner): one-sentence description.",
+    "og_alt": "The name Alexander Chernov in pixel type on a dark dithered CRT field"
   },
   "site": {
     "name": "ALEXANDER CHERNOV",
