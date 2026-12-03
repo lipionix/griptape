@@ -11,6 +11,7 @@ interface Obj {
   slot: HTMLElement
   pose: Pose
   hover: boolean
+  picked: boolean
   v: { h: number; s: number; tx: number; ty: number }
   goal: { tx: number; ty: number }
 }
@@ -52,8 +53,9 @@ export default function media3d(): Effect {
           const o: Obj = {
             btn,
             slot,
-            pose: { kind, h: 0, s: 0, tx: 0, ty: 0, spin: 0, signal, seed: hash(btn.dataset.item ?? '') },
+            pose: { kind, h: 0, s: 0, tx: 0, ty: 0, spin: 0, t: 0, signal, seed: hash(btn.dataset.item ?? '') },
             hover: false,
+            picked: false,
             v: { h: 0, s: 0, tx: 0, ty: 0 },
             goal: { tx: 0, ty: 0 },
           }
@@ -102,11 +104,15 @@ export default function media3d(): Effect {
         const d = Math.min(dt, 0.1)
         for (const o of objs) {
           const p = o.pose
-          ;[p.h, o.v.h] = spring(p.h, o.v.h, o.hover ? 1 : 0, 16, d)
-          ;[p.s, o.v.s] = spring(p.s, o.v.s, o.btn.getAttribute('aria-expanded') === 'true' ? 1 : 0, W, d)
-          ;[p.tx, o.v.tx] = spring(p.tx, o.v.tx, o.goal.tx, 14, d)
-          ;[p.ty, o.v.ty] = spring(p.ty, o.v.ty, o.goal.ty, 14, d)
-          if (p.kind === 'vinyl') p.spin -= d * 3.5 * p.s // ~33 rpm, constant speed
+          p.t += d
+          const picked = o.btn.getAttribute('aria-expanded') === 'true'
+          if (picked && !o.picked) field.glitch() // VCR "play": short tear across the field
+          o.picked = picked
+          ;[p.h, o.v.h] = spring(p.h, o.v.h, o.hover ? 1 : 0, 11, d)
+          ;[p.s, o.v.s] = spring(p.s, o.v.s, picked ? 1 : 0, W, d)
+          ;[p.tx, o.v.tx] = spring(p.tx, o.v.tx, o.goal.tx, 10, d)
+          ;[p.ty, o.v.ty] = spring(p.ty, o.v.ty, o.goal.ty, 10, d)
+          p.spin -= d * (p.kind === 'vinyl' ? 3.5 : 2.4) * p.s // record ~33 rpm, tape reels; constant speed
         }
       })
     },

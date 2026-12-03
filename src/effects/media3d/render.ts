@@ -13,6 +13,8 @@ export interface Pose {
   tx: number
   ty: number
   spin: number
+  /** seconds, for the idle sway */
+  t: number
   signal: boolean
   seed: number
 }
@@ -20,7 +22,7 @@ interface Part {
   mesh: 'box' | 'disc'
   m: M4
   alb: number
-  pat: number // 0 plain, 1 sticker (text lines), 2 record grooves + centre label
+  pat: number // 0 plain, 1 sticker (text lines), 2 record grooves + centre label, 3 tape hub (spokes)
   sig: boolean
 }
 
@@ -39,6 +41,9 @@ ${bayer8}
 void main() {
   float l = max(dot(normalize(vN), normalize(vec3(-0.45, 0.6, 0.75))), 0.0);
   float a = uAlb * (0.3 + 0.7 * l);
+  // fake bevel: a lit rim on box faces keeps silhouettes readable at cell resolution
+  float e = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));
+  if (uPat < 2 && e < 0.045) a = max(a, 0.22 + 0.6 * uAlb * l);
   if (uPat == 1) {
     float row = floor(vUv.y * 4.0);
     float len = row > 1.5 ? 0.88 : 0.45 + 0.4 * fract(uSeed * 7.31);
@@ -46,6 +51,9 @@ void main() {
   } else if (uPat == 2) {
     float r = length(vUv);
     a *= r < 0.34 ? 3.0 : 0.75 + 0.25 * step(0.5, fract(r * 9.0));
+  } else if (uPat == 3) {
+    float r = length(vUv);
+    a *= r < 0.3 ? 0.1 : r > 0.75 ? 1.0 : 0.25 + 0.75 * step(0.5, fract(atan(vUv.y, vUv.x) * 0.9549));
   }
   float lvl = floor(clamp(a, 0.0, 1.0) * 4.0 + bayer8(gl_FragCoord.xy) * 0.999);
   o = vec4(lvl / 4.0, uSig * step(0.5, lvl), 0.0, 1.0);
@@ -58,9 +66,10 @@ function parts(p: Pose): Part[] {
   const box = (m: M4, alb: number): Part => ({ mesh: 'box', m, alb, pat: 0, sig: false })
   const rest = { vhs: -0.55, vinyl: -0.35, book: 0.5 }[p.kind]
   const face = { vhs: 0, vinyl: 0, book: 0.15 }[p.kind]
+  const sway = Math.sin(p.t * 0.6 + p.seed * 6.28) * 0.05 * (1 - p.s)
   const base = chain(
-    translate(p.kind === 'vinyl' ? -0.4 * p.s : 0, 0.1 * p.h, 0.35 * p.s),
-    rot(1, mix(rest, face, p.s) + p.tx * 0.25 * p.h),
+    translate(p.kind === 'vinyl' ? -0.4 * p.s : 0, 0.12 * p.h + Math.sin(p.t * 0.9 + p.seed * 9) * 0.02, 0.4 * p.s),
+    rot(1, mix(rest, face, p.s) + sway + p.tx * 0.3 * p.h),
     rot(0, 0.12 - p.ty * 0.2 * p.h),
   )
   const at = (...ms: M4[]) => chain(base, ...ms)
@@ -68,13 +77,22 @@ function parts(p: Pose): Part[] {
     return [
       box(at(scale(1.9, 1.05, 0.26)), 0.34),
       st(at(translate(-0.1, 0.2, 0.135), scale(1.3, 0.42, 0.012))),
-      box(at(translate(0, -0.24, 0.135), scale(0.8, 0.24, 0.012)), 0.05),
+      box(at(translate(0, -0.24, 0.135), scale(0.9, 0.3, 0.012)), 0.05),
+      ...[-0.25, 0.25].map(
+        (x): Part => ({
+          mesh: 'disc',
+          m: at(translate(x, -0.24, 0.145), rot(2, p.spin), scale(0.13, 0.13, 0.01)),
+          alb: 0.9,
+          pat: 3,
+          sig: false,
+        }),
+      ),
     ]
   if (p.kind === 'vinyl')
     return [
       {
         mesh: 'disc',
-        m: at(translate(0.9 * p.s, 0, -0.045), rot(2, p.spin), scale(0.74, 0.74, 0.02)),
+        m: at(translate(0.12 + 0.8 * p.s, 0, -0.045), rot(2, p.spin), scale(0.74, 0.74, 0.02)),
         alb: 0.3,
         pat: 2,
         sig: false,
@@ -154,7 +172,7 @@ export function createRenderer(gl: WebGL2RenderingContext) {
         gl.viewport(x, y, w, h)
         gl.scissor(x, y, w, h)
         gl.clear(gl.DEPTH_BUFFER_BIT)
-        gl.uniformMatrix4fv(U.p, false, chain(perspective(0.52, w / h, 0.1, 20), translate(0, 0, -4.4)))
+        gl.uniformMatrix4fv(U.p, false, chain(perspective(0.3, w / h, 0.1, 30), translate(0, 0, -7.9)))
         gl.uniform1f(U.seed, pose.seed)
         for (const part of parts(pose)) {
           const mesh: Mesh = meshes[part.mesh]

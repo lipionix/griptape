@@ -28,7 +28,7 @@ const { id, kind, items, locale, label } = Astro.props
             </span>
           </span>
           <span class="cap" data-quiet>
-            <span class="t">{`${item.title} (${item.year})`}</span>
+            <span class="t glitch">{`${item.title} (${item.year})`}</span>
             <span class="c">{item.creator}</span>
           </span>
         </button>
@@ -70,7 +70,7 @@ for (const shelf of document.querySelectorAll<HTMLElement>('.shelf')) {
 <style>
 .row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 52), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 72), 1fr));
   gap: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
   margin: 0;
   padding: 0;
@@ -152,7 +152,7 @@ button[aria-expanded="true"] .t {
     scroll-snap-type: x mandatory;
   }
   li {
-    flex: 0 0 70%;
+    flex: 0 0 82%;
     scroll-snap-align: start;
   }
 }
