@@ -1,4 +1,4 @@
-/** Per-channel pointer law (D-53). Fades the mode; static tier stays at none. */
+/** Per-channel pointer law (D-53). Caches DOM rects to avoid per-frame layout reflows. */
 import { groove } from '../lib/groove'
 import { pointer } from '../lib/pointer'
 import { type Hand, handIndex } from '../lib/program'
@@ -14,6 +14,9 @@ export function createHand(animate: boolean, full: boolean) {
   let want = 0
   let lock = 0
   let lockY = 0
+  let tuneY = 0
+  let tuneEl: HTMLElement | null = null
+  let lockEl: HTMLElement | null = null
   let held = -1
   let idle = 0
 
@@ -26,7 +29,7 @@ export function createHand(animate: boolean, full: boolean) {
     cssW: number,
     cssH: number,
   ): [number, number, number, number] {
-    const k = dt === 0 ? 1 : 1 - Math.exp(-dt / 0.16)
+    const k = dt === 0 ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) / 0.16)
     want = animate ? handIndex(hand) : 0
     if (want !== mode) {
       amt += (0 - amt) * k
@@ -36,15 +39,21 @@ export function createHand(animate: boolean, full: boolean) {
       }
     } else amt += (1 - amt) * k
 
-    const hotLink = document.querySelector<HTMLElement>('#contact a:is(:hover, :focus-visible)')
-    lock += ((hotLink && mode === LOCK ? 1 : 0) - lock) * k
-    if (hotLink) {
-      const r = hotLink.getBoundingClientRect()
-      if (r.height > 0) lockY = (r.top + r.bottom) / 2 / (cssH / Math.max(grid.h, 1))
+    if (mode === LOCK) {
+      const hotLink = document.querySelector<HTMLElement>('#contact a:is(:hover, :focus-visible)')
+      lock += ((hotLink ? 1 : 0) - lock) * k
+      if (hotLink && hotLink !== lockEl) {
+        lockEl = hotLink
+        const r = hotLink.getBoundingClientRect()
+        if (r.height > 0) lockY = (r.top + r.bottom) / 2 / (cssH / Math.max(grid.h, 1))
+      } else if (!hotLink) lockEl = null
+    } else {
+      lock += (0 - lock) * k
+      lockEl = null
     }
 
     if (pointer.active) idle = 0
-    else idle += dt
+    else idle += Math.min(dt, 0.05)
     if (animate && full && mode === LAMP && !pointer.active && idle > 0.7) {
       const fade = Math.min(1, (idle - 0.7) / 0.5)
       lamp.x = grid.w * 0.5 + Math.sin(time * 0.35) * grid.w * 0.22
@@ -53,20 +62,21 @@ export function createHand(animate: boolean, full: boolean) {
     }
 
     let param = 0
+    let wVal = lock
     if (mode === TUNE) {
-      const activeBand =
-        document.querySelector<HTMLElement>('[data-tune][data-active="true"]') ??
-        document.querySelector<HTMLElement>('[data-tune]:is(:hover, :focus-within)')
-      if (activeBand) {
+      const activeBand = document.querySelector<HTMLElement>('[data-tune][data-active="true"]')
+      if (activeBand && activeBand !== tuneEl) {
+        tuneEl = activeBand
         const r = activeBand.getBoundingClientRect()
-        if (r.height > 0) param = (r.top + r.bottom) / 2 / (cssH / Math.max(grid.h, 1))
-      } else {
-        const y = pointer.active ? pointer.y : cssH * 0.5
-        param = y / (cssH / Math.max(grid.h, 1))
+        if (r.height > 0) tuneY = (r.top + r.bottom) / 2 / (cssH / Math.max(grid.h, 1))
       }
-    }
+      param = tuneY || grid.h * 0.5
+      const rack = document.querySelector<HTMLElement>('[data-rack]')
+      wVal = Number(rack?.dataset.wave ?? 0)
+    } else tuneEl = null
+
     if (mode === GROOVE) {
-      const hot = document.querySelector('[data-media="vinyl"] button:is(:hover, :focus-visible)')
+      const hot = document.querySelector('[data-media="vinyl"] [data-carousel-stage]:hover')
       const x = pointer.active ? pointer.x / Math.max(cssW, 1) : 0.5
       if (hot) {
         if (held < 0) held = x
@@ -76,7 +86,7 @@ export function createHand(animate: boolean, full: boolean) {
       param = 0.05 + rate * 0.22
     }
     if (mode === LOCK) param = lockY
-    return [mode, amt, param, lock]
+    return [mode, amt, param, wVal]
   }
 
   return { update }

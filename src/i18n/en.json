@@ -56,7 +56,10 @@
     "title": "Learning",
     "nav": "Learning",
     "lead": "What he is studying on his own, next to the degree.",
-    "band": "BAND"
+    "band": "BAND",
+    "wave_0": "BUS",
+    "wave_1": "WAVE",
+    "wave_2": "PULSE"
   },
   "life": {
     "title": "Life",

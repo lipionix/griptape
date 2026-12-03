@@ -78,6 +78,13 @@ for (const shelf of document.querySelectorAll<HTMLElement>('.shelf')) {
     shelf.dataset.active = String(idx)
     infos.forEach((el, i) => {
       el.hidden = i !== idx
+      if (i === idx) {
+        el.removeAttribute('data-enter')
+        void el.offsetWidth
+        el.setAttribute('data-enter', '')
+        const titleEl = el.querySelector<HTMLElement>('.pt')
+        if (titleEl) dispatchEvent(new CustomEvent('pixel:etch', { detail: titleEl }))
+      }
     })
     pips.forEach((b, i) => {
       if (i === idx) b.setAttribute('aria-current', 'true')
@@ -220,6 +227,33 @@ for (const shelf of document.querySelectorAll<HTMLElement>('.shelf')) {
 }
 .info[hidden] {
   display: none;
+}
+.info[data-enter] .pt {
+  animation: title-swap var(--dur-print) steps(6, end) both;
+}
+.info[data-enter] .pc,
+.info[data-enter] .pn {
+  animation: sub-swap var(--dur-out) var(--ease-out) both;
+}
+@keyframes title-swap {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    transform: translateY(var(--spacing));
+  }
+  100% {
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+@keyframes sub-swap {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--spacing) * 2));
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }
 .pt {
   font-size: var(--text-lead);

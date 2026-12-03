@@ -118,17 +118,29 @@ void main() {
     v += amt * (max(max(rail, major), minor) + wave + cal);
   }
 
-  // Mode 3 (Learning): logic-analyzer horizontal+vertical data bus tuned to [data-tune] band
+  // Mode 3 (Learning): interactive tuner with 3 signal waveforms (0: bus, 1: wave, 2: pulse)
   if (mode == 3) {
-    float row = floor(cell.y / 4.0);
-    float lane = hash(vec2(row, 9.7));
-    float speed = (lane > 0.5 ? 1.0 : -1.0) * (8.0 + lane * 14.0);
-    float pkt = fract((cell.x + t * speed) * 0.04 + lane * 7.0);
-    float bus = step(abs(mod(cell.y, 4.0) - 1.5), 0.5) * step(0.76, pkt) * 0.55;
     float tunedY = uHand.z > 0.5 ? uHand.z : uGrid.y * 0.5;
-    float res = smoothstep(10.0, 0.0, abs(cell.y - tunedY));
-    float peak = res * (0.45 + 0.4 * step(0.45, fract((cell.x - t * 22.0) * 0.08)));
-    v += amt * (bus + peak);
+    float res = smoothstep(8.0, 0.0, abs(cell.y - tunedY));
+    int wMode = int(floor(uHand.w + 0.5));
+    if (wMode == 1) {
+      float wy = tunedY + sin(cell.x * 0.11 - t * 3.2) * 7.0 * (0.4 + res * 0.6);
+      float wy2 = tunedY + cos(cell.x * 0.06 + t * 2.1) * 14.0;
+      v += amt * (smoothstep(1.4, 0.0, abs(cell.y - wy)) * 0.85 + smoothstep(1.3, 0.0, abs(cell.y - wy2)) * 0.4);
+    } else if (wMode == 2) {
+      float col = floor(cell.x / 4.0);
+      float h = 6.0 + hash(vec2(col, floor(t * 6.0))) * 16.0;
+      float bar = step(abs(cell.y - tunedY), h * (0.35 + 0.65 * res)) * step(mod(cell.x, 4.0), 1.8);
+      v += amt * bar * (0.32 + 0.52 * res);
+    } else {
+      float row = floor(cell.y / 4.0);
+      float lane = hash(vec2(row, 9.7));
+      float speed = (lane > 0.5 ? 1.0 : -1.0) * (8.0 + lane * 14.0);
+      float pkt = fract((cell.x + t * speed) * 0.04 + lane * 7.0);
+      float bus = step(abs(mod(cell.y, 4.0) - 1.5), 0.5) * step(0.76, pkt) * 0.48;
+      float peak = res * (0.36 + 0.35 * step(0.48, fract((cell.x - t * 20.0) * 0.08)));
+      v += amt * (bus + peak);
+    }
   }
 
   // Mode 4 (Life): topographic elevation contour lines + rotating sonar sweep from pointer
@@ -215,22 +227,24 @@ void main() {
 
   v *= uProg2.x;
 
-  // Cursor lamp (calm on weather, wide on hero)
+  // Cursor lamp + square click stamps -> continuous unquantized phosphor trail (never latches ambient patterns)
   float lampIn = mode == 1 ? 16.0 : mode == 9 ? 28.0 : 9.0;
   float lampOut = mode == 1 ? 38.0 : mode == 9 ? 64.0 : 20.0;
-  float lampGain = mode == 9 ? 0.35 : mode == 8 ? 0.2 : 0.9;
+  float lampGain = mode == 9 ? 0.35 : mode == 8 ? 0.2 : 0.85;
   float ld = length(cell - uLamp.xy);
-  v += uLamp.z * lampGain * (smoothstep(lampIn, 0.0, ld) * 0.52 + smoothstep(lampOut, 0.0, ld) * 0.14);
+  float mark = uLamp.z * lampGain * (smoothstep(lampIn, 0.0, ld) * 0.5 + smoothstep(lampOut, 0.0, ld) * 0.12);
 
-  // Expanding square click stamps
   for (int i = 0; i < ${MAX_STAMPS}; i++) {
     vec4 s = uStamps[i];
     if (s.w < 0.5) continue;
     float k = s.z / 0.6;
     float side = max(k * 15.0, 1.0);
     float box = max(abs(cell.x - s.x), abs(cell.y - s.y));
-    v += pow(max(1.0 - k, 0.0), 1.7) * step(side - 1.2, box) * step(box, side + 0.5) * 1.15;
+    mark += pow(max(1.0 - k, 0.0), 1.7) * step(side - 1.2, box) * step(box, side + 0.5) * 1.1;
   }
+
+  float trail = clamp(max(mark, prev.b * uPersist), 0.0, 1.0);
+  v = max(v, trail);
 
   // Etched [data-mask] text echo (works on any active channel)
   if (uMaskInfo.z > 0.5) {
@@ -252,16 +266,12 @@ void main() {
     }
   }
 
-  // Phosphor persistence
-  v = max(v, prev.b * uPersist * step(0.68, prev.b));
-
   // Quiet zones keep text legible
   for (int i = 0; i < ${MAX_QUIET}; i++) {
     if (i >= uQuietN || intro) break;
     cap = min(cap, floor(mix(uQuietCap[i], 4.0, smoothstep(0.0, 4.0, rectDist(cell + 0.5, uQuiet[i]))) + 0.001));
   }
 
-  float baseLvl = min(floor(clamp(v, 0.0, 1.0) * 4.0 + bayer8(cell) * 0.999), cap);
   float shown = v;
   // Mode 7 (Books): Haoqi halftone iris reading loupe under pointer
   if (mode == 7 && uLamp.z > 0.05) {
@@ -270,5 +280,5 @@ void main() {
     shown = mix(v, 0.85 - v, mask * amt);
   }
   float shownLvl = min(floor(clamp(shown, 0.0, 1.0) * 4.0 + bayer8(cell) * 0.999), cap);
-  o = vec4(shownLvl / 4.0, hCur, baseLvl / 4.0, hPrev);
+  o = vec4(shownLvl / 4.0, hCur, trail, hPrev);
 }`

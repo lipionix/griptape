@@ -77,11 +77,19 @@ export function mountScreen(
   function resize() {
     cssW = innerWidth
     cssH = Math.max(innerHeight, document.documentElement.clientHeight)
-    canvas.width = Math.round(cssW * q.dpr)
-    canvas.height = Math.round(cssH * q.dpr)
-    gw = Math.ceil(cssW / cell) + 1
-    gh = Math.ceil(cssH / cell) + 1
-    tg.resize(gw, gh)
+    const cw = Math.round(cssW * q.dpr)
+    const ch = Math.round(cssH * q.dpr)
+    if (canvas.width !== cw || canvas.height !== ch) {
+      canvas.width = cw
+      canvas.height = ch
+    }
+    const ngw = Math.ceil(cssW / cell) + 1
+    const ngh = Math.ceil(cssH / cell) + 1
+    if (ngw !== gw || ngh !== gh) {
+      gw = ngw
+      gh = ngh
+      tg.resize(gw, gh)
+    }
   }
 
   function measureQuiet() {
@@ -162,7 +170,8 @@ export function mountScreen(
     gl.activeTexture(gl.TEXTURE1)
     gl.bindTexture(gl.TEXTURE_2D, tg.previous())
     gl.uniform1i(u.s.uPrev, 1)
-    gl.uniform1f(u.s.uPersist, dt > 0 ? 0.86 ** (dt * 60) : 0) // phosphor decay per frame, off in static frames
+    // Clamp dt so returning from another browser tab keeps the trail intact instead of wiping it
+    gl.uniform1f(u.s.uPersist, dt > 0 ? 0.91 ** (Math.min(dt, 0.05) * 60) : 0)
     gl.activeTexture(gl.TEXTURE0)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 

@@ -9,6 +9,7 @@ import type { FieldProgram } from '../lib/program'
 import { ticker } from '../lib/ticker'
 import { detectTier, type TierInfo } from '../lib/tier'
 import { readTokens } from '../lib/tokens'
+import { initEtch } from './etch'
 import { initNav } from './nav'
 import { initPower } from './power'
 import { syncReadout } from './readout'
@@ -151,6 +152,7 @@ document.querySelector<HTMLButtonElement>('[data-crt-dial]')?.addEventListener('
 })
 initRemote(nav, () => prefs.fxOn())
 initPower(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
+initEtch(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
 
 // W-05 sound: opt-in, default off, never autoplays (starts on the toggle click or the first gesture)
 const sndBtn = document.querySelector<HTMLButtonElement>('[data-snd-toggle]')

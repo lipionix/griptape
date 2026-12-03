@@ -49,6 +49,14 @@ html[data-intro] body::after {
   }
 }
 
+/* Omarchy-style click etch on pixel display type (src/client/etch.ts) */
+[data-etching] {
+  font-weight: 800 !important;
+  text-shadow:
+    calc(var(--fringe) * 2 * var(--crt)) 0 var(--fringe-r),
+    calc(var(--fringe) * -2 * var(--crt)) 0 var(--fringe-b);
+}
+
 /* F-02 cursor reticle (src/client/cursor.ts). Native cursor hides only once the reticle runs. */
 html[data-cursor="on"],
 html[data-cursor="on"] * {

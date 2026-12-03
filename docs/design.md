@@ -51,7 +51,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 - The red square brand mark in the HUD is the single allowed "dot before text"; no other status dots.
 - Grain/scanlines are allowed: heavy only in the canvas, capped in `.crt`. Nowhere else (no per-element noise).
 - Handjet weight range 500-800 (generic rule says avoid 800): display type only.
-- Text scramble is allowed only on HUD text (`data-scramble`), once on enter. Never on headings or prose.
+- Text scramble is allowed on HUD text (`data-scramble`, once on enter) and Omarchy-style click/swap block-etch (`src/client/etch.ts`, D-56) on Handjet pixel display titles & shelf captions. Never on body prose.
 
 ## Bans (project-specific)
 - Constant/looping glitch, RGB fringe on body text, flicker, fake loading percentages, Matrix-style green rain, VHS cliché stacks (tracking bars + chroma bleed + REC dot + date stamp).

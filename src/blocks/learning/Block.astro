@@ -7,18 +7,28 @@ import { items } from './data'
 const { locale } = Astro.props as BlockProps
 const t = useT(locale)
 const pad = (i: number) => String(i + 1).padStart(2, '0')
+const waves = [t('learning.wave_0'), t('learning.wave_1'), t('learning.wave_2')]
 ---
 
-<div class="rack" data-rack>
-  <p class="lead" data-quiet>{t('learning.lead')}</p>
-  <ol class="bands">
+<div class="rack" data-rack data-wave="0">
+  <div class="top" data-quiet>
+    <p class="lead">{t('learning.lead')}</p>
+    <div class="modes" role="group" aria-label={t('learning.title')}>
+      {waves.map((label, i) => (
+        <button type="button" class="mode-btn" data-set-wave={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {label}
+        </button>
+      ))}
+    </div>
+  </div>
+  <ol class="bands" data-quiet>
     {items.map((item, i) => (
       <li class="band" id={`learning-${item.id}`} data-tune data-active={i === 0 ? 'true' : 'false'}>
         <button type="button" class="hit">
-          <span class="num" aria-hidden="true" data-quiet>
+          <span class="num" aria-hidden="true">
             {pad(i)}
           </span>
-          <h3 class="title" data-quiet="display">
+          <h3 class="title" data-etch>
             {pick(item.title, locale)}
           </h3>
           <span class="detent" aria-hidden="true">
@@ -36,14 +46,25 @@ const pad = (i: number) => String(i + 1).padStart(2, '0')
 <script>
 for (const rack of document.querySelectorAll<HTMLElement>('[data-rack]')) {
   const bands = [...rack.querySelectorAll<HTMLElement>('[data-tune]')]
-  const latch = (target: HTMLElement) => {
+  const modeBtns = [...rack.querySelectorAll<HTMLButtonElement>('[data-set-wave]')]
+  const latch = (target: HTMLElement, etch = false) => {
     for (const b of bands) b.dataset.active = String(b === target)
+    if (etch) {
+      const h = target.querySelector<HTMLElement>('.title')
+      if (h) dispatchEvent(new CustomEvent('pixel:etch', { detail: h }))
+    }
   }
   for (const b of bands) {
     b.addEventListener('pointerenter', () => latch(b))
-    b.addEventListener('click', () => latch(b))
+    b.addEventListener('click', () => latch(b, true))
     b.addEventListener('focusin', () => latch(b))
   }
+  modeBtns.forEach((btn, i) => {
+    btn.addEventListener('click', () => {
+      rack.dataset.wave = String(i)
+      modeBtns.forEach((m, j) => m.setAttribute('aria-pressed', String(j === i)))
+    })
+  })
 }
 </script>
 
@@ -53,9 +74,36 @@ for (const rack of document.querySelectorAll<HTMLElement>('[data-rack]')) {
   gap: calc(var(--spacing) * 5);
   width: 100%;
 }
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4);
+}
 .lead {
   color: var(--color-ink-2);
   font-size: var(--text-small);
+}
+.modes {
+  display: inline-flex;
+  gap: 2px;
+}
+.mode-btn {
+  min-height: var(--tap-min);
+  padding-inline: calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line-strong);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  color: var(--color-ink-3);
+}
+.mode-btn:hover {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.mode-btn[aria-pressed="true"] {
+  border-color: var(--color-signal);
+  color: var(--color-ink);
 }
 .bands {
   display: grid;
