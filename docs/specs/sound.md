@@ -1,46 +1,36 @@
-# Sound redesign: style, cues, sourcing
+# Sound redesign: style, synthesis & mix rules
 
-Status: ACCEPTED (D-37, owner t41u). Engine: `docs/specs/sound-engine.md`. Shipped today: `docs/effects.md` Sound (W-05). Implement: backlog S-04..S-07.
+Status: ACCEPTED (D-59, supersedes D-37). Cue catalog: `docs/specs/sound-cues.md`. Engine & wiring: `docs/specs/sound-engine.md`. Shipped today: `docs/effects.md` Sound (W-05). Implement: backlog `S-04`..`S-07`.
 
-## Why it "feels wrong" (diagnosis of `src/client/sound.ts`)
-- Constant 50 Hz saw hum: laptop/phone speakers drop < 150 Hz, so you hear a buzzy 100-180 Hz drone, not a TV. Beds that never stop tire the ear.
-- Clicks/ticks = band-passed noise ("pfft"): no transient plus resonant body, same noise every time, so it machine-guns.
-- Power sweeps are bare sines (laser/zap, not CRT). Rewind whir is a triangle 120-1000 Hz (siren).
-- No press sound on buttons, no foley for cassette/vinyl/book, no pitch/level variation, no ducking, no limiter, mono.
+## Why pure procedural PCM wins over CC0 sprites (revision of D-37)
+- Old `src/client/sound.ts` failed because of naive recipes (constant 50 Hz saw drone, bare sine lasers, triangle siren, unfiltered noise bursts, zero variation/ducking/limiting), NOT because synthesis cannot sound great.
+- Owner direction (D-59): rich **retro, 8-bit & CRT-terminal SFX** across every interaction (HUD, channels, 3D shelves, pixel etch, Learning tuner, Anki cards, Word Capture, Linux/Konami easter eggs), self-generated with zero third-party audio files.
+- Authentic 8-bit hardware (NES 2A03, Game Boy DMG, PC-speaker, SID/AY) IS mathematical synthesis: selectable pulse duty cycles, 4-bit quantized triangle, 7/15-bit LFSR noise, and 60 Hz stepped envelopes.
+- Generating short PCM `AudioBuffer`s in TypeScript gives:
+  - **0 kB audio assets** (no 120 kB Opus+AAC dual-codec sprites, no ffmpeg pipeline, no Freesound accounts/licences, zero network decode latency on `SND: ON`).
+  - **Parametric families** (10 channels, 5 ascending Learning bands, 4 CRT dial levels, prev/next shelf directions, 3 waveform modes, 6 easter-egg outcomes) from a few tiny recipes.
+  - **Cohesive sonic universe**: mechanical CRT/shelf cues share the exact same LFSR + 4-bit triangle + CRT speaker tone-shaper as 8-bit UI blips — no jarring mix of realistic studio samples and chiptune beeps.
 
-## Style: "dry analog hardware, close-mic'd, mostly silent"
-- Sound = a 90s CRT + VHS deck in a quiet room. Material palette only: plastic, relay/solenoid, tape motor, static, magnetic thump. No beeps, bleeps, synth pads, music.
-- Silence is the default. Nothing loops audibly while idle; the bed fades in only around activity (channel glitch, rewind, power, VCR, shelf) and out after.
-- Short (<= 300 ms except channel switch, power, rewind), dark (low-pass ~9 kHz), dry (no reverb), mono-centred with <= 20 % stereo width on static.
-- Sound mirrors the picture: the channel-switch static is gated in the same `steps(1)` rhythm as the glitch (~24 steps/s, 900 ms). A cue plays only if its visual twin plays (reduced motion / FX OFF: UI ticks and presses only).
-- Human feel: every cue has 2-4 variants + random detune +-40 cents + level +-1.5 dB; never the same twice in a row.
-- No pure tone above ~8 kHz (flyback whine 15.7 kHz is inaudible to many, painful to some); no sub 60 Hz content (inaudible on laptops; use 120-400 Hz body for the thunk).
-- How acclaimed sites do it (Igloo Inc, Lusion v3; rickcreates.com reports): toggle labelled "Sound: Off" in a corner, default off, start on gesture; sampled foley and music from the studio's sound designer (sound ~2.9 MB Igloo, ~1.3 MB Lusion), triggered by hover/scroll/transition. Ours is a UI-foley palette, ~0.1 MB.
+## Sonic identity: "8-bit CRT broadcast terminal"
+- Picture a **late-80s / 90s pixel CRT monitor + Arch TTY + NES/Game Boy sound chip + VHS deck** heard through a small warm broadcast speaker.
+- **Tonal cues (8-bit / chip / terminal):** pulse waves (`12.5%`, `25%`, `50%` duty), 4-bit stepped triangle (`round(x * 7.5) / 7.5`), crisp 2-4 note micro-arpeggios, pitch/gain envelopes quantized to **60 Hz chip frames** (`1/60 s` steps — unmistakable retro snap, never mushy sine glides).
+- **Tactile & hardware cues (CRT / VHS / vinyl / books / switches):** clocked **15-bit LFSR** (crisp TV snow, clicks, paper/sleeve rustle) & **7-bit LFSR** (metallic retro buzz, glitch, floppy/gear rattle), layered with 4-bit triangle thumps (`110–380 Hz`) and 2-op FM spring/coil wobble (CRT degauss, power thunk, VHS cassette clack).
+- **Shared harmonic anchor:** UI & widget pitches stay inside **C major / A minor pentatonic (`C, D, E, G, A`)** (plus fifths/octaves) so rapid sequential clicks, Learning bands, and directory previews always feel musical and never clash.
 
-## Cue list (peaks in dBFS before master; master -3 dBFS limiter)
-| Cue | Trigger | Character | Dur | Peak |
-|---|---|---|---|---|
-| `ui.tick` | pointer enters a/button/summary (once per element, 60 ms limit) | tiny relay tac, 3-4 kHz body; kept, very quiet (t41u) | 15 ms | -30 |
-| `ui.press` | click on HUD buttons, shelf select | plastic button clunk, 300 Hz body + click | 70 ms | -20 |
-| `channel.switch` | `tv:jump` | tuner ka-chunk, then stepped static with a band sweep 400 Hz-6 kHz, soft settle thunk | 900 ms | -14 |
-| `tape.rewind` | fast scroll (> 2500 px/s), continuous | motor loop 90-250 Hz + gear band 1.5-3 kHz, rate follows speed, 150 ms fades | loop | -28 |
-| `power.off` | `tv:power-off` | 120 ms thunk, soft descending fizz, final tic at the dot; bed ducks to 0 | 450 ms | -18 |
-| `power.on` | `tv:power-on`, SND toggled on | degauss thoomp (150 Hz decaying wobble), rising static fade-in; also confirms SND on | 600 ms | -16 |
-| `vcr.load` / `vcr.eject` | none (insert deck removed) | do not source or wire; shelf foley covers object handling |  |  |
-| `shelf.cassette` / `.vinyl` / `.book` | hover/select a 3D object | plastic tap / sleeve slide / page flap (foley) | 80-250 ms | -24 |
-| `bed.room` | activity only (t41u): fades in around a cue, out after | room tone -48 dBFS + faint tape hiss; never a constant loop | loop | -48 |
+## Anti-fatigue & studio polish (so 8-bit never annoys)
+- **Silence is the default.** Zero audible idle hum or loop. `bed.room` fades in only during hero/continuous activity and decays to `0` after ~1.5 s of stillness.
+- **CRT speaker tone-shaper (master bus):** high-pass `100 Hz` (laptop/phone speakers cannot reproduce sub-60 Hz and rattle), low-pass `8.5 kHz` (tames raw square harmonics so nothing pierces ears), gentle soft-clip warmth (`WaveShaperNode`), then `-3 dBFS` brickwall `DynamicsCompressor`.
+- **Short & crisp:** UI cues `12–140 ms`, widgets/shelves `80–200 ms`, hero cues (`channel.switch`, `power.*`, `crt.degauss`, `egg.*`) `450–850 ms`.
+- **Human variation:** every repeatable cue caches **2–4 micro-varied buffers** and plays with round-robin selection (never the same buffer twice in a row), random detune `±25..40 cents` (except exact musical pitches: `±8 cents`), and gain jitter `±1.5 dB`.
+- **Subtle spatial micro-pan:** pointer-triggered cues map `clientX / innerWidth` to `pan ∈ [-0.22, +0.22]`; system/keyboard cues stay mono-centred (`0`).
+- **Ducking:** hero cues (`channel.switch`, `power.*`, `crt.degauss`, `egg.konami`, `egg.tty`) pull `ui` and `bed` down `-9 dB` (30 ms attack, 280 ms release); `power.off` ducks `bed` to `0`.
+- **Zero double-triggers:** a single user click fires at most ONE primary cue (priority rules in `docs/specs/sound-engine.md`).
+- **No painful frequencies:** no pure tones > 8 kHz (no 15.7 kHz CRT flyback whine), no sub-60 Hz energy.
 
-## Sourcing (decided t41u)
-- Hybrid: one-shots from CC0 only; continuous or parametric parts (static, rewind motor following scroll, power sweeps, hiss, bed) stay procedural.
-- No own recordings: the owner has no VCR, CRT or cassette player.
-- Kenney UI Audio (50 files) and Interface Sounds (100): CC0 1.0, kenney.nl, verified 2026-12-03 (licence file text; aggregators re-checked 2026-08-24 and 2026-11-19). Clean game-UI clicks: usable as raw material for `ui.tick`/`ui.press` after darkening, not as the final character.
-- Freesound: CC0 only (search filter exists). Never CC-BY or NC. Record id, author, URL, licence, date in `docs/credits.md`. Needs an account.
-- Sonniss GDC 2026 bundle: do NOT use. Licence v2.0 (27 Aug 2026) forbids supplying the sounds as files to others, modified or not; our public MIT repo and static site would do exactly that.
-- Not verified, not recommended: Pixabay, ZapSplat, BBC archive. Ask the owner before using any other source.
-- Budget: <= 120 kB for all audio files (Opus), enforced by a gate (S-04).
-
-## Decided (owner t41u)
-- Option B (hybrid). Sources = CC0 (Kenney, Freesound CC0) + procedural. No own-recording path.
-- Keep a very quiet hover tick (`ui.tick`, peak -30 dBFS).
-- Ambient bed (`bed.room`) plays only during activity, never constantly.
-- iOS silent switch: respect it; stay silent. Do not set `navigator.audioSession.type = 'playback'`.
+## Standing platform & UX rules (preserved from t41u)
+- **Opt-in only:** HUD `SND` toggle (`localStorage.snd`, default off), never autoplays; `data-waiting` blinks until first user gesture if saved `on`.
+- **Quiet hover tick kept:** `ui.tick` peak `-30 dBFS`, once per element, 60 ms rate limit, disabled on touch (`pointerType === 'touch'`).
+- **iOS silent switch respected:** leave `navigator.audioSession` as default `ambient`; never force `'playback'`.
+- **Tab visibility & iOS `interrupted`:** `ac.suspend()` on `document.hidden`, `ac.resume()` on visible and next gesture (handles iOS phone call / app switch).
+- **Motion / FX gating:** visual-coupled cues (`channel.switch` static, `tape.rewind`, `power.*`, `crt.degauss`, `cursor.scan`, `ui.etch.*`, `ui.click_field`, `bed.room`) play only when their visual twin plays (`fxOn && !reducedMotion && tier !== 'static'`). Core UI cues (`ui.tick`, `ui.press`, `ui.link`, `ui.menu.*`, `ui.toggle.*`, `ui.copy`, `ui.lang`, `ui.crt_dial`, widget & shelf step clicks) still play when `SND: ON` and `FX: OFF`.
+- **Visual grain tie-in:** master `AnalyserNode` continues writing `--snd` (`0..1` at 30 fps on `ticker`) for CRT grain modulation.

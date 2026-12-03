@@ -48,7 +48,7 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 - `src/client/readout.ts`: pointer position in field cells, digits only, 15 fps on the shared ticker. Hidden when FX is off, tier is static, reduced motion is on, or the pointer is coarse. Also hidden below 560 px.
 
 ## Sound (W-05)
-- Redesign accepted (D-37, owner t41u, option B): `docs/specs/sound.md`, `docs/specs/sound-engine.md`. Implementation is S-04..S-07; the lines below describe the shipped code until then.
+- Redesign accepted (D-59, supersedes D-37 — pure procedural retro/8-bit + CRT hardware PCM synthesis, 37 cues): `docs/specs/sound.md`, `docs/specs/sound-cues.md`, `docs/specs/sound-engine.md`. Implementation is `S-04`..`S-07`; the lines below describe the shipped code until then.
 - HUD `SND` toggle (`prefs.sndOn`, default off). `src/client/sound.ts` (lazy) = hum, hiss, click on `tv:jump`, power thump + sweep on `tv:power-off`/`tv:power-on` (from `power.ts`, hum and hiss mute while off), hover tick, rewind whir; SND button blinks (`data-waiting`) until the first gesture; writes `--snd` (overlay grain). Never starts without a gesture.
 
 ## Performance
