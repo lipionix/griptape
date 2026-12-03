@@ -45,7 +45,7 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [x] B-04 `projects` block: Omarchy Word Capture, a plugin for the Omarchy Linux distribution (one link) (2026-12-03)
 - [x] B-03 `life` block: biology, neuroscience, psychology, a little Spanish, and Anki (interests, no links) (2026-12-03)
 - [x] B-02 `learning` block: DevOps, SRE, platform, cloud, and Linux system administration (self-study, no links) (2026-12-03)
-- [x] B-01 `education` block: KBTU bachelor's, admission 2024–2025; school No. 121, 11 grades, 2013–2024 (2026-12-03)
+- [x] B-01 `education` block: KBTU bachelor's, admission 2024–2025; school No. 121 in Almaty, 11 grades, 2013–2024 (2026-12-03)
 - [x] B-07 hero copy: lead, Almaty / KBTU place line, and `meta.description` from owner facts (2026-12-03)
 - [x] T-15 `pnpm look`: shared headless screenshots (`scripts/look.mjs`, `docs/look.md`) so agents stop writing one-off Playwright scripts (D-43)
 - [x] F-08 add tight DOM backing to footer notice and channel labels; bracket the top link

@@ -5,7 +5,7 @@ Updated: 2026-12-03 (session: school No. 121). Overwrite this file each session;
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + tokens (D-21). i18n en/kk/ru, `/` picker, trilingual 404, language links keep `#hash`.
 - Hero (B-07): name logo plus who he is, Almaty / KBTU, `meta.description`. kk is a machine draft, not reviewed.
-- Education (B-01): KBTU bachelor's in Computer Engineering and Software, admitted in the 2024–2025 academic year. Previous school: communal state institution "General education school No. 121", 11 grades, 2013–2024 (straight from school into that intake). No city.
+- Education (B-01): KBTU bachelor's in Computer Engineering and Software, admitted in the 2024–2025 academic year. Previous school: communal state institution "General education school No. 121", Almaty, 11 grades, 2013–2024 (straight from school into that intake).
 - Learning (B-02): self-study next to the degree. DevOps, SRE, platform engineering, cloud engineering, Linux system administration. Interests, not job titles. No links, tools, certificates, or levels.
 - Life (B-03): biology, neuroscience, psychology; a little Spanish; words in Anki. Interests, not a degree or research post. No links, years, awards, or clubs.
 - Projects (B-04): Omarchy Word Capture, a plugin for Omarchy (a Linux distribution) that lets you write a word down quickly. One GitHub link. No year, screenshot, stars, or claim that it is finished.

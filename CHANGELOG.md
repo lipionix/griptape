@@ -10,7 +10,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Projects channel with Omarchy Word Capture.
 - Life channel lists biology, neuroscience, psychology, a little Spanish, and Anki.
 - Learning channel lists DevOps, SRE, platform, cloud, and Linux system administration.
-- Education channel: KBTU bachelor's, the 2024–2025 admission year, and general education school No. 121 (11 grades, 2013–2024).
+- Education channel: KBTU bachelor's, the 2024–2025 admission year, and general education school No. 121 in Almaty (11 grades, 2013–2024).
 - Home channel now says who he is, plus Almaty / KBTU, and the page description is filled in.
 - Site in English, Kazakh and Russian with a language switcher that keeps your place.
 - Hero channel with the name logo in Handjet.
