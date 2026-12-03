@@ -39,7 +39,8 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 - `src/gl/targets.ts` ping-pongs two sim textures; the sim reads last frame (`uPrev`) and keeps cells >= level 3 at `0.86^(dt*60)` (trails for lamp, stamps, crests, shelf objects). Quiet caps still apply. Off in static frames.
 
 ## Screen off/on (W-04)
-- `src/client/power.ts` sets `html[data-power=off|on]`; `.power` (motion.css) collapses to a line then a dot (`--dur-power`), wakes on any input (`--dur-power-on`). Not during the intro.
+- `src/client/power.ts` sets `html[data-power=off|on]`; `.power` (motion.css) collapses to a line then a dot (`--dur-power`), wakes on any input or when the tab is shown again (`--dur-power-on`). Not during the intro.
+- Sleeps after 60 s with no input (D-41). Hiding the tab does not sleep by itself; time away still counts toward that 60 s.
 
 ## Sound (W-05)
 - Redesign accepted (D-37, owner t41u, option B): `docs/specs/sound.md`, `docs/specs/sound-engine.md`. Implementation is S-04..S-07; the lines below describe the shipped code until then.

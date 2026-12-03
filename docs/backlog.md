@@ -61,6 +61,6 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [x] W-01 channel remote: 1-9, PageUp/PageDown, HUD menu, CH-0N OSD; no empty-field gap; tear only on real jumps
 - [x] W-02 VHS rewind: `gl/tape.ts` scroll velocity -> bands, smear, head-switch shear, stepped frame catch; ~0 below 2500 px/s
 - [x] W-03 phosphor persistence: `gl/targets.ts` ping-pong, bright cells decay 0.86/frame@60
-- [x] W-04 screen off/on: `client/power.ts` + `.power` evenodd clip collapse (line -> dot), power-on reverse; tab hide / 60 s idle; off in static/reduced motion/FX off
+- [x] W-04 screen off/on: `client/power.ts` + `.power` evenodd clip collapse (line -> dot), power-on reverse; 60 s idle (tab hide does not sleep); off in static/reduced motion/FX off
 - [x] W-05 sound: SND toggle (`localStorage.snd`, default off), lazy `client/sound.ts` WebAudio hum/hiss/click/tick/whir, grain pulse via `--snd`
 - [x] W-06 VCR: `components/Vcr.astro` (drop / Insert button / Eject), `programFromSeed` field look per tape, OSD PLAY + title, tear + click; demo in `/demo/media/`
