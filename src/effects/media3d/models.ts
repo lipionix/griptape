@@ -1,56 +1,43 @@
-/** Low-poly cassette / record / book models with our own printed labels (canvas text, no real covers). */
+/** Procedural low-poly VHS, vinyl and book models with calibrated materials for Bayer dither. */
 import {
   BoxGeometry,
-  CanvasTexture,
   CylinderGeometry,
   Group,
+  type Material,
   Mesh,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
-  NearestFilter,
   type Object3D,
+  PlaneGeometry,
+  type Texture,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {
+  bookCoverTexture,
+  bookPageTexture,
+  bookSpineTexture,
+  type Fonts,
+  hashId,
+  type Label,
+  pageEdgeTexture,
+  vhsLabelTexture,
+  vinylCenterTexture,
+  vinylGroovesTexture,
+  vinylSleeveTexture,
+} from './textures'
 
 export type Kind = 'vhs' | 'vinyl' | 'book'
-export interface Label {
-  title: string
-  sub: string
-  signal: boolean
-}
-/** Handles the effect animates: whole object, plus moving parts per kind. */
+export type { Label }
+
+/** Handles the effect animates: whole object, moving parts, and cleanup. */
 export interface Model {
   root: Group
   body: Group
   spin: Object3D[]
+  spinRates: number[]
   slide?: Object3D
   hinge?: Object3D
-}
-
-// lacquer-ish plastics (arcmarumo: clearcoat 0.25-0.5, roughness ~0.45)
-const shell = (color: number) =>
-  new MeshPhysicalMaterial({ color, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3 })
-const matte = (color: number) => new MeshStandardMaterial({ color, roughness: 0.8 })
-
-function labelTexture(l: Label, w: number, h: number, fonts: { mono: string; display: string }) {
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  const g = c.getContext('2d')
-  if (g) {
-    g.fillStyle = l.signal ? '#ff3b1f' : '#e9e5da'
-    g.fillRect(0, 0, w, h)
-    g.fillStyle = '#0b0b0a'
-    g.fillRect(0, h * 0.78, w, h * 0.04)
-    g.font = `700 ${Math.round(h * 0.34)}px ${fonts.display}`
-    g.textBaseline = 'top'
-    g.fillText(l.title.slice(0, 22), w * 0.06, h * 0.12, w * 0.88)
-    g.font = `400 ${Math.round(h * 0.16)}px ${fonts.mono}`
-    g.fillText(l.sub.slice(0, 32), w * 0.06, h * 0.52, w * 0.88)
-  }
-  const t = new CanvasTexture(c)
-  t.magFilter = NearestFilter
-  return t
+  dispose(): void
 }
 
 const at = (o: Object3D, x: number, y: number, z: number) => {
@@ -58,59 +45,199 @@ const at = (o: Object3D, x: number, y: number, z: number) => {
   return o
 }
 
-export function buildModel(kind: Kind, l: Label, fonts: { mono: string; display: string }): Model {
+const BOOK_TONES: [number, string][] = [
+  [0x34322e, '#34322e'],
+  [0x474540, '#474540'],
+  [0x59564f, '#59564f'],
+]
+
+export function buildModel(kind: Kind, l: Label, fonts: Fonts): Model {
   const root = new Group()
   const body = new Group()
   root.add(body)
-  const label = (w: number, h: number) =>
-    new Mesh(
-      new BoxGeometry(w, h, 0.01),
-      new MeshStandardMaterial({ map: labelTexture(l, 512, Math.round((512 * h) / w), fonts), roughness: 0.7 }),
-    )
+  const ownedTex: Texture[] = []
+  const ownedMat: Material[] = []
+  const ownedGeo: { dispose(): void }[] = []
+
+  const track = <T extends Material>(m: T) => {
+    ownedMat.push(m)
+    return m
+  }
+  const geo = <T extends { dispose(): void }>(g: T) => {
+    ownedGeo.push(g)
+    return g
+  }
+  const tex = (t: Texture) => {
+    ownedTex.push(t)
+    return t
+  }
+  const shell = (color: number, cc = 0.65) =>
+    track(new MeshPhysicalMaterial({ color, roughness: 0.36, clearcoat: cc, clearcoatRoughness: 0.18 }))
+  const matte = (color: number) => track(new MeshStandardMaterial({ color, roughness: 0.82 }))
+  const recess = matte(0x060606)
+  const signal = track(new MeshStandardMaterial({ color: 0xff2a10, roughness: 0.45 }))
+  const dispose = () => {
+    for (const t of ownedTex) t.dispose()
+    for (const m of ownedMat) m.dispose()
+    for (const g of ownedGeo) g.dispose()
+  }
+
+  const h = hashId(l.id)
+
   if (kind === 'vhs') {
-    body.add(new Mesh(new RoundedBoxGeometry(2.4, 0.9, 0.28, 2, 0.04), shell(0x161616)))
-    body.add(at(label(1.7, 0.26), 0, 0.24, 0.15))
-    body.add(at(new Mesh(new BoxGeometry(1.75, 0.42, 0.02), shell(0x050505)), 0, -0.14, 0.15))
+    const casing = shell(0x31302c)
+    const flap = shell(0x4a4843, 0.55)
+    body.add(new Mesh(geo(new RoundedBoxGeometry(1.88, 1.04, 0.25, 2, 0.035)), casing))
+    // Top dust-flap ridge & horizontal parting seam
+    body.add(at(new Mesh(geo(new RoundedBoxGeometry(1.86, 0.1, 0.265, 2, 0.015)), flap), 0, 0.48, 0))
+    body.add(at(new Mesh(geo(new BoxGeometry(1.89, 0.016, 0.258)), recess), 0, 0.04, 0))
+    // Side grip ribs
+    for (const sx of [-0.945, 0.945])
+      for (let i = 0; i < 4; i++)
+        body.add(at(new Mesh(geo(new BoxGeometry(0.016, 0.035, 0.2)), flap), sx, -0.32 + i * 0.12, 0))
+    // Iconic red write-protect tab on top-left notch
+    body.add(at(new Mesh(geo(new BoxGeometry(0.11, 0.055, 0.08)), signal), -0.78, 0.49, 0.06))
+    // Crisp top sticker
+    const lblTex = tex(vhsLabelTexture(l, fonts))
+    const lblMat = track(new MeshStandardMaterial({ map: lblTex, roughness: 0.72 }))
+    body.add(at(new Mesh(geo(new BoxGeometry(1.32, 0.36, 0.014)), lblMat), 0.02, 0.2, 0.128))
+    // Recessed dual-window bay + beveled frame + magnetic tape bridge
+    body.add(at(new Mesh(geo(new BoxGeometry(1.3, 0.42, 0.016)), flap), 0, -0.22, 0.122))
+    body.add(at(new Mesh(geo(new BoxGeometry(1.22, 0.35, 0.022)), recess), 0, -0.22, 0.124))
+    body.add(at(new Mesh(geo(new BoxGeometry(0.76, 0.055, 0.01)), matte(0x1f1e1c)), 0, -0.22, 0.132))
+    // 4 recessed corner screw bosses
+    for (const [sx, sy] of [
+      [-0.84, 0.38],
+      [0.84, 0.38],
+      [-0.84, -0.42],
+      [0.84, -0.42],
+    ] as const)
+      body.add(
+        at(new Mesh(geo(new CylinderGeometry(0.028, 0.028, 0.01, 10).rotateX(Math.PI / 2)), recess), sx, sy, 0.126),
+      )
+    // Asymmetric tape packs + 6-spoke reels
+    const fullL = 0.22 + ((h % 100) / 100) * 0.09
+    const fullR = 0.31 - (fullL - 0.22)
     const spin: Object3D[] = []
-    for (const x of [-0.48, 0.48]) {
+    const spinRates: number[] = []
+    for (const [x, packR] of [
+      [-0.36, fullL],
+      [0.36, fullR],
+    ] as const) {
+      body.add(
+        at(
+          new Mesh(geo(new CylinderGeometry(packR, packR, 0.014, 24).rotateX(Math.PI / 2)), matte(0x181715)),
+          x,
+          -0.22,
+          0.131,
+        ),
+      )
       const reel = new Group()
-      reel.add(new Mesh(new CylinderGeometry(0.16, 0.16, 0.02, 12).rotateX(Math.PI / 2), matte(0xe6e3dc)))
+      reel.add(new Mesh(geo(new CylinderGeometry(0.145, 0.145, 0.018, 18).rotateX(Math.PI / 2)), matte(0xe6e2d6)))
+      reel.add(
+        at(new Mesh(geo(new CylinderGeometry(0.048, 0.048, 0.022, 12).rotateX(Math.PI / 2)), recess), 0, 0, 0.002),
+      )
       for (let i = 0; i < 6; i++) {
-        const spoke = new Mesh(new BoxGeometry(0.02, 0.13, 0.025), matte(0x222222))
+        const spoke = new Mesh(geo(new BoxGeometry(0.026, 0.13, 0.022)), matte(0x282725))
         spoke.rotation.z = (i / 6) * Math.PI * 2
         reel.add(spoke)
       }
-      spin.push(at(reel, x, -0.14, 0.175))
+      spin.push(at(reel, x, -0.22, 0.138))
+      spinRates.push(0.28 / packR)
       body.add(reel)
     }
-    return { root, body, spin }
+    return { root, body, spin, spinRates, dispose }
   }
+
   if (kind === 'vinyl') {
     const disc = new Group()
-    disc.add(new Mesh(new CylinderGeometry(0.92, 0.92, 0.02, 40).rotateX(Math.PI / 2), shell(0x0d0d0d)))
-    disc.add(
-      at(new Mesh(new CylinderGeometry(0.58, 0.58, 0.022, 32).rotateX(Math.PI / 2), shell(0x161616)), 0, 0, 0.004),
+    const grooves = vinylGroovesTexture()
+    const discMat = track(
+      new MeshPhysicalMaterial({
+        color: 0x2a2926,
+        roughness: 0.38,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.14,
+        bumpMap: grooves,
+        bumpScale: 0.028,
+        roughnessMap: grooves,
+      }),
     )
+    // Disc Ø 1.28 strictly smaller than square sleeve 1.38 x 1.38
+    disc.add(new Mesh(geo(new CylinderGeometry(0.64, 0.64, 0.018, 48).rotateX(Math.PI / 2)), discMat))
+    const centerTex = tex(vinylCenterTexture(l, fonts))
+    const centerMat = track(new MeshStandardMaterial({ map: centerTex, roughness: 0.72 }))
     disc.add(
-      at(
-        new Mesh(new CylinderGeometry(0.2, 0.2, 0.03, 24).rotateX(Math.PI / 2), matte(l.signal ? 0xff3b1f : 0xd8d2c4)),
-        0,
-        0,
-        0.01,
-      ),
+      at(new Mesh(geo(new CylinderGeometry(0.22, 0.22, 0.022, 28).rotateX(Math.PI / 2)), centerMat), 0, 0, 0.002),
     )
-    body.add(at(disc, 0.12, 0, -0.02))
-    body.add(at(new Mesh(new RoundedBoxGeometry(1.28, 1.36, 0.05, 2, 0.015), matte(0x3a3a38)), -0.22, 0, 0.02))
-    body.add(at(label(0.72, 0.32), -0.36, 0.38, 0.05))
-    return { root, body, spin: [disc], slide: disc }
+    disc.add(at(new Mesh(geo(new CylinderGeometry(0.036, 0.036, 0.026, 14).rotateX(Math.PI / 2)), recess), 0, 0, 0.004))
+    body.add(at(disc, 0.22, 0, -0.022))
+
+    // Square jacket with procedural constructivist monochrome cover
+    const sleeveTex = tex(vinylSleeveTexture(l, fonts))
+    const sleeveSide = matte(0x4a4843)
+    const sleeveFront = track(new MeshStandardMaterial({ map: sleeveTex, roughness: 0.78 }))
+    const sleeveGeo = geo(new BoxGeometry(1.38, 1.38, 0.056))
+    const sleeve = new Mesh(sleeveGeo, [sleeveSide, sleeveSide, sleeveSide, sleeveSide, sleeveFront, sleeveSide])
+    body.add(at(sleeve, -0.2, 0, 0.02))
+    // Open right mouth slit
+    body.add(at(new Mesh(geo(new BoxGeometry(0.012, 1.32, 0.034)), recess), 0.49, 0, 0.02))
+    return { root, body, spin: [disc], spinRates: [1], slide: disc, dispose }
   }
-  body.add(at(new Mesh(new RoundedBoxGeometry(0.72, 1.9, 0.03, 2, 0.01), shell(0x1c1c1b)), 0, 0, -0.24))
-  body.add(at(new Mesh(new BoxGeometry(0.64, 1.74, 0.42), matte(0xd9d3c3)), 0.02, 0, 0))
-  body.add(at(new Mesh(new RoundedBoxGeometry(0.07, 1.9, 0.48, 2, 0.02), shell(0x1c1c1b)), -0.36, 0, 0))
-  const hinge = at(new Group(), -0.36, 0, 0.22)
-  const cover = at(new Mesh(new RoundedBoxGeometry(0.72, 1.9, 0.03, 2, 0.01), shell(0x1c1c1b)), 0.36, 0, 0)
-  hinge.add(cover)
-  hinge.add(at(label(0.5, 0.28), 0.36, 0.4, 0.02))
+
+  // Book: deterministic height, thickness & cover shade per title
+  const [toneNum, toneHex] = BOOK_TONES[h % BOOK_TONES.length] ?? [0x34322e, '#34322e']
+  const bh = 1.58 + ((h % 13) / 12) * 0.3
+  const bw = 1.06 + (((h >> 4) % 7) / 6) * 0.1
+  const bd = 0.24 + (((h >> 8) % 9) / 8) * 0.16
+  const coverMat = shell(toneNum, 0.35)
+  const spineTex = tex(bookSpineTexture(l, fonts, toneHex))
+  const spineMat = track(new MeshStandardMaterial({ map: spineTex, roughness: 0.72 }))
+  const coverTex = tex(bookCoverTexture(l, fonts, toneHex))
+  const frontMat = track(new MeshStandardMaterial({ map: coverTex, roughness: 0.72 }))
+  const pageTex = tex(bookPageTexture(l, fonts))
+  const firstPageMat = track(new MeshStandardMaterial({ map: pageTex, roughness: 0.85 }))
+  const pageSides = track(new MeshStandardMaterial({ map: pageEdgeTexture(), roughness: 0.88 }))
+
+  // Back board
+  body.add(at(new Mesh(geo(new RoundedBoxGeometry(bw, bh, 0.032, 2, 0.01)), coverMat), 0, 0, -bd / 2))
+  // Page block with striated edges + printed first page on front (+Z)
+  const pages = new Mesh(geo(new BoxGeometry(bw - 0.07, bh - 0.09, bd - 0.05)), [
+    pageSides,
+    pageSides,
+    pageSides,
+    pageSides,
+    firstPageMat,
+    pageSides,
+  ])
+  body.add(at(pages, 0.025, 0, 0))
+  // Spine with vertical title + raised headcap bands
+  const spine = new Mesh(geo(new BoxGeometry(0.055, bh, bd + 0.04)), [
+    coverMat,
+    spineMat,
+    coverMat,
+    coverMat,
+    coverMat,
+    coverMat,
+  ])
+  body.add(at(spine, -bw / 2, 0, 0))
+  for (const ry of [-bh * 0.34, bh * 0.34])
+    body.add(at(new Mesh(geo(new BoxGeometry(0.068, 0.028, bd + 0.05)), matte(0x6b6860)), -bw / 2, ry, 0))
+  // Bookmark ribbon peeking from bottom edge
+  body.add(
+    at(new Mesh(geo(new PlaneGeometry(0.065, 0.22)), l.signal ? signal : matte(0xd8d3c6)), 0.12, -bh / 2 - 0.07, 0.02),
+  )
+  // Hinged front cover
+  const hinge = at(new Group(), -bw / 2, 0, bd / 2)
+  const frontCover = new Mesh(geo(new BoxGeometry(bw, bh, 0.032)), [
+    coverMat,
+    coverMat,
+    coverMat,
+    coverMat,
+    frontMat,
+    matte(0x282724),
+  ])
+  hinge.add(at(frontCover, bw / 2, 0, 0))
   body.add(hinge)
-  return { root, body, spin: [], hinge }
+  return { root, body, spin: [], spinRates: [], hinge, dispose }
 }

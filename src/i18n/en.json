@@ -18,7 +18,9 @@
     "footer": "Static site, no cookies, no tracking.",
     "new_tab": "(opens in a new tab)",
     "snd_on": "SND: ON",
-    "snd_off": "SND: OFF"
+    "snd_off": "SND: OFF",
+    "close": "Close",
+    "inspect": "Drag to inspect"
   },
   "cursor": {
     "open": "OPEN"

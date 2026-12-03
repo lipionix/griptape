@@ -1,29 +1,20 @@
 ---
-// Media shelf (docs/specs/media-3d.md): accessible list + detail panel. Works with no JS/WebGL (CSS sticker cards);
-// the lazy `media3d` effect draws low-poly objects behind each .slot and sets [data-live].
+// Media shelf (docs/specs/media-3d.md): accessible list + 2-column inspection bay.
 import type { MediaItem, MediaKind } from '../blocks/types'
 import type { Locale } from '../i18n'
 import { pick } from '../i18n/l10n'
+import MediaPanel from './MediaPanel.astro'
 
 interface Props {
-  /** Unique on the page (used for panel ids). */
   id: string
   kind: MediaKind
   items: MediaItem[]
   locale: Locale
-  /** Accessible name of the list, already translated. */
   label: string
 }
 const { id, kind, items, locale, label } = Astro.props
 const nameOf = (item: MediaItem) => (typeof item.title === 'string' ? item.title : pick(item.title, locale))
-const caption = (item: MediaItem) => {
-  const name = nameOf(item)
-  return item.year == null ? name : `${name} (${item.year})`
-}
-const detail = (item: MediaItem) => {
-  const name = nameOf(item)
-  return item.year == null ? `${name}, ${item.creator}` : `${name} (${item.year}), ${item.creator}`
-}
+const caption = (item: MediaItem) => (item.year == null ? nameOf(item) : `${nameOf(item)} (${item.year})`)
 ---
 
 <div class="shelf" data-media={kind} data-effect="media3d">
@@ -50,35 +41,32 @@ const detail = (item: MediaItem) => {
       </li>
     ))}
   </ul>
-  <div class="panel" id={`${id}-panel`} role="region" aria-label={label} aria-live="polite" data-quiet hidden>
-    {items.map((item) => (
-      <div data-for={item.id} hidden>
-        <p class="pt">{detail(item)}</p>
-        {item.note && <p>{pick(item.note, locale)}</p>}
-      </div>
-    ))}
-  </div>
+  <MediaPanel id={id} kind={kind} items={items} locale={locale} label={label} />
 </div>
 
 <script>
-// One selection per shelf; Enter/Space via <button>, Esc closes. The effect reads aria-expanded.
 for (const shelf of document.querySelectorAll<HTMLElement>('.shelf')) {
   const panel = shelf.querySelector<HTMLElement>('.panel')
+  const stageLabel = shelf.querySelector<HTMLElement>('[data-stage-label]')
   const buttons = [...shelf.querySelectorAll<HTMLButtonElement>('button[data-item]')]
   const select = (btn: HTMLButtonElement | null) => {
     for (const b of buttons) b.setAttribute('aria-expanded', String(b === btn))
     for (const d of panel?.querySelectorAll<HTMLElement>('[data-for]') ?? [])
       d.hidden = d.dataset.for !== btn?.dataset.item
+    if (stageLabel) stageLabel.textContent = btn?.dataset.title ?? ''
     if (panel) panel.hidden = !btn
     if (panel && btn) panel.scrollIntoView({ block: 'nearest', behavior: 'instant' })
   }
-  for (const b of buttons)
-    b.addEventListener('click', () => select(b.getAttribute('aria-expanded') === 'true' ? null : b))
-  shelf.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return
+  const close = () => {
     const open = buttons.find((b) => b.getAttribute('aria-expanded') === 'true')
     select(null)
     open?.focus()
+  }
+  for (const b of buttons)
+    b.addEventListener('click', () => select(b.getAttribute('aria-expanded') === 'true' ? null : b))
+  shelf.querySelector<HTMLButtonElement>('[data-close]')?.addEventListener('click', close)
+  shelf.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close()
   })
 }
 </script>
@@ -95,67 +83,47 @@ for (const shelf of document.querySelectorAll<HTMLElement>('.shelf')) {
   list-style: none;
   min-width: 0;
 }
-/* one row of wide tapes, objects on a shared baseline, not the sleeve or spine grids */
 [data-media="vhs"] .row {
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(calc(var(--spacing) * 72), calc(var(--spacing) * 96));
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--spacing) * 68), 1fr));
   align-items: end;
-  justify-content: start;
-  gap: calc(var(--spacing) * 4);
-  overflow-x: auto;
+  gap: calc(var(--spacing) * 6);
 }
-/* fewer, larger square cells: a crate of sleeves */
 [data-media="vinyl"] .row {
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 96), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 62), 1fr));
   align-items: center;
-  gap: calc(var(--spacing) * 10);
+  gap: calc(var(--spacing) * 7) calc(var(--spacing) * 6);
 }
-/* packed spines in a row you can move. Captions stay inside the spine, they do not run into the next one. */
 [data-media="book"] .row {
-  grid-auto-flow: column;
-  grid-auto-columns: calc(var(--spacing) * 32);
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 42), 1fr));
   align-items: end;
-  justify-content: start;
-  gap: calc(var(--spacing) * 2);
-  overflow-x: auto;
+  gap: calc(var(--spacing) * 5) calc(var(--spacing) * 3);
 }
-[data-media="book"] .row > li,
-[data-media="book"] .sticker,
-[data-media="book"] .t,
-[data-media="book"] .c {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-button {
+button[data-item] {
   display: grid;
   gap: calc(var(--spacing) * 2);
   width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
   text-align: left;
 }
 .slot {
+  position: relative;
   display: grid;
   justify-items: center;
   width: 100%;
 }
 [data-media="vhs"] .slot {
   align-items: end;
-  aspect-ratio: 12 / 5;
+  aspect-ratio: 16 / 10;
 }
 [data-media="vinyl"] .slot {
   align-items: center;
-  justify-self: center;
-  aspect-ratio: 1;
-  width: min(100%, calc(var(--spacing) * 104));
+  aspect-ratio: 6 / 5;
 }
 [data-media="book"] .slot {
   align-items: end;
-  aspect-ratio: 2 / 5;
+  aspect-ratio: 3 / 5;
+}
+button[aria-expanded="true"] .slot {
+  border: 1px dashed var(--color-line-strong);
 }
 :global(.shelf3d) {
   position: fixed;
@@ -166,41 +134,41 @@ button {
   pointer-events: none;
   image-rendering: pixelated;
 }
-.shelf[data-live] .card {
+.shelf[data-live] :global(.card) {
   visibility: hidden;
 }
-/* static sticker cards: flat, tokens only */
-.card {
+.shelf :global(.card) {
   display: grid;
   align-content: end;
   padding: calc(var(--spacing) * 2);
   border: 1px solid var(--color-line-strong);
   background: var(--color-bg);
 }
-.card-vhs {
-  width: 94%;
-  aspect-ratio: 12 / 5;
+.shelf :global(.card-vhs) {
+  width: 92%;
+  aspect-ratio: 16 / 10;
 }
-.card-vinyl {
+.shelf :global(.card-vinyl) {
   align-content: center;
-  width: 86%;
+  width: 84%;
   aspect-ratio: 1;
 }
-.card-book {
-  width: 70%;
-  aspect-ratio: 2 / 5;
+.shelf :global(.card-book) {
+  width: 78%;
+  aspect-ratio: 3 / 5;
 }
-.sticker {
+.shelf :global(.sticker) {
   padding: var(--spacing) calc(var(--spacing) * 2);
   background: var(--color-ink);
   color: var(--color-bg);
   font-size: var(--text-micro);
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
-[data-tone="signal"] .sticker {
+[data-tone="signal"] :global(.sticker) {
   background: var(--color-signal);
 }
-[data-tone="phos"] .sticker {
+[data-tone="phos"] :global(.sticker) {
   background: var(--color-ink-3);
 }
 .cap {
@@ -219,27 +187,8 @@ button {
   color: var(--color-ink-3);
 }
 button[aria-expanded="true"] .t {
+  color: var(--color-signal);
   text-decoration: underline 2px;
-}
-.panel {
-  margin-top: calc(var(--spacing) * 6);
-  padding: calc(var(--spacing) * 4);
-  border: 1px solid var(--color-line-strong);
-  max-width: var(--measure);
-}
-.panel:not([hidden]) {
-  animation: panel-open var(--dur-print) steps(6, end);
-}
-@keyframes panel-open {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.pt {
-  color: var(--color-ink);
 }
 @media (max-width: 560px) {
   .row {
@@ -247,26 +196,22 @@ button[aria-expanded="true"] .t {
     align-items: end;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    gap: calc(var(--spacing) * 3);
+    gap: calc(var(--spacing) * 4);
   }
   [data-media="vinyl"] .row {
     align-items: center;
-    gap: calc(var(--spacing) * 4);
-  }
-  [data-media="book"] .row {
-    gap: calc(var(--spacing) * 1);
   }
   .row > li {
     scroll-snap-align: start;
   }
   [data-media="vhs"] .row > li {
-    flex: 0 0 74%;
+    flex: 0 0 78%;
   }
   [data-media="vinyl"] .row > li {
-    flex: 0 0 62%;
+    flex: 0 0 68%;
   }
   [data-media="book"] .row > li {
-    flex: 0 0 20%;
+    flex: 0 0 42%;
   }
 }
 </style>
