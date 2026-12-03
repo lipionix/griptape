@@ -1,0 +1,24 @@
+/** Screen off/on (W-04): tab hidden or 60 s idle -> CRT collapses to a line, then a dot; any input -> short power-on. */
+const IDLE_MS = 60_000
+const ON_MS = 450
+const WAKE = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const
+
+export function initPower(enabled: () => boolean) {
+  const root = document.documentElement
+  let idle: ReturnType<typeof setTimeout> | undefined
+  let onTimer: ReturnType<typeof setTimeout> | undefined
+  const sleep = () => {
+    if (enabled() && !root.dataset.intro) root.dataset.power = 'off'
+  }
+  const wake = () => {
+    clearTimeout(idle)
+    idle = setTimeout(sleep, IDLE_MS)
+    if (root.dataset.power !== 'off') return
+    root.dataset.power = 'on'
+    clearTimeout(onTimer)
+    onTimer = setTimeout(() => delete root.dataset.power, ON_MS)
+  }
+  for (const e of WAKE) addEventListener(e, wake, { passive: true })
+  document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake()))
+  wake()
+}

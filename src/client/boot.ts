@@ -10,6 +10,7 @@ import { ticker } from '../lib/ticker'
 import { detectTier, type TierInfo } from '../lib/tier'
 import { readTokens } from '../lib/tokens'
 import { initNav } from './nav'
+import { initPower } from './power'
 import { initRemote, showOsd } from './remote'
 
 const root = document.documentElement
@@ -124,6 +125,7 @@ const nav = initNav({
   motion: () => prefs.fxOn() && !info.reducedMotion,
 })
 initRemote(nav, () => prefs.fxOn())
+initPower(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
 
 // session timecode in channel HUDs (decorative), 1 fps
 const tcs = [...document.querySelectorAll<HTMLElement>('[data-timecode]')]

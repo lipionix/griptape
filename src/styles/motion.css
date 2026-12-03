@@ -79,116 +79,6 @@ html[data-cursor="on"] * {
   display: none;
 }
 
-/* VCR channel switch (docs/references/arcmarumo.md, owner t27u: full arcmarumo character incl. colour/luminance
-   flashes, one blue frame and snow; reduced motion / FX off = none). Steps, not tweens. */
-@keyframes vcr-out {
-  0% {
-    transform: translateX(-2%) skewX(-3deg);
-    filter: drop-shadow(1px 0 var(--fringe-r)) drop-shadow(-1px 0 var(--fringe-b));
-  }
-  8% {
-    transform: translateX(3%) skewX(4deg);
-    mask-image: var(--bands);
-    filter: sepia(1) saturate(7) hue-rotate(70deg) brightness(1.5) contrast(1.6);
-  }
-  16% {
-    transform: translate(-1%, -1%) scale(1.04);
-    mask-image: none;
-    filter: grayscale(1) contrast(2.2) brightness(1.5);
-  }
-  24% {
-    transform: translateX(2.5%) skewX(-5deg);
-    mask-image: var(--bands);
-    clip-path: inset(0 0 40%);
-    filter: sepia(1) saturate(8) hue-rotate(185deg) brightness(1.4) contrast(1.5);
-  }
-  32% {
-    transform: translateX(-1.5%);
-    clip-path: inset(55% 0 0);
-    mask-image: none;
-    filter: grayscale(1) contrast(1.8) brightness(1.3);
-  }
-  46%,
-  100% {
-    opacity: 0;
-  }
-}
-/* new frame arrives before the old one leaves (no empty-field gap) */
-@keyframes vcr-in {
-  0%,
-  39% {
-    opacity: 0;
-  }
-  40% {
-    opacity: 1;
-    transform: translate(-3%, 1%) skewX(-4deg);
-    mask-image: var(--bands);
-    filter: drop-shadow(1px 0 var(--fringe-r)) drop-shadow(-1px 0 var(--fringe-b));
-  }
-  55% {
-    transform: translateX(2%) skewX(3deg) scale(1.06);
-    mask-image: none;
-    filter: sepia(1) saturate(8) hue-rotate(-40deg) brightness(1.45) contrast(1.6);
-  }
-  65% {
-    transform: translateX(-1.2%) scale(1.03);
-    mask-image: var(--bands);
-    filter: grayscale(1) contrast(1.8) brightness(1.2);
-  }
-  75% {
-    transform: translateX(0.6%) skewX(-1deg);
-    mask-image: none;
-    filter: sepia(1) saturate(6) hue-rotate(80deg) brightness(1.3) contrast(1.4);
-  }
-  85%,
-  100% {
-    transform: none;
-    filter: none;
-  }
-}
-
-/* stays inline for text flow; transform needs a box */
-.glitch {
-  display: inline-block;
-}
-/* Hover glitch (opt-in: .glitch on the element; HUD-style labels and shelf captions only, not body links). */
-.glitch:hover,
-:focus-visible > .glitch,
-:hover > .glitch {
-  animation: glitch var(--dur-glitch) step-end;
-}
-@keyframes glitch {
-  0% {
-    transform: translateX(calc(var(--cell) * -1)) skewX(-6deg);
-    text-shadow:
-      -0.08em 0 var(--fringe-r),
-      0.08em 0 var(--fringe-b);
-  }
-  20% {
-    transform: translateX(var(--cell)) skewX(5deg);
-    clip-path: inset(0 0 50%);
-  }
-  40% {
-    transform: translateX(calc(var(--cell) * -0.5));
-    clip-path: inset(50% 0 0);
-  }
-  60% {
-    transform: translateX(calc(var(--cell) * 0.5)) skewX(-2deg);
-    clip-path: none;
-    text-shadow:
-      0.06em 0 var(--fringe-r),
-      -0.06em 0 var(--fringe-b);
-  }
-  80% {
-    transform: translateX(-1px);
-    text-shadow: none;
-  }
-  90%,
-  100% {
-    transform: none;
-  }
-}
-
 /* Channel OSD (remote.ts): big CH-0N top right, holds then fades in steps */
 .osd {
   position: fixed;
@@ -230,37 +120,61 @@ html[data-cursor="on"] * {
   }
 }
 
-/* behind the snapshots: snow that jumps, one blue frame mid-switch */
-::view-transition {
-  background-color: var(--color-bg);
-  background-image: var(--snow);
-  animation: vcr-snow var(--dur-channel) steps(1, end) both;
+/* W-04 screen off/on (power.ts): a black frame whose window collapses to a line, then a dot */
+.power {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-skip);
+  display: none;
+  pointer-events: none;
+  background: var(--color-bg);
 }
-@keyframes vcr-snow {
+html[data-power] .power {
+  display: block;
+}
+html[data-power="off"] .power {
+  animation: power-off var(--dur-power) var(--ease-in) both;
+}
+html[data-power="on"] .power {
+  animation: power-off var(--dur-power-on) var(--ease-out) reverse both;
+}
+.power::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) 0;
+  background: var(--color-phos-3);
+  opacity: 0;
+}
+html[data-power="off"] .power::after {
+  animation: power-dot var(--dur-power) var(--ease-in) both;
+}
+@keyframes power-off {
   0% {
-    background-position: 0 0;
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 0 0, 100% 0, 100% 100%, 0 100%, 0 0);
   }
-  17% {
-    background-position: calc(var(--cell) * -8) calc(var(--cell) * 6);
+  55% {
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 0 49.8%, 100% 49.8%, 100% 50.2%, 0 50.2%, 0 49.8%);
   }
-  33% {
-    background-position: calc(var(--cell) * 5) calc(var(--cell) * -12);
-  }
-  42% {
-    background-color: var(--color-vcr-flash);
-  }
-  46% {
-    background-position: calc(var(--cell) * -15) calc(var(--cell) * -2);
-  }
-  67% {
-    background-position: calc(var(--cell) * 9) calc(var(--cell) * 13);
-  }
-  83% {
-    background-position: calc(var(--cell) * -4) calc(var(--cell) * 8);
+  100% {
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition {
-    animation: none;
+@keyframes power-dot {
+  0%,
+  50% {
+    opacity: 0;
+    transform: none;
+  }
+  56% {
+    opacity: 1;
+    transform: none;
+  }
+  85% {
+    opacity: 1;
+    transform: scaleX(0.004);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0.004);
   }
 }
