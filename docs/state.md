@@ -1,14 +1,14 @@
 # State
 
-Updated: 2026-12-03 (session: repo setup). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-03 (session: audit fixes). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
-- Repo scaffold: Astro 7.4.14, TS 6.0.3, Tailwind 4.3.5, pnpm, Node >= 22.23.4.
+- Repo scaffold: Astro, TypeScript, pnpm (pins: `package.json`), plain CSS + `tokens.css` (no Tailwind, D-21).
 - i18n en/kk/ru with typed `t()`, `/` picker, trilingual 404, language links keep `#hash`.
 - Design tokens, Channel frame + HUD, block registry, `hero` block (name logo, `TODO(owner)` copy).
 - Field core: one WebGL2 canvas, one ticker, tiers + `?tier=`, FX toggle (persisted), visibility pause, quiet zones, name echo mask, governor, context-loss fallback.
 - Effect lifecycle + lazy loader + example `scramble` effect (HUD only).
-- Gates: `pnpm verify` (check, biome lint, i18n, docs, style, build, dist) and 5-test smoke. `pnpm knip` clean.
+- Gates: `pnpm verify` (incl. design-law and registry checks) and 5-test smoke. `pnpm knip` clean.
 - Tooling: Biome, knip, optional Astro docs MCP, opencode `/verify`. Remote `origin` set (not pushed).
 
 ## In progress

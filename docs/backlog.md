@@ -13,7 +13,7 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] B-08 kk native review (needs owner to arrange)
 
 ## L1: look and feel
-- [ ] F-01 intro: CRT power-on + name etch once per session (`sessionStorage.intro-seen`), skip on key/click/hash, none in static tier (design-plan §4)
+- [ ] F-01 intro: CRT power-on + name etch once per session (`sessionStorage.intro-seen`), power-on = scanline expand + cell dither fade-in <= 1.2 s, name etched from the mask then locked into the h1; skip on key/click/hash; none in static tier, reduced motion or FX off; no luminance swing > 3x/s
 - [ ] F-02 cursor reticle: cell-quantised spring, target brackets, native cursor until mounted; touch = tap stamps (already stamps)
 - [ ] F-03 hover: stepped underline print on links; Handjet `wght` lock-in on h2 enter
 - [ ] F-04 channel header type-in on enter (scroll-driven, `@supports` fallback)
