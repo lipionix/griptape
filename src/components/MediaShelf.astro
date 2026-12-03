@@ -1,9 +1,8 @@
 ---
-// Media shelf (docs/specs/media-3d.md): accessible list + 2-column inspection bay.
+// Media shelf (docs/specs/media-3d.md): arcmarumo-style 3D arc fan carousel + accessible fallback cards.
 import type { MediaItem, MediaKind } from '../blocks/types'
-import type { Locale } from '../i18n'
+import { type Locale, useT } from '../i18n'
 import { pick } from '../i18n/l10n'
-import MediaPanel from './MediaPanel.astro'
 
 interface Props {
   id: string
@@ -12,118 +11,114 @@ interface Props {
   locale: Locale
   label: string
 }
-const { id, kind, items, locale, label } = Astro.props
+const { kind, items, locale, label } = Astro.props
+const t = useT(locale)
 const nameOf = (item: MediaItem) => (typeof item.title === 'string' ? item.title : pick(item.title, locale))
 const caption = (item: MediaItem) => (item.year == null ? nameOf(item) : `${nameOf(item)} (${item.year})`)
 ---
 
-<div class="shelf" data-media={kind} data-effect="media3d">
-  <ul class="row" aria-label={label}>
-    {items.map((item) => (
-      <li data-tone={item.tone ?? 'ink'}>
-        <button
-          type="button"
+<div class="shelf" data-media={kind} data-effect="media3d" data-active="0">
+  <div class="stage" data-carousel-stage tabindex="0" role="region" aria-label={label}>
+    <ul class="cards" aria-label={label}>
+      {items.map((item, i) => (
+        <li
+          data-idx={i}
           data-item={item.id}
           data-title={nameOf(item)}
-          aria-expanded="false"
-          aria-controls={`${id}-panel`}
+          data-sub={item.creator}
+          data-note={item.note ? pick(item.note, locale) : ''}
+          data-tone={item.tone ?? 'ink'}
         >
-          <span class="slot" aria-hidden="true">
-            <span class={`card card-${kind}`}>
-              <span class="sticker">{nameOf(item)}</span>
-            </span>
-          </span>
-          <span class="cap" data-quiet>
-            <span class="t glitch">{caption(item)}</span>
-            <span class="c">{item.creator}</span>
-          </span>
-        </button>
-      </li>
-    ))}
-  </ul>
-  <MediaPanel id={id} kind={kind} items={items} locale={locale} label={label} />
+          <button type="button" class={`card card-${kind}`} data-select={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <span class="sticker">{nameOf(item)}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="meta" data-quiet>
+    <div class="transport">
+      <button type="button" class="nav-btn" data-prev aria-label={t('site.prev')}>‹</button>
+      <span class="hint" aria-hidden="true">[{t('site.inspect')}]</span>
+      <button type="button" class="nav-btn" data-next aria-label={t('site.next')}>›</button>
+    </div>
+
+    <div class="readout-box" aria-live="polite">
+      {items.map((item, i) => (
+        <div class="info" data-info={i} hidden={i !== 0}>
+          <p class="pt glitch">{caption(item)}</p>
+          <p class="pc">{item.creator}</p>
+          {item.note && <p class="pn">{pick(item.note, locale)}</p>}
+        </div>
+      ))}
+    </div>
+
+    <ol class="pips" aria-label={label}>
+      {items.map((item, i) => (
+        <li>
+          <button type="button" class="pip" data-pip={i} aria-current={i === 0 ? 'true' : undefined}>
+            <span>{String(i + 1).padStart(2, '0')}</span>
+            <span class="sr-only"> {nameOf(item)}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  </div>
 </div>
 
 <script>
 for (const shelf of document.querySelectorAll<HTMLElement>('.shelf')) {
-  const panel = shelf.querySelector<HTMLElement>('.panel')
-  const stageLabel = shelf.querySelector<HTMLElement>('[data-stage-label]')
-  const buttons = [...shelf.querySelectorAll<HTMLButtonElement>('button[data-item]')]
-  const select = (btn: HTMLButtonElement | null) => {
-    for (const b of buttons) b.setAttribute('aria-expanded', String(b === btn))
-    for (const d of panel?.querySelectorAll<HTMLElement>('[data-for]') ?? [])
-      d.hidden = d.dataset.for !== btn?.dataset.item
-    if (stageLabel) stageLabel.textContent = btn?.dataset.title ?? ''
-    if (panel) panel.hidden = !btn
-    if (panel && btn) panel.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  const infos = [...shelf.querySelectorAll<HTMLElement>('[data-info]')]
+  const pips = [...shelf.querySelectorAll<HTMLButtonElement>('[data-pip]')]
+  const cards = [...shelf.querySelectorAll<HTMLButtonElement>('[data-select]')]
+  const count = infos.length
+  const setActive = (next: number) => {
+    const idx = ((next % count) + count) % count
+    shelf.dataset.active = String(idx)
+    infos.forEach((el, i) => {
+      el.hidden = i !== idx
+    })
+    pips.forEach((b, i) => {
+      if (i === idx) b.setAttribute('aria-current', 'true')
+      else b.removeAttribute('aria-current')
+    })
+    cards.forEach((b, i) => b.setAttribute('aria-pressed', String(i === idx)))
+    shelf.dispatchEvent(new CustomEvent('shelf:change', { detail: idx }))
   }
-  const close = () => {
-    const open = buttons.find((b) => b.getAttribute('aria-expanded') === 'true')
-    select(null)
-    open?.focus()
-  }
-  for (const b of buttons)
-    b.addEventListener('click', () => select(b.getAttribute('aria-expanded') === 'true' ? null : b))
-  shelf.querySelector<HTMLButtonElement>('[data-close]')?.addEventListener('click', close)
-  shelf.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') close()
+  const cur = () => Number(shelf.dataset.active || 0)
+  shelf.querySelector('[data-prev]')?.addEventListener('click', () => setActive(cur() - 1))
+  shelf.querySelector('[data-next]')?.addEventListener('click', () => setActive(cur() + 1))
+  pips.forEach((b, i) => b.addEventListener('click', () => setActive(i)))
+  cards.forEach((b, i) => b.addEventListener('click', () => setActive(i)))
+  shelf.addEventListener('shelf:set', (e) => setActive((e as CustomEvent<number>).detail))
+  shelf.querySelector('[data-carousel-stage]')?.addEventListener('keydown', (e) => {
+    const k = (e as KeyboardEvent).key
+    if (k === 'ArrowLeft') setActive(cur() - 1)
+    else if (k === 'ArrowRight') setActive(cur() + 1)
   })
 }
 </script>
 
 <style>
 .shelf {
-  min-width: 0;
-  max-width: 100%;
-}
-.row {
   display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  min-width: 0;
-}
-[data-media="vhs"] .row {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--spacing) * 68), 1fr));
-  align-items: end;
-  gap: calc(var(--spacing) * 6);
-}
-[data-media="vinyl"] .row {
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 62), 1fr));
-  align-items: center;
-  gap: calc(var(--spacing) * 7) calc(var(--spacing) * 6);
-}
-[data-media="book"] .row {
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 42), 1fr));
-  align-items: end;
-  gap: calc(var(--spacing) * 5) calc(var(--spacing) * 3);
-}
-button[data-item] {
-  display: grid;
-  gap: calc(var(--spacing) * 2);
+  gap: calc(var(--spacing) * 4);
   width: 100%;
-  text-align: left;
+  min-width: 0;
 }
-.slot {
+.stage {
   position: relative;
-  display: grid;
-  justify-items: center;
   width: 100%;
-}
-[data-media="vhs"] .slot {
-  align-items: end;
-  aspect-ratio: 16 / 10;
-}
-[data-media="vinyl"] .slot {
+  height: var(--stage-h);
+  display: grid;
   align-items: center;
-  aspect-ratio: 6 / 5;
+  cursor: grab;
+  touch-action: pan-y;
+  outline: none;
 }
-[data-media="book"] .slot {
-  align-items: end;
-  aspect-ratio: 3 / 5;
-}
-button[aria-expanded="true"] .slot {
-  border: 1px dashed var(--color-line-strong);
+.stage:active {
+  cursor: grabbing;
 }
 :global(.shelf3d) {
   position: fixed;
@@ -134,30 +129,45 @@ button[aria-expanded="true"] .slot {
   pointer-events: none;
   image-rendering: pixelated;
 }
-.shelf[data-live] :global(.card) {
-  visibility: hidden;
+.cards {
+  display: flex;
+  gap: calc(var(--spacing) * 4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: calc(var(--spacing) * 4) 0;
+  margin: 0;
+  list-style: none;
 }
-.shelf :global(.card) {
+.cards > li {
+  flex: 0 0 calc(var(--spacing) * 52);
+  scroll-snap-align: center;
+}
+.shelf[data-live] .cards {
+  visibility: hidden;
+  pointer-events: none;
+}
+.card {
   display: grid;
   align-content: end;
+  width: 100%;
   padding: calc(var(--spacing) * 2);
   border: 1px solid var(--color-line-strong);
   background: var(--color-bg);
 }
-.shelf :global(.card-vhs) {
-  width: 92%;
+.card[aria-pressed="true"] {
+  border-color: var(--color-signal);
+}
+.card-vhs {
   aspect-ratio: 16 / 10;
 }
-.shelf :global(.card-vinyl) {
+.card-vinyl {
   align-content: center;
-  width: 84%;
   aspect-ratio: 1;
 }
-.shelf :global(.card-book) {
-  width: 78%;
+.card-book {
   aspect-ratio: 3 / 5;
 }
-.shelf :global(.sticker) {
+.sticker {
   padding: var(--spacing) calc(var(--spacing) * 2);
   background: var(--color-ink);
   color: var(--color-bg);
@@ -165,53 +175,90 @@ button[aria-expanded="true"] .slot {
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
-[data-tone="signal"] :global(.sticker) {
+[data-tone="signal"] .sticker {
   background: var(--color-signal);
 }
-[data-tone="phos"] :global(.sticker) {
-  background: var(--color-ink-3);
-}
-.cap {
+.meta {
   display: grid;
-  min-width: 0;
-  font-size: var(--text-small);
+  justify-items: center;
+  gap: calc(var(--spacing) * 3);
+  text-align: center;
 }
-.row > li {
-  min-width: 0;
+.transport {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
 }
-.t {
-  display: block;
-  overflow-wrap: anywhere;
+.nav-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink-2);
+  font-size: var(--text-lead);
+  line-height: 1;
 }
-.c {
+.nav-btn:hover {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.hint {
+  font-size: var(--text-micro);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--color-ink-3);
 }
-button[aria-expanded="true"] .t {
-  color: var(--color-signal);
-  text-decoration: underline 2px;
+.readout-box {
+  min-height: calc(var(--spacing) * 20);
+  display: grid;
+  align-content: start;
+  justify-items: center;
 }
-@media (max-width: 560px) {
-  .row {
-    display: flex;
-    align-items: end;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: calc(var(--spacing) * 4);
-  }
-  [data-media="vinyl"] .row {
-    align-items: center;
-  }
-  .row > li {
-    scroll-snap-align: start;
-  }
-  [data-media="vhs"] .row > li {
-    flex: 0 0 78%;
-  }
-  [data-media="vinyl"] .row > li {
-    flex: 0 0 68%;
-  }
-  [data-media="book"] .row > li {
-    flex: 0 0 42%;
-  }
+.info {
+  display: grid;
+  gap: var(--spacing);
+  justify-items: center;
+}
+.info[hidden] {
+  display: none;
+}
+.pt {
+  font-size: var(--text-lead);
+  color: var(--color-ink);
+  max-width: none;
+}
+.pc {
+  font-size: var(--text-small);
+  color: var(--color-ink-3);
+  max-width: none;
+}
+.pn {
+  font-size: var(--text-small);
+  color: var(--color-ink-2);
+}
+.pips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pip {
+  min-width: calc(var(--spacing) * 8);
+  min-height: var(--tap-min);
+  padding-inline: var(--spacing);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-3);
+  border-bottom: 2px solid transparent;
+}
+.pip:hover {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.pip[aria-current="true"] {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-signal);
 }
 </style>

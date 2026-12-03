@@ -16,8 +16,8 @@ Status: base built (M-01/M-02, three.js W-07, D-34); blocks M-03..M-06 wait for 
 - Budgets in `check:dist`: first-screen/all other JS <= 40 kB gz; 3D chunk <= 180 kB gz.
 
 ## Files
-- `src/components/MediaShelf.astro` + `src/components/MediaPanel.astro`: accessible list, 2-column orbit inspection bay (`.stage-slot` + metadata + close button), CSS cards; carries `data-effect="media3d"`.
-- `src/effects/media3d/`: `index.ts` (springs, shared loop, `pause()`), `input.ts` (slot tilt + stage drag-to-orbit + clip rects), `scene.ts` (renderer, studio softbox env, camera, clipped scissors), `models.ts` (VHS with twin asymmetric reels & red tab; square vinyl sleeve with procedural constructivist covers + smaller grooved disc; varied books with striated pages, ribbed spine & opened first-page note), `textures.ts` (procedural canvases), `post.ts` (ACES + rim + Bayer8 dither).
+- `src/components/MediaShelf.astro`: arcmarumo-style 3D arc fan carousel stage (`[data-carousel-stage]`) + centered transport/caption/pips + static horizontal CSS card fallback; carries `data-effect="media3d"`.
+- `src/effects/media3d/`: `index.ts` (arc fan layout, spring scrub, center spin/slide/open, `pause()`), `input.ts` (drag-to-scrub, click left/right to center, click center to open/inspect, hover tilt, clip rects), `scene.ts` (studio softbox env, unified viewport per shelf, clipped scissors), `models.ts` (VHS, square vinyl + grooved disc, varied books with opened first page), `textures.ts` (procedural canvases), `post.ts` (ACES + rim + Bayer8 dither).
 - `src/blocks/<id>/data.ts`: the items. `src/blocks/<id>/Block.astro`: the DOM list (the real UI).
 
 ## Data model

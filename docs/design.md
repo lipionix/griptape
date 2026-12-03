@@ -22,7 +22,7 @@ Concept: "broadcast terminal". Warm-white pixels on near-black, one red signal, 
 
 ## Channel frame and HUD anatomy
 - Every block sits in `src/components/Channel.astro`: full-height 3-row broadcast frame (header strip `CH-nn` + title + dotted fill; centered full-width stage body; footer link `NEXT: CH-nn …`). Channels are a horizontal reel in `main#main` (scroll-snap). Fixed bottom bar (`src/components/ChannelRail.astro`) holds the site note and the `01..10` tuner rail.
-- Top HUD (`src/components/Hud.astro`): brand mark + short name, channel menu, `EN KK RU`, `FX` toggle.
+- Top HUD (`src/components/Hud.astro`): brand mark + short name, live session clock (click triggers manual CRT degauss/glitch), interactive channel stepper `‹ CH-nn NAME ▾ ›`, interactive 4-step CRT intensity button (`CRT ▮▮▮▯`), `EN KK RU`, pointer-cell readout, `SND`/`FX` toggles.
 - HUD text: Geist Mono 12 px, caps, `ink-2`/`ink-3`, decorative parts `aria-hidden`.
 
 ## Layers (back to front)

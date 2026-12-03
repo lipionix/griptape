@@ -1,4 +1,4 @@
-/** three.js shelf renderer (D-34): procedural studio softbox, telephoto camera, clipped scissors + dither post. */
+/** three.js carousel renderer (D-34): studio softbox, unified arc stage per shelf, clipped scissors + dither post. */
 import {
   AmbientLight,
   DirectionalLight,
@@ -23,14 +23,12 @@ export interface ClipRect {
   b: number
 }
 
-export interface DrawItem {
-  model: Model
+export interface StageDraw {
+  models: Model[]
   rect: DOMRect
   clip: ClipRect
-  zoom?: number
 }
 
-/** Bake a tiny procedural studio softbox environment once so clearcoat & vinyl grooves catch crisp reflections. */
 function makeStudioEnv(renderer: WebGLRenderer) {
   const pmrem = new PMREMGenerator(renderer)
   const env = new Scene()
@@ -40,7 +38,7 @@ function makeStudioEnv(renderer: WebGLRenderer) {
     m.rotation.set(rx, ry, 0)
     env.add(m)
   }
-  strip(8, 2.2, 0xffffff, 0, 5, 2, Math.PI / 2, 0)
+  strip(9, 2.4, 0xffffff, 0, 5, 2, Math.PI / 2, 0)
   strip(2.4, 7, 0xfff3de, -5, 1, 3, 0, Math.PI / 3)
   strip(1.8, 7, 0xd8e4ff, 5, 0, -2, 0, -Math.PI * 0.65)
   const rt = pmrem.fromScene(env, 0.04)
@@ -66,16 +64,17 @@ export function createShelfRenderer(tokens: Tokens) {
   const scene = new Scene()
   const envRt = makeStudioEnv(renderer)
   scene.environment = envRt.texture
-  scene.add(new AmbientLight(0xffffff, 0.34))
-  const key = new DirectionalLight(0xfff6e8, 2.3)
+  scene.add(new AmbientLight(0xffffff, 0.36))
+  const key = new DirectionalLight(0xfff6e8, 2.35)
   key.position.set(-3, 4, 6)
   const rim = new DirectionalLight(0xeef4ff, 1.9)
   rim.position.set(4, -1.5, -3)
-  const fill = new DirectionalLight(0xffffff, 0.48)
+  const fill = new DirectionalLight(0xffffff, 0.5)
   fill.position.set(0, -4, 3)
   scene.add(key, rim, fill)
 
-  const camera = new PerspectiveCamera(14, 1, 0.1, 50)
+  const camera = new PerspectiveCamera(20, 1, 0.1, 60)
+  camera.position.z = 8.4
   const post = createPost(tokens)
   const pixel = Math.max(2, Math.min(3, Math.round(tokens.cellPx / 2)))
   const css = getComputedStyle(document.documentElement)
@@ -99,14 +98,14 @@ export function createShelfRenderer(tokens: Tokens) {
       scene.add(m.root)
       return m
     },
-    render(items: DrawItem[]) {
+    render(stages: StageDraw[]) {
       if (innerWidth !== w || innerHeight !== h) resize()
       renderer.setRenderTarget(target)
       target.scissorTest = false
       renderer.setRenderTarget(target)
       renderer.clear()
       target.scissorTest = true
-      for (const { model, rect, clip, zoom = 1 } of items) {
+      for (const { models, rect, clip } of stages) {
         const cl = Math.max(rect.left, clip.l)
         const ct = Math.max(rect.top, clip.t)
         const cr = Math.min(rect.right, clip.r)
@@ -125,17 +124,16 @@ export function createShelfRenderer(tokens: Tokens) {
         if (sw <= 0 || sh <= 0) continue
 
         const aspect = vw / vh
-        // Pull camera slightly back on narrow slots (books) so wide cover swings & tilt never clip
-        camera.position.z = (aspect < 0.85 ? 10 / (aspect * 1.15) : 10) / zoom
         camera.aspect = aspect
+        camera.position.z = aspect < 1.3 ? 10.2 : 8.2
         camera.updateProjectionMatrix()
 
         target.viewport.set(vx, vy, vw, vh)
         target.scissor.set(sx, sy, sw, sh)
         renderer.setRenderTarget(target)
-        model.root.visible = true
+        for (const m of models) m.root.visible = true
         renderer.render(scene, camera)
-        model.root.visible = false
+        for (const m of models) m.root.visible = false
       }
       renderer.setRenderTarget(null)
       const u = post.material.uniforms

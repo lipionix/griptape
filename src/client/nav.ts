@@ -22,6 +22,10 @@ export function initNav(opts: NavOpts) {
         for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-nav]')) {
           a.setAttribute('aria-current', String(a.dataset.nav === active?.id))
         }
+        const hudCh = document.querySelector<HTMLElement>('[data-hud-ch]')
+        if (hudCh && active.dataset.channel) {
+          hudCh.textContent = `${hudCh.dataset.prefix ?? 'CH'}-${active.dataset.channel} ${active.dataset.name ?? ''}`
+        }
         try {
           opts.onChannel(JSON.parse(active.dataset.program || '{}'))
         } catch {
@@ -84,6 +88,13 @@ export function initNav(opts: NavOpts) {
   }
 
   document.addEventListener('click', (e) => {
+    const step = (e.target as Element).closest<HTMLButtonElement>('[data-ch-step]')
+    if (step && channels.length) {
+      const idx = Math.max(0, active ? channels.indexOf(active) : 0)
+      const next = channels[(idx + Number(step.dataset.chStep) + channels.length) % channels.length]
+      if (next) jump(next.id)
+      return
+    }
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-jump]')
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return
     if (!document.getElementById(a.hash.slice(1)) && a.hash !== '#top') return

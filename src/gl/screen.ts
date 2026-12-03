@@ -13,12 +13,13 @@ import { createGovernor, type Quality } from './governor'
 import { createHand } from './hand'
 import { createMarks } from './marks'
 import { bendRect, rasterMask, readQuiet } from './measure'
-import { display, MAX_QUIET, sim, vert } from './shaders'
+import { DISP_U, display, MAX_QUIET, SIM_U, sim, vert } from './shaders'
 import { createTape } from './tape'
 import { createTargets } from './targets'
 
 export interface ScreenApi extends FieldHost {
   setProgram(p: FieldProgram): void
+  setCrt(v: number): void
   /** Skip the intro etch (key/click/hash). */
   endIntro(): void
   destroy(): void
@@ -101,39 +102,6 @@ export function mountScreen(
   const handFx = createHand(opts.animate, full)
   let introT0 = opts.introT0 ?? -1e9 // performance.now() when the intro started
 
-  const SIM_U = [
-    'uGrid',
-    'uTime',
-    'uProg',
-    'uProg2',
-    'uLamp',
-    'uHand',
-    'uStamps',
-    'uQuiet',
-    'uQuietCap',
-    'uQuietN',
-    'uMask',
-    'uMaskInfo',
-    'uOctaves',
-    'uIntro',
-    'uPrev',
-    'uPersist',
-  ] as const
-  const DISP_U = [
-    'uSim',
-    'uGrid',
-    'uRes',
-    'uDpr',
-    'uCell',
-    'uCrt',
-    'uBend',
-    'uBloom',
-    'uBg',
-    'uPhos',
-    'uSignal',
-    'uTape',
-  ] as const
-  // null = uniform optimised out by the driver; gl.uniform* ignores null
   const locs = <N extends string>(p: WebGLProgram, names: readonly N[]) =>
     Object.fromEntries(names.map((n) => [n, loc(p, n)])) as Record<N, WebGLUniformLocation | null>
   const u = { s: locs(simP, SIM_U), d: locs(dispP, DISP_U) }
@@ -274,6 +242,11 @@ export function mountScreen(
   const api: ScreenApi = {
     setProgram(p) {
       target = resolveProgram(p)
+      renderOnce()
+    },
+    setCrt(v) {
+      tokens.crt = Math.max(0, Math.min(1, v))
+      q.bend = full ? 0.1 * tokens.crt : 0
       renderOnce()
     },
     destroy() {

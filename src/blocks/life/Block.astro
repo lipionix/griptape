@@ -188,7 +188,7 @@ for (const deck of document.querySelectorAll<HTMLElement>('[data-deck]')) {
   position: relative;
   display: grid;
   grid-template-rows: auto 1fr;
-  min-height: calc(var(--spacing) * 84);
+  height: calc(var(--spacing) * 96);
   padding: calc(var(--spacing) * 6);
   border: 1px solid var(--color-line-strong);
   --bi: calc(var(--spacing) * -1);
@@ -288,7 +288,7 @@ for (const deck of document.querySelectorAll<HTMLElement>('[data-deck]')) {
     grid-template-columns: 1fr;
   }
   .stage {
-    min-height: calc(var(--spacing) * 64);
+    height: calc(var(--spacing) * 72);
   }
 }
 </style>

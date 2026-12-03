@@ -56,6 +56,7 @@
   --max-w: 1440px;
   --measure: 62ch;
   --hud-h: 40px;
+  --stage-h: clamp(260px, 46vh, 460px); /* 3D arc carousel viewport height */
 
   --crt: 0.75; /* master CRT dial 0..1 (?crt= overrides) */
 

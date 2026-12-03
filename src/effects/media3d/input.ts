@@ -1,22 +1,24 @@
-/** Pointer/hover/drag bindings and ancestor scroll-clip math for media3d shelf items. */
+/** Carousel drag, click-to-center, hover tilt and ancestor scroll-clip math for media3d. */
 import type { Kind, Model } from './models'
 import type { ClipRect } from './scene'
 
-export interface Obj {
+export interface ShelfState {
   shelf: HTMLElement
-  row: HTMLElement | null
-  stage: HTMLElement | null
-  btn: HTMLButtonElement
-  slot: HTMLElement
+  stage: HTMLElement
   kind: Kind
-  model?: Model
+  models: Model[]
   active: boolean
-  hover: boolean
-  picked: boolean
-  x: { h: number; s: number; tx: number; ty: number; ox: number; oy: number }
-  v: { h: number; s: number; tx: number; ty: number; ox: number; oy: number }
-  goal: { tx: number; ty: number; ox: number; oy: number }
-  ptr: { x: number; y: number } | null
+  target: number
+  pos: number
+  vel: number
+  open: boolean
+  openX: number
+  openV: number
+  tx: number
+  ty: number
+  goalTx: number
+  goalTy: number
+  dragging: boolean
 }
 
 export const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n))
@@ -41,98 +43,116 @@ export function clipFor(el: HTMLElement, hudH: number): ClipRect {
   return { l, t, r, b }
 }
 
-/** Bind interactive drag-to-orbit and hover tilt on the `.stage-slot` inspection window. */
-export function bindStage(
-  stage: HTMLElement,
-  shelf: HTMLElement,
-  mine: Obj[],
+/** Bind drag-to-scrub, click left/right to focus, click center to inspect/open, and hover tilt. */
+export function bindCarousel(
+  s: ShelfState,
+  tilt: boolean,
   signal: AbortSignal,
   markDirty: () => void,
+  onGlitch: () => void,
 ) {
-  let drag: { x: number; y: number } | null = null
-  const pickedOf = () => mine.find((o) => o.shelf === shelf && o.picked)
-  stage.addEventListener(
-    'pointerdown',
+  let downX = 0
+  let lastX = 0
+  let moved = 0
+  const setIdx = (idx: number) => {
+    const n = s.models.length
+    if (!n) return
+    const next = Math.round(idx)
+    if (next !== s.target) onGlitch()
+    s.target = next
+    s.open = false
+    const wrapped = ((next % n) + n) % n
+    s.shelf.dispatchEvent(new CustomEvent('shelf:set', { detail: wrapped }))
+    markDirty()
+  }
+
+  s.shelf.addEventListener(
+    'shelf:change',
     (e) => {
-      drag = { x: e.clientX, y: e.clientY }
-      stage.setPointerCapture(e.pointerId)
-    },
-    { signal },
-  )
-  stage.addEventListener(
-    'pointermove',
-    (e) => {
-      const picked = pickedOf()
-      if (!picked) return
-      if (drag) {
-        picked.goal.ox = clamp(picked.goal.ox + (e.clientX - drag.x) * 0.012, -1.2, 1.2)
-        picked.goal.oy = clamp(picked.goal.oy + (e.clientY - drag.y) * 0.01, -0.6, 0.6)
-        drag = { x: e.clientX, y: e.clientY }
-      } else {
-        const b = stage.getBoundingClientRect()
-        if (b.width > 0 && b.height > 0) {
-          picked.goal.tx = clamp(((e.clientX - b.left) / b.width) * 2 - 1, -1, 1) * 0.55
-          picked.goal.ty = clamp(((e.clientY - b.top) / b.height) * 2 - 1, -1, 1) * 0.55
-        }
+      const n = s.models.length
+      if (!n) return
+      const want = (e as CustomEvent<number>).detail
+      const curMod = ((Math.round(s.target) % n) + n) % n
+      if (want !== curMod) {
+        let delta = want - curMod
+        if (delta > n / 2) delta -= n
+        if (delta < -n / 2) delta += n
+        s.target += delta
+        s.open = false
+        onGlitch()
       }
       markDirty()
     },
+    { signal },
+  )
+
+  s.stage.addEventListener(
+    'pointerdown',
+    (e) => {
+      s.dragging = true
+      downX = lastX = e.clientX
+      moved = 0
+      s.stage.setPointerCapture(e.pointerId)
+      markDirty()
+    },
+    { signal },
+  )
+
+  s.stage.addEventListener(
+    'pointermove',
+    (e) => {
+      if (s.dragging) {
+        const dx = e.clientX - lastX
+        lastX = e.clientX
+        moved += Math.abs(dx)
+        const span = Math.max(160, s.stage.clientWidth * 0.22)
+        s.pos -= dx / span
+        s.vel = (-dx / span) * 18
+        markDirty()
+      } else if (tilt) {
+        const b = s.stage.getBoundingClientRect()
+        if (b.width > 0 && b.height > 0) {
+          s.goalTx = clamp(((e.clientX - b.left) / b.width) * 2 - 1, -1, 1)
+          s.goalTy = clamp(((e.clientY - b.top) / b.height) * 2 - 1, -1, 1)
+          markDirty()
+        }
+      }
+    },
     { signal, passive: true },
   )
-  const end = () => {
-    drag = null
+
+  const finish = (e: PointerEvent) => {
+    if (!s.dragging) return
+    s.dragging = false
+    if (moved < 8) {
+      const b = s.stage.getBoundingClientRect()
+      const rel = ((downX - b.left) / Math.max(1, b.width)) * 2 - 1
+      if (rel < -0.22) setIdx(s.target - 1)
+      else if (rel > 0.22) setIdx(s.target + 1)
+      else {
+        s.open = !s.open
+        onGlitch()
+      }
+    } else {
+      setIdx(s.pos + s.vel * 0.06)
+    }
+    try {
+      s.stage.releasePointerCapture(e.pointerId)
+    } catch {
+      /* ignore */
+    }
+    markDirty()
   }
-  stage.addEventListener('pointerup', end, { signal, passive: true })
-  stage.addEventListener('pointercancel', end, { signal, passive: true })
-  stage.addEventListener(
+
+  s.stage.addEventListener('pointerup', finish, { signal })
+  s.stage.addEventListener('pointercancel', finish, { signal })
+  s.stage.addEventListener(
     'pointerleave',
     () => {
-      drag = null
-      const picked = pickedOf()
-      if (!picked) return
-      picked.goal.tx = 0
-      picked.goal.ty = 0
+      s.goalTx = 0
+      s.goalTy = 0
       markDirty()
     },
     { signal, passive: true },
   )
-}
-
-/** Bind hover/focus/tilt listeners on one shelf item button. */
-export function bindSlot(o: Obj, tilt: boolean, signal: AbortSignal, markDirty: () => void) {
-  const on = (ev: string, fn: (e: PointerEvent) => void) =>
-    o.btn.addEventListener(ev, fn as EventListener, { signal, passive: true })
-  const rest = () => {
-    o.hover = false
-    o.goal.tx = 0
-    o.goal.ty = 0
-    o.ptr = null
-    markDirty()
-  }
-  on('pointerenter', () => {
-    o.hover = true
-    markDirty()
-  })
-  on('pointerleave', rest)
-  on('focus', () => {
-    o.hover = true
-    markDirty()
-  })
-  on('blur', rest)
-  on('click', markDirty)
-  if (!tilt) return
-  on('pointermove', (e) => {
-    const b = o.slot.getBoundingClientRect()
-    if (b.width <= 0 || b.height <= 0) return
-    if (o.ptr) {
-      const dx = clamp(((e.clientX - o.ptr.x) / b.width) * 2, -1, 1)
-      const dy = clamp(((e.clientY - o.ptr.y) / b.height) * 2, -1, 1)
-      o.v.tx = clamp(o.v.tx + dx * 22, -32, 32)
-      o.v.ty = clamp(o.v.ty + dy * 22, -32, 32)
-    }
-    o.ptr = { x: e.clientX, y: e.clientY }
-    o.goal.tx = clamp(((e.clientX - b.left) / b.width) * 2 - 1, -1.1, 1.1)
-    o.goal.ty = clamp(((e.clientY - b.top) / b.height) * 2 - 1, -1.1, 1.1)
-    markDirty()
-  })
 }

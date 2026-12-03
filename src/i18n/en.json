@@ -19,8 +19,11 @@
     "new_tab": "(opens in a new tab)",
     "snd_on": "SND: ON",
     "snd_off": "SND: OFF",
-    "close": "Close",
-    "inspect": "Drag to inspect"
+    "crt": "CRT",
+    "inspect": "Drag / scroll",
+    "prev": "Previous",
+    "degauss": "Trigger CRT glitch",
+    "crt_level": "CRT intensity"
   },
   "cursor": {
     "open": "OPEN"

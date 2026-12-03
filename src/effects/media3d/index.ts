@@ -1,21 +1,17 @@
 /**
- * media3d: three.js cassettes / records / books for `.shelf` lists (D-34).
- * Renders objects into shelf `.slot`s and moves the selected item into `.panel .stage-slot` for orbit inspection.
+ * media3d: arcmarumo-style 3D arc fan carousel for VHS, vinyl and books (D-34).
+ * Renders each visible shelf's items into one shared 3D viewport with spring scrub and center inspect motion.
  */
 import { groove } from '../../lib/groove'
 import type { Effect } from '../types'
-import { bindSlot, bindStage, clipFor, type Obj } from './input'
+import { bindCarousel, clamp, clipFor, type ShelfState } from './input'
 import type { Kind } from './models'
-import type { DrawItem } from './scene'
+import type { StageDraw } from './scene'
 
 type Renderer = ReturnType<typeof import('./scene').createShelfRenderer>
 
-const REST: Record<Kind, number> = { vhs: -0.42, vinyl: -0.28, book: 0.52 }
-const FACE: Record<Kind, number> = { vhs: 0.08, vinyl: -0.1, book: 0.12 }
-const W = { h: 18, s: 7, tx: 24, ty: 24, ox: 14, oy: 14 }
-const Z = { h: 2, s: 2, tx: 1.4, ty: 1.4, ox: 2, oy: 2 }
-
-const objs = new Set<Obj>()
+const SPACING: Record<Kind, number> = { vhs: 2.25, vinyl: 2.15, book: 1.55 }
+const shelves = new Set<ShelfState>()
 let r: Renderer | undefined
 let loading: Promise<Renderer | undefined> | undefined
 let off: (() => void) | undefined
@@ -39,47 +35,16 @@ function bindGlobalListeners() {
 }
 
 export default function media3d(): Effect {
-  const mine: Obj[] = []
-  let shelves: HTMLElement[] = []
+  const mine: ShelfState[] = []
   const ac = new AbortController()
   let ro: ResizeObserver | undefined
 
   return {
     async mount(el, ctx) {
-      shelves = el.matches('.shelf') ? [el] : [...el.querySelectorAll<HTMLElement>('.shelf')]
+      const roots = el.matches('.shelf') ? [el] : [...el.querySelectorAll<HTMLElement>('.shelf')]
       const tilt = ctx.tier === 'full' && matchMedia('(hover: hover) and (pointer: fine)').matches
       const hudH = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hud-h')) || 40
       ro = new ResizeObserver(markDirty)
-
-      for (const shelf of shelves) {
-        ro.observe(shelf)
-        const row = shelf.querySelector<HTMLElement>('.row')
-        const stage = shelf.querySelector<HTMLElement>('.stage-slot')
-        if (stage && tilt) bindStage(stage, shelf, mine, ac.signal, markDirty)
-
-        for (const btn of shelf.querySelectorAll<HTMLButtonElement>('button[data-item]')) {
-          const slot = btn.querySelector<HTMLElement>('.slot')
-          if (!slot) continue
-          const z = { h: 0, s: 0, tx: 0, ty: 0, ox: 0, oy: 0 }
-          const o: Obj = {
-            shelf,
-            row,
-            stage,
-            btn,
-            slot,
-            kind: (shelf.dataset.media ?? 'vhs') as Kind,
-            active: true,
-            hover: false,
-            picked: false,
-            x: { ...z },
-            v: { ...z },
-            goal: { tx: 0, ty: 0, ox: 0, oy: 0 },
-            ptr: null,
-          }
-          bindSlot(o, tilt, ac.signal, markDirty)
-          mine.push(o)
-        }
-      }
 
       users++
       bindGlobalListeners()
@@ -94,19 +59,46 @@ export default function media3d(): Effect {
         })
       r = await loading
       if (!r || ac.signal.aborted) return
-      for (const o of mine) {
-        const li = o.btn.closest('li')
-        const noteEl = o.shelf.querySelector<HTMLElement>(`[data-for="${o.btn.dataset.item}"] [data-note]`)
-        objs.add(o)
-        o.model = r.add(o.kind, {
-          id: o.btn.dataset.item ?? '',
-          title: o.btn.dataset.title ?? '',
-          sub: o.btn.querySelector('.c')?.textContent ?? '',
-          note: noteEl?.textContent?.trim(),
-          signal: li?.dataset.tone === 'signal',
-        })
+
+      const renderer = r
+      for (const shelf of roots) {
+        const stage = shelf.querySelector<HTMLElement>('[data-carousel-stage]')
+        if (!stage) continue
+        ro.observe(shelf)
+        const kind = (shelf.dataset.media ?? 'vhs') as Kind
+        const models = [...shelf.querySelectorAll<HTMLElement>('li[data-item]')].map((li) =>
+          renderer.add(kind, {
+            id: li.dataset.item ?? '',
+            title: li.dataset.title ?? '',
+            sub: li.dataset.sub ?? '',
+            note: li.dataset.note || undefined,
+            signal: li.dataset.tone === 'signal',
+          }),
+        )
+        const initIdx = Number(shelf.dataset.active || 0)
+        const st: ShelfState = {
+          shelf,
+          stage,
+          kind,
+          models,
+          active: true,
+          target: initIdx,
+          pos: initIdx,
+          vel: 0,
+          open: false,
+          openX: 0,
+          openV: 0,
+          tx: 0,
+          ty: 0,
+          goalTx: 0,
+          goalTy: 0,
+          dragging: false,
+        }
+        bindCarousel(st, tilt, ac.signal, markDirty, () => ctx.field()?.glitch())
+        mine.push(st)
+        shelves.add(st)
+        shelf.setAttribute('data-live', '')
       }
-      for (const s of shelves) s.setAttribute('data-live', '')
       dirty = true
       if (off) return
 
@@ -114,88 +106,102 @@ export default function media3d(): Effect {
         if (!r) return
         const d = Math.min(dt, 0.1)
         let moving = dirty
-        const draw: DrawItem[] = []
+        const draws: StageDraw[] = []
 
-        for (const o of objs) {
-          if (!o.active || !o.model) continue
-          const picked = o.btn.getAttribute('aria-expanded') === 'true'
-          if (picked !== o.picked) {
-            if (picked) ctx.field()?.glitch()
-            o.goal.ox = 0
-            o.goal.oy = 0
-            moving = true
-          }
-          o.picked = picked
-
-          const targetEl = picked && o.stage && !o.stage.closest('[hidden]') ? o.stage : o.slot
-          const rect = targetEl.getBoundingClientRect()
-          const clip = clipFor(targetEl, hudH)
+        for (const s of shelves) {
+          if (!s.active || !s.models.length) continue
+          const rect = s.stage.getBoundingClientRect()
+          const clip = clipFor(s.stage, hudH)
           if (rect.right <= clip.l || rect.left >= clip.r || rect.bottom <= clip.t || rect.top >= clip.b) continue
 
-          const goal = {
-            h: o.hover && !picked ? 1 : 0,
-            s: picked ? 1 : 0,
-            tx: o.hover || picked ? o.goal.tx : 0,
-            ty: o.hover || picked ? o.goal.ty : 0,
-            ox: picked ? o.goal.ox : 0,
-            oy: picked ? o.goal.oy : 0,
-          }
-          for (const k of ['h', 's', 'tx', 'ty', 'ox', 'oy'] as const) {
-            const n = Math.ceil(d / 0.004)
+          // Critically damped carousel spring (omega 9) + open spring (omega 8)
+          const n = Math.ceil(d / 0.004)
+          const h = d / n
+          if (!s.dragging) {
             for (let i = 0; i < n; i++) {
-              o.v[k] += (W[k] * W[k] * (goal[k] - o.x[k]) - Z[k] * W[k] * o.v[k]) * (d / n)
-              o.x[k] += o.v[k] * (d / n)
+              s.vel += (81 * (s.target - s.pos) - 18 * s.vel) * h
+              s.pos += s.vel * h
             }
-            if (Math.abs(o.v[k]) > 1e-3 || Math.abs(goal[k] - o.x[k]) > 1e-3) moving = true
-          }
+            if (Math.abs(s.vel) > 1e-3 || Math.abs(s.target - s.pos) > 1e-3) moving = true
+          } else moving = true
 
-          const m = o.model
-          const { h, s, tx, ty, ox, oy } = o.x
-          const posX = o.kind === 'vinyl' ? -0.18 * s : o.kind === 'book' ? 0.22 * s : 0
-          m.root.position.set(posX, 0.08 * h, 0.25 * s)
-          m.root.rotation.set(
-            0.12 - ty * 0.32 + oy,
-            REST[o.kind] + (FACE[o.kind] - REST[o.kind]) * s + tx * 0.48 + ox,
-            tx * 0.08,
-          )
-          const spinning = o.kind === 'vinyl' ? o.hover || s > 0.02 : s > 0.02
-          if (spinning) {
-            const base = o.kind === 'vinyl' ? 1.8 + groove.rate * 2.4 : 2.2 * s
-            m.spin.forEach((p, idx) => {
-              p.rotation.z -= d * base * (m.spinRates[idx] ?? 1)
-            })
-            moving = true
+          const openGoal = s.open ? 1 : 0
+          for (let i = 0; i < n; i++) {
+            s.openV += (64 * (openGoal - s.openX) - 16 * s.openV) * h
+            s.openX += s.openV * h
           }
-          if (m.slide) m.slide.position.x = 0.22 + 0.56 * s
-          if (m.hinge) m.hinge.rotation.y = -1.85 * s
+          if (Math.abs(s.openV) > 1e-3 || Math.abs(openGoal - s.openX) > 1e-3) moving = true
 
-          draw.push({ model: m, rect, clip, zoom: picked ? (o.kind === 'book' ? 0.96 : 1.08) : 1 })
+          const tk = 1 - Math.exp(-d * 10)
+          s.tx += (s.goalTx - s.tx) * tk
+          s.ty += (s.goalTy - s.ty) * tk
+          if (Math.abs(s.goalTx - s.tx) > 1e-3 || Math.abs(s.goalTy - s.ty) > 1e-3) moving = true
+
+          const gap = SPACING[s.kind]
+          const visibleModels = []
+          const total = s.models.length
+          for (let i = 0; i < total; i++) {
+            const m = s.models[i]
+            if (!m) continue
+            let offIdx = (((i - s.pos) % total) + total) % total
+            if (offIdx > total / 2) offIdx -= total
+            if (Math.abs(offIdx) > 3.2) continue
+            const focus = clamp(1 - Math.abs(offIdx), 0, 1)
+            const absO = Math.abs(offIdx)
+
+            // Arcmarumo fan arc: upright center, angled sides stepping down & back
+            const x = offIdx * gap - (s.kind === 'vinyl' ? 0.16 * focus : 0)
+            const y = -(absO ** 1.65) * 0.22 + 0.14 * focus
+            const z = -absO * 1.05 + 0.72 * focus + 0.35 * s.openX * focus
+            const rotZ = -offIdx * 0.14
+            const rotY = -offIdx * 0.18 + s.tx * 0.38 * focus
+            const rotX = 0.06 - s.ty * 0.24 * focus
+
+            m.root.position.set(x, y, z)
+            m.root.rotation.set(rotX, rotY, rotZ)
+            const sc = 1 + 0.14 * focus
+            m.root.scale.setScalar(sc)
+
+            // Center mechanical animation
+            if (focus > 0.35 && m.spin.length) {
+              const rate = s.kind === 'vinyl' ? 1.6 + groove.rate * 2.2 : 1.9
+              m.spin.forEach((p, idx) => {
+                p.rotation.z -= d * rate * focus * (m.spinRates[idx] ?? 1)
+              })
+              moving = true
+            }
+            if (m.slide) m.slide.position.x = 0.22 + 0.42 * focus + 0.22 * s.openX * focus
+            if (m.hinge) m.hinge.rotation.y = (-0.28 * focus - 1.55 * s.openX * focus) * focus
+
+            visibleModels.push(m)
+          }
+          draws.push({ models: visibleModels, rect, clip })
         }
 
         if (!moving) return
         dirty = false
-        r.render(draw)
+        r.render(draws)
       })
     },
     pause() {
-      for (const o of mine) o.active = false
+      for (const s of mine) s.active = false
       dirty = true
     },
     resume() {
-      for (const o of mine) o.active = true
+      for (const s of mine) s.active = true
       dirty = true
     },
     destroy() {
       ac.abort()
       ro?.disconnect()
-      for (const o of mine) {
-        objs.delete(o)
-        if (o.model) {
-          o.model.root.removeFromParent()
-          o.model.dispose()
+      for (const s of mine) {
+        shelves.delete(s)
+        s.shelf.removeAttribute('data-live')
+        for (const m of s.models) {
+          m.root.removeFromParent()
+          m.dispose()
         }
       }
-      for (const s of shelves) s.removeAttribute('data-live')
       if (--users > 0) return
       stopGlobal?.()
       off?.()

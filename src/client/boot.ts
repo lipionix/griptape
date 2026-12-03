@@ -130,6 +130,25 @@ addEventListener('field:preview', (e) => {
   const detail = (e as CustomEvent<FieldProgram | null>).detail
   screen?.setProgram(detail ?? program)
 })
+document.querySelector<HTMLButtonElement>('[data-session-clock]')?.addEventListener('click', () => {
+  if (!prefs.fxOn() || info.reducedMotion) return
+  screen?.glitch()
+})
+const CRT_STEPS: [number, string][] = [
+  [0.2, '▮▯▯▯'],
+  [0.5, '▮▮▯▯'],
+  [0.75, '▮▮▮▯'],
+  [1, '▮▮▮▮'],
+]
+let crtIdx = 2
+document.querySelector<HTMLButtonElement>('[data-crt-dial]')?.addEventListener('click', () => {
+  crtIdx = (crtIdx + 1) % CRT_STEPS.length
+  const [val, bars] = CRT_STEPS[crtIdx] ?? [0.75, '▮▮▮▯']
+  root.style.setProperty('--crt', String(val))
+  const b = document.querySelector<HTMLElement>('[data-crt-bars]')
+  if (b) b.textContent = bars
+  screen?.setCrt(val)
+})
 initRemote(nav, () => prefs.fxOn())
 initPower(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
 
