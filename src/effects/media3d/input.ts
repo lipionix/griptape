@@ -125,6 +125,14 @@ export function bindCarousel(
     { signal },
   )
 
+  s.shelf.addEventListener(
+    'shelf:open',
+    (e) => {
+      syncOpen(!!(e as CustomEvent<boolean>).detail, true)
+    },
+    { signal },
+  )
+
   if (s.kind === 'book') {
     addEventListener(
       'keydown',
@@ -147,6 +155,14 @@ export function bindCarousel(
       { signal },
     )
   }
+
+  addEventListener(
+    'tv:jump',
+    () => {
+      if (s.open) syncOpen(false, false)
+    },
+    { signal },
+  )
 
   s.stage.addEventListener(
     'pointerdown',

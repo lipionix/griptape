@@ -3,6 +3,7 @@
 import type { MediaItem, MediaKind } from '../blocks/types'
 import { type Locale, useT } from '../i18n'
 import { pick } from '../i18n/l10n'
+import TrackBtn from './TrackBtn.astro'
 
 interface Props {
   kind: MediaKind
@@ -26,6 +27,9 @@ const totalStr = String(items.length).padStart(2, '0')
         <p class="pt glitch">{caption(item)}</p>
         <p class="pc">{creatorOf(item)}</p>
         {item.note && <p class="pn">{pick(item.note, locale)}</p>}
+        {kind === 'vinyl' && item.track && (
+          <TrackBtn idx={i} track={item.track} playLabel={t('albums.play_track')} stopLabel={t('albums.stop_track')} />
+        )}
       </div>
     ))}
   </div>

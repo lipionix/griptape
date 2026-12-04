@@ -6,6 +6,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 - CH-07 Books now opens into a flat 180° two-page 3D spread rendered at crisp 1:1 resolution with high-contrast literary quotes printed directly onto the 3D book page textures in `en`, `kk`, and `ru` (`bookpages.ts`, click left/right page to flip quotes with a 3D turning leaf), updated edition covers for all 7 books, bookmark ribbons removed, and book thickness scaled proportionally to each book's real page count (`pages` in `src/blocks/books/data.ts`).
+- CH-05 Albums vinyl turntable player (`src/client/sound/tracks.ts`, `vinyl.ts`, `TrackBtn.astro`, D-76): clicking a focused vinyl record (when it slides out to spin) or its track button plays a minimalist procedural 8-bit loop for that album with 33 RPM spin-up/wind-down pitch & lowpass sweeps while smoothly muting and restoring the background ambient loop.
 - Subpath deployment (`BASE_PATH` / `SITE_URL` pathname) and GitHub Actions workflow (`.github/workflows/deploy.yml`) for GitHub Pages project hosting (D-73).
 
 ### Changed
@@ -39,6 +40,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Eliminated the flash of flat 2D fallback cards while 3D shelves load (`Base.astro`, `MediaCards.astro`, `MediaShelf.astro`): `.cards` now renders only in no-JS, `FX: OFF`, `static` tier, or runtime WebGL fallback (`data-fallback`), while 3D-capable sessions show a monochrome CRT `[Syncing signal...]` stage placeholder until the first 3D frame is painted.
 - Synchronized the 3D shelf canvas (`.shelf3d`) with CRT channel-switch transitions (`vcr.css` `ch-tune`) and added a synchronous `tv:jump` flush/hide in `src/effects/media3d/index.ts`, eliminating 1–2 frame stale-canvas bleed-through during rapid channel switching.
 - Moved channel corner brackets (`.brackets`) from the scrollable `.channel` container to `.col` so they always frame full content height instead of cutting across the bottom deck on scrollable channels, and tuned `--stage-wide-h` (`48vh`) so CH-05 Music fits a 900 px desktop viewport without vertical overflow.
+- CH-05 vinyl rendering yields in short slices instead of freezing interactions; switching keeps the current track playing until the next is ready, then crossfades independent voices. Rapid play/stop and SND toggles discard stale async requests (D-77).
 - Non-breaking spaces keep articles, prepositions, conjunctions and `bit by bit` with the next word in en/ru prose, so no line at 390 or 1440 px ends in a dangling function word.
 - Eliminated hover and click layout jumps sitewide across all locales: pixel-etch (`src/client/etch.ts`) and HUD scramble (`src/effects/scramble/index.ts`) now render via a `::after` overlay (`[data-etch-live]`) with exact line-break preservation and width-matched glyphs without mutating `textContent`; locked Handjet weight/bar geometry in Learning, reserved border space on HUD language tabs, and fixed button min-width on Contact copy buttons.
 

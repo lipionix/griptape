@@ -1,0 +1,53 @@
+---
+interface Props {
+  idx: number
+  track: string
+  playLabel: string
+  stopLabel: string
+}
+const { idx, track, playLabel, stopLabel } = Astro.props
+---
+
+<button
+  type="button"
+  class="track-btn"
+  data-vinyl-play={idx}
+  data-track-name={track}
+  data-play-label={playLabel}
+  data-stop-label={stopLabel}
+  aria-pressed="false"
+  aria-label={`${playLabel}: ${track}`}
+>
+  <span class="track-glyph" aria-hidden="true">▶</span>
+  <span>{track}</span>
+</button>
+
+<style>
+.track-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-height: var(--tap-min);
+  margin-top: var(--spacing);
+  padding-inline: calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line-strong);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+.track-btn:hover {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.track-btn[aria-pressed="true"] {
+  border-color: var(--color-signal);
+  color: var(--color-ink);
+}
+.track-btn[aria-pressed="true"] .track-glyph {
+  color: var(--color-signal);
+}
+.track-btn[aria-pressed="true"]:hover .track-glyph {
+  color: var(--color-bg);
+}
+</style>

@@ -9,8 +9,32 @@ const site = parsedSite?.origin
 const rawBase = env.BASE_PATH?.trim() || (parsedSite && parsedSite.pathname !== '/' ? parsedSite.pathname : '/')
 const base = rawBase === '/' ? '/' : `/${rawBase.replace(/^\/+|\/+$/g, '')}`
 
-const baseFontsPlugin =
-  base === '/'
+const glslMinifyPlugin = {
+  name: 'griptape-glsl-minify',
+  transform(code: string, id: string) {
+    if (!/\/src\/gl\/(sim|display|tape|shaders|hand|stamp)\.ts$/.test(id)) return
+    return code.replace(/`[\s\S]*?`/g, (tpl) =>
+      /\b(void main|float |vec[234] |uniform )\b/.test(tpl)
+        ? tpl
+            .replace(/\/\*[\s\S]*?\*\//g, '')
+            .replace(/\/\/[^\n]*/g, '')
+            .split('\n')
+            .map((line) => {
+              const s = line.trim().replace(/[ \t]+/g, ' ')
+              if (!s || s.startsWith('#') || s.includes('${')) return s
+              return s.replace(/\s*([=+\-*/<>!&|,;(){}:?])\s*/g, '$1')
+            })
+            .filter(Boolean)
+            .join('\n')
+            .replace(/([;{}])\n(?!#|`|\$\{)/g, '$1')
+        : tpl,
+    )
+  },
+}
+
+const vitePlugins = [
+  glslMinifyPlugin,
+  ...(base === '/'
     ? []
     : [
         {
@@ -20,7 +44,8 @@ const baseFontsPlugin =
             return code.replaceAll('url("/fonts/', `url("${base}/fonts/`)
           },
         },
-      ]
+      ]),
+]
 
 export default defineConfig({
   ...(site ? { site } : {}),
@@ -34,5 +59,5 @@ export default defineConfig({
   },
   devToolbar: { enabled: false },
   // the lazy three.js shelf chunk is ~520 kB raw / ~131 kB gz; check:dist enforces the real gz budgets (D-34)
-  vite: { plugins: baseFontsPlugin, build: { chunkSizeWarningLimit: 600 } },
+  vite: { plugins: vitePlugins, build: { chunkSizeWarningLimit: 600 } },
 })

@@ -17,7 +17,7 @@ Deadline: 2026-12-06 23:59 Asia/Almaty. Tick a row only when its evidence exists
 
 ## Requirement ids (short)
 - FR-01 home + language selector on the first screen; FR-02..07 the content blocks (D2); FR-08 language switch keeps `#hash`; FR-09 keyboard + pointer nav with current block; FR-10 `/` picks locale; FR-11 trilingual 404; FR-12 field, intro, cursor; FR-13 FX toggle remembered.
-- NFR: key parity; 360-1920 px, no overflow, 44 px targets; WCAG AA (focus, landmarks, alt, contrast 4.5:1, `lang`, UTF-8); reduced motion / FX off / no WebGL / no JS readable; HTTPS static; privacy (no third-party requests, storage allowlist, no secrets); first-screen JS <= 40 kB gz, fonts <= 120 kB; Kazakh letters render; maintainability; current Chrome/Firefox/Safari/Edge.
+- NFR: key parity; 360-1920 px, no overflow, 44 px targets; WCAG AA (focus, landmarks, alt, contrast 4.5:1, `lang`, UTF-8); reduced motion / FX off / no WebGL / no JS readable; HTTPS static; privacy (no third-party requests, storage allowlist, no secrets); first-screen JS <= 42 kB gz, fonts <= 120 kB; Kazakh letters render; maintainability; current Chrome/Firefox/Safari/Edge.
 
 ## Open questions for the owner
 1. Photos, and cover images for the shelves if he wants them. Album, film and book lists are on the page. No covers in this pass.

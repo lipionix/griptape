@@ -25,13 +25,9 @@ export interface SoundEngine {
 
 function makeSoftClipCurve(): Float32Array<ArrayBuffer> {
   const n = 256
-  const curve = new Float32Array(new ArrayBuffer(n * 4))
-  const k = 1.15
-  const norm = Math.tanh(k)
-  for (let i = 0; i < n; i++) {
-    const x = (i * 2) / (n - 1) - 1
-    curve[i] = Math.tanh(x * k) / norm
-  }
+  const curve = new Float32Array(n)
+  const norm = Math.tanh(1.15)
+  for (let i = 0; i < n; i++) curve[i] = Math.tanh(((i * 2) / 255 - 1) * 1.15) / norm
   return curve
 }
 
@@ -42,16 +38,12 @@ export function createEngine(): SoundEngine {
 
   // Buses: ui / fx / bed -> master -> CRT speaker shaper -> -3 dBFS limiter -> analyser -> destination
   const master = ac.createGain()
-  master.gain.value = 1
-
-  const hpf = ac.createBiquadFilter()
-  hpf.type = 'highpass'
-  hpf.frequency.value = 100
-
-  const lpf = ac.createBiquadFilter()
-  lpf.type = 'lowpass'
-  lpf.frequency.value = 8500
-
+  const filt = (type: BiquadFilterType, freq: number) => {
+    const f = ac.createBiquadFilter()
+    f.type = type
+    f.frequency.value = freq
+    return f
+  }
   const shaper = ac.createWaveShaper()
   shaper.curve = makeSoftClipCurve()
 
@@ -65,16 +57,16 @@ export function createEngine(): SoundEngine {
   const analyser = ac.createAnalyser()
   analyser.fftSize = 256
 
-  master.connect(hpf)
-  hpf.connect(lpf)
-  lpf.connect(shaper)
-  shaper.connect(limiter)
-  limiter.connect(analyser)
-  analyser.connect(ac.destination)
+  master
+    .connect(filt('highpass', 100))
+    .connect(filt('lowpass', 8500))
+    .connect(shaper)
+    .connect(limiter)
+    .connect(analyser)
+    .connect(ac.destination)
 
   const makeBus = () => {
     const g = ac.createGain()
-    g.gain.value = 1
     g.connect(master)
     return g
   }
@@ -101,23 +93,20 @@ export function createEngine(): SoundEngine {
 
   const duck = () => {
     const now = ac.currentTime
-    const uiG = buses.ui.gain
-    const bedG = buses.bed.gain
-    uiG.cancelScheduledValues(now)
-    uiG.setTargetAtTime(dbToGain(-9), now, 0.01)
-    uiG.setTargetAtTime(1, now + 0.08, 0.09)
-    bedG.cancelScheduledValues(now)
-    bedG.setTargetAtTime(dbToGain(-9), now, 0.01)
-    bedG.setTargetAtTime(1, now + 0.08, 0.09)
+    for (const g of [buses.ui.gain, buses.bed.gain]) {
+      g.cancelScheduledValues(now)
+      g.setTargetAtTime(dbToGain(-9), now, 0.01)
+      g.setTargetAtTime(1, now + 0.08, 0.09)
+    }
   }
 
   const play = (id: CueId, opts: PlayOpts = {}) => {
     if (closed) return
     const spec: CueSpec | undefined = CUES[id]
-    if (!spec || spec.live) return
+    if (!spec || spec.flags & 16) return
     if (document.hidden && !opts.force) return
-    if (spec.animOnly && !opts.force && !animOk()) return
-    if (spec.noTouch && opts.touch) return
+    if (spec.flags & 4 && !opts.force && !animOk()) return
+    if (spec.flags & 8 && opts.touch) return
 
     const nowMs = performance.now()
     if (!opts.force && spec.limitMs > 0 && nowMs - (lastAt.get(id) ?? -1e9) < spec.limitMs) return
@@ -141,39 +130,28 @@ export function createEngine(): SoundEngine {
     g.gain.value = dbToGain(spec.db + (opts.dbOffset ?? 0) + jitter)
 
     const bus = buses[spec.bus]
-    if (opts.pan && typeof ac.createStereoPanner === 'function') {
+    if (opts.pan && ac.createStereoPanner) {
       const panner = ac.createStereoPanner()
       panner.pan.value = clamp(opts.pan, -0.22, 0.22)
-      src.connect(g)
-      g.connect(panner)
-      panner.connect(bus)
-    } else {
-      src.connect(g)
-      g.connect(bus)
-    }
+      src.connect(g).connect(panner).connect(bus)
+    } else src.connect(g).connect(bus)
 
     // Voice cap: steal oldest
-    let list = active.get(id)
-    if (!list) {
-      list = []
-      active.set(id, list)
-    }
+    const list = active.get(id) ?? []
+    active.set(id, list)
     while (list.length >= spec.voices) {
-      const old = list.shift()
       try {
-        old?.stop()
-      } catch {
-        /* already stopped */
-      }
+        list.shift()?.stop()
+      } catch {}
     }
     list.push(src)
     src.onended = () => {
-      const idx = list?.indexOf(src) ?? -1
-      if (idx >= 0) list?.splice(idx, 1)
+      const idx = list.indexOf(src)
+      if (idx >= 0) list.splice(idx, 1)
     }
 
-    if (spec.duck) duck()
-    if (spec.pokeBed && animOk()) pokeBed()
+    if (spec.flags & 1) duck()
+    if (spec.flags & 2 && animOk()) pokeBed()
     src.start()
   }
 

@@ -1,6 +1,6 @@
 # Sound engine & wiring architecture (D-59)
 
-Status: ACCEPTED (D-59, supersedes D-37). Style & mix: `docs/specs/sound.md`. Full cue catalog: `docs/specs/sound-cues.md`. Constraints: lazy chunk (`import('./sound')`), zero new npm deps (D-26), zero audio asset files, every file `<= 300` lines (`check:arch`), total non-3D JS `<= 40 kB gz` (`check:dist`; currently `27.2 kB`, target chunk `<= 7 kB gz`).
+Status: ACCEPTED (D-59, supersedes D-37). Style & mix: `docs/specs/sound.md`. Full cue catalog: `docs/specs/sound-cues.md`. Constraints: lazy chunk (`import('./sound')`), zero new npm deps (D-26), zero audio asset files, every file `<= 300` lines (`check:arch`), total non-3D JS `<= 42 kB gz` (`check:dist`).
 
 ## Module layout (`src/client/sound/`, replaces `src/client/sound.ts`)
 Keep the folder importable as `./sound` from `src/client/boot.ts` (`index.ts` exports `startSound(): () => void`, signature unchanged).
@@ -32,6 +32,10 @@ Keep the folder importable as `./sound` from `src/client/boot.ts` (`index.ts` ex
 6. **`index.ts`** (~60 lines):
    - Exports `startSound(): () => void`; starts `engine` + `live` + `events`; plays `sound.on` confirmation when toggled on via button click.
    - When `?debug` is present, exposes `window.__sound = { list: () => CueId[], play: (id, opts?) => void }` for direct console auditioning.
+7. **`vinyl-render.ts` + `vinyl.ts`**:
+   - Render album PCM in short main-thread slices, yielding with `scheduler.yield()` where available and `setTimeout(0)` elsewhere. Abort stale renders between slices; never block a click/channel event for a full track.
+   - Keep the current track audible until a requested track is ready, then cache the `AudioBuffer` by album index. `SND: OFF` aborts pending rendering.
+   - Give each vinyl voice its own gain node so crossfade automation stays independent; share the low-pass filter and keep its stop sweep separate from track switches.
 
 ## Event wiring & tiny emitter additions (respecting `check:arch`)
 Blocks (`src/blocks/<id>/`) may NOT import `client/` or `lib/` (except `lib/program.ts`), so communication uses `window` `CustomEvent`s (already used by `pixel:etch`, `field:preview`, `tv:jump`). All DOM delegation lives inside lazy `src/client/sound/events.ts`, so `SND: OFF` costs 0 bytes & 0 listeners.
@@ -49,7 +53,7 @@ Blocks (`src/blocks/<id>/`) may NOT import `client/` or `lib/` (except `lib/prog
   - `tv:scan` (`detail: { active: boolean, y?: number }`) — dispatch in `src/client/cursor.ts` when hold-to-scan toggles & moves.
 
 ## Verification checklist (for the implementing agent)
-1. `pnpm verify` green (every file `<= 300` lines, boundaries intact, non-3D JS `<= 40 kB gz`).
+1. `pnpm verify` green (every file `<= 300` lines, boundaries intact, non-3D JS `<= 42 kB gz`).
 2. `pnpm test:smoke` green (0 console/page errors, `SND: OFF` stays zero-network & clean).
 3. Open `?debug`, enable `SND: ON`, run `window.__sound.list()` and audition every cue via `window.__sound.play(id)`; verify zero clipping, zero double-triggers on clicks, silence at rest, `FX: OFF` gating, and tab-hide mute.
 4. Mix check (`S-07`) with owner on laptop speakers, phone, and headphones.

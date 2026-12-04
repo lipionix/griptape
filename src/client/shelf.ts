@@ -21,7 +21,7 @@ export function initShelves() {
       if (counter) counter.textContent = String(idx + 1).padStart(2, '0')
       if (emitSound && idx !== prev) {
         const dir: -1 | 1 = next < prev ? -1 : 1
-        dispatchEvent(new CustomEvent('tv:shelf', { detail: { kind, action: 'step', dir } }))
+        dispatchEvent(new CustomEvent('tv:shelf', { detail: { kind, action: 'step', idx, dir } }))
       }
       for (let i = 0; i < infos.length; i++) {
         const el = infos[i]
@@ -68,5 +68,28 @@ export function initShelves() {
         shelf.dispatchEvent(new CustomEvent('shelf:toggle-open'))
       }
     })
+
+    for (const btn of shelf.querySelectorAll<HTMLButtonElement>('[data-vinyl-play]')) {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.vinylPlay)
+        const play = btn.getAttribute('aria-pressed') !== 'true' && btn.getAttribute('aria-busy') !== 'true'
+        shelf.dispatchEvent(new CustomEvent('shelf:open', { detail: play }))
+        dispatchEvent(new CustomEvent('tv:vinyl-request', { detail: { idx, play } }))
+      })
+    }
   }
+
+  addEventListener('tv:vinyl-state', (e) => {
+    const d = (e as CustomEvent<{ idx: number; pending?: number }>).detail
+    if (!d) return
+    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-vinyl-play]')) {
+      const on = Number(b.dataset.vinylPlay) === d.idx
+      const waiting = d.pending === Number(b.dataset.vinylPlay)
+      b.setAttribute('aria-pressed', String(on))
+      b.toggleAttribute('aria-busy', waiting)
+      const g = b.querySelector('.track-glyph')
+      if (g) g.textContent = on ? '■' : '▶'
+      b.setAttribute('aria-label', `${on ? b.dataset.stopLabel : b.dataset.playLabel}: ${b.dataset.trackName}`)
+    }
+  })
 }

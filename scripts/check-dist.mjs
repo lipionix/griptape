@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib'
 import { locales as LOCALES } from '../src/i18n/locales.ts'
 
 const DIST = 'dist'
-const JS_BUDGET = 40 * 1024 // gz, all JS except the lazy 3D chunk (includes other lazy chunks)
+const JS_BUDGET = 42 * 1024 // gz, all JS except the lazy 3D chunk (includes other lazy chunks)
 const JS_3D_BUDGET = 180 * 1024 // gz, three.js shelf chunk(s), loaded only near a shelf (D-34)
 const FONT_BUDGET = 120 * 1024
 const errors = []

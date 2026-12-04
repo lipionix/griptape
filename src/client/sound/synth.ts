@@ -6,6 +6,8 @@ export const clamp = (x: number, a: number, b: number): number => Math.max(a, Ma
 
 export const dbToGain = (db: number): number => 10 ** (db / 20)
 
+export const midiHz = (m: number): number => 440 * 2 ** ((m - 69) / 12)
+
 export const expDecay = (t: number, tau: number): number => (tau <= 0 ? 0 : Math.exp(-t / tau))
 
 /** Selectable duty-cycle square/pulse wave (12.5%, 25%, 50% — NES/Game Boy timbre). */
@@ -16,9 +18,7 @@ export function pulse(phase: number, duty: 0.125 | 0.25 | 0.5 = 0.25): number {
 
 /** 4-bit quantized triangle wave (warm odd harmonics audible on laptop/phone speakers). */
 export function tri4(phase: number): number {
-  const p = phase - Math.floor(phase)
-  const tri = 4 * Math.abs(p - 0.5) - 1
-  return Math.round(tri * 7.5) / 7.5
+  return Math.round((4 * Math.abs(phase - Math.floor(phase) - 0.5) - 1) * 7.5) / 7.5
 }
 
 /** Clocked 15-bit (crisp static/paper) or 7-bit (metallic buzz/glitch/gears) LFSR noise generator. */
@@ -41,9 +41,7 @@ export function createLfsr(mode: 15 | 7, seed = 1): (hz: number, sr: number) => 
 
 /** 60 Hz chip-frame stepped sequence lookup (crisp retro arps, pitch drops, envelopes). */
 export function stepEnv(t: number, steps: readonly number[], rate = 60): number {
-  if (!steps.length) return 0
-  const idx = Math.min(steps.length - 1, Math.max(0, Math.floor(t * rate)))
-  return steps[idx] ?? 0
+  return steps.length ? (steps[clamp(Math.floor(t * rate), 0, steps.length - 1)] ?? 0) : 0
 }
 
 /** 2-op FM oscillator (CRT degauss coil wobble, metallic/spring thunks). */
@@ -77,18 +75,16 @@ export function createHp(cutoff: number, sr: number): (x: number) => number {
 export function createBp(center: number, q: number, sr: number): (x: number) => number {
   const w0 = (TAU * clamp(center, 40, sr * 0.42)) / sr
   const alpha = Math.sin(w0) / (2 * Math.max(0.2, q))
-  const cos = Math.cos(w0)
-  const b0 = alpha
-  const b2 = -alpha
   const a0 = 1 + alpha
-  const a1 = -2 * cos
-  const a2 = 1 - alpha
+  const b0 = alpha / a0
+  const a1 = (-2 * Math.cos(w0)) / a0
+  const a2 = (1 - alpha) / a0
   let x1 = 0
   let x2 = 0
   let y1 = 0
   let y2 = 0
   return (x: number) => {
-    const y = (b0 * x + b2 * x2 - a1 * y1 - a2 * y2) / a0
+    const y = b0 * (x - x2) - a1 * y1 - a2 * y2
     x2 = x1
     x1 = x
     y2 = y1
@@ -125,5 +121,13 @@ export function renderBuffer(
     if (rem < fade) s *= rem / fade
     ch[i] = clamp(s, -1, 1)
   }
+  return buf
+}
+
+/** Seamless loop-boundary crossfade (in-place). */
+export function crossfadeLoop(buf: AudioBuffer, sec: number): AudioBuffer {
+  const ch = buf.getChannelData(0)
+  const xf = Math.min(Math.floor(buf.sampleRate * sec), ch.length >> 2)
+  for (let i = 0; i < xf; i++) ch[i] = (ch[i] ?? 0) * (i / xf) + (ch[ch.length - xf + i] ?? 0) * (1 - i / xf)
   return buf
 }

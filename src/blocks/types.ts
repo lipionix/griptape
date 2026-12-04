@@ -67,6 +67,8 @@ export interface MediaItem extends Item {
   pages?: number
   /** Literary quotes displayed inside the opened book spread. */
   quotes?: BookQuote[]
+  /** Optional featured 8-bit track title (albums shelf turntable player). */
+  track?: string
 }
 
 const URL_OK = /^(https:\/\/|mailto:|TODO\(owner\))/

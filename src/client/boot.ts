@@ -183,28 +183,56 @@ initEggs({
 // W-05 sound: opt-in, default off, never autoplays (starts on the toggle click or the first gesture)
 const sndBtn = document.querySelector<HTMLButtonElement>('[data-snd-toggle]')
 let stopSound: (() => void) | undefined
+let soundGeneration = 0
 function paintSnd() {
   if (!sndBtn) return
   const on = prefs.sndOn()
   sndBtn.textContent = (on ? sndBtn.dataset.on : sndBtn.dataset.off) ?? ''
   sndBtn.setAttribute('aria-pressed', String(on))
 }
-function syncSound() {
+async function syncSound(generation = ++soundGeneration): Promise<void> {
   stopSound?.()
   stopSound = undefined
   delete sndBtn?.dataset.waiting // browsers allow audio only after a gesture; blink until then
-  if (prefs.sndOn()) void import('./sound').then((m) => (stopSound ??= m.startSound()))
+  if (!prefs.sndOn()) return
+  try {
+    const m = await import('./sound')
+    if (generation !== soundGeneration || !prefs.sndOn()) return
+    stopSound = m.startSound()
+  } catch (error) {
+    if (generation !== soundGeneration) return
+    prefs.setSnd(false)
+    paintSnd()
+    console.error('Unable to start sound system', error)
+  }
 }
 sndBtn?.addEventListener('click', () => {
   prefs.setSnd(!prefs.sndOn())
   paintSnd()
-  syncSound()
+  void syncSound()
+})
+addEventListener('tv:vinyl-request', (e) => {
+  const generation = ++soundGeneration
+  const d = (e as CustomEvent<{ idx?: number; play?: boolean }>).detail
+  if (!d?.play) {
+    if (stopSound) dispatchEvent(new CustomEvent('tv:vinyl-play', { detail: { play: false } }))
+    return
+  }
+  if (!prefs.sndOn()) {
+    prefs.setSnd(true)
+    paintSnd()
+  }
+  void (stopSound ? Promise.resolve() : syncSound(generation)).then(() =>
+    generation === soundGeneration && prefs.sndOn() && stopSound
+      ? dispatchEvent(new CustomEvent('tv:vinyl-play', { detail: d }))
+      : undefined,
+  )
 })
 paintSnd()
 if (prefs.sndOn() && sndBtn) sndBtn.dataset.waiting = ''
 if (prefs.sndOn())
   for (const e of ['pointerdown', 'keydown'] as const)
-    addEventListener(e, () => stopSound || syncSound(), { once: true, passive: true })
+    addEventListener(e, () => stopSound || void syncSound(), { once: true, passive: true })
 
 function readoutOn(): boolean {
   return prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion && !matchMedia('(pointer: coarse)').matches

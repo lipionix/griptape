@@ -1,6 +1,6 @@
 /** Procedural PCM recipes (UI + broadcast/TV) & lazy per-cue AudioBuffer cache (D-59). */
 import { CUES, type CueId } from './cues'
-import { arp, synthExtraCue } from './recipes-extra'
+import { arp, PENTA, synthExtraCue } from './recipes-extra'
 import {
   bitcrush,
   createBp,
@@ -16,9 +16,6 @@ import {
   tri4,
 } from './synth'
 
-export { CUE_IDS, CUES, type CueId, type CueSpec } from './cues'
-
-const PENTA = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784, 880, 1046.5]
 const CRT_F = [260, 340, 440, 580]
 
 const cache = new Map<string, AudioBuffer>()
@@ -29,13 +26,14 @@ function synthCue(ac: BaseAudioContext, id: CueId, variant: number, param = 0): 
   if (extra) return extra
 
   const rng = createRng(seed)
+  const sr0 = ac.sampleRate
   const n15 = createLfsr(15, seed)
   const n7 = createLfsr(7, seed + 17)
 
   switch (id) {
     case 'ui.tick': {
       let ph = 0
-      const hp = createHp(1400, ac.sampleRate)
+      const hp = createHp(1400, sr0)
       return renderBuffer(ac, 0.014, (t, _i, sr) => {
         ph += 1600 / sr
         return (pulse(ph, 0.125) * 0.55 + hp(n15(12000, sr)) * 0.45) * expDecay(t, 0.004)
@@ -63,7 +61,7 @@ function synthCue(ac: BaseAudioContext, id: CueId, variant: number, param = 0): 
       let ph = 0
       const base = CRT_F[param & 3] ?? 440
       const fizz = 0.15 + (param & 3) * 0.12
-      const bp = createBp(2600, 1.4, ac.sampleRate)
+      const bp = createBp(2600, 1.4, sr0)
       return renderBuffer(ac, 0.068, (t, _i, sr) => {
         ph += base / sr
         const click = t < 0.004 ? n7(8000, sr) * 0.6 : 0
@@ -83,7 +81,7 @@ function synthCue(ac: BaseAudioContext, id: CueId, variant: number, param = 0): 
       return arp(ac, [784, 1046.5], 20, 0.5, 0.04)
     case 'ui.click_field': {
       let ph = 0
-      const lp = createLp(2200, ac.sampleRate)
+      const lp = createLp(2200, sr0)
       return renderBuffer(ac, 0.065, (t, _i, sr) => {
         ph += stepEnv(t, [320, 260, 210], 45) / sr
         return (tri4(ph) * 0.65 + lp(n15(7000, sr)) * 0.3) * expDecay(t, 0.022)
@@ -104,7 +102,7 @@ function synthCue(ac: BaseAudioContext, id: CueId, variant: number, param = 0): 
       const settle = PENTA[Math.max(0, param) % PENTA.length] ?? 440
       let ph = 0
       let tph = 0
-      const bp = createBp(1800, 0.9, ac.sampleRate)
+      const bp = createBp(1800, 0.9, sr0)
       return renderBuffer(ac, chunkOnly ? 0.11 : 0.68, (t, _i, sr) => {
         tph += stepEnv(t, [180, 110, 75], 60) / sr
         const chunk = t < 0.07 ? (tri4(tph) * 0.75 + n7(5500, sr) * 0.4) * expDecay(t, 0.024) : 0
@@ -133,7 +131,7 @@ function synthCue(ac: BaseAudioContext, id: CueId, variant: number, param = 0): 
       })
     }
     case 'tv.boot': {
-      const lp = createLp(2400, ac.sampleRate)
+      const lp = createLp(2400, sr0)
       let ph = 0
       return renderBuffer(ac, 0.42, (t, _i, sr) => {
         ph += 120 / sr
@@ -162,7 +160,7 @@ function synthCue(ac: BaseAudioContext, id: CueId, variant: number, param = 0): 
       })
     }
     case 'crt.degauss': {
-      const lp = createLp(1400, ac.sampleRate)
+      const lp = createLp(1400, sr0)
       return renderBuffer(ac, 0.68, (t, _i, sr) => {
         const env = expDecay(t, 0.24)
         const coil = fm(t, 60, 120, 5.5 * env) * 0.72 + fm(t, 120, 60, 2.5 * env) * 0.35

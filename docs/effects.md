@@ -50,7 +50,7 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 - The static sprite remains the complete fallback; reduced motion does not mount the effect.
 
 ## Sound (D-59)
-- Opt-in HUD `SND` toggle (`prefs.sndOn`, default off; `data-waiting` blinks until first gesture). Lazy `src/client/sound/` (`synth.ts`, `cues.ts`, `recipes.ts`, `engine.ts`, `live.ts`, `events.ts`, `index.ts`): pure procedural retro/8-bit + CRT hardware PCM synthesis (0 audio files, 0 deps, 40 cues across UI, broadcast, 3D shelves, channel widgets, easter eggs, and activity-only `bed.room`).
+- Opt-in HUD `SND` toggle (`prefs.sndOn`, default off; `data-waiting` blinks until first gesture). Lazy `src/client/sound/`: pure procedural retro/8-bit + CRT hardware PCM synthesis (0 audio files, 0 deps, 40 cues across UI, broadcast, 3D shelves, channel widgets, easter eggs, and activity-only `bed.room`). CH-05 vinyl rendering yields in short slices so track generation does not monopolize the main thread.
 - Signal chain: `ui`/`fx`/`bed` -> `master` -> CRT speaker shaper (`HPF 100 Hz`, `LPF 8.5 kHz`, soft clip) -> `-3 dBFS` limiter -> `AnalyserNode` (`--snd` 0..1 at 30 fps on `ticker`). Silent at rest; tab-hide suspend + iOS `interrupted` resume; `?debug` exposes `window.__sound`. Specs: `docs/specs/sound.md`, `docs/specs/sound-cues.md`, `docs/specs/sound-engine.md`.
 
 ## Performance

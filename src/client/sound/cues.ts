@@ -9,142 +9,81 @@ export interface CueSpec {
   detune: number
   limitMs: number
   voices: number
-  duck?: boolean
-  pokeBed?: boolean
-  animOnly?: boolean
-  noTouch?: boolean
-  live?: boolean
+  flags: number
 }
 
-export const CUES = {
-  // A. Global UI & Chrome
-  'ui.tick': { bus: 'ui', db: -30, variants: 4, detune: 35, limitMs: 60, voices: 2, noTouch: true },
-  'ui.press': { bus: 'ui', db: -20, variants: 3, detune: 30, limitMs: 35, voices: 3 },
-  'ui.link': { bus: 'ui', db: -21, variants: 2, detune: 10, limitMs: 50, voices: 2 },
-  'ui.menu.open': { bus: 'ui', db: -21, variants: 2, detune: 10, limitMs: 60, voices: 2 },
-  'ui.menu.close': { bus: 'ui', db: -22, variants: 2, detune: 10, limitMs: 60, voices: 2 },
-  'ui.toggle.on': { bus: 'ui', db: -18, variants: 2, detune: 8, limitMs: 60, voices: 2 },
-  'ui.toggle.off': { bus: 'ui', db: -18, variants: 2, detune: 8, limitMs: 60, voices: 2 },
-  'ui.crt_dial': { bus: 'ui', db: -19, variants: 2, detune: 15, limitMs: 45, voices: 2 },
-  'ui.lang': { bus: 'fx', db: -19, variants: 2, detune: 18, limitMs: 120, voices: 1 },
-  'ui.copy': { bus: 'ui', db: -18, variants: 2, detune: 8, limitMs: 80, voices: 2 },
-  'ui.click_field': { bus: 'fx', db: -26, variants: 4, detune: 40, limitMs: 45, voices: 3, animOnly: true },
-  'ui.etch.click': { bus: 'ui', db: -22, variants: 3, detune: 35, limitMs: 90, voices: 2, animOnly: true },
-  'ui.etch.spark': {
-    bus: 'ui',
-    db: -34,
-    variants: 4,
-    detune: 40,
-    limitMs: 140,
-    voices: 2,
-    animOnly: true,
-    noTouch: true,
-  },
+export type CueId =
+  | 'ui.tick'
+  | 'ui.press'
+  | 'ui.link'
+  | 'ui.menu.open'
+  | 'ui.menu.close'
+  | 'ui.toggle.on'
+  | 'ui.toggle.off'
+  | 'ui.crt_dial'
+  | 'ui.lang'
+  | 'ui.copy'
+  | 'ui.click_field'
+  | 'ui.etch.click'
+  | 'ui.etch.spark'
+  | 'channel.switch'
+  | 'channel.preview'
+  | 'tape.rewind'
+  | 'tape.catch'
+  | 'sound.on'
+  | 'tv.boot'
+  | 'crt.degauss'
+  | 'cursor.scan'
+  | 'shelf.vinyl.step'
+  | 'shelf.vinyl.open'
+  | 'shelf.vhs.step'
+  | 'shelf.vhs.open'
+  | 'shelf.book.step'
+  | 'shelf.book.open'
+  | 'shelf.drag'
+  | 'learning.band'
+  | 'learning.mode'
+  | 'learning.arch'
+  | 'life.card.pick'
+  | 'life.card.flip'
+  | 'music.artist'
+  | 'projects.capture'
+  | 'viking.grab'
+  | 'viking.throw'
+  | 'viking.bounce'
+  | 'viking.bonk'
+  | 'egg.konami'
+  | 'egg.cmd'
+  | 'egg.tty'
+  | 'egg.devnull'
+  | 'cyber.relic'
+  | 'cyber.blackwall'
+  | 'cyber.kiroshi'
+  | 'cyber.breach'
+  | 'cyber.holocall'
+  | 'bed.room'
 
-  // B. Broadcast, TV & Field System
-  'channel.switch': { bus: 'fx', db: -21, variants: 3, detune: 20, limitMs: 80, voices: 1, duck: true, pokeBed: true },
-  'channel.preview': { bus: 'ui', db: -27, variants: 2, detune: 8, limitMs: 70, voices: 2, noTouch: true },
-  'tape.rewind': { bus: 'bed', db: -26, variants: 1, detune: 0, limitMs: 0, voices: 1, animOnly: true, live: true },
-  'tape.catch': { bus: 'fx', db: -21, variants: 2, detune: 25, limitMs: 120, voices: 1, animOnly: true },
-  'sound.on': { bus: 'fx', db: -22, variants: 2, detune: 8, limitMs: 200, voices: 1, duck: true, pokeBed: true },
-  'tv.boot': { bus: 'fx', db: -20, variants: 2, detune: 10, limitMs: 300, voices: 1, duck: true, pokeBed: true },
-  'crt.degauss': {
-    bus: 'fx',
-    db: -14,
-    variants: 2,
-    detune: 20,
-    limitMs: 250,
-    voices: 1,
-    duck: true,
-    pokeBed: true,
-    animOnly: true,
-  },
-  'cursor.scan': {
-    bus: 'bed',
-    db: -29,
-    variants: 1,
-    detune: 0,
-    limitMs: 0,
-    voices: 1,
-    animOnly: true,
-    noTouch: true,
-    live: true,
-  },
+// Compact table: id:bus(u/f/b),db,variants,detune,limitMs,voices,flags(1=duck,2=pokeBed,4=animOnly,8=noTouch,16=live)
+const RAW =
+  'ui.tick:u,-30,4,35,60,2,8|ui.press:u,-20,3,30,35,3|ui.link:u,-21,2,10,50,2|ui.menu.open:u,-21,2,10,60,2|ui.menu.close:u,-22,2,10,60,2|ui.toggle.on:u,-18,2,8,60,2|ui.toggle.off:u,-18,2,8,60,2|ui.crt_dial:u,-19,2,15,45,2|ui.lang:f,-19,2,18,120,1|ui.copy:u,-18,2,8,80,2|ui.click_field:f,-26,4,40,45,3,4|ui.etch.click:u,-22,3,35,90,2,4|ui.etch.spark:u,-34,4,40,140,2,12|channel.switch:f,-21,3,20,80,1,3|channel.preview:u,-27,2,8,70,2,8|tape.rewind:b,-26,1,0,0,1,20|tape.catch:f,-21,2,25,120,1,4|sound.on:f,-22,2,8,200,1,3|tv.boot:f,-20,2,10,300,1,3|crt.degauss:f,-14,2,20,250,1,7|cursor.scan:b,-29,1,0,0,1,28|shelf.vinyl.step:f,-21,3,25,55,2|shelf.vinyl.open:f,-20,2,18,80,2|shelf.vhs.step:f,-20,3,28,55,2|shelf.vhs.open:f,-19,2,20,80,2|shelf.book.step:f,-22,3,28,55,2|shelf.book.open:f,-20,2,20,80,2|shelf.drag:u,-26,4,35,55,2,4|learning.band:u,-20,2,8,50,3|learning.mode:u,-19,2,12,60,2|learning.arch:u,-19,2,8,100,2|life.card.pick:u,-21,3,25,60,2|life.card.flip:u,-20,2,10,60,2|music.artist:u,-20,2,12,60,2|projects.capture:u,-18,2,8,80,2|viking.grab:u,-20,3,25,40,2|viking.throw:f,-20,3,22,60,2|viking.bounce:f,-21,3,35,45,3|viking.bonk:f,-20,3,35,45,3|egg.konami:f,-14,2,8,300,1,7|egg.cmd:f,-17,2,10,120,2,6|egg.tty:f,-15,2,10,250,1,7|egg.devnull:f,-21,2,20,120,1,4|cyber.relic:f,-18,2,15,300,1,7|cyber.blackwall:f,-18,2,18,350,1,7|cyber.kiroshi:u,-22,2,10,120,2,4|cyber.breach:u,-19,2,12,45,2|cyber.holocall:u,-20,2,8,100,2|bed.room:b,-46,1,0,0,1,20'
 
-  // C. 3D Media Shelves
-  'shelf.vinyl.step': { bus: 'fx', db: -21, variants: 3, detune: 25, limitMs: 55, voices: 2 },
-  'shelf.vinyl.open': { bus: 'fx', db: -20, variants: 2, detune: 18, limitMs: 80, voices: 2 },
-  'shelf.vhs.step': { bus: 'fx', db: -20, variants: 3, detune: 28, limitMs: 55, voices: 2 },
-  'shelf.vhs.open': { bus: 'fx', db: -19, variants: 2, detune: 20, limitMs: 80, voices: 2 },
-  'shelf.book.step': { bus: 'fx', db: -22, variants: 3, detune: 28, limitMs: 55, voices: 2 },
-  'shelf.book.open': { bus: 'fx', db: -20, variants: 2, detune: 20, limitMs: 80, voices: 2 },
-  'shelf.drag': { bus: 'ui', db: -26, variants: 4, detune: 35, limitMs: 55, voices: 2, animOnly: true },
+export const CUES = Object.fromEntries(
+  RAW.split('|').map((row) => {
+    const [id, rest] = row.split(':')
+    const [b, db = 0, v = 1, det = 0, lim = 0, voi = 1, fl = 0] = (rest ?? '').split(',').map((x, i) => (i ? +x : x))
+    return [
+      id,
+      {
+        bus: b === 'f' ? 'fx' : b === 'b' ? 'bed' : 'ui',
+        db: db as number,
+        variants: v as number,
+        detune: det as number,
+        limitMs: lim as number,
+        voices: voi as number,
+        flags: fl as number,
+      },
+    ]
+  }),
+) as Record<CueId, CueSpec>
 
-  // D. Bespoke Channel Widgets
-  'learning.band': { bus: 'ui', db: -20, variants: 2, detune: 8, limitMs: 50, voices: 3 },
-  'learning.mode': { bus: 'ui', db: -19, variants: 2, detune: 12, limitMs: 60, voices: 2 },
-  'learning.arch': { bus: 'ui', db: -19, variants: 2, detune: 8, limitMs: 100, voices: 2 },
-  'life.card.pick': { bus: 'ui', db: -21, variants: 3, detune: 25, limitMs: 60, voices: 2 },
-  'life.card.flip': { bus: 'ui', db: -20, variants: 2, detune: 10, limitMs: 60, voices: 2 },
-  'music.artist': { bus: 'ui', db: -20, variants: 2, detune: 12, limitMs: 60, voices: 2 },
-  'projects.capture': { bus: 'ui', db: -18, variants: 2, detune: 8, limitMs: 80, voices: 2 },
-  'viking.grab': { bus: 'ui', db: -20, variants: 3, detune: 25, limitMs: 40, voices: 2 },
-  'viking.throw': { bus: 'fx', db: -20, variants: 3, detune: 22, limitMs: 60, voices: 2 },
-  'viking.bounce': { bus: 'fx', db: -21, variants: 3, detune: 35, limitMs: 45, voices: 3 },
-  'viking.bonk': { bus: 'fx', db: -20, variants: 3, detune: 35, limitMs: 45, voices: 3 },
-
-  // E. Easter Eggs & Activity Bed
-  'egg.konami': {
-    bus: 'fx',
-    db: -14,
-    variants: 2,
-    detune: 8,
-    limitMs: 300,
-    voices: 1,
-    duck: true,
-    pokeBed: true,
-    animOnly: true,
-  },
-  'egg.cmd': { bus: 'fx', db: -17, variants: 2, detune: 10, limitMs: 120, voices: 2, pokeBed: true, animOnly: true },
-  'egg.tty': {
-    bus: 'fx',
-    db: -15,
-    variants: 2,
-    detune: 10,
-    limitMs: 250,
-    voices: 1,
-    duck: true,
-    pokeBed: true,
-    animOnly: true,
-  },
-  'egg.devnull': { bus: 'fx', db: -21, variants: 2, detune: 20, limitMs: 120, voices: 1, animOnly: true },
-  'cyber.relic': {
-    bus: 'fx',
-    db: -18,
-    variants: 2,
-    detune: 15,
-    limitMs: 300,
-    voices: 1,
-    duck: true,
-    pokeBed: true,
-    animOnly: true,
-  },
-  'cyber.blackwall': {
-    bus: 'fx',
-    db: -18,
-    variants: 2,
-    detune: 18,
-    limitMs: 350,
-    voices: 1,
-    duck: true,
-    pokeBed: true,
-    animOnly: true,
-  },
-  'cyber.kiroshi': { bus: 'ui', db: -22, variants: 2, detune: 10, limitMs: 120, voices: 2, animOnly: true },
-  'cyber.breach': { bus: 'ui', db: -19, variants: 2, detune: 12, limitMs: 45, voices: 2 },
-  'cyber.holocall': { bus: 'ui', db: -20, variants: 2, detune: 8, limitMs: 100, voices: 2 },
-  'bed.room': { bus: 'bed', db: -46, variants: 1, detune: 0, limitMs: 0, voices: 1, animOnly: true, live: true },
-} as const satisfies Record<string, CueSpec>
-
-export type CueId = keyof typeof CUES
 export const CUE_IDS = Object.keys(CUES) as CueId[]

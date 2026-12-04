@@ -14,7 +14,7 @@ import {
   tri4,
 } from './synth'
 
-const PENTA = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784, 880, 1046.5]
+export const PENTA = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784, 880, 1046.5]
 
 export function arp(
   ac: BaseAudioContext,
@@ -40,12 +40,13 @@ export function arp(
 }
 
 export function synthExtraCue(ac: BaseAudioContext, id: CueId, seed: number, param: number): AudioBuffer | null {
+  const sr0 = ac.sampleRate
   const n15 = createLfsr(15, seed)
   const n7 = createLfsr(7, seed + 17)
 
   switch (id) {
     case 'shelf.vinyl.step': {
-      const bp = createBp(1200, 1.2, ac.sampleRate)
+      const bp = createBp(1200, 1.2, sr0)
       let ph = 0
       return renderBuffer(ac, 0.095, (t, _i, sr) => {
         ph += 220 / sr
@@ -57,7 +58,7 @@ export function synthExtraCue(ac: BaseAudioContext, id: CueId, seed: number, par
     case 'shelf.vinyl.open': {
       const open = param === 0
       let ph = 0
-      const bp = createBp(1000, 1.1, ac.sampleRate)
+      const bp = createBp(1000, 1.1, sr0)
       return renderBuffer(ac, 0.175, (t, _i, sr) => {
         const f = open ? 140 + (t / 0.175) * 120 : 260 - (t / 0.175) * 120
         ph += f / sr
@@ -65,8 +66,8 @@ export function synthExtraCue(ac: BaseAudioContext, id: CueId, seed: number, par
       })
     }
     case 'shelf.vhs.step': {
-      const bp1 = createBp(420, 3.2, ac.sampleRate)
-      const bp2 = createBp(1150, 2.8, ac.sampleRate)
+      const bp1 = createBp(420, 3.2, sr0)
+      const bp2 = createBp(1150, 2.8, sr0)
       return renderBuffer(ac, 0.085, (t, _i, sr) => {
         const src = n7(8500, sr)
         return (bp1(src) * 0.8 + bp2(src) * 0.65) * expDecay(t, 0.025)
@@ -74,7 +75,7 @@ export function synthExtraCue(ac: BaseAudioContext, id: CueId, seed: number, par
     }
     case 'shelf.vhs.open': {
       const open = param === 0
-      const bp = createBp(open ? 520 : 780, 2.5, ac.sampleRate)
+      const bp = createBp(open ? 520 : 780, 2.5, sr0)
       return renderBuffer(ac, 0.155, (t, _i, sr) => {
         const k1 = bp(n7(7500, sr)) * expDecay(t, 0.022)
         const k2 = t > 0.055 ? bp(n7(6000, sr)) * 0.8 * expDecay(t - 0.055, 0.028) : 0
@@ -82,8 +83,8 @@ export function synthExtraCue(ac: BaseAudioContext, id: CueId, seed: number, par
       })
     }
     case 'shelf.book.step': {
-      const bp = createBp(3400, 1.1, ac.sampleRate)
-      const lp = createLp(900, ac.sampleRate)
+      const bp = createBp(3400, 1.1, sr0)
+      const lp = createLp(900, sr0)
       return renderBuffer(ac, 0.095, (t, _i, sr) => {
         const tap = t < 0.012 ? lp(n15(4200, sr)) * 0.45 * expDecay(t, 0.005) : 0
         const paper = bp(n15(13500, sr)) * 0.72 * Math.sin(Math.min(1, t / 0.018) * Math.PI * 0.5) * expDecay(t, 0.032)
@@ -92,8 +93,8 @@ export function synthExtraCue(ac: BaseAudioContext, id: CueId, seed: number, par
     }
     case 'shelf.book.open': {
       const open = param === 0
-      const bp = createBp(2800, 0.9, ac.sampleRate)
-      const lp = createLp(620, ac.sampleRate)
+      const bp = createBp(2800, 0.9, sr0)
+      const lp = createLp(620, sr0)
       return renderBuffer(ac, 0.175, (t, _i, sr) => {
         if (!open) return lp(n15(3200, sr)) * 0.75 * expDecay(t, 0.028) + bp(n15(9000, sr)) * 0.25 * expDecay(t, 0.018)
         const grain = (t % 0.05) / 0.05
@@ -128,7 +129,7 @@ export function synthExtraCue(ac: BaseAudioContext, id: CueId, seed: number, par
     case 'learning.arch':
       return arp(ac, [440, 554.4, 659.3], 24, 0.5, 0.035)
     case 'life.card.pick': {
-      const bp = createBp(2200, 1.3, ac.sampleRate)
+      const bp = createBp(2200, 1.3, sr0)
       return renderBuffer(ac, 0.11, (t, _i, sr) => {
         const wipe = stepEnv(t, [0.9, 0.75, 0.6, 0.45, 0.3, 0.15], 55) * bp(n15(9500, sr)) * 0.55
         const blip = t > 0.05 ? pulse(t * 784, 0.25) * 0.45 * expDecay(t - 0.05, 0.02) : 0
@@ -152,7 +153,7 @@ export function synthExtraCue(ac: BaseAudioContext, id: CueId, seed: number, par
     case 'viking.throw': {
       if (param === 1) return arp(ac, [293.7, 440, 587.3], 30, 0.25, 0.03)
       let ph = 0
-      const bp = createBp(1900, 1.1, ac.sampleRate)
+      const bp = createBp(1900, 1.1, sr0)
       return renderBuffer(ac, 0.095, (t, _i, sr) => {
         ph += stepEnv(t, [523.3, 659.3, 784], 34) / sr
         return (pulse(ph, 0.25) * 0.48 + bp(n15(9500, sr)) * 0.45) * expDecay(t, 0.036)
@@ -224,7 +225,7 @@ export function synthExtraCue(ac: BaseAudioContext, id: CueId, seed: number, par
     }
     case 'cyber.relic': {
       // Biochip malfunction: harsh 7-bit digital tear + low double heartbeat pulse
-      const bp = createBp(1500, 1.4, ac.sampleRate)
+      const bp = createBp(1500, 1.4, sr0)
       return renderBuffer(ac, 0.72, (t, _i, sr) => {
         const hb1 = t < 0.16 ? tri4(t * 78) * 0.75 * expDecay(t, 0.055) : 0
         const hb2 = t > 0.22 && t < 0.42 ? tri4((t - 0.22) * 68) * 0.65 * expDecay(t - 0.22, 0.06) : 0
@@ -235,7 +236,7 @@ export function synthExtraCue(ac: BaseAudioContext, id: CueId, seed: number, par
     }
     case 'cyber.blackwall': {
       // Phantom Liberty Blackwall wave: heavy crimson digital storm + falling sub-FM sweep
-      const bp = createBp(950, 0.8, ac.sampleRate)
+      const bp = createBp(950, 0.8, sr0)
       return renderBuffer(ac, 0.85, (t, _i, sr) => {
         const env = expDecay(t, 0.32)
         const sub = fm(t, Math.max(55, 160 - t * 120), 42, 4.5 * env) * 0.65

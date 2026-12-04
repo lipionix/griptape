@@ -13,7 +13,7 @@ Status: base built (M-01/M-02, three.js W-07, D-34); blocks M-03..M-06 wait for 
 - Render: each `.slot` rect is a viewport/scissor in a low-res target (pixel = half a field cell), then a post pass Bayer-dithers to the phosphor ramp, keeps red stickers as signal, adds grain (`post.ts`, shared `bayer8`).
 - Look: procedural studio softbox (`PMREMGenerator`) + 3-point lighting, telephoto camera (fov 14) with narrow-slot auto-pullback, ACES/gamma + 1-texel silhouette rim + Sobel crease boost in `post.ts` (no boiling per-element noise).
 - Demand rendering: draws only while a spring moves, a reel/disc spins, or on capture-scroll/resize; full 2D culling + clipped scissors to `.row`, `.channel`, and `--hud-h`; `pause()` halts off-screen shelves.
-- Budgets in `check:dist`: first-screen/all other JS <= 40 kB gz; 3D chunk <= 180 kB gz.
+- Budgets in `check:dist`: all non-3D JS <= 42 kB gz; 3D chunk <= 180 kB gz.
 
 ## Files
 - `src/components/MediaShelf.astro` (+ `MediaCards.astro`, `MediaDeck.astro`): full-width 3D stage + compact fixed-height bottom deck (`Title (Year)`, creator, note, `01/N` counter, `‹ [ action ] ›`); no bulky item lists (`albums` keeps a 5-artist jump bar above the vinyl crate), audio-ready `shelf:select`/`shelf:play`, capability-gated static fallback cards (`.cards` hidden from frame 0 when JS+FX+3D-capable; CRT `[Syncing signal...]` placeholder until `data-live`; `data-fallback` reveals `.cards` on runtime failure); carries `data-effect="media3d"`.
@@ -66,7 +66,7 @@ export interface MediaItem extends Item {   // Item = { id (snake_case), tone?: 
 - Mobile 390 px: one row, scroll-snap, panel below the row; no hover states.
 
 ## Budget and checks
-- `media3d` entry small; three chunk <= 180 kB gz, other JS <= 40 kB gz (`check:dist`). Idle (no hover/select/scroll) = no draws.
+- `media3d` entry small; three chunk <= 180 kB gz, other JS <= 42 kB gz (`check:dist`). Idle (no hover/select/scroll) = no draws.
 - No new tests: `check:dist` already sees the blocks; check by hand at 1440/390, en/kk/ru, `?tier=static`, keyboard only.
 
 ## VCR

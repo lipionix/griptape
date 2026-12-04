@@ -4,61 +4,56 @@ import { renderAmbientLoop } from './ambient'
 import type { SoundEngine } from './engine'
 import { clamp, createBp, createLfsr, createLp, dbToGain, renderBuffer, tri4 } from './synth'
 
-export function startLiveVoices(engine: SoundEngine): () => void {
+export interface LiveVoices {
+  stop: () => void
+  setAmbientMuted: (muted: boolean) => void
+}
+
+export function startLiveVoices(engine: SoundEngine): LiveVoices {
   const { ac, buses, analyser, animOk } = engine
   const root = document.documentElement
 
+  const loopVoice = (buf: AudioBuffer) => {
+    const src = ac.createBufferSource()
+    src.buffer = buf
+    src.loop = true
+    const g = ac.createGain()
+    g.gain.value = 0
+    src.connect(g).connect(buses.bed)
+    src.start()
+    return [src, g] as const
+  }
+
   // 0. Lofi retro ambient background loop (quiet -28 dBFS on bed bus; fades in smoothly, ducks on hero cues)
-  const ambSrc = ac.createBufferSource()
-  ambSrc.buffer = renderAmbientLoop(ac)
-  ambSrc.loop = true
-  const ambGain = ac.createGain()
-  ambGain.gain.setValueAtTime(0, ac.currentTime)
+  const [ambSrc, ambGain] = loopVoice(renderAmbientLoop(ac))
   ambGain.gain.setTargetAtTime(dbToGain(-28), ac.currentTime + 0.15, 0.6)
-  ambSrc.connect(ambGain)
-  ambGain.connect(buses.bed)
-  ambSrc.start()
 
   // 1. bed.room: 2 s loopable band-limited 15-bit CRT breath (wakes on activity, decays after 1.5 s)
   const bedN15 = createLfsr(15, 409)
   const bedBp = createBp(720, 0.7, ac.sampleRate)
-  const bedBuf = renderBuffer(ac, 2, (_t, _i, sr) => bedBp(bedN15(6000, sr)) * 0.55)
-  const bedSrc = ac.createBufferSource()
-  bedSrc.buffer = bedBuf
-  bedSrc.loop = true
-  const bedGain = ac.createGain()
-  bedGain.gain.value = 0
-  bedSrc.connect(bedGain)
-  bedGain.connect(buses.bed)
-  bedSrc.start()
+  const [bedSrc, bedGain] = loopVoice(renderBuffer(ac, 2, (_t, _i, sr) => bedBp(bedN15(6000, sr)) * 0.55))
+
+  const setTarget = (p: AudioParam, v: number, tc: number) => {
+    const t = ac.currentTime
+    p.cancelScheduledValues(t)
+    p.setTargetAtTime(v, t, tc)
+  }
 
   let bedTimer: number | undefined
   const pokeBed = () => {
     if (!animOk() || document.hidden) return
-    const now = ac.currentTime
-    bedGain.gain.cancelScheduledValues(now)
-    bedGain.gain.setTargetAtTime(dbToGain(-46), now, 0.04)
+    setTarget(bedGain.gain, dbToGain(-46), 0.04)
     clearTimeout(bedTimer)
-    bedTimer = window.setTimeout(() => {
-      const t = ac.currentTime
-      bedGain.gain.cancelScheduledValues(t)
-      bedGain.gain.setTargetAtTime(0, t, 0.18)
-    }, 1500)
+    bedTimer = window.setTimeout(() => setTarget(bedGain.gain, 0, 0.18), 1500)
   }
   engine.setPokeBed(pokeBed)
 
   // 2. tape.rewind: 0.4 s loopable 4-bit tri motor + 7-bit gear chatter, playbackRate tracks scroll velocity
   const rewN7 = createLfsr(7, 811)
   const rewLp = createLp(1600, ac.sampleRate)
-  const rewBuf = renderBuffer(ac, 0.4, (t, _i, sr) => tri4(t * 110) * 0.55 + rewLp(rewN7(2200, sr)) * 0.35)
-  const rewSrc = ac.createBufferSource()
-  rewSrc.buffer = rewBuf
-  rewSrc.loop = true
-  const rewGain = ac.createGain()
-  rewGain.gain.value = 0
-  rewSrc.connect(rewGain)
-  rewGain.connect(buses.bed)
-  rewSrc.start()
+  const [rewSrc, rewGain] = loopVoice(
+    renderBuffer(ac, 0.4, (t, _i, sr) => tri4(t * 110) * 0.55 + rewLp(rewN7(2200, sr)) * 0.35),
+  )
 
   // 3. cursor.scan: rhythmic 8 Hz quiet oscilloscope sonar tick, pitch tracks pointer y (0..1)
   let scanActive = false
@@ -69,8 +64,7 @@ export function startLiveVoices(engine: SoundEngine): () => void {
   scanOsc.frequency.value = 600
   const scanGain = ac.createGain()
   scanGain.gain.value = 0
-  scanOsc.connect(scanGain)
-  scanGain.connect(buses.bed)
+  scanOsc.connect(scanGain).connect(buses.bed)
   scanOsc.start()
 
   const onScan = (e: Event) => {
@@ -133,18 +127,20 @@ export function startLiveVoices(engine: SoundEngine): () => void {
     { fps: 30 },
   )
 
-  return () => {
-    off()
-    clearTimeout(bedTimer)
-    removeEventListener('tv:scan', onScan)
-    root.style.removeProperty('--snd')
-    try {
-      ambSrc.stop()
-      bedSrc.stop()
-      rewSrc.stop()
-      scanOsc.stop()
-    } catch {
-      /* ignore */
-    }
+  const setAmbientMuted = (muted: boolean) => setTarget(ambGain.gain, muted ? 0 : dbToGain(-28), muted ? 0.14 : 0.28)
+
+  return {
+    setAmbientMuted,
+    stop: () => {
+      off()
+      clearTimeout(bedTimer)
+      removeEventListener('tv:scan', onScan)
+      root.style.removeProperty('--snd')
+      for (const s of [ambSrc, bedSrc, rewSrc, scanOsc]) {
+        try {
+          s.stop()
+        } catch {}
+      }
+    },
   }
 }

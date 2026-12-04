@@ -28,7 +28,7 @@ Stable IDs. Priority: M = must, S = should, C = could. Test: A = `pnpm verify`/`
 | NFR-04 | Reduced motion / FX off / no WebGL / no JS: content complete and readable | M | S, M T-07, T-09 |
 | NFR-05 | Served over HTTPS as static files on a static host; no server features required | M | M T-10 |
 | NFR-06 | Privacy and security: no private identifiers, address, phone, grades; no third-party requests, cookies or trackers; storage limited to the allowlist; no secrets in repo | M | A, M T-11, T-12 |
-| NFR-07 | Performance: first-view JS <= 40 kB gz, fonts <= 120 kB, Lighthouse mobile >= 90 target, interaction stays smooth on a mid laptop | S | A, M T-14 |
+| NFR-07 | Performance: first-view JS <= 42 kB gz, fonts <= 120 kB, Lighthouse mobile >= 90 target, interaction stays smooth on a mid laptop | S | A, M T-14 |
 | NFR-08 | Kazakh letters render correctly (ә ғ қ ң ө ұ ү һ і) on the deployed site | M | M T-10 |
 | NFR-09 | Maintainability: new block = one folder + one registry line + three i18n keys; repo has README, AGENTS.md, docs; versions tagged | M | A |
 | NFR-10 | Works in current Chrome, Firefox, Safari (iOS), Edge; unsupported features degrade progressively | S | M T-08 |

@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-05 (session: book covers refreshed, page-count-proportional 3D book thickness, and in-book trilingual quote reader inside opened 3D books; earlier: bespoke 3D shelves D-75, Breach Protocol D-74, GitHub Pages D-73). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-05 (session: book quote spreads and proportional thickness; cooperative CH-05 vinyl rendering (D-77); 42 kB aggregate JS budget (D-78); earlier: full-width shelves D-75, Breach Protocol D-74, GitHub Pages D-73). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + tokens (D-21). i18n en/kk/ru, `/` picker, trilingual 404, instant in-place locale morph (`src/client/lang.ts`, D-57).
@@ -12,7 +12,7 @@ Updated: 2026-12-05 (session: book covers refreshed, page-count-proportional 3D 
 - WebGL field (D-55..D-57): 10 visible-at-rest worlds, non-latching tab-safe phosphor trail, GPU shader grain (removed animated SVG `feTurbulence` `.crt::after`), active-channel-only `readQuiet()`, 2-octave FBM, 9-tap bloom at dpr 1.
 - Interactive top HUD: live session timecode (click = degauss), `‹ CH-nn NAME ▾ ›` stepper, 4-step `CRT` dial, `EN KK RU`, pointer-cell readout, `SND`/`FX`.
 - Page-open CRT boot (D-63): black cover + 1 px raster line opening to the frame (`.boot`, `--dur-boot`), `tv.boot` cue, every load, skipped in static/reduced motion/FX OFF and `?intro=0`.
-- Sound system (D-59, D-61): lazy `src/client/sound/` (49 procedural 8-bit/CRT cues incl. Viking & Cyber SFX + seamless 16 s lofi retro ambient loop `ambient.ts` at `-28 dBFS` with smooth CRT sleep/wake fades), CRT speaker shaper + `-3 dBFS` limiter, prioritized anti-double-trigger wiring, `?debug` `window.__sound`.
+- Sound system (D-59, D-61, D-76, D-77): lazy `src/client/sound/` (49 procedural 8-bit/CRT cues incl. Viking & Cyber SFX + seamless 16 s lofi retro ambient loop `ambient.ts` at `-28 dBFS` + 10 CH-05 vinyl tracks rendered in yielding slices, per-voice crossfades, 33 RPM spin-up/wind-down and ambient mute/restore), CRT speaker shaper + `-3 dBFS` limiter, prioritized anti-double-trigger wiring, `?debug` `window.__sound`.
 - Deploy (D-73): `BASE_PATH` / subpath support across `astro.config.ts`, `withBase()`/`localePath()`, `lang.ts`, font CSS rewrite, `check-dist.mjs`, and `.github/workflows/deploy.yml` for GitHub Pages (`https://lipionix.github.io/griptape/`).
 - Cyberpunk 2077 & secret hunt suite (D-61): WebGL Relic Malfunction + Blackwall Pulse (`display.ts`, `tape.ts`), Kiroshi Optics hold-to-scan telemetry (`cursor.ts`, `kiroshi.ts`), lazy Breach Protocol 4×4 mini-game with localized en/kk/ru copy, trapped keyboard focus and focus restoration (D-70, D-74), Contact holocall voice-wave (`contact/Block.astro`), and 10 discoverable UI easter egg triggers with `[X/10]` session hunt tracker in `eggs.ts`.
 
