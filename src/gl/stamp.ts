@@ -1,24 +1,26 @@
-/** Click-stamp geometry per channel hand, injected into the sim shader (`sim.ts`). Never a plain square. */
+/** Click-stamp geometry per channel hand, injected into the sim shader (`sim.ts`).
+ *  One law for every channel: an expanding ring, distorted by that hand's own pattern. Never a square, never an icon. */
 
 /** Ring distance from the click origin, in cells. `x` = ring, `y` = second ring (1e3 = none). */
 export const stampDist = /* glsl */ `
 vec2 stampDist(vec2 d, int mode, float k) {
-  if (mode == 1) return vec2(min(abs(d.x), abs(d.y)), 1e3); // lamp: crosshair cross
-  if (mode == 2) return vec2(length(d / vec2(1.0, 2.6)), 1e3); // ruler: vertical rule
-  if (mode == 3) return vec2(length(d / vec2(2.6, 1.0)), 1e3); // tune: packet bar
-  if (mode == 5) return vec2(length(d), length(d) * 1.4); // groove: concentric grooves
-  if (mode == 6) return vec2(max(abs(d.x) * 0.45, abs(d.y)), 1e3); // head: 2.2:1 film gate
-  if (mode == 8) return vec2(max(abs(d.y), abs(d.x) * 0.866 + abs(d.y) * 0.5), 1e3); // lens: hexagon aperture
-  if (mode == 9) return vec2(length(d) + sin(atan(d.y, d.x) * 3.0 - k * 6.0) * 1.1, 1e3); // weather: swirl
-  if (mode == 10) return vec2(abs(d.x) + abs(d.y), 1e3); // lock: diamond
-  return vec2(length(d), 1e3); // radar ring, page dotted ring
+  float r = length(d);
+  float a = atan(d.y, d.x);
+  if (mode == 1) r += (fbm(vec2(cos(a), sin(a)) * 2.4 + k * 4.0) - 0.5) * 3.2; // lamp: rubber-sheet noise ripple
+  else if (mode == 2) r += step(0.85, fract(a * 3.8197)) * 2.2; // ruler: 24 graduation ticks
+  else if (mode == 3) r += (step(0.5, fract(a * 1.9099)) - 0.5) * 2.6; // tune: square bus wave
+  else if (mode == 4) r += sin(a * 4.0 + k * 7.0) * 1.5; // radar: rotating sonar lobes
+  else if (mode == 5) r += sin(r * 1.6 - k * 10.0) * 0.6; // groove: micro-grooves
+  else if (mode == 6) r = length(d / vec2(1.6, 1.0)) + sin(d.x * 0.6 - k * 9.0) * 0.5; // head: telecine gate jitter
+  else if (mode == 7) r += sin(a * 6.0 + k * 5.0) * 0.5; // page: paper wobble
+  else if (mode == 8) r += sin(a * 2.0) * 0.9 - 3.5 / (r * 0.4 + 1.0); // lens: gravitational pull
+  else if (mode == 9) r += sin(a * 3.0 - k * 6.0) * 1.1; // weather: wind swirl
+  else if (mode == 10) r += sin(a * 2.0 + k * 8.0) * 1.5; // lock: Lissajous lobes
+  return vec2(r, mode == 5 ? r * 1.4 : 1e3);
 }`
 
-/** Which cells of the ring stay lit: lamp arms stop short, tune bits, page dots. */
+/** Which cells of the ring stay lit: the Books loupe stipples instead of drawing a solid line. */
 export const stampGate = /* glsl */ `
-float stampGate(vec2 cell, vec2 d, int mode, float side) {
-  if (mode == 1) return step(length(d), side * 1.35);
-  if (mode == 3) return step(0.4, fract(d.x * 0.4));
-  if (mode == 7) return step(0.5, mod(cell.x + cell.y, 2.0));
-  return 1.0;
+float stampGate(vec2 cell, int mode) {
+  return mode == 7 ? step(0.5, mod(cell.x + cell.y, 2.0)) : 1.0;
 }`

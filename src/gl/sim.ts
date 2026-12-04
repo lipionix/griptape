@@ -248,7 +248,7 @@ void main() {
     float ring =
       step(side - 1.2, dist.x) * step(dist.x, side + 0.5) +
       step(side - 1.2, dist.y) * step(dist.y, side + 0.5);
-    mark += band * ring * stampGate(cell, d, mode, side);
+    mark += band * ring * stampGate(cell, mode);
   }
 
   float trail = clamp(max(mark, prev.b * uPersist), 0.0, 1.0);

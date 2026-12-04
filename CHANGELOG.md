@@ -6,7 +6,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 
 ### Changed
 - Books (CH-07) halftone iris loupe now fires on click at the click point and fades with the 0.6 s stamp instead of following the pointer permanently (D-65).
-- Field click stamps match the active channel hand instead of always expanding as a square: crosshair cross on Home, vertical rule on Education, bit-gapped packet bar on Learning, ring on Life, concentric grooves on Music, 2.2:1 film gate on Films, dotted ledger ring on Books, hexagon aperture on Projects, swirl ring on Future, diamond on Contact (D-64).
+- Field click stamps are one expanding ring per channel, distorted by that hand's own law rather than a geometric icon: noise ripple on Home, graduation ticks on Education, square bus wave on Learning, sonar lobes on Life, micro-grooves on Music, telecine jitter on Films, stipple on Books, gravitational pull on Projects, wind swirl on Future, Lissajous lobes on Contact (D-66).
 
 ### Added
 - Page-opening CRT boot (F-01, D-63): black screen on first paint, a 1 px raster line opens to a full frame, then the field, chrome and text arrive; plays on every load and is skipped with reduced motion, static tier, FX OFF, `#hash` or `?intro=0`. With SND on and audio already allowed, a new `tv.boot` cue (relay click, HV fizz, hum swell) runs with it.
