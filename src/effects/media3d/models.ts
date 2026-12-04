@@ -207,8 +207,26 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
   const bookPages = createBookPages(l, fonts)
   tex(bookPages.leftTex)
   tex(bookPages.rightTex)
-  const leftPageMat = track(new MeshStandardMaterial({ map: bookPages.leftTex, roughness: 0.94, metalness: 0 }))
-  const rightPageMat = track(new MeshStandardMaterial({ map: bookPages.rightTex, roughness: 0.94, metalness: 0 }))
+  const leftPageMat = track(
+    new MeshStandardMaterial({
+      map: bookPages.leftTex,
+      emissive: 0xffffff,
+      emissiveMap: bookPages.leftTex,
+      emissiveIntensity: 0.55,
+      roughness: 0.96,
+      metalness: 0,
+    }),
+  )
+  const rightPageMat = track(
+    new MeshStandardMaterial({
+      map: bookPages.rightTex,
+      emissive: 0xffffff,
+      emissiveMap: bookPages.rightTex,
+      emissiveIntensity: 0.55,
+      roughness: 0.96,
+      metalness: 0,
+    }),
+  )
   const pageSides = track(new MeshStandardMaterial({ map: pageEdgeTexture(), roughness: 0.88 }))
 
   // Back board

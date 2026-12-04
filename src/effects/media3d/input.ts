@@ -68,6 +68,7 @@ export function bindCarousel(
     s.shelf.dataset.open = String(open)
     const n = s.models.length
     const idx = n ? ((Math.round(s.target) % n) + n) % n : 0
+    if (open && s.kind === 'book') s.models[idx]?.bookPages?.draw(0)
     const id = s.shelf.querySelector<HTMLElement>(`li[data-idx="${idx}"]`)?.dataset.item ?? ''
     if (emit) {
       emitShelf(open ? 'open' : 'close', undefined, clientX)
@@ -180,13 +181,18 @@ export function bindCarousel(
           setIdx(s.target + delta, e.clientX)
         } else if (s.open && s.kind === 'book') {
           const pages = s.models[curMod]?.bookPages
-          if (pages && pages.quoteCount > 1) {
+          if (pages && pages.spreadCount > 1) {
             const b = s.stage.getBoundingClientRect()
             const dir: -1 | 1 = e.clientX < b.left + b.width * 0.5 ? -1 : 1
-            pages.draw(pages.quoteIdx + dir)
-            s.flipT = 0.001
-            s.flipDir = dir
-            emitShelf('step', dir, e.clientX)
+            const next = pages.spreadIdx + dir
+            if (next >= 0 && next < pages.spreadCount) {
+              pages.draw(next)
+              s.flipT = 0.001
+              s.flipDir = dir
+              emitShelf('step', dir, e.clientX)
+            } else {
+              syncOpen(false, true, e.clientX)
+            }
           } else {
             syncOpen(false, true, e.clientX)
           }

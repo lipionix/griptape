@@ -23,12 +23,13 @@ export function createPost(tokens: Tokens) {
       uRes: { value: new Vector2(1, 1) },
       uPal: { value: [v3(tokens.bg), ...tokens.phos.map(v3)] },
       uSignal: { value: v3(tokens.signal) },
+      uCleanPaper: { value: 0 },
     },
     vertexShader: 'out vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `
       in vec2 vUv;
       out vec4 outColor;
-      uniform sampler2D tSrc; uniform vec2 uRes; uniform vec3 uPal[5]; uniform vec3 uSignal;
+      uniform sampler2D tSrc; uniform vec2 uRes; uniform vec3 uPal[5]; uniform vec3 uSignal; uniform float uCleanPaper;
       ${bayer8}
       float luma(vec3 rgb) {
         float y = dot(rgb, vec3(0.299, 0.587, 0.114));
@@ -47,11 +48,18 @@ export function createPost(tokens: Tokens) {
 
         float lum = luma(c.rgb);
         float grad = abs(luma(nR.rgb) - luma(nL.rgb)) + abs(luma(nU.rgb) - luma(nD.rgb));
-        lum = clamp(lum + grad * 0.2 + (rim ? 0.11 : 0.0), 0.0, 1.0);
+        // Keep dark ink strokes solid instead of washing them out with crease boost
+        float crease = grad * 0.2 * smoothstep(0.18, 0.48, lum) * (1.0 - uCleanPaper * 0.85);
+        lum = clamp(lum + crease + (rim ? 0.11 : 0.0), 0.0, 1.0);
 
         float d = bayer8(px);
-        // 9-step phosphor ramp with controlled Bayer dither so real album/film/book covers stay crisp
-        float q = clamp(floor(lum * 8.0 + (d - 0.5) * 0.72 + 0.5) / 8.0, 0.0, 1.0);
+        float q;
+        if (uCleanPaper > 0.5 && (lum > 0.62 || lum < 0.24)) {
+          // Crisp printed paper & solid ink when reading an opened book (no Bayer checkerboard over text)
+          q = lum > 0.62 ? 1.0 : 0.0;
+        } else {
+          q = clamp(floor(lum * 8.0 + (d - 0.5) * 0.72 + 0.5) / 8.0, 0.0, 1.0);
+        }
         if (rim) q = max(q, 0.32);
 
         float s = q * 4.0;

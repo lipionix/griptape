@@ -160,8 +160,8 @@ export function createShelfRenderer(tokens: Tokens) {
         : kind === 'vinyl'
           ? (narrow ? 8.2 : 6.9) - openX * 0.2
           : narrow
-            ? 8.8 - openX * 1.1
-            : 8.4 - openX * 1.75
+            ? 8.4 - openX * 1.4
+            : 8.4 - openX * 2.25
     camera.updateProjectionMatrix()
   }
   const post = createPost(tokens)
@@ -220,8 +220,10 @@ export function createShelfRenderer(tokens: Tokens) {
         return false
       }
       if (canvas.style.visibility !== 'visible') canvas.style.visibility = 'visible'
-      const wantPixel = stages.some((st) => st.kind === 'book' && st.openX > 0.35) ? 1 : basePixel
+      const bookOpen = stages.some((st) => st.kind === 'book' && st.openX > 0.35)
+      const wantPixel = bookOpen ? 1 : basePixel
       if (innerWidth !== w || innerHeight !== h || wantPixel !== pixel) resize(wantPixel)
+      if (post.material.uniforms.uCleanPaper) post.material.uniforms.uCleanPaper.value = bookOpen ? 1 : 0
       renderer.setRenderTarget(target)
       target.scissorTest = false
       renderer.setRenderTarget(target)
