@@ -34,6 +34,7 @@ const covers = await Promise.all(
         data-note={item.note ? pick(item.note, locale) : ''}
         data-tone={item.tone ?? 'ink'}
         data-cover={cov?.src}
+        data-pages={item.pages}
       >
         <button type="button" class={`card card-${kind}`} data-select={i} aria-pressed={i === 0 ? 'true' : 'false'}>
           {item.cover && (

@@ -5,6 +5,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Added
+- CH-07 Books now opens into a flat 180° two-page 3D book spread with pixel-locked, readable literary quotes in `en`, `kk`, and `ru` (`BookSpread.astro`, `‹ 01/N ›` quote pager with 3D page-turn animation, plus static/mobile fallback), updated edition covers for all 7 books, and book model thickness scaled proportionally to each book's real page count (`pages` in `src/blocks/books/data.ts`).
 - Subpath deployment (`BASE_PATH` / `SITE_URL` pathname) and GitHub Actions workflow (`.github/workflows/deploy.yml`) for GitHub Pages project hosting (D-73).
 
 ### Changed

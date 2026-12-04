@@ -39,6 +39,12 @@ export interface Item {
 /** @public Media shelf object kind (docs/specs/media-3d.md). */
 export type MediaKind = 'vhs' | 'vinyl' | 'book'
 
+/** @public One literary quote shown inside an opened 3D book. */
+export interface BookQuote {
+  text: L10n
+  source: L10n
+}
+
 /** @public One film / album / book on a media shelf. Use `defineItems<MediaItem>(id, [...], 12)`. */
 export interface MediaItem extends Item {
   /**
@@ -57,6 +63,10 @@ export interface MediaItem extends Item {
   note?: L10n
   /** Optional cover/poster image from src/assets/<block>/ rendered on 3D & fallback cards. */
   cover?: import('astro').ImageMetadata
+  /** Approximate page count for books (drives 3D spine thickness). */
+  pages?: number
+  /** Literary quotes displayed inside the opened book spread. */
+  quotes?: BookQuote[]
 }
 
 const URL_OK = /^(https:\/\/|mailto:|TODO\(owner\))/

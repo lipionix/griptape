@@ -22,6 +22,9 @@ const toDraw = (s: ShelfState, mod: SceneMod, hudH: number, d: number): StageDra
   ty: s.ty,
   d,
   grooveRate: groove.rate,
+  spreadEl: s.spreadEl,
+  flipT: s.flipT,
+  flipDir: s.flipDir,
 })
 
 const shelves = new Set<ShelfState>()
@@ -74,6 +77,12 @@ function flush(dt: number) {
     s.tx += (s.goalTx - s.tx) * tk
     s.ty += (s.goalTy - s.ty) * tk
     if (Math.abs(s.goalTx - s.tx) > 1e-3 || Math.abs(s.goalTy - s.ty) > 1e-3) moving = true
+
+    if (s.flipT > 0) {
+      s.flipT += d * 4.5
+      if (s.flipT >= 1) s.flipT = 0
+      moving = true
+    }
 
     if (s.kind !== 'book') moving = true
     draws.push(toDraw(s, sm, cachedHudH, d))
@@ -147,6 +156,7 @@ export default function media3d(): Effect {
               note: li.dataset.note || undefined,
               signal: li.dataset.tone === 'signal',
               cover: li.dataset.cover || undefined,
+              pages: li.dataset.pages ? Number(li.dataset.pages) : undefined,
             },
             markDirty,
           ),
@@ -155,6 +165,7 @@ export default function media3d(): Effect {
         const st: ShelfState = {
           shelf,
           stage,
+          spreadEl: stage.querySelector<HTMLElement>('[data-book-spread]'),
           kind,
           models,
           rect: null,
@@ -165,6 +176,8 @@ export default function media3d(): Effect {
           open: false,
           openX: 0,
           openV: 0,
+          flipT: 0,
+          flipDir: 1,
           tx: 0,
           ty: 0,
           goalTx: 0,

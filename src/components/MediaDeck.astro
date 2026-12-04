@@ -162,7 +162,10 @@ const totalStr = String(items.length).padStart(2, '0')
   border-color: var(--color-signal);
   color: var(--color-ink);
 }
-:global(.shelf:not([data-live])) .act-btn {
+.act-btn[aria-pressed="true"]:hover {
+  color: var(--color-bg);
+}
+:global(.shelf:not([data-live]):not([data-media="book"])) .act-btn {
   display: none;
 }
 </style>

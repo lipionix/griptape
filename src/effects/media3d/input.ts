@@ -5,6 +5,7 @@ import type { ClipRect } from './scene'
 export interface ShelfState {
   shelf: HTMLElement
   stage: HTMLElement
+  spreadEl: HTMLElement | null
   kind: Kind
   models: Model[]
   rect: DOMRect | null
@@ -15,6 +16,8 @@ export interface ShelfState {
   open: boolean
   openX: number
   openV: number
+  flipT: number
+  flipDir: number
   tx: number
   ty: number
   goalTx: number
@@ -122,9 +125,20 @@ export function bindCarousel(
     { signal },
   )
 
+  s.shelf.addEventListener(
+    'shelf:flip',
+    (e) => {
+      s.flipT = 0.001
+      s.flipDir = (e as CustomEvent<number>).detail < 0 ? -1 : 1
+      markDirty()
+    },
+    { signal },
+  )
+
   s.stage.addEventListener(
     'pointerdown',
     (e) => {
+      if ((e.target as HTMLElement | null)?.closest('[data-book-spread]')) return
       s.dragging = true
       lastX = e.clientX
       moved = 0
@@ -211,6 +225,7 @@ export function bindCarousel(
     'wheel',
     (e) => {
       if (e.ctrlKey || e.metaKey) return
+      if (s.open && s.kind === 'book') return
       const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX
       if (delta === 0) return
       e.preventDefault()

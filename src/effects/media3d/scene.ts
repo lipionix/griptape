@@ -2,15 +2,12 @@
 import {
   AmbientLight,
   DirectionalLight,
-  Mesh,
-  MeshBasicMaterial,
   NearestFilter,
   PerspectiveCamera,
-  PlaneGeometry,
-  PMREMGenerator,
   Raycaster,
   Scene,
   Vector2,
+  Vector3,
   WebGLRenderer,
   WebGLRenderTarget,
 } from 'three'
@@ -18,7 +15,7 @@ import type { Tokens } from '../../lib/tokens'
 
 export { bindCarousel, clipFor } from './input'
 
-import { buildModel, type Kind, type Label, type Model } from './models'
+import { buildModel, type Kind, type Label, type Model, makeStudioEnv } from './models'
 import { createPost } from './post'
 
 export interface ClipRect {
@@ -39,6 +36,9 @@ export interface StageDraw {
   ty: number
   d: number
   grooveRate: number
+  spreadEl?: HTMLElement | null
+  flipT?: number
+  flipDir?: number
 }
 
 const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n))
@@ -89,14 +89,17 @@ function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean } {
       rotX = 0.05 - 0.03 * focus - s.ty * 0.2 * focus + 0.1 * s.openX * focus
       baseScale = 1.02 + 0.14 * focus + 0.06 * s.openX * focus
     } else {
-      // Wide 3/4 showcase shelf: all 7 books visible (no edge slivers), showing both spine & cover art
-      edgeScale = 1
-      x = offIdx * 1.02 + sign * 0.44 * (1 - focus) + 0.28 * s.openX * focus
-      y = 0.06 * focus - absO * 0.02
-      z = -0.8 * (1 - focus) - absO * 0.24 + 1.08 * focus + 0.2 * s.openX * focus
-      rotY = 0.95 * (1 - focus) + 0.08 * focus + s.tx * 0.3 * focus
+      // Wide 3/4 showcase shelf: all 7 books visible; active book centers & opens into a flat 2-page spread
+      const bw = m.bookDim?.bw ?? 1.1
+      const op = s.openX * focus
+      edgeScale = focus + (1 - focus) * (1 - s.openX * 0.85)
+      x = offIdx * 1.04 + sign * (0.46 + 2.2 * s.openX) * (1 - focus) + bw * 0.5 * op
+      y = 0.06 * focus * (1 - s.openX) - absO * 0.02
+      z = -0.8 * (1 - focus) - absO * 0.24 - 1.5 * s.openX * (1 - focus) + 1.08 * focus + 0.2 * op
+      rotX = (0.04 - s.ty * 0.24 * focus) * (1 - op)
+      rotY = 0.95 * (1 - focus) + (0.08 * focus + s.tx * 0.3 * focus) * (1 - op)
       rotZ = 0
-      baseScale = 1.0 + 0.08 * focus + 0.04 * s.openX * focus
+      baseScale = 1.0 + 0.08 * focus + 0.04 * op
     }
 
     if (edgeScale <= 0.02) continue
@@ -112,33 +115,17 @@ function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean } {
       spinning = true
     }
     if (m.slide) m.slide.position.x = 0.06 + 0.52 * focus + 0.26 * s.openX * focus
-    if (m.hinge) m.hinge.rotation.y = (-0.22 * focus - 1.65 * s.openX * focus) * focus
+    if (m.hinge) m.hinge.rotation.y = (-0.22 * focus - (Math.PI - 0.22) * s.openX * focus) * focus
+    if (m.pageFlip) {
+      const ft = s.flipT ?? 0
+      if (focus > 0.8 && ft > 0 && ft < 1) {
+        m.pageFlip.visible = true
+        m.pageFlip.rotation.y = -(s.flipDir === -1 ? 1 - ft : ft) * Math.PI
+      } else m.pageFlip.visible = false
+    }
     visible.push(m)
   }
   return { visible, spinning }
-}
-
-function makeStudioEnv(renderer: WebGLRenderer) {
-  const pmrem = new PMREMGenerator(renderer)
-  const env = new Scene()
-  const strip = (w: number, h: number, color: number, x: number, y: number, z: number, rx = 0, ry = 0) => {
-    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color }))
-    m.position.set(x, y, z)
-    m.rotation.set(rx, ry, 0)
-    env.add(m)
-  }
-  strip(9, 2.4, 0xffffff, 0, 5, 2, Math.PI / 2, 0)
-  strip(2.4, 7, 0xfff3de, -5, 1, 3, 0, Math.PI / 3)
-  strip(1.8, 7, 0xd8e4ff, 5, 0, -2, 0, -Math.PI * 0.65)
-  const rt = pmrem.fromScene(env, 0.04)
-  env.traverse((o) => {
-    if (o instanceof Mesh) {
-      o.geometry.dispose()
-      ;(o.material as MeshBasicMaterial).dispose()
-    }
-  })
-  pmrem.dispose()
-  return rt
 }
 
 export function createShelfRenderer(tokens: Tokens) {
@@ -166,11 +153,19 @@ export function createShelfRenderer(tokens: Tokens) {
   camera.position.z = 6.9
   const raycaster = new Raycaster()
   const ndc = new Vector2()
+  const pA = new Vector3()
+  const pB = new Vector3()
   const setCameraFor = (kind: Kind, aspect: number, openX: number) => {
     camera.aspect = aspect
     const narrow = aspect < 1.15
-    const baseZ = kind === 'vhs' ? (narrow ? 7.6 : 5.8) : kind === 'vinyl' ? (narrow ? 8.2 : 6.9) : narrow ? 9.6 : 8.4
-    camera.position.z = baseZ - openX * 0.2
+    camera.position.z =
+      kind === 'vhs'
+        ? (narrow ? 7.6 : 5.8) - openX * 0.2
+        : kind === 'vinyl'
+          ? (narrow ? 8.2 : 6.9) - openX * 0.2
+          : narrow
+            ? 9.6 - openX * 0.8
+            : 8.4 - openX * 1.35
     camera.updateProjectionMatrix()
   }
   const post = createPost(tokens)
@@ -264,6 +259,26 @@ export function createShelfRenderer(tokens: Tokens) {
         renderer.setRenderTarget(target)
         for (const m of laid.visible) m.root.visible = true
         renderer.render(scene, camera)
+        if (kind === 'book' && st.spreadEl) {
+          const n = st.models.length
+          const active = n ? st.models[((Math.round(st.pos) % n) + n) % n] : undefined
+          const op = clamp((openX - 0.65) / 0.35, 0, 1)
+          const ss = st.spreadEl.style
+          if (op > 0.01 && active?.bookDim) {
+            const { bw, bh, bd } = active.bookDim
+            pA.set(-bw * 1.4, bh * 0.4, bd * 0.5)
+              .applyMatrix4(active.body.matrixWorld)
+              .project(camera)
+            pB.set(bw * 0.4, -bh * 0.4, bd * 0.5)
+              .applyMatrix4(active.body.matrixWorld)
+              .project(camera)
+            ss.setProperty('--sl', `${((pA.x + 1) * 0.5 * rect.width).toFixed(1)}px`)
+            ss.setProperty('--st', `${((1 - pA.y) * 0.5 * rect.height).toFixed(1)}px`)
+            ss.setProperty('--sw', `${Math.max(0, (pB.x - pA.x) * 0.5 * rect.width).toFixed(1)}px`)
+            ss.setProperty('--sh', `${Math.max(0, (pA.y - pB.y) * 0.5 * rect.height).toFixed(1)}px`)
+            ss.setProperty('--so', op.toFixed(3))
+          } else if (ss.getPropertyValue('--so') !== '0') ss.setProperty('--so', '0')
+        }
         for (const m of laid.visible) m.root.visible = false
       }
       renderer.setRenderTarget(null)

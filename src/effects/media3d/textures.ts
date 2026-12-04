@@ -11,6 +11,7 @@ export interface Label {
   note?: string | undefined
   signal: boolean
   cover?: string | undefined
+  pages?: number | undefined
 }
 
 export interface Fonts {
@@ -240,34 +241,21 @@ export function bookCoverTexture(l: Label, fonts: Fonts, bgHex: string, onLoad?:
   return t
 }
 
-/** Printed first page revealed when the book cover opens (~105°). */
+/** Dark archival page surface revealed when the book cover opens (hosts crisp in-book DOM quotes). */
 export function bookPageTexture(l: Label, fonts: Fonts): CanvasTexture {
   const { c, g } = makeCanvas(384, 512)
   if (g) {
-    g.fillStyle = '#e6e2d6'
+    g.fillStyle = '#dcd7ca'
     g.fillRect(0, 0, 384, 512)
-    g.fillStyle = '#0b0b0a'
-    g.fillRect(36, 48, 312, 4)
-    g.font = `700 30px ${fonts.mono}`
+    g.fillStyle = '#0c0c0b'
+    g.fillRect(14, 14, 356, 484)
+    g.strokeStyle = '#383632'
+    g.lineWidth = 2
+    g.strokeRect(24, 24, 336, 464)
+    g.fillStyle = '#383632'
+    g.font = `500 16px ${fonts.mono}`
     g.textBaseline = 'top'
-    g.fillText(l.title.slice(0, 18), 36, 72, 312)
-    g.font = `500 22px ${fonts.mono}`
-    g.fillText(l.sub.slice(0, 26), 36, 118, 312)
-    g.fillRect(36, 164, 120, 3)
-    const body = l.note || l.sub
-    g.font = `400 22px ${fonts.mono}`
-    const words = body.split(/\s+/)
-    let line = ''
-    let y = 196
-    for (const w of words) {
-      const next = line ? `${line} ${w}` : w
-      if (next.length > 22 && line) {
-        g.fillText(line, 36, y, 312)
-        line = w
-        y += 32
-      } else line = next
-    }
-    if (line) g.fillText(line, 36, y, 312)
+    g.fillText(l.title.slice(0, 24).toUpperCase(), 38, 36, 308)
   }
   return toTex(c)
 }

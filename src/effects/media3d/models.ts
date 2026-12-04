@@ -2,14 +2,19 @@
 import {
   BoxGeometry,
   CylinderGeometry,
+  DoubleSide,
   Group,
   type Material,
   Mesh,
+  MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   type Object3D,
   PlaneGeometry,
+  PMREMGenerator,
+  Scene,
   type Texture,
+  type WebGLRenderer,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {
@@ -37,6 +42,8 @@ export interface Model {
   spinRates: number[]
   slide?: Object3D
   hinge?: Object3D
+  pageFlip?: Object3D
+  bookDim?: { bw: number; bh: number; bd: number }
   dispose(): void
 }
 
@@ -185,11 +192,12 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
     return { root, body, spin: [disc], spinRates: [1], slide: disc, dispose }
   }
 
-  // Book: deterministic height, thickness & cover shade per title
+  // Book: thickness & proportion driven by real page count
   const [toneNum, toneHex] = BOOK_TONES[h % BOOK_TONES.length] ?? [0x34322e, '#34322e']
-  const bh = 1.58 + ((h % 13) / 12) * 0.3
-  const bw = 1.06 + (((h >> 4) % 7) / 6) * 0.1
-  const bd = 0.24 + (((h >> 8) % 9) / 8) * 0.16
+  const p = l.pages ? Math.max(0, Math.min(1, (l.pages - 280) / 560)) : ((h >> 8) % 9) / 8
+  const bh = 1.56 + p * 0.24
+  const bw = 1.08 + p * 0.1
+  const bd = 0.2 + p * 0.28
   const coverMat = shell(toneNum, 0.35)
   const spineTex = tex(bookSpineTexture(l, fonts, toneHex))
   const spineMat = track(new MeshStandardMaterial({ map: spineTex, roughness: 0.72 }))
@@ -201,7 +209,7 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
 
   // Back board
   body.add(at(new Mesh(geo(new RoundedBoxGeometry(bw, bh, 0.032, 2, 0.01)), coverMat), 0, 0, -bd / 2))
-  // Page block with striated edges + printed first page on front (+Z)
+  // Page block with striated edges + dark archival page on front (+Z)
   const pages = new Mesh(geo(new BoxGeometry(bw - 0.07, bh - 0.09, bd - 0.05)), [
     pageSides,
     pageSides,
@@ -227,7 +235,7 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
   body.add(
     at(new Mesh(geo(new PlaneGeometry(0.065, 0.22)), l.signal ? signal : matte(0xd8d3c6)), 0.12, -bh / 2 - 0.07, 0.02),
   )
-  // Hinged front cover
+  // Hinged front cover (inside face uses matching dark archival page material)
   const hinge = at(new Group(), -bw / 2, 0, bd / 2)
   const frontCover = new Mesh(geo(new BoxGeometry(bw, bh, 0.032)), [
     coverMat,
@@ -235,9 +243,38 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
     coverMat,
     coverMat,
     frontMat,
-    matte(0x282724),
+    firstPageMat,
   ])
   hinge.add(at(frontCover, bw / 2, 0, 0))
   body.add(hinge)
-  return { root, body, spin: [], spinRates: [], hinge, dispose }
+  // Turning page leaf used during in-book quote flips
+  const pageFlip = at(new Group(), -bw / 2 + 0.03, 0, bd / 2 - 0.025)
+  const flipMat = track(new MeshStandardMaterial({ color: 0xd8d3c6, roughness: 0.85, side: DoubleSide }))
+  pageFlip.add(at(new Mesh(geo(new PlaneGeometry(bw - 0.16, bh - 0.2)), flipMat), (bw - 0.16) / 2, 0, 0))
+  pageFlip.visible = false
+  body.add(pageFlip)
+  return { root, body, spin: [], spinRates: [], hinge, pageFlip, bookDim: { bw, bh, bd }, dispose }
+}
+
+export function makeStudioEnv(renderer: WebGLRenderer) {
+  const pmrem = new PMREMGenerator(renderer)
+  const env = new Scene()
+  const strip = (w: number, h: number, color: number, x: number, y: number, z: number, rx = 0, ry = 0) => {
+    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color }))
+    m.position.set(x, y, z)
+    m.rotation.set(rx, ry, 0)
+    env.add(m)
+  }
+  strip(9, 2.4, 0xffffff, 0, 5, 2, Math.PI / 2, 0)
+  strip(2.4, 7, 0xfff3de, -5, 1, 3, 0, Math.PI / 3)
+  strip(1.8, 7, 0xd8e4ff, 5, 0, -2, 0, -Math.PI * 0.65)
+  const rt = pmrem.fromScene(env, 0.04)
+  env.traverse((o) => {
+    if (o instanceof Mesh) {
+      o.geometry.dispose()
+      ;(o.material as MeshBasicMaterial).dispose()
+    }
+  })
+  pmrem.dispose()
+  return rt
 }
