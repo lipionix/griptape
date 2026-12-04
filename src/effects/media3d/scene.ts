@@ -13,118 +13,11 @@ import {
 import type { Tokens } from '../../lib/tokens'
 
 export { bindCarousel, clipFor } from './input'
+export type { ClipRect, StageDraw } from './layout'
 
+import { layoutStage, type StageDraw } from './layout'
 import { buildModel, type Kind, type Label, type Model, makeStudioEnv } from './models'
 import { createPost } from './post'
-
-export interface ClipRect {
-  l: number
-  t: number
-  r: number
-  b: number
-}
-
-export interface StageDraw {
-  kind: Kind
-  models: Model[]
-  rect: DOMRect
-  clip: ClipRect
-  pos: number
-  openX: number
-  tx: number
-  ty: number
-  d: number
-  grooveRate: number
-  flipT?: number
-  flipDir?: number
-}
-
-const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n))
-const smoothEdge = (a: number, b: number, x: number) => {
-  const t = clamp((x - a) / (b - a), 0, 1)
-  return t * t * (3 - 2 * t)
-}
-
-function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean } {
-  const visible: Model[] = []
-  let spinning = false
-  const total = s.models.length
-  const maxSpan = total <= 4 ? 2.02 : 3.35
-  const fadeStart = total <= 4 ? 1.35 : 2.3
-  for (let i = 0; i < total; i++) {
-    const m = s.models[i]
-    if (!m) continue
-    let offIdx = (((i - s.pos) % total) + total) % total
-    if (offIdx > total / 2) offIdx -= total
-    const absO = Math.abs(offIdx)
-    const focus = clamp(1 - absO, 0, 1)
-    const sign = Math.sign(offIdx)
-    let edgeScale = 1 - smoothEdge(fadeStart, maxSpan, absO)
-    let x = 0
-    let y = 0
-    let z = 0
-    let rotX = 0.04 - s.ty * 0.24 * focus
-    let rotY = 0
-    let rotZ = 0
-    let baseScale = 1 + 0.16 * focus + 0.08 * s.openX * focus
-
-    if (s.kind === 'vinyl') {
-      // Sweeping 5-record fan: hero sleeve + spinning disc centered, flanking sleeves angled 35° across the width
-      edgeScale = 1 - smoothEdge(2.1, 2.85, absO)
-      x = offIdx * 1.55 + sign * 0.3 * (1 - focus) - 0.16 * focus - 0.14 * s.openX * focus
-      y = 0.04 * focus - absO * 0.07
-      z = -absO * 0.92 + 0.8 * focus + 0.2 * s.openX * focus
-      rotX = 0.03 - s.ty * 0.2 * focus
-      rotY = -sign * 0.62 * (1 - focus) + s.tx * 0.3 * focus
-      rotZ = -offIdx * 0.03
-      baseScale = 1.0 + 0.12 * focus + 0.05 * s.openX * focus
-    } else if (s.kind === 'vhs') {
-      x = offIdx * 1.65
-      y = 0.04 * focus - absO * 0.1
-      z = -absO * 1.35 + 0.75 * focus + 0.25 * s.openX * focus
-      rotY = -sign * 0.82 * (1 - focus) + s.tx * 0.32 * focus
-      rotZ = -offIdx * 0.04
-      rotX = 0.05 - 0.03 * focus - s.ty * 0.2 * focus + 0.1 * s.openX * focus
-      baseScale = 1.02 + 0.14 * focus + 0.06 * s.openX * focus
-    } else {
-      // Wide 3/4 showcase shelf: all 7 books stay full size and part gently when the active book opens flat
-      const bw = m.bookDim?.bw ?? 1.1
-      const op = s.openX * focus
-      edgeScale = 1
-      x = offIdx * 1.04 + sign * (0.46 + 1.35 * s.openX) * (1 - focus) + bw * 0.5 * op
-      y = 0.06 * focus * (1 - s.openX) - absO * 0.02
-      z = -0.8 * (1 - focus) - absO * 0.24 + 1.08 * focus + 0.2 * op
-      rotX = (0.04 - s.ty * 0.24 * focus) * (1 - op)
-      rotY = 0.95 * (1 - focus) + (0.08 * focus + s.tx * 0.3 * focus) * (1 - op)
-      rotZ = 0
-      baseScale = 1.0 + 0.08 * focus + 0.04 * op
-    }
-
-    if (edgeScale <= 0.02) continue
-    m.root.position.set(x, y, z)
-    m.root.rotation.set(rotX, rotY, rotZ)
-    m.root.scale.setScalar(baseScale * edgeScale)
-
-    if (focus > 0.35 && m.spin.length) {
-      const rate = s.kind === 'vinyl' ? (1.6 + s.grooveRate * 2.2) * (1 + s.openX * 0.65) : 1.9 * (1 + s.openX * 0.5)
-      m.spin.forEach((p, idx) => {
-        p.rotation.z -= s.d * rate * focus * (m.spinRates[idx] ?? 1)
-      })
-      spinning = true
-    }
-    if (m.slide) m.slide.position.x = 0.06 + 0.52 * focus + 0.26 * s.openX * focus
-    if (m.hinge) m.hinge.rotation.y = (-0.22 * focus - (Math.PI - 0.22) * s.openX * focus) * focus
-    if (m.pageFlip) {
-      const ft = s.flipT ?? 0
-      if (focus > 0.8 && ft > 0 && ft < 1) {
-        m.pageFlip.visible = true
-        m.pageFlip.rotation.y = -(s.flipDir === -1 ? 1 - ft : ft) * Math.PI
-      } else m.pageFlip.visible = false
-    }
-    visible.push(m)
-  }
-  return { visible, spinning }
-}
 
 export function createShelfRenderer(tokens: Tokens) {
   const canvas = document.createElement('canvas')
@@ -135,6 +28,7 @@ export function createShelfRenderer(tokens: Tokens) {
   renderer.setPixelRatio(1)
   renderer.setClearColor(0x000000, 0)
   const target = new WebGLRenderTarget(1, 1, { minFilter: NearestFilter, magFilter: NearestFilter })
+  const hiTarget = new WebGLRenderTarget(1, 1, { minFilter: NearestFilter, magFilter: NearestFilter })
   const scene = new Scene()
   const envRt = makeStudioEnv(renderer)
   scene.environment = envRt.texture
@@ -166,22 +60,29 @@ export function createShelfRenderer(tokens: Tokens) {
   }
   const post = createPost(tokens)
   const basePixel = Math.max(1, Math.min(2, Math.round(tokens.cellPx / 3)))
-  let pixel = basePixel
   const css = getComputedStyle(document.documentElement)
   const fonts = { mono: css.getPropertyValue('--font-mono'), display: css.getPropertyValue('--font-display') }
   let w = 0
   let h = 0
-  const resize = (px = pixel) => {
-    pixel = px
+  let tw = 1
+  let th = 1
+  let hiW = 1
+  let hiH = 1
+  let isHi = false
+  const resize = (hi = isHi) => {
+    isHi = hi
     w = innerWidth
     h = innerHeight
-    const tw = Math.ceil(w / pixel)
-    const th = Math.ceil(h / pixel)
-    renderer.setSize(tw, th, false)
+    tw = Math.ceil(w / basePixel)
+    th = Math.ceil(h / basePixel)
+    const dpr = Math.min(2, devicePixelRatio || 1)
+    hiW = Math.ceil(w * dpr)
+    hiH = Math.ceil(h * dpr)
+    renderer.setSize(hi ? hiW : tw, hi ? hiH : th, false)
     target.setSize(tw, th)
-    post.material.uniforms.uRes?.value.set(tw, th)
+    if (hi) hiTarget.setSize(hiW, hiH)
   }
-  resize()
+  resize(false)
 
   return {
     resize,
@@ -221,56 +122,80 @@ export function createShelfRenderer(tokens: Tokens) {
       }
       if (canvas.style.visibility !== 'visible') canvas.style.visibility = 'visible'
       const bookOpen = stages.some((st) => st.kind === 'book' && st.openX > 0.35)
-      const wantPixel = bookOpen ? 1 / Math.min(2, devicePixelRatio || 1) : basePixel
-      if (innerWidth !== w || innerHeight !== h || Math.abs(wantPixel - pixel) > 1e-3) resize(wantPixel)
-      if (post.material.uniforms.uCleanPaper) post.material.uniforms.uCleanPaper.value = bookOpen ? 1 : 0
-      renderer.setRenderTarget(target)
-      target.scissorTest = false
-      renderer.setRenderTarget(target)
-      renderer.clear()
-      target.scissorTest = true
+      if (innerWidth !== w || innerHeight !== h || bookOpen !== isHi) resize(bookOpen)
+      const renderTo = (rt: WebGLRenderTarget, px: number, list: { st: StageDraw; models: Model[] }[]) => {
+        rt.scissorTest = false
+        renderer.setRenderTarget(rt)
+        renderer.clear()
+        rt.scissorTest = true
+        for (const { st, models } of list) {
+          if (!models.length) continue
+          const { kind, rect, clip, openX } = st
+          const cl = Math.max(rect.left, clip.l)
+          const ct = Math.max(rect.top, clip.t)
+          const cr = Math.min(rect.right, clip.r)
+          const cb = Math.min(rect.bottom, clip.b)
+          if (cr <= cl + 1 || cb <= ct + 1) continue
+          const vx = Math.round(rect.left / px)
+          const vw = Math.max(1, Math.round(rect.width / px))
+          const vh = Math.max(1, Math.round(rect.height / px))
+          const vy = rt.height - Math.round(rect.top / px) - vh
+          const sx = Math.max(0, Math.round(cl / px))
+          const sy = Math.max(0, rt.height - Math.round(cb / px))
+          const sw = Math.min(rt.width - sx, Math.round((cr - cl) / px))
+          const sh = Math.min(rt.height - sy, Math.round((cb - ct) / px))
+          if (sw <= 0 || sh <= 0) continue
+          setCameraFor(kind, vw / vh, openX)
+          rt.viewport.set(vx, vy, vw, vh)
+          rt.scissor.set(sx, sy, sw, sh)
+          renderer.setRenderTarget(rt)
+          for (const m of models) m.root.visible = true
+          renderer.render(scene, camera)
+          for (const m of models) m.root.visible = false
+        }
+      }
+
       let spinning = false
+      const loPass: { st: StageDraw; models: Model[] }[] = []
+      const hiPass: { st: StageDraw; models: Model[] }[] = []
       for (const st of stages) {
-        const { kind, rect, clip, openX } = st
-        const cl = Math.max(rect.left, clip.l)
-        const ct = Math.max(rect.top, clip.t)
-        const cr = Math.min(rect.right, clip.r)
-        const cb = Math.min(rect.bottom, clip.b)
-        if (cr <= cl + 1 || cb <= ct + 1) continue
-
-        const vx = Math.round(rect.left / pixel)
-        const vw = Math.max(1, Math.round(rect.width / pixel))
-        const vh = Math.max(1, Math.round(rect.height / pixel))
-        const vy = target.height - Math.round(rect.top / pixel) - vh
-
-        const sx = Math.max(0, Math.round(cl / pixel))
-        const sy = Math.max(0, target.height - Math.round(cb / pixel))
-        const sw = Math.min(target.width - sx, Math.round((cr - cl) / pixel))
-        const sh = Math.min(target.height - sy, Math.round((cb - ct) / pixel))
-        if (sw <= 0 || sh <= 0) continue
-
-        setCameraFor(kind, vw / vh, openX)
-
         const laid = layoutStage(st)
         if (laid.spinning) spinning = true
-
-        target.viewport.set(vx, vy, vw, vh)
-        target.scissor.set(sx, sy, sw, sh)
-        renderer.setRenderTarget(target)
-        for (const m of laid.visible) m.root.visible = true
-        renderer.render(scene, camera)
-        for (const m of laid.visible) m.root.visible = false
+        if (st.kind === 'book' && st.openX > 0.35 && st.models.length) {
+          const idx = ((Math.round(st.pos) % st.models.length) + st.models.length) % st.models.length
+          const active = st.models[idx]
+          loPass.push({ st, models: laid.visible.filter((m) => m !== active) })
+          if (active) hiPass.push({ st, models: [active] })
+        } else {
+          loPass.push({ st, models: laid.visible })
+        }
       }
+
+      renderTo(target, basePixel, loPass)
+      if (bookOpen) renderTo(hiTarget, 1 / Math.min(2, devicePixelRatio || 1), hiPass)
+
       renderer.setRenderTarget(null)
       const u = post.material.uniforms
+      renderer.autoClear = false
+      renderer.clear()
       if (u.tSrc) u.tSrc.value = target.texture
+      u.uRes?.value.set(tw, th)
+      if (u.uCleanPaper) u.uCleanPaper.value = 0
       renderer.render(post.scene, post.camera)
+      if (bookOpen) {
+        if (u.tSrc) u.tSrc.value = hiTarget.texture
+        u.uRes?.value.set(hiW, hiH)
+        if (u.uCleanPaper) u.uCleanPaper.value = 1
+        renderer.render(post.scene, post.camera)
+      }
+      renderer.autoClear = true
       return spinning
     },
     dispose() {
       envRt.dispose()
       renderer.dispose()
       target.dispose()
+      hiTarget.dispose()
       canvas.remove()
     },
   }

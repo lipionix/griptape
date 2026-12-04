@@ -125,6 +125,29 @@ export function bindCarousel(
     { signal },
   )
 
+  if (s.kind === 'book') {
+    addEventListener(
+      'keydown',
+      (e) => {
+        if (s.open && e.key === 'Escape') {
+          e.preventDefault()
+          syncOpen(false, true)
+        }
+      },
+      { signal },
+    )
+    document.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (!s.open) return
+        const el = e.target as HTMLElement | null
+        if (!el || s.stage.contains(el) || el.closest('[data-inspect]')) return
+        syncOpen(false, true, e.clientX)
+      },
+      { signal },
+    )
+  }
+
   s.stage.addEventListener(
     'pointerdown',
     (e) => {
