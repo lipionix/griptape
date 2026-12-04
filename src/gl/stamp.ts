@@ -5,7 +5,7 @@
 export const stampDist = /* glsl */ `
 vec2 stampDist(vec2 d, int mode, float k) {
   float r = length(d);
-  float a = atan(d.y, d.x);
+  float a = r > 1e-4 ? atan(d.y, d.x) : 0.0;
   if (mode == 1) r += (fbm(vec2(cos(a), sin(a)) * 2.4 + k * 4.0) - 0.5) * 3.2; // lamp: rubber-sheet noise ripple
   else if (mode == 2) r += step(0.85, fract(a * 3.8197)) * 2.2; // ruler: 24 graduation ticks
   else if (mode == 3) r += (step(0.5, fract(a * 1.9099)) - 0.5) * 2.6; // tune: square bus wave
@@ -19,7 +19,7 @@ vec2 stampDist(vec2 d, int mode, float k) {
   return vec2(r, mode == 5 ? r * 1.4 : 1e3);
 }`
 
-/** Which cells of the ring stay lit: the Books loupe stipples instead of drawing a solid line. */
+/** Which cells of the ring stay lit: the Books stamp stipples instead of drawing a solid line. */
 export const stampGate = /* glsl */ `
 float stampGate(vec2 cell, int mode) {
   return mode == 7 ? step(0.5, mod(cell.x + cell.y, 2.0)) : 1.0;
