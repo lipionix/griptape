@@ -17,6 +17,8 @@ import { createTargets } from './targets'
 export interface ScreenApi extends FieldHost {
   setProgram(p: FieldProgram): void
   setCrt(v: number): void
+  /** Channel jump tear: resets scroll velocity (no false rewind smear) and defers mask raster until settled. */
+  tune(): void
   degauss(): void
   relic(): void
   blackwall(): void
@@ -92,16 +94,17 @@ export function mountScreen(
     }
   }
 
-  function measureQuiet() {
-    quiet = readQuiet()
-  }
-
-  function measureMask() {
+  const measureMask = () => {
     const m = rasterMask(cell, gw)
     maskH = m.h
     if (!m.data) return
     gl.deleteTexture(maskTex)
     maskTex = tex(gw, maskH, m.data, 'r8')
+  }
+  const remeasure = () => {
+    quiet = readQuiet()
+    measureMask()
+    renderOnce()
   }
 
   const cur = resolveProgram()
@@ -121,16 +124,17 @@ export function mountScreen(
   // Separate quiet refresh (cheap) from mask re-rasterisation (expensive Canvas2D + getImageData).
   let quietDirty = false
   let maskTimer: number | undefined
-  const scheduleMask = () => {
+  let jumpAt = -9
+  const scheduleMask = (delay = 120) => {
     clearTimeout(maskTimer)
     maskTimer = window.setTimeout(() => {
       measureMask()
       renderOnce()
-    }, 120)
+    }, delay)
   }
   function render(dt: number) {
     if (quietDirty) {
-      measureQuiet()
+      quiet = readQuiet()
       quietDirty = false
     }
     time += dt
@@ -225,23 +229,17 @@ export function mountScreen(
 
   const onResize = () => {
     resize()
-    measureQuiet()
-    measureMask()
-    renderOnce()
+    remeasure()
   }
-  const ro = new ResizeObserver(() => {
-    measureQuiet()
-    measureMask()
-    renderOnce()
-  })
+  const ro = new ResizeObserver(remeasure)
   ro.observe(document.body)
-  const onScroll = () => {
+  const markDirty = () => {
     quietDirty = true
-    scheduleMask()
+    scheduleMask(time - jumpAt < 0.44 ? 440 : 120)
     renderOnce()
   }
   addEventListener('resize', onResize)
-  addEventListener('scroll', onScroll, { capture: true, passive: true })
+  addEventListener('scroll', markDirty, { capture: true, passive: true })
   const lost = (e: Event) => {
     e.preventDefault()
     api.destroy()
@@ -250,7 +248,7 @@ export function mountScreen(
   canvas.addEventListener('webglcontextlost', lost)
 
   resize()
-  measureQuiet()
+  quiet = readQuiet()
   measureMask()
   if (opts.animate) off = ticker.add(tick, { fps: q.fpsCap, priority: 10 })
   else {
@@ -261,9 +259,7 @@ export function mountScreen(
   const api: ScreenApi = {
     setProgram(p) {
       target = resolveProgram(p)
-      quietDirty = true
-      scheduleMask()
-      renderOnce()
+      markDirty()
     },
     setCrt(v) {
       tokens.crt = Math.max(0, Math.min(1, v))
@@ -276,11 +272,18 @@ export function mountScreen(
       pending?.()
       ro.disconnect()
       removeEventListener('resize', onResize)
-      removeEventListener('scroll', onScroll, { capture: true })
+      removeEventListener('scroll', markDirty, { capture: true })
       canvas.removeEventListener('webglcontextlost', lost)
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     },
-    glitch: () => tape.tear(time),
+    glitch: () => tape.tear(time, false),
+    tune() {
+      jumpAt = time
+      tape.resetScroll()
+      tape.tear(time, true)
+      quietDirty = true
+      scheduleMask(440)
+    },
     degauss: () => tape.degauss(time),
     relic: () => tape.relic(time),
     blackwall: () => tape.blackwall(time),

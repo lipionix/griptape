@@ -39,11 +39,15 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 - Sound: if audio is already allowed, `startSound()` plays `tv.boot` while `data-intro` is set; otherwise the boot is silent until the first gesture.
 
 ## Tape and persistence (W-02, W-03)
-- `src/gl/tape.ts` -> display `uTape` (rewind, catch, tear, seed). Rewind reads `main#main` `scrollLeft` (window `scrollY` only if that reel is missing): 0 below 2500 px/s, 1 at 9000; bands shift, lit cells smear 4 cells, bottom 4.5% shears (head switch); stopping after a rewind triggers a 0.36 s stepped frame catch. Tear = `FieldHost.glitch()` only.
+- `src/gl/tape.ts` -> display `uTape` (rewind, catch, tear, seed). Rewind reads `main#main` `scrollLeft` (window `scrollY` only if that reel is missing): 0 below 2500 px/s, 1 at 9000; bands shift, lit cells smear 4 cells, bottom 4.5% shears (head switch); stopping after a rewind triggers a 0.36 s stepped frame catch. Channel jumps call `screen.tune()` (`uTape.z > 0`: `tape.resetScroll()`, 0.38 s GPU tear, phosphor static burst, 1-frame blue sync flash, sweeping tracking bar, deferred mask raster); `FieldHost.glitch()` (`uTape.z < 0`, shelves/lang/eggs) runs only a subtle horizontal band tear.
 - `src/gl/targets.ts` ping-pongs two sim textures; the sim reads last frame (`uPrev`) and keeps cells >= level 3 at `0.86^(dt*60)` (trails for lamp, stamps, crests, shelf objects). Quiet caps still apply. Off in static frames.
 
 ## HUD readout
 - `src/client/readout.ts`: pointer position in field cells, digits only, 15 fps on the shared ticker. Hidden when FX is off, tier is static, reduced motion is on, or the pointer is coarse. Also hidden below 560 px.
+
+## Viking (D-69, D-72)
+- `src/effects/viking/` keeps direct pointer movement and throw physics; sprite reactions use four stepped pose frames at 10 fps, with 8 fps walking and quarter-turn tumble snaps. No eased limb motion.
+- The static sprite remains the complete fallback; reduced motion does not mount the effect.
 
 ## Sound (D-59)
 - Opt-in HUD `SND` toggle (`prefs.sndOn`, default off; `data-waiting` blinks until first gesture). Lazy `src/client/sound/` (`synth.ts`, `cues.ts`, `recipes.ts`, `engine.ts`, `live.ts`, `events.ts`, `index.ts`): pure procedural retro/8-bit + CRT hardware PCM synthesis (0 audio files, 0 deps, 40 cues across UI, broadcast, 3D shelves, channel widgets, easter eggs, and activity-only `bed.room`).

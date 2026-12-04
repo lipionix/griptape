@@ -169,8 +169,8 @@ const titleId = `${block.id}-title`
       ch-type var(--dur-print) steps(10, end) both,
       ch-lock var(--dur-out) var(--ease-out) both;
   }
-  .channel[data-active-ch="true"] .body > * {
-    animation: ch-rise var(--dur-in) var(--ease-out) both;
+  .channel[data-active-ch="true"]:not([data-jumped]) .body > * {
+    animation: ch-rise var(--dur-out) var(--ease-out) both;
   }
 }
 @keyframes ch-rise {

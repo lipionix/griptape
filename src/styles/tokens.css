@@ -43,8 +43,9 @@
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --dur-in: 800ms; /* arcmarumo swap-in, with --ease-out */
   --dur-out: 420ms; /* arcmarumo swap-out, with --ease-in */
+  --dur-viking: 400ms; /* four pose frames at 10 fps */
   --dur-print: 240ms; /* F-03 underline print, 6 steps */
-  --dur-channel: 900ms; /* VCR channel switch, arcmarumo 0.9 s steps(1) */
+  --dur-channel: 380ms; /* CRT channel switch: 3 micro-glitch beats + vertical-hold lock */
   --dur-osd: 1600ms; /* channel OSD hold + fade */
   --dur-osd-egg: 2800ms; /* easter-egg OSD hold + fade */
   --dur-glitch: 360ms; /* hover glitch, step-end */

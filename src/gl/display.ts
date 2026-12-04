@@ -1,4 +1,6 @@
-// Pass B (screen-resolution CRT display): barrel bend, LED cell lattice, chromatic fringe, bloom, scanlines, tape tear.
+// Pass B (screen-resolution CRT display): barrel bend, LED cell lattice, chromatic fringe, bloom, scanlines,
+// tape rewind/catch/tear + GPU static/blue-sync/tracking-bar, degauss coil wave, Relic/Blackwall, and GPU grain.
+// Uniforms: uTape = (rewind, catch, tear, stepSeed24); uDegauss = 0..1; uCyber = (relic, blackwall).
 export const vert = /* glsl */ `#version 300 es
 in vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
@@ -16,9 +18,9 @@ uniform float uBloom;
 uniform vec3 uBg;
 uniform vec3 uPhos[4];
 uniform vec3 uSignal;
-uniform vec4 uTape;       // rewind 0..1, frame catch 0..1, VCR tear 0..1, step seed (24/s)
-uniform float uDegauss;   // CRT degauss coil decay 0..1
-uniform vec2 uCyber;      // x: Relic malfunction 0..1, y: Blackwall pulse 0..1
+uniform vec4 uTape;
+uniform float uDegauss;
+uniform vec2 uCyber;
 out vec4 o;
 
 vec3 pal(float l) {
@@ -42,11 +44,14 @@ void main() {
   vec2 edge = smoothstep(vec2(0.0), vec2(0.015), bent) * smoothstep(vec2(0.0), vec2(0.015), 1.0 - bent);
   vec2 p = bent * size;
   float rew = uTape.x;
+  float rawTear = uTape.z;
+  float tear = abs(rawTear);
+  float tear2 = tear * tear;
   p.y += uTape.y * uCell * 10.0;
-  if (uTape.z > 0.0 || rew > 0.0) {
-    float band = floor(p.y / (uCell * (rew > 0.0 ? 2.0 : 3.0)));
+  if (tear > 0.0 || rew > 0.0) {
+    float band = floor(p.y / (uCell * (rew > 0.0 ? 2.0 : 2.5)));
     float h = fract(sin(dot(vec2(band, uTape.w), vec2(12.9898, 78.233))) * 43758.5453);
-    p.x += step(0.62, h) * (h - 0.81) * 9.0 * uCell * uTape.z;
+    p.x += step(0.54, h) * (h - 0.77) * (rawTear > 0.0 ? 14.0 : 7.0) * uCell * tear2;
     p.x += step(1.0 - 0.4 * rew, h) * (h - 0.5) * 16.0 * uCell * rew;
     if (p.y > size.y * 0.955) p.x += (h - 0.5) * uCell * 8.0 * rew;
   }
@@ -71,13 +76,11 @@ void main() {
   }
   vec3 col = pal(l);
 
-  // LED cells: square pixels with a dark gap
   float gap = 1.0 / uCell;
   float inside = step(gap, f.x) * step(gap, f.y);
   col = mix(uBg, col, mix(1.0, 0.25 + 0.75 * inside, 0.85 * step(0.5, l)));
 
-  // chromatic fringe on dark side of lit cell edges (expands during CRT degauss / Relic malfunction)
-  float split = uDegauss + uCyber.x * 1.35;
+  float split = uDegauss + uCyber.x * 1.35 + (rawTear > 0.0 ? tear2 * 0.65 : 0.0);
   if (l < 2.5 || split > 0.05) {
     float fr = uCrt + split * 5.5;
     float lr = lvlAt(floor((p + vec2(fr, 0.0)) / uCell));
@@ -87,7 +90,18 @@ void main() {
     if (lb >= 2.5) col += vec3(0.08, 0.35, 0.85) * 0.40 * strength;
     col += uPhos[2] * 0.1 * uDegauss;
   }
-  // Blackwall crimson pixel-fracture storm wave (uCyber.y) + Relic red edge pulse (uCyber.x)
+  if (rawTear > 0.0) {
+    float burst = smoothstep(0.66, 0.96, rawTear);
+    if (burst > 0.0) {
+      float sh = fract(sin(dot(cid + uTape.w * 11.0, vec2(12.9898, 78.233))) * 43758.5453);
+      col = mix(col, uPhos[2], step(0.76, sh) * burst * 0.38);
+      float blueSync = step(0.80, rawTear) * step(rawTear, 0.92);
+      col = mix(col, vec3(0.08, 0.22, 1.0), blueSync * 0.24);
+    }
+    float barY = (1.0 - rawTear) * 1.55;
+    float bar = smoothstep(0.055, 0.0, abs(bent.y - barY)) * smoothstep(0.28, 0.55, rawTear);
+    col += uPhos[2] * bar * 0.18;
+  }
   if (uCyber.y > 0.0) {
     float waveR = (1.0 - uCyber.y) * 1.8;
     float ring = smoothstep(0.32, 0.0, abs(length(cc) - waveR));
@@ -99,7 +113,6 @@ void main() {
     col += uSignal * smoothstep(0.35, 1.35, r2) * uCyber.x * 0.42;
   }
 
-  // Fast 9-tap phosphor bloom (replaces 25-tap 5x5 loop -> ~2.8x fewer texture fetches)
   if (uBloom > 0.0) {
     float g = max(l - 2.0, 0.0)
       + 0.5 * (max(lvlAt(cid + vec2(1.0, 0.0)) - 2.0, 0.0) + max(lvlAt(cid + vec2(-1.0, 0.0)) - 2.0, 0.0)
@@ -111,7 +124,6 @@ void main() {
 
   float sl = step(2.0, mod(px.y, 3.0));
   col *= 1.0 - 0.32 * uCrt * sl;
-  // Subtle GPU phosphor grain (replaces expensive full-screen SVG feTurbulence layer)
   float gr = fract(sin(dot(floor(px * 0.5) + uTape.w * 7.0, vec2(12.9898, 78.233))) * 43758.5453);
   col += (gr - 0.5) * 0.028 * uCrt;
   float vig = smoothstep(0.55, 1.45, r2);

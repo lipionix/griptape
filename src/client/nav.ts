@@ -14,35 +14,43 @@ export function initNav(opts: NavOpts) {
   const main = document.getElementById('main')
   let active = channels[0]
 
+  function setActive(next: HTMLElement, fromJump = false) {
+    const changed = active !== next
+    active = next
+    for (const c of channels) {
+      c.dataset.activeCh = String(c === active)
+      if (c === active && fromJump) c.dataset.jumped = '1'
+      else if (c !== active) delete c.dataset.jumped
+    }
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-nav]')) {
+      a.setAttribute('aria-current', String(a.dataset.nav === active.id))
+    }
+    const hudCh = document.querySelector<HTMLElement>('[data-hud-ch]')
+    if (hudCh && active.dataset.channel) {
+      hudCh.textContent = `${hudCh.dataset.prefix ?? 'CH'}-${active.dataset.channel} ${active.dataset.name ?? ''}`
+      if (changed) dispatchEvent(new CustomEvent('pixel:etch', { detail: hudCh }))
+    }
+    const cwd = document.querySelector<HTMLElement>('[data-hud-cwd]')
+    if (cwd && active.id) {
+      cwd.textContent = `~/${active.id}`
+      if (changed) dispatchEvent(new CustomEvent('pixel:etch', { detail: cwd }))
+    }
+    if (changed) {
+      const h2 = active.querySelector<HTMLElement>('.strip .h2')
+      if (h2) dispatchEvent(new CustomEvent('pixel:etch', { detail: h2 }))
+    }
+    try {
+      opts.onChannel(JSON.parse(active.dataset.program || '{}'))
+    } catch {
+      /* ignore bad program */
+    }
+  }
+
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue
-        const changed = active !== e.target
-        active = e.target as HTMLElement
-        for (const c of channels) c.dataset.activeCh = String(c === active)
-        for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-nav]')) {
-          a.setAttribute('aria-current', String(a.dataset.nav === active?.id))
-        }
-        const hudCh = document.querySelector<HTMLElement>('[data-hud-ch]')
-        if (hudCh && active.dataset.channel) {
-          hudCh.textContent = `${hudCh.dataset.prefix ?? 'CH'}-${active.dataset.channel} ${active.dataset.name ?? ''}`
-          if (changed) dispatchEvent(new CustomEvent('pixel:etch', { detail: hudCh }))
-        }
-        const cwd = document.querySelector<HTMLElement>('[data-hud-cwd]')
-        if (cwd && active.id) {
-          cwd.textContent = `~/${active.id}`
-          if (changed) dispatchEvent(new CustomEvent('pixel:etch', { detail: cwd }))
-        }
-        if (changed) {
-          const h2 = active.querySelector<HTMLElement>('.strip .h2')
-          if (h2) dispatchEvent(new CustomEvent('pixel:etch', { detail: h2 }))
-        }
-        try {
-          opts.onChannel(JSON.parse(active.dataset.program || '{}'))
-        } catch {
-          /* ignore bad program */
-        }
+        setActive(e.target as HTMLElement)
       }
     },
     { root: main, rootMargin: '0px -40% 0px -40%' },
@@ -74,37 +82,42 @@ export function initNav(opts: NavOpts) {
     main.scrollTo({ left, behavior: 'instant' })
   }
 
-  /** Jump to #id (or 'top') as a channel switch: VCR view transition when motion is allowed. */
-  function jump(id: string) {
+  let switchTimer: number | undefined
+
+  /** Jump to #id (or 'top') as a channel switch: zero-snapshot directional CRT lock + WebGL tear. */
+  function jump(id: string, stepDir?: number) {
     const target = id === 'top' ? document.body : document.getElementById(id)
     if (!target) return
-    const go = () => {
-      align(id)
-      history.pushState(null, '', `#${id}`)
-      ;(target.closest('section') ?? main)?.focus({ preventScroll: true })
-    }
-    opts.onJump(id === 'top' ? (channels[0] ?? null) : target.closest<HTMLElement>('section[data-channel]'))
-    if (opts.motion() && 'startViewTransition' in document) {
-      const root = document.documentElement
-      root.dataset.switch = 'channel'
-      const done = () => {
+    const section = id === 'top' ? (channels[0] ?? null) : target.closest<HTMLElement>('section[data-channel]')
+    const fromIdx = active ? channels.indexOf(active) : 0
+    const toIdx = section ? channels.indexOf(section) : 0
+    const dir = (stepDir !== undefined ? stepDir >= 0 : toIdx >= fromIdx) ? 'next' : 'prev'
+    const root = document.documentElement
+
+    align(id)
+    history.pushState(null, '', `#${id}`)
+    if (section) setActive(section, true)
+    ;(section ?? main)?.focus({ preventScroll: true })
+    opts.onJump(section)
+
+    if (opts.motion()) {
+      clearTimeout(switchTimer)
+      delete root.dataset.switch
+      void main?.offsetWidth
+      root.dataset.switch = dir
+      switchTimer = window.setTimeout(() => {
         delete root.dataset.switch
-      }
-      try {
-        document.startViewTransition(go).finished.then(done, done)
-      } catch {
-        done()
-        go()
-      }
-    } else go()
+      }, 400)
+    }
   }
 
   document.addEventListener('click', (e) => {
     const step = (e.target as Element).closest<HTMLButtonElement>('[data-ch-step]')
     if (step && channels.length) {
+      const delta = Number(step.dataset.chStep)
       const idx = Math.max(0, active ? channels.indexOf(active) : 0)
-      const next = channels[(idx + Number(step.dataset.chStep) + channels.length) % channels.length]
-      if (next) jump(next.id)
+      const next = channels[(idx + delta + channels.length) % channels.length]
+      if (next) jump(next.id, delta)
       return
     }
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-jump]')

@@ -132,10 +132,10 @@ const nav = initNav({
     screen?.setProgram(p)
   },
   onJump: (section) => {
-    const ch = Number(section?.dataset.ch ?? 0)
+    const ch = Number(section?.dataset.channel ?? 0)
     dispatchEvent(new CustomEvent('tv:jump', { detail: { ch } }))
     if (!prefs.fxOn() || info.reducedMotion) return
-    screen?.glitch()
+    screen?.tune()
     osdChannel(section)
   },
   motion: () => prefs.fxOn() && !info.reducedMotion,

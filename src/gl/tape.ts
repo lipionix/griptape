@@ -9,6 +9,7 @@ export function createTape(animate: boolean) {
   let peak = 0
   let catchT = 0
   let tearAt = -9
+  let tearTune = false
   let degaussAt = -9
   let relicAt = -9
   let blackwallAt = -9
@@ -18,8 +19,18 @@ export function createTape(animate: boolean) {
     out,
     cyber,
     degaussVal: 0,
-    tear(time: number) {
-      if (animate && time > 1.5) tearAt = time // not during the intro
+    tear(time: number, tune = false) {
+      if (!animate) return
+      tearAt = time
+      tearTune = tune
+    },
+    /** Snap scroll baseline on programmatic channel jump so teleporting scrollLeft never triggers rewind smear. */
+    resetScroll() {
+      lastY = pos()
+      vel = 0
+      rew = 0
+      peak = 0
+      catchT = 0
     },
     degauss(time: number) {
       if (animate && time > 1.5) degaussAt = time
@@ -45,7 +56,8 @@ export function createTape(animate: boolean) {
       catchT = Math.max(0, catchT - dt)
       out[0] = animate ? rew : 0
       out[1] = Math.ceil((catchT / 0.36) * 4) / 4
-      out[2] = Math.max(0, 1 - (time - tearAt) / 0.4)
+      const tVal = Math.max(0, 1 - (time - tearAt) / 0.38)
+      out[2] = tearTune ? tVal : -tVal
       out[3] = Math.floor(time * 24)
       const dg = Math.max(0, 1 - (time - degaussAt) / 0.55)
       state.degaussVal = animate ? dg * dg : 0
