@@ -100,7 +100,32 @@ export default function media3d(): Effect {
           goalTy: 0,
           dragging: false,
         }
-        bindCarousel(st, tilt, ac.signal, markDirty, () => ctx.field()?.glitch())
+        bindCarousel(
+          st,
+          tilt,
+          ac.signal,
+          markDirty,
+          () => ctx.field()?.glitch(),
+          (x, y) => {
+            const rect = st.stage.getBoundingClientRect()
+            return renderer.pick(
+              {
+                kind: st.kind,
+                models: st.models,
+                rect,
+                clip: st.clip ?? clipFor(st.stage, hudH),
+                pos: st.pos,
+                openX: st.openX,
+                tx: st.tx,
+                ty: st.ty,
+                d: 0,
+                grooveRate: groove.rate,
+              },
+              x,
+              y,
+            )
+          },
+        )
         mine.push(st)
         shelves.add(st)
         shelf.setAttribute('data-live', '')

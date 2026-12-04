@@ -1,10 +1,12 @@
 ---
-// Media shelf (docs/specs/media-3d.md): bespoke 3D stage per kind (vinyl crate, VHS rack, book spine shelf).
+// Media shelf (docs/specs/media-3d.md): bespoke 3D stage & bespoke selector per kind (jukebox, filmstrip, drawer).
 import type { MediaItem, MediaKind } from '../blocks/types'
 import { type Locale, useT } from '../i18n'
-import { pick } from '../i18n/l10n'
 import MediaCards from './MediaCards.astro'
 import MediaDeck from './MediaDeck.astro'
+import ShelfDrawer from './ShelfDrawer.astro'
+import ShelfFilmstrip from './ShelfFilmstrip.astro'
+import ShelfJukebox from './ShelfJukebox.astro'
 
 interface Props {
   id: string
@@ -16,8 +18,6 @@ interface Props {
 }
 const { kind, items, locale, label, layout = kind === 'vhs' ? 'wide' : 'split' } = Astro.props
 const t = useT(locale)
-const nameOf = (item: MediaItem) => (typeof item.title === 'string' ? item.title : pick(item.title, locale))
-const creatorOf = (item: MediaItem) => (typeof item.creator === 'string' ? item.creator : pick(item.creator, locale))
 ---
 
 <div class="shelf" data-media={kind} data-layout={layout} data-effect="media3d" data-active="0" data-open="false">
@@ -29,17 +29,9 @@ const creatorOf = (item: MediaItem) => (typeof item.creator === 'string' ? item.
   <div class="panel" data-quiet>
     <slot name="head" />
 
-    <ol class="index" aria-label={label}>
-      {items.map((item, i) => (
-        <li>
-          <button type="button" class="row-btn" data-pip={i} aria-current={i === 0 ? 'true' : undefined}>
-            <span class="row-num">{String(i + 1).padStart(2, '0')}</span>
-            <span class="row-title">{nameOf(item)}</span>
-            <span class="row-meta">{layout === 'split' ? (item.year ?? creatorOf(item)) : (item.year ?? '')}</span>
-          </button>
-        </li>
-      ))}
-    </ol>
+    {kind === 'vinyl' && <ShelfJukebox items={items} locale={locale} label={label} />}
+    {kind === 'vhs' && <ShelfFilmstrip items={items} locale={locale} label={label} />}
+    {kind === 'book' && <ShelfDrawer items={items} locale={locale} label={label} />}
 
     <MediaDeck kind={kind} items={items} locale={locale} />
   </div>
@@ -53,7 +45,7 @@ const creatorOf = (item: MediaItem) => (typeof item.creator === 'string' ? item.
   min-width: 0;
 }
 .shelf[data-layout="split"] {
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.45fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
   grid-template-areas: "panel stage";
   align-items: center;
   gap: calc(var(--spacing) * 6);
@@ -109,75 +101,6 @@ const creatorOf = (item: MediaItem) => (typeof item.creator === 'string' ? item.
   gap: calc(var(--spacing) * 3);
   min-width: 0;
 }
-.index {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: calc(var(--spacing) * 2) 0;
-  list-style: none;
-  border-top: 1px solid var(--color-line);
-  border-bottom: 1px solid var(--color-line);
-}
-.shelf[data-layout="wide"] .index {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: calc(var(--spacing) * 2);
-  border-bottom: none;
-  padding-bottom: 0;
-}
-.row-btn {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: calc(var(--spacing) * 2);
-  width: 100%;
-  min-height: var(--tap-min);
-  padding: var(--spacing) calc(var(--spacing) * 2);
-  border-left: 2px solid transparent;
-  text-align: left;
-  color: var(--color-ink-2);
-  font-size: var(--text-small);
-}
-.shelf[data-layout="wide"] .row-btn {
-  border-left: none;
-  border-bottom: 2px solid var(--color-line);
-  padding: calc(var(--spacing) * 2);
-}
-.row-btn:hover {
-  background: var(--color-ink);
-  color: var(--color-bg);
-}
-.row-btn:hover .row-num,
-.row-btn:hover .row-meta {
-  color: var(--color-bg);
-}
-.row-btn[aria-current="true"] {
-  border-left-color: var(--color-signal);
-  color: var(--color-ink);
-  background: var(--color-bg-raised);
-}
-.shelf[data-layout="wide"] .row-btn[aria-current="true"] {
-  border-left-color: transparent;
-  border-bottom-color: var(--color-signal);
-}
-.row-num {
-  font-size: var(--text-micro);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-3);
-}
-.row-btn[aria-current="true"] .row-num {
-  color: var(--color-signal);
-}
-.row-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.row-meta {
-  font-size: var(--text-micro);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-3);
-  white-space: nowrap;
-}
 @media (max-width: 860px) {
   .shelf[data-layout="split"] {
     grid-template-columns: 1fr;
@@ -187,14 +110,6 @@ const creatorOf = (item: MediaItem) => (typeof item.creator === 'string' ? item.
   .shelf[data-layout="split"] .stage,
   .shelf[data-layout="wide"] .stage {
     height: var(--stage-h);
-  }
-  .shelf[data-layout="wide"] .index {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 520px) {
-  .shelf[data-layout="wide"] .index {
-    grid-template-columns: 1fr;
   }
 }
 </style>

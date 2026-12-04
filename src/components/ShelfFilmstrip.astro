@@ -1,0 +1,99 @@
+---
+// CH-06 Films selector: 35mm broadcast filmstrip contact sheet with dashed sprocket borders.
+import type { MediaItem } from '../blocks/types'
+import type { Locale } from '../i18n'
+import { pick } from '../i18n/l10n'
+
+interface Props {
+  items: MediaItem[]
+  locale: Locale
+  label: string
+}
+const { items, locale, label } = Astro.props
+const nameOf = (item: MediaItem) => (typeof item.title === 'string' ? item.title : pick(item.title, locale))
+---
+
+<ol class="filmstrip" aria-label={label}>
+  {items.map((item, i) => (
+    <li>
+      <button type="button" class="frame-btn" data-pip={i} aria-current={i === 0 ? 'true' : undefined}>
+        <span class="frame-top">
+          <span class="frame-num">{String(i + 1).padStart(2, '0')}</span>
+          {item.year != null && <span class="frame-year">{item.year}</span>}
+        </span>
+        <span class="frame-title">{nameOf(item)}</span>
+      </button>
+    </li>
+  ))}
+</ol>
+
+<style>
+.filmstrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: calc(var(--spacing) * 2) 0;
+  list-style: none;
+  border-top: 2px dashed var(--color-line-strong);
+  border-bottom: 2px dashed var(--color-line-strong);
+}
+.frame-btn {
+  display: grid;
+  gap: var(--spacing);
+  width: 100%;
+  min-height: calc(var(--spacing) * 14);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
+  text-align: left;
+  color: var(--color-ink-2);
+}
+.frame-btn:hover {
+  background: var(--color-ink);
+  color: var(--color-bg);
+  border-color: var(--color-ink);
+}
+.frame-btn:hover .frame-num,
+.frame-btn:hover .frame-year {
+  color: var(--color-bg);
+}
+.frame-btn[aria-current="true"] {
+  border-color: var(--color-signal);
+  background: var(--color-bg-raised);
+  color: var(--color-ink);
+}
+.frame-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 2);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+}
+.frame-num {
+  color: var(--color-ink-3);
+}
+.frame-btn[aria-current="true"] .frame-num {
+  color: var(--color-signal);
+}
+.frame-year {
+  color: var(--color-ink-3);
+}
+.frame-title {
+  font-size: var(--text-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .filmstrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .filmstrip {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

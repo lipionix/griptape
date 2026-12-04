@@ -52,8 +52,8 @@ export function bindCarousel(
   signal: AbortSignal,
   markDirty: () => void,
   onGlitch: () => void,
+  onPick: (x: number, y: number) => number,
 ) {
-  let downX = 0
   let lastX = 0
   let moved = 0
   let lastDragSlot = 0
@@ -127,7 +127,7 @@ export function bindCarousel(
     'pointerdown',
     (e) => {
       s.dragging = true
-      downX = lastX = e.clientX
+      lastX = e.clientX
       moved = 0
       lastDragSlot = Math.round(s.pos)
       s.stage.setPointerCapture(e.pointerId)
@@ -168,11 +168,19 @@ export function bindCarousel(
     if (!s.dragging) return
     s.dragging = false
     if (moved < 8) {
-      const b = s.stage.getBoundingClientRect()
-      const rel = ((downX - b.left) / Math.max(1, b.width)) * 2 - 1
-      if (s.kind === 'vhs' && rel < -0.3) setIdx(s.target - 1, e.clientX)
-      else if (s.kind === 'vhs' && rel > 0.3) setIdx(s.target + 1, e.clientX)
-      else syncOpen(!s.open, true, e.clientX)
+      const picked = onPick(e.clientX, e.clientY)
+      const n = s.models.length
+      if (picked >= 0 && n) {
+        const curMod = ((Math.round(s.target) % n) + n) % n
+        if (picked !== curMod) {
+          let delta = picked - curMod
+          if (delta > n / 2) delta -= n
+          if (delta < -n / 2) delta += n
+          setIdx(s.target + delta, e.clientX)
+        } else {
+          syncOpen(!s.open, true, e.clientX)
+        }
+      }
     } else {
       setIdx(s.pos + s.vel * 0.06, e.clientX)
     }

@@ -8,7 +8,9 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
+  Raycaster,
   Scene,
+  Vector2,
   WebGLRenderer,
   WebGLRenderTarget,
 } from 'three'
@@ -68,38 +70,38 @@ function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean } {
     if (s.kind === 'vinyl') {
       if (offIdx >= 0) {
         edgeScale = 1 - smoothEdge(2.8, 4.1, offIdx)
-        x = -0.14 + offIdx * 0.24 - 0.16 * s.openX * focus
-        y = offIdx * 0.26 - 0.12 * focus
-        z = 0.9 * focus - offIdx * 0.85 + 0.35 * s.openX * focus
-        rotX = -0.05 * (1 - focus) + 0.03 * focus - s.ty * 0.22 * focus
-        rotY = -0.14 * (1 - focus) - offIdx * 0.03 + s.tx * 0.34 * focus
+        x = -0.14 + offIdx * 0.2 - 0.14 * s.openX * focus
+        y = offIdx * 0.16 - 0.14 * focus
+        z = 0.7 * focus - offIdx * 0.82 + 0.2 * s.openX * focus
+        rotX = -0.05 * (1 - focus) + 0.03 * focus - s.ty * 0.2 * focus
+        rotY = -0.14 * (1 - focus) - offIdx * 0.03 + s.tx * 0.3 * focus
         rotZ = -offIdx * 0.02
       } else {
         const flip = clamp(-offIdx, 0, 1.3)
         edgeScale = 1 - smoothEdge(0.32, 0.98, flip)
         x = -0.14 * focus - flip * 0.42
-        y = -0.04 * focus - flip * 1.05
-        z = 0.9 + flip * 0.95
-        rotX = 0.03 + flip * 0.92 - s.ty * 0.22 * focus
-        rotY = s.tx * 0.34 * focus + flip * 0.12
+        y = -0.14 * focus - flip * 0.95
+        z = 0.7 + flip * 0.85
+        rotX = 0.03 + flip * 0.92 - s.ty * 0.2 * focus
+        rotY = s.tx * 0.3 * focus + flip * 0.12
         rotZ = flip * 0.08
       }
-      baseScale = 1.04 + 0.14 * focus + 0.08 * s.openX * focus
+      baseScale = 1.0 + 0.12 * focus + 0.05 * s.openX * focus
     } else if (s.kind === 'vhs') {
-      x = offIdx * 1.68
-      y = 0.06 * focus - absO * 0.12
-      z = -absO * 1.35 + 1.0 * focus + 0.45 * s.openX * focus
-      rotY = -sign * 0.82 * (1 - focus) + s.tx * 0.36 * focus
+      x = offIdx * 1.65
+      y = 0.04 * focus - absO * 0.1
+      z = -absO * 1.35 + 0.75 * focus + 0.25 * s.openX * focus
+      rotY = -sign * 0.82 * (1 - focus) + s.tx * 0.32 * focus
       rotZ = -offIdx * 0.04
-      rotX = 0.06 - 0.04 * focus - s.ty * 0.24 * focus + 0.12 * s.openX * focus
-      baseScale = 1.04 + 0.16 * focus + 0.08 * s.openX * focus
+      rotX = 0.05 - 0.03 * focus - s.ty * 0.2 * focus + 0.1 * s.openX * focus
+      baseScale = 1.02 + 0.14 * focus + 0.06 * s.openX * focus
     } else {
-      x = offIdx * 0.56 + sign * 0.68 * (1 - focus) + 0.32 * s.openX * focus
-      y = 0.04 * focus - 0.06 * (1 - focus)
-      z = -1.15 * (1 - focus) - absO * 0.2 + 1.3 * focus + 0.35 * s.openX * focus
-      rotY = 1.48 * (1 - focus) + 0.1 * focus + s.tx * 0.34 * focus
+      x = offIdx * 0.56 + sign * 0.68 * (1 - focus) + 0.28 * s.openX * focus
+      y = 0.06 * focus - 0.04 * (1 - focus)
+      z = -1.15 * (1 - focus) - absO * 0.2 + 1.05 * focus + 0.2 * s.openX * focus
+      rotY = 1.48 * (1 - focus) + 0.1 * focus + s.tx * 0.3 * focus
       rotZ = 0
-      baseScale = 1.02 + 0.12 * focus + 0.08 * s.openX * focus
+      baseScale = 1.0 + 0.08 * focus + 0.04 * s.openX * focus
     }
 
     if (edgeScale <= 0.02) continue
@@ -166,7 +168,16 @@ export function createShelfRenderer(tokens: Tokens) {
   scene.add(key, rim, fill)
 
   const camera = new PerspectiveCamera(22, 1, 0.1, 60)
-  camera.position.z = 6.4
+  camera.position.z = 6.9
+  const raycaster = new Raycaster()
+  const ndc = new Vector2()
+  const setCameraFor = (kind: Kind, aspect: number, openX: number) => {
+    camera.aspect = aspect
+    const narrow = aspect < 1.15
+    const baseZ = kind === 'vhs' ? (narrow ? 7.6 : 5.8) : kind === 'vinyl' ? (narrow ? 8.2 : 6.9) : narrow ? 9.6 : 8.4
+    camera.position.z = baseZ - openX * 0.2
+    camera.updateProjectionMatrix()
+  }
   const post = createPost(tokens)
   const pixel = Math.max(1, Math.min(2, Math.round(tokens.cellPx / 3)))
   const css = getComputedStyle(document.documentElement)
@@ -192,6 +203,29 @@ export function createShelfRenderer(tokens: Tokens) {
       m.root.visible = false
       scene.add(m.root)
       return m
+    },
+    pick(st: StageDraw, clientX: number, clientY: number): number {
+      const { rect } = st
+      if (rect.width <= 0 || rect.height <= 0) return -1
+      setCameraFor(st.kind, rect.width / rect.height, st.openX)
+      const { visible } = layoutStage(st)
+      for (const m of visible) m.root.updateMatrixWorld(true)
+      ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1)
+      raycaster.setFromCamera(ndc, camera)
+      const hits = raycaster.intersectObjects(
+        visible.map((m) => m.root),
+        true,
+      )
+      const hitObj = hits[0]?.object
+      if (!hitObj) return -1
+      return st.models.findIndex((m) => {
+        let cur = hitObj as typeof hitObj | null
+        while (cur) {
+          if (cur === m.root) return true
+          cur = cur.parent
+        }
+        return false
+      })
     },
     render(stages: StageDraw[]): boolean {
       if (!stages.length) {
@@ -225,13 +259,7 @@ export function createShelfRenderer(tokens: Tokens) {
         const sh = Math.min(target.height - sy, Math.round((cb - ct) / pixel))
         if (sw <= 0 || sh <= 0) continue
 
-        const aspect = vw / vh
-        camera.aspect = aspect
-        const narrow = aspect < 1.15
-        const baseZ =
-          kind === 'vhs' ? (narrow ? 7.2 : 5.4) : kind === 'vinyl' ? (narrow ? 7.4 : 6.1) : narrow ? 8.6 : 7.3
-        camera.position.z = baseZ - openX * 0.45
-        camera.updateProjectionMatrix()
+        setCameraFor(kind, vw / vh, openX)
 
         const laid = layoutStage(st)
         if (laid.spinning) spinning = true

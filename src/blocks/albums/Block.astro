@@ -6,84 +6,21 @@ import { items } from './data'
 
 const { locale } = Astro.props as BlockProps
 const t = useT(locale)
-const artists = [...new Set(items.map((i) => (typeof i.creator === 'string' ? i.creator : i.creator.en)))]
-const firstOf = (artist: string) =>
-  items.findIndex((i) => (typeof i.creator === 'string' ? i.creator : i.creator.en) === artist)
 ---
 
 <div class="music" data-music>
   <MediaShelf id="albums" kind="vinyl" items={items} locale={locale} label={t('albums.title')} layout="split">
-    <div slot="head" class="music-head">
-      <p class="lead">{t('albums.lead')}</p>
-      <div class="artist-list" role="group" aria-label={t('albums.artists_label')}>
-        {artists.map((artist, i) => (
-          <button
-            type="button"
-            class="artist-btn"
-            data-artist-jump={firstOf(artist)}
-            data-artist={artist}
-            aria-pressed={i === 0 ? 'true' : 'false'}
-          >
-            {artist}
-          </button>
-        ))}
-      </div>
-    </div>
+    <p slot="head" class="lead">{t('albums.lead')}</p>
   </MediaShelf>
 </div>
-
-<script>
-for (const wrap of document.querySelectorAll<HTMLElement>('[data-music]')) {
-  const shelf = wrap.querySelector<HTMLElement>('.shelf')
-  const btns = [...wrap.querySelectorAll<HTMLButtonElement>('[data-artist-jump]')]
-  const syncArtist = () => {
-    const idx = Number(shelf?.dataset.active || 0)
-    const activeCreator = shelf?.querySelector<HTMLElement>(`li[data-idx="${idx}"]`)?.dataset.sub
-    btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.artist === activeCreator)))
-  }
-  btns.forEach((b) =>
-    b.addEventListener('click', () => {
-      const idx = Number(b.dataset.artistJump || 0)
-      shelf?.dispatchEvent(new CustomEvent('shelf:set', { detail: idx }))
-      syncArtist()
-    }),
-  )
-  shelf?.addEventListener('shelf:change', syncArtist)
-}
-</script>
 
 <style>
 .music {
   width: 100%;
   min-width: 0;
 }
-.music-head {
-  display: grid;
-  gap: calc(var(--spacing) * 3);
-}
 .lead {
   font-size: var(--text-small);
   color: var(--color-ink-2);
-}
-.artist-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 2);
-}
-.artist-btn {
-  min-height: var(--tap-min);
-  padding-inline: calc(var(--spacing) * 2);
-  border: 1px solid var(--color-line-strong);
-  font-size: var(--text-micro);
-  letter-spacing: 0.06em;
-  color: var(--color-ink-2);
-}
-.artist-btn:hover {
-  background: var(--color-ink);
-  color: var(--color-bg);
-}
-.artist-btn[aria-pressed="true"] {
-  border-color: var(--color-signal);
-  color: var(--color-ink);
 }
 </style>

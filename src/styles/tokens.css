@@ -58,7 +58,7 @@
   --measure: 62ch;
   --hud-h: 40px;
   --stage-h: clamp(280px, 46vh, 440px); /* 3D shelf stage mobile/fallback height */
-  --stage-wide-h: clamp(320px, 56vh, 540px); /* 3D wide stage (films) */
+  --stage-wide-h: clamp(300px, 50vh, 480px); /* 3D wide stage (films) */
   --stage-split-h: clamp(340px, 60vh, 580px); /* 3D split stage (albums, books) */
 
   --crt: 0.75; /* master CRT dial 0..1 (?crt= overrides) */
