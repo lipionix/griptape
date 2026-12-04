@@ -5,7 +5,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Changed
-- Books (CH-07) halftone iris loupe now fires on click at the click point and fades with the 0.6 s stamp instead of following the pointer permanently (D-65).
+- Books (CH-07) click feedback is now the same outward stippled stamp ring as every other channel; the fixed-radius iris loupe that faded in place (and read as an inward pulse) is gone (D-67).
 - Field click stamps are one expanding ring per channel, distorted by that hand's own law rather than a geometric icon: noise ripple on Home, graduation ticks on Education, square bus wave on Learning, sonar lobes on Life, micro-grooves on Music, telecine jitter on Films, stipple on Books, gravitational pull on Projects, wind swirl on Future, Lissajous lobes on Contact (D-66).
 
 ### Added
