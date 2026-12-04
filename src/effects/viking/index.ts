@@ -1,13 +1,6 @@
 /** Interactive 2D physics for the miniature 8-bit Viking in CH-09 (Future). Uses shared ticker (no own rAF). */
 import type { Effect } from '../types'
-
-const GRAVITY = 1450
-const BOUNCE = 0.42
-const WALL_BOUNCE = 0.55
-const FRICTION = 0.8
-const AIR_DRAG = 0.994
-const MAX_THROW = 1250
-const WALK_SPEED = 48
+import { createPoseState, physics, type VikingPose } from './motion'
 
 export default function viking(): Effect {
   let stopTick: (() => void) | undefined
@@ -49,7 +42,7 @@ export default function viking(): Effect {
       // Gentle autonomous patrol state
       let patrolTimer = 1.4
       let patrolDir = 0
-      let animClock = 0
+      const poses = createPoseState()
 
       const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
       const emit = (action: 'grab' | 'throw' | 'hop' | 'bounce' | 'bonk') => {
@@ -66,7 +59,7 @@ export default function viking(): Effect {
         y = clamp(y, 0, Math.max(0, ah - h))
       }
 
-      const paint = (pose: string) => {
+      const paint = (pose: VikingPose) => {
         el.dataset.pose = pose
         el.dataset.dir = String(dir)
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${angle.toFixed(1)}deg)`
@@ -79,6 +72,7 @@ export default function viking(): Effect {
         vAngle = (dir || 1) * 90
         grounded = false
         patrolDir = 0
+        poses.clear()
         emit('hop')
       }
 
@@ -103,6 +97,7 @@ export default function viking(): Effect {
         vAngle = 0
         grounded = false
         patrolDir = 0
+        poses.clear()
         el.dataset.grabbed = 'true'
         el.setPointerCapture(e.pointerId)
         emit('grab')
@@ -123,14 +118,14 @@ export default function viking(): Effect {
         if (Math.abs(instVx) > 25) dir = instVx > 0 ? 1 : -1
         x = clamp(px - grabOx, 0, Math.max(0, aw - w))
         y = clamp(py - grabOy, 0, Math.max(0, ah - h))
-        angle = clamp(throwVx * 0.032, -32, 32)
+        angle = clamp(throwVx * 0.032 - throwVy * 0.012, -32, 32)
         lastPx = px
         lastPy = py
         lastPt = now
         paint('drag')
       }
 
-      const release = (e: PointerEvent) => {
+      const release = (e: PointerEvent, cancelled = false) => {
         if (!grabbing || e.pointerId !== grabId) return
         grabbing = false
         grabId = -1
@@ -138,26 +133,27 @@ export default function viking(): Effect {
         if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId)
         // Zero out stale throw velocity if pointer paused before release
         const stale = performance.now() - lastPt > 90
-        vx = stale ? 0 : clamp(throwVx, -MAX_THROW, MAX_THROW)
-        vy = stale ? 0 : clamp(throwVy, -MAX_THROW, MAX_THROW)
-        vAngle = clamp(vx * 0.22, -260, 260)
-        if (Math.hypot(vx, vy) > 120) emit('throw')
+        vx = cancelled || stale ? 0 : clamp(throwVx, -physics.MAX_THROW, physics.MAX_THROW)
+        vy = cancelled || stale ? 0 : clamp(throwVy, -physics.MAX_THROW, physics.MAX_THROW)
+        vAngle = cancelled ? 0 : clamp(vx * 0.22, -260, 260)
+        if (cancelled || stale) angle = 0
+        if (!cancelled && Math.hypot(vx, vy) > 120) emit('throw')
         patrolTimer = 1.6
       }
 
       const onKey = (e: KeyboardEvent) => {
-        if (e.key === ' ' || e.key === 'Enter') {
-          e.preventDefault()
-          hop()
-        }
+        if (e.key !== ' ' && e.key !== 'Enter') return
+        e.preventDefault()
+        if (!e.repeat) hop()
       }
+      const onCancel = (e: PointerEvent) => release(e, true)
 
       const ro = new ResizeObserver(syncSize)
       ro.observe(arena)
       el.addEventListener('pointerdown', onDown)
       el.addEventListener('pointermove', onMove)
       el.addEventListener('pointerup', release)
-      el.addEventListener('pointercancel', release)
+      el.addEventListener('pointercancel', onCancel)
       el.addEventListener('keydown', onKey)
 
       paint('idle')
@@ -168,10 +164,11 @@ export default function viking(): Effect {
           const dt = Math.min(rawDt, 0.04)
           const floor = Math.max(0, ah - h)
           const maxX = Math.max(0, aw - w)
+          poses.advance(dt)
 
           if (!grounded) {
-            vy += GRAVITY * dt
-            vx *= AIR_DRAG
+            vy += physics.GRAVITY * dt
+            vx *= physics.AIR_DRAG
             x += vx * dt
             y += vy * dt
             angle += vAngle * dt
@@ -179,14 +176,20 @@ export default function viking(): Effect {
             // Walls
             if (x < 0) {
               x = 0
-              if (Math.abs(vx) > 90) emit('bonk')
-              vx = Math.abs(vx) * WALL_BOUNCE
+              if (Math.abs(vx) > 90) {
+                emit('bonk')
+                poses.react('bonk', 0.28)
+              }
+              vx = Math.abs(vx) * physics.WALL_BOUNCE
               vAngle = -vAngle * 0.6
               dir = 1
             } else if (x > maxX) {
               x = maxX
-              if (Math.abs(vx) > 90) emit('bonk')
-              vx = -Math.abs(vx) * WALL_BOUNCE
+              if (Math.abs(vx) > 90) {
+                emit('bonk')
+                poses.react('bonk', 0.28)
+              }
+              vx = -Math.abs(vx) * physics.WALL_BOUNCE
               vAngle = -vAngle * 0.6
               dir = -1
             }
@@ -194,17 +197,21 @@ export default function viking(): Effect {
             // Ceiling
             if (y < 0) {
               y = 0
-              if (Math.abs(vy) > 90) emit('bonk')
-              vy = Math.abs(vy) * BOUNCE
+              if (Math.abs(vy) > 90) {
+                emit('bonk')
+                poses.react('bonk', 0.28)
+              }
+              vy = Math.abs(vy) * physics.BOUNCE
             }
 
             // Floor
             if (y >= floor) {
               y = floor
+              poses.react('land', 0.22)
               if (Math.abs(vy) > 130) {
                 emit('bounce')
-                vy = -vy * BOUNCE
-                vx *= FRICTION
+                vy = -vy * physics.BOUNCE
+                vx *= physics.FRICTION
                 vAngle *= 0.45
               } else {
                 vy = 0
@@ -242,7 +249,7 @@ export default function viking(): Effect {
             }
 
             if (patrolDir !== 0) {
-              x += patrolDir * WALK_SPEED * dt
+              x += patrolDir * physics.WALK_SPEED * dt
               if (x <= 0) {
                 x = 0
                 patrolDir = 1
@@ -255,14 +262,7 @@ export default function viking(): Effect {
             }
           }
 
-          animClock += dt
-          let pose = 'idle'
-          if (!grounded) {
-            pose = 'fall'
-          } else if (patrolDir !== 0 || Math.abs(vx) > 18) {
-            pose = Math.floor(animClock * 6) % 2 === 0 ? 'walk1' : 'walk2'
-          }
-          paint(pose)
+          paint(poses.choose(grounded, vAngle, vy, patrolDir !== 0 || Math.abs(vx) > 18))
         },
         { fps: 60, priority: 6 },
       )
@@ -272,10 +272,12 @@ export default function viking(): Effect {
         el.removeEventListener('pointerdown', onDown)
         el.removeEventListener('pointermove', onMove)
         el.removeEventListener('pointerup', release)
-        el.removeEventListener('pointercancel', release)
+        el.removeEventListener('pointercancel', onCancel)
         el.removeEventListener('keydown', onKey)
         delete el.dataset.live
         delete el.dataset.grabbed
+        el.dataset.pose = 'idle'
+        el.dataset.dir = '1'
         el.style.transform = ''
       }
     },

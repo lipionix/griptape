@@ -5,6 +5,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Changed
+- CH-09 Viking now leans and pedals while dragged, tumbles in flight, and squints/recoils on collisions and landings; cancelled pointer gestures no longer fling him, and held keys do not retrigger hops (D-69).
 - Top-right OSD notifications (channel jumps and easter-egg `[X/10]` readouts) now sit on an opaque `--color-bg` CRT plate with a `1px` hairline border, `2px` `--color-signal` right accent bar, `--text-h2` display scale, stepped top countdown bar, mobile width clamping, and a longer `--dur-osd-egg` (`2800ms`) hold with a `--color-signal` `[X/10]` badge for easter eggs.
 - Click stamps got a wavefront polish: eased expansion (fast launch, slow tail), soft-profiled `stampWave()` (crisp leading edge + Bayer8-feathered wake that thins as it travels), a fainter trailing harmonic echo on every channel, luminance coupled to local background phosphor, smooth CH-08 origin launch, and a 1–2 cell impact core (~0.12 s) (D-68).
 - Books (CH-07) click feedback is now the same outward stippled stamp ring as every other channel; the fixed-radius iris loupe that faded in place (and read as an inward pulse) is gone (D-67).

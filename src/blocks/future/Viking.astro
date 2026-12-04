@@ -20,7 +20,7 @@ const t = useT(locale)
   aria-label={t('future.viking_label')}
 >
   <svg class="sprite" viewBox="0 0 16 16" width="56" height="56" shape-rendering="crispEdges" aria-hidden="true">
-    <!-- Upper body: horns, helmet, visor, beard, tunic, axe, shield -->
+    <!-- Body: horns, helmet, visor, beard, tunic -->
     <g class="torso">
       <!-- Horns -->
       <rect class="px-ink" x="2" y="0" width="1" height="1" />
@@ -37,8 +37,14 @@ const t = useT(locale)
       <rect class="px-sig" x="4" y="4" width="7" height="1" />
       <!-- Visor + eyes -->
       <rect class="px-bg" x="4" y="5" width="7" height="1" />
-      <rect class="px-ink" x="5" y="5" width="1" height="1" />
-      <rect class="px-ink" x="9" y="5" width="1" height="1" />
+      <g class="eyes-open">
+        <rect class="px-ink" x="5" y="5" width="1" height="1" />
+        <rect class="px-ink" x="9" y="5" width="1" height="1" />
+      </g>
+      <g class="eyes-squint">
+        <rect class="px-ink" x="5" y="5" width="2" height="1" />
+        <rect class="px-ink" x="9" y="5" width="2" height="1" />
+      </g>
       <!-- Braided beard -->
       <rect class="px-ink" x="4" y="6" width="7" height="1" />
       <rect class="px-ink" x="3" y="7" width="9" height="1" />
@@ -50,11 +56,17 @@ const t = useT(locale)
       <rect class="px-ink3" x="4" y="9" width="7" height="4" />
       <rect class="px-sig" x="4" y="10" width="7" height="1" />
       <rect class="px-ink" x="7" y="10" width="1" height="1" />
-      <!-- Battle axe (left) -->
+    </g>
+
+    <!-- Battle axe (left) -->
+    <g class="axe">
       <rect class="px-ink" x="1" y="7" width="2" height="3" />
       <rect class="px-ink2" x="2" y="10" width="1" height="2" />
       <rect class="px-ink3" x="3" y="9" width="1" height="1" />
-      <!-- Round shield with signal boss (right) -->
+    </g>
+
+    <!-- Round shield with signal boss (right) -->
+    <g class="shield">
       <rect class="px-ink2" x="12" y="8" width="2" height="1" />
       <rect class="px-ink2" x="11" y="9" width="4" height="3" />
       <rect class="px-ink2" x="12" y="12" width="2" height="1" />
@@ -126,6 +138,17 @@ const t = useT(locale)
 .viking[data-dir="-1"] .sprite {
   transform: scaleX(-1);
 }
+.eyes-squint {
+  display: none;
+}
+.viking[data-pose="bonk"] .eyes-open,
+.viking[data-pose="land"] .eyes-open {
+  display: none;
+}
+.viking[data-pose="bonk"] .eyes-squint,
+.viking[data-pose="land"] .eyes-squint {
+  display: inline;
+}
 .px-ink {
   fill: var(--color-ink);
 }
@@ -146,14 +169,89 @@ const t = useT(locale)
   display: none;
 }
 .viking[data-pose="idle"] .legs-idle,
+.viking[data-pose="land"] .legs-idle,
 .viking[data-pose="walk1"] .legs-walk1,
 .viking[data-pose="walk2"] .legs-walk2,
 .viking[data-pose="drag"] .legs-air,
+.viking[data-pose="hop"] .legs-air,
+.viking[data-pose="tumble"] .legs-air,
+.viking[data-pose="bonk"] .legs-air,
 .viking[data-pose="fall"] .legs-air {
   display: inline;
 }
 /* Subtle 8-bit 1-pixel bob on walk frame 1 */
 .viking[data-pose="walk1"] .torso {
   transform: translateY(-1px);
+}
+.axe,
+.shield,
+.legs-air {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.torso,
+.shield {
+  transition: transform var(--dur-out) var(--ease-out);
+}
+.viking[data-pose="drag"] .torso {
+  animation: viking-strain var(--dur-out) steps(2, end) infinite;
+  transform-origin: center bottom;
+}
+.viking[data-pose="drag"] .axe {
+  animation: viking-axe var(--dur-out) steps(2, end) infinite;
+}
+.viking[data-pose="drag"] .shield,
+.viking[data-pose="bonk"] .shield {
+  animation: viking-shield var(--dur-in) steps(2, end) infinite;
+}
+.viking[data-pose="drag"] .legs-air,
+.viking[data-pose="hop"] .legs-air,
+.viking[data-pose="fall"] .legs-air,
+.viking[data-pose="tumble"] .legs-air {
+  animation: viking-kick var(--dur-out) steps(2, end) infinite;
+}
+.viking[data-pose="land"] .torso {
+  transform: translateY(1px) scaleY(0.82);
+  transform-origin: center bottom;
+}
+.viking[data-pose="bonk"] .shield {
+  animation: none;
+  transform: rotate(14deg);
+}
+@keyframes viking-strain {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-1px) rotate(4deg);
+  }
+}
+@keyframes viking-axe {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes viking-shield {
+  0%,
+  100% {
+    transform: rotate(5deg);
+  }
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes viking-kick {
+  0%,
+  100% {
+    transform: translateY(-1px) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(1px) rotate(5deg);
+  }
 }
 </style>
