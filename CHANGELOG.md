@@ -4,6 +4,9 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 
 ## [Unreleased]
 
+### Changed
+- Field click stamps match the active channel hand instead of always expanding as a square: circular ring on radar/groove/lens, swirl ring on weather, horizontal packet bar on tune, vertical rule on ruler, 3:2 film gate on head; square kept on lamp/page/lock (D-64).
+
 ### Added
 - Page-opening CRT boot (F-01, D-63): black screen on first paint, a 1 px raster line opens to a full frame, then the field, chrome and text arrive; plays on every load and is skipped with reduced motion, static tier, FX OFF, `#hash` or `?intro=0`. With SND on and audio already allowed, a new `tv.boot` cue (relay click, HV fizz, hum swell) runs with it.
 - Authentic Cyberpunk 2077 interactive suite & 10-node UI secret hunt (`[X/10]` OSD tracker, D-61): WebGL Relic Malfunction & Blackwall Pulse shaders (`display.ts`, `tape.ts`), Kiroshi Optics hold-to-scan telemetry (`cursor.ts`, `kiroshi.ts`), lazy-loaded Breach Protocol 4×4 hex mini-game (`breach.ts`, `breach.css`), CH-10 Contact holocall voice-wave indicator, 5 procedural Cyberpunk SFX + 4 Viking SFX, seamless 16 s procedural lofi retro ambient background loop (`ambient.ts`), and 10 discoverable UI triggers with hover breadcrumbs across HUD, portrait, Arch, Viking, Contact privacy box, and footer.

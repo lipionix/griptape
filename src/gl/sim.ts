@@ -227,7 +227,7 @@ void main() {
 
   v *= uProg2.x;
 
-  // Cursor lamp + square click stamps -> continuous unquantized phosphor trail (never latches ambient patterns)
+  // Cursor lamp + hand-shaped click stamps -> continuous unquantized phosphor trail (never latches ambient patterns)
   float lampIn = mode == 1 ? 16.0 : mode == 9 ? 28.0 : 9.0;
   float lampOut = mode == 1 ? 38.0 : mode == 9 ? 64.0 : 20.0;
   float lampGain = mode == 9 ? 0.35 : mode == 8 ? 0.2 : 0.85;
@@ -239,8 +239,15 @@ void main() {
     if (s.w < 0.5) continue;
     float k = s.z / 0.6;
     float side = max(k * 15.0, 1.0);
-    float box = max(abs(cell.x - s.x), abs(cell.y - s.y));
-    mark += pow(max(1.0 - k, 0.0), 1.7) * step(side - 1.2, box) * step(box, side + 0.5) * 1.1;
+    vec2 d = cell - s.xy;
+    // Stamp geometry echoes the channel hand: square, ring, swirl, bar, rule, film gate
+    float dist = max(abs(d.x), abs(d.y)); // lamp, page, lock
+    if (mode == 4 || mode == 5 || mode == 8) dist = length(d); // radar, groove, lens: ring
+    else if (mode == 9) dist = length(d) + sin(atan(d.y, d.x) * 3.0 - k * 6.0) * 1.1; // weather: swirl
+    else if (mode == 3) dist = length(d / vec2(2.8, 1.0)); // tune: packet bar
+    else if (mode == 2) dist = length(d / vec2(1.0, 2.8)); // ruler: vertical rule
+    else if (mode == 6) dist = max(abs(d.x) * 0.66, abs(d.y)); // head: 3:2 film gate
+    mark += pow(max(1.0 - k, 0.0), 1.7) * step(side - 1.2, dist) * step(dist, side + 0.5) * 1.1;
   }
 
   float trail = clamp(max(mark, prev.b * uPersist), 0.0, 1.0);

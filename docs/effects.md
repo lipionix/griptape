@@ -22,7 +22,7 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 ## Field programs
 - `FieldProgram` (`src/lib/program.ts`): weights `noise`, `scan`, `rain`, `rings`, `level`, `speed`, plus `hand` (D-53).
 - Hands, one per channel, in `src/gl/sim.ts` (visible at rest + reactive to pointer): `lamp` (corner crosshairs + 2D rubber-sheet wave wake in `uPrev.g/.a` + idle ghost), `ruler` (vernier graduation rail + sine carrier + caliper), `tune` (logic-analyzer packet bus resonating on `[data-tune]`), `radar` (topographic elevation contours + rotating sonar sweep), `groove` (LP micro-grooves + rotating specular bowtie; `groove.rate` syncs 3D vinyl), `head` (35mm film-gate sprockets + telecine sweep + pointer-Y tracking shear), `page` (dotted ledger + Haoqi halftone iris loupe), `lens` (architectural blueprint grid bent by Jesper Landberg gravitational lens + Einstein ring), `weather` (Nordic wind streamlines + low-pressure vortex), `lock` (dual-trace Lissajous wave snapping to phase-locked horizontal carrier bars on `#contact a` hover).
-- A hand fades in about 400 ms. Hands are off when the field is not animating (static, reduced motion, FX off). Click stamps are square outlines.
+- A hand fades in about 400 ms. Hands are off when the field is not animating (static, reduced motion, FX off). Click stamps echo the hand: square (lamp, page, lock), ring (radar, groove, lens), swirl ring (weather), horizontal packet bar (tune), vertical rule (ruler), 3:2 film gate (head).
 - New look = new numbers or a hand. A new pattern weight is one more term in `shaders.ts` + `program.ts`.
 
 ## Quiet zones and masks
