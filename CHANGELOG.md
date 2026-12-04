@@ -5,7 +5,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Changed
-- Field click stamps match the active channel hand instead of always expanding as a square: circular ring on radar/groove/lens, swirl ring on weather, horizontal packet bar on tune, vertical rule on ruler, 3:2 film gate on head; square kept on lamp/page/lock (D-64).
+- Field click stamps match the active channel hand instead of always expanding as a square: crosshair cross on Home, vertical rule on Education, bit-gapped packet bar on Learning, ring on Life, concentric grooves on Music, 2.2:1 film gate on Films, dotted ledger ring on Books, hexagon aperture on Projects, swirl ring on Future, diamond on Contact (D-64).
 
 ### Added
 - Page-opening CRT boot (F-01, D-63): black screen on first paint, a 1 px raster line opens to a full frame, then the field, chrome and text arrive; plays on every load and is skipped with reduced motion, static tier, FX OFF, `#hash` or `?intro=0`. With SND on and audio already allowed, a new `tv.boot` cue (relay click, HV fizz, hum swell) runs with it.
