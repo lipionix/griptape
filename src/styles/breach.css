@@ -8,6 +8,13 @@
   background: var(--color-bg);
   opacity: 0.96;
 }
+html[data-cursor="on"] .breach-wrap,
+html[data-cursor="on"] .breach-wrap * {
+  cursor: auto !important;
+}
+html[data-cursor="on"] .breach-wrap button:not(:disabled) {
+  cursor: pointer !important;
+}
 .breach {
   width: min(calc(var(--spacing) * 84), calc(100vw - var(--margin) * 2));
   padding: calc(var(--spacing) * 5);
