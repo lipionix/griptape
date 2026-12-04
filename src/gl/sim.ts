@@ -241,14 +241,16 @@ void main() {
     vec4 s = uStamps[i];
     if (s.w < 0.5) continue;
     float k = s.z / 0.6;
-    float side = max(k * 15.0, 1.0);
+    float side = max(15.0 * (1.0 - (1.0 - k) * (1.0 - k)), 1.0); // fast launch, slow tail
+    float h = mix(1.2, 0.6, k); // the wave thins as it travels
     vec2 d = cell - s.xy;
     vec2 dist = stampDist(d, mode, k);
-    float band = pow(max(1.0 - k, 0.0), 1.7) * 1.1;
+    float band = pow(max(1.0 - k, 0.0), 2.0) * 1.2;
     float ring =
-      step(side - 1.2, dist.x) * step(dist.x, side + 0.5) +
-      step(side - 1.2, dist.y) * step(dist.y, side + 0.5);
-    mark += band * ring * stampGate(cell, mode);
+      step(side - h, dist.x) * step(dist.x, side + h * 0.45) +
+      step(side - h, dist.y) * step(dist.y, side + h * 0.45);
+    float hit = smoothstep(2.4, 0.0, length(d)) * pow(max(1.0 - k * 5.0, 0.0), 2.0); // impact core, ~0.12 s
+    mark += band * ring * stampGate(cell, mode) + hit;
   }
 
   float trail = clamp(max(mark, prev.b * uPersist), 0.0, 1.0);
