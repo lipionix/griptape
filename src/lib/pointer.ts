@@ -38,13 +38,16 @@ export function bindPointer() {
       if (!pointer.down) return
       pointer.down = false
       const held = (performance.now() - downAt) / 1000
-      if (held > 0.16) {
+      if (held > 0.35) {
         pointer.ups.push({ x: e.clientX, y: e.clientY, held: Math.min(held, 1.2) })
         if (pointer.ups.length > 4) pointer.ups.shift()
       }
     },
     { passive: true },
   )
+  addEventListener('pointercancel', () => {
+    pointer.down = false
+  })
   document.documentElement.addEventListener('pointerleave', () => {
     pointer.active = false
     pointer.down = false
