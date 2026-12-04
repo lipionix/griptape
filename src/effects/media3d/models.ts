@@ -2,14 +2,12 @@
 import {
   BoxGeometry,
   CylinderGeometry,
-  DoubleSide,
   Group,
   type Material,
   Mesh,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   type Object3D,
-  PlaneGeometry,
   type Texture,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -38,7 +36,6 @@ export interface Model {
   spinRates: number[]
   slide?: Object3D
   hinge?: Object3D
-  pageFlip?: Object3D
   bookDim?: { bw: number; bh: number; bd: number }
   bookPages?: BookPages
   setFade(a: number): void
@@ -85,7 +82,15 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
   const setFade = (a: number) => {
     if (Math.abs(a - lastFade) < 1e-3) return
     lastFade = a
-    for (const m of ownedMat) m.opacity = a
+    const wantTrans = a < 0.99
+    for (const m of ownedMat) {
+      m.opacity = a
+      if (m.transparent !== wantTrans) {
+        m.transparent = wantTrans
+        m.depthWrite = true
+        m.needsUpdate = true
+      }
+    }
   }
   const dispose = () => {
     for (const t of ownedTex) t.dispose()
@@ -268,11 +273,5 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
   ])
   hinge.add(at(frontCover, bw / 2, 0, 0))
   body.add(hinge)
-  // Turning page leaf used during in-book quote flips
-  const pageFlip = at(new Group(), -bw / 2 + 0.03, 0, bd / 2 - 0.025)
-  const flipMat = track(new MeshStandardMaterial({ color: 0xf4f0e4, roughness: 0.92, side: DoubleSide }))
-  pageFlip.add(at(new Mesh(geo(new PlaneGeometry(bw - 0.14, bh - 0.16)), flipMat), (bw - 0.14) / 2, 0, 0))
-  pageFlip.visible = false
-  body.add(pageFlip)
-  return { root, body, spin: [], spinRates: [], hinge, pageFlip, bookDim: { bw, bh, bd }, bookPages, setFade, dispose }
+  return { root, body, spin: [], spinRates: [], hinge, bookDim: { bw, bh, bd }, bookPages, setFade, dispose }
 }

@@ -210,6 +210,7 @@ export function bindCarousel(
             pages.draw(pages.spreadIdx + dir)
             s.flipT = 0.001
             s.flipDir = dir
+            onGlitch()
             emitShelf('step', dir, e.clientX)
           } else {
             syncOpen(false, true, e.clientX)

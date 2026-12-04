@@ -208,11 +208,14 @@ export function createShelfRenderer(tokens: Tokens) {
       if (u.tSrc) u.tSrc.value = target.texture
       u.uRes?.value.set(tw, th)
       if (u.uCleanPaper) u.uCleanPaper.value = 0
+      if (u.uWipe) u.uWipe.value = 0
       renderer.render(post.scene, post.camera)
       if (bookOpen) {
+        const wipe = stages.find((st) => st.kind === 'book' && st.openX > 0.35)?.flipT ?? 0
         if (u.tSrc) u.tSrc.value = hiTarget.texture
         u.uRes?.value.set(hiW, hiH)
         if (u.uCleanPaper) u.uCleanPaper.value = 1
+        if (u.uWipe) u.uWipe.value = wipe
         renderer.render(post.scene, post.camera)
       }
       renderer.autoClear = true

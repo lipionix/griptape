@@ -74,13 +74,12 @@ export function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean
       const bw = m.bookDim?.bw ?? 1.1
       const op = s.openX * focus
       const coverAngle = (0.22 * focus + (Math.PI - 0.22) * op) * focus
-      const flipAngle = focus > 0.8 && s.flipT && s.flipT > 0 && s.flipT < 1 ? s.flipT * Math.PI : 0
-      const swing = Math.max(Math.sin(coverAngle) * op, Math.sin(flipAngle))
+      const swing = Math.sin(coverAngle) * op
       edgeScale = 1
       fade = 1 - smoothEdge(3.0, 3.48, absO)
       x = offIdx * 1.04 + sign * (0.46 + 1.35 * s.openX) * (1 - focus) + bw * 0.5 * op
       y = 0.06 * focus * (1 - s.openX) - absO * 0.02
-      z = -0.8 * (1 - focus) - absO * 0.24 + 1.08 * focus + 0.2 * op - swing * 1.25
+      z = -0.8 * (1 - focus) - absO * 0.24 + 1.08 * focus + 0.2 * op - swing * 1.15
       rotX = (0.04 - s.ty * 0.24 * focus) * (1 - op)
       rotY = 0.95 * (1 - focus) + (0.08 * focus + s.tx * 0.3 * focus) * (1 - op)
       rotZ = 0
@@ -102,13 +101,6 @@ export function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean
     }
     if (m.slide) m.slide.position.x = 0.06 + 0.52 * focus + 0.26 * s.openX * focus
     if (m.hinge) m.hinge.rotation.y = (-0.22 * focus - (Math.PI - 0.22) * s.openX * focus) * focus
-    if (m.pageFlip) {
-      const ft = s.flipT ?? 0
-      if (focus > 0.8 && ft > 0 && ft < 1) {
-        m.pageFlip.visible = true
-        m.pageFlip.rotation.y = -(s.flipDir === -1 ? 1 - ft : ft) * Math.PI
-      } else m.pageFlip.visible = false
-    }
     visible.push(m)
   }
   return { visible, spinning }

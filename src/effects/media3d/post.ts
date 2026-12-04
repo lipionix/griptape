@@ -24,12 +24,13 @@ export function createPost(tokens: Tokens) {
       uPal: { value: [v3(tokens.bg), ...tokens.phos.map(v3)] },
       uSignal: { value: v3(tokens.signal) },
       uCleanPaper: { value: 0 },
+      uWipe: { value: 0 },
     },
     vertexShader: 'out vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `
       in vec2 vUv;
       out vec4 outColor;
-      uniform sampler2D tSrc; uniform vec2 uRes; uniform vec3 uPal[5]; uniform vec3 uSignal; uniform float uCleanPaper;
+      uniform sampler2D tSrc; uniform vec2 uRes; uniform vec3 uPal[5]; uniform vec3 uSignal; uniform float uCleanPaper; uniform float uWipe;
       ${bayer8}
       float luma(vec3 rgb) {
         float y = dot(rgb, vec3(0.299, 0.587, 0.114));
@@ -57,6 +58,12 @@ export function createPost(tokens: Tokens) {
         if (uCleanPaper > 0.5) {
           // Smooth anti-aliased phosphor ramp with strong ink density when reading an opened book
           q = smoothstep(0.26, 0.8, lum);
+          if (uWipe > 0.001 && uWipe < 0.999) {
+            // Crisp 5-step CRT horizontal scan-wipe when turning book spreads
+            float stepW = floor(uWipe * 5.0 + 0.5) / 5.0;
+            float scan = 1.0 - vUv.y;
+            if (scan > stepW && d > 0.25) q = 1.0;
+          }
         } else {
           q = clamp(floor(lum * 8.0 + (d - 0.5) * 0.72 + 0.5) / 8.0, 0.0, 1.0);
         }
