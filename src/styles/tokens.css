@@ -58,7 +58,7 @@
   --measure: 62ch;
   --hud-h: 40px;
   --stage-h: clamp(280px, 46vh, 420px); /* 3D shelf stage mobile/fallback height */
-  --stage-wide-h: clamp(320px, 54vh, 510px); /* 3D full-width stage height */
+  --stage-wide-h: clamp(300px, 48vh, 460px); /* 3D full-width stage height */
 
   --crt: 0.75; /* master CRT dial 0..1 (?crt= overrides) */
 

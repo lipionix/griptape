@@ -19,14 +19,14 @@ const titleId = `${block.id}-title`
 
 <section
   id={block.id}
-  class="channel brackets"
+  class="channel"
   aria-labelledby={titleId}
   data-channel={ch(index)}
   data-name={t(block.navKey)}
   data-program={JSON.stringify(resolveProgram(block.program))}
   data-effect={block.effect}
 >
-  <div class="col">
+  <div class="col brackets">
     <header class="strip">
       <span class="ch" aria-hidden="true" data-scramble data-quiet>{t('site.channels')}-{ch(index)}</span>
       {block.ownHeading ? (
@@ -84,6 +84,7 @@ const titleId = `${block.id}-title`
   outline: none;
 }
 .col {
+  position: relative;
   min-height: 100%;
   display: grid;
   grid-template-rows: auto 1fr auto;
