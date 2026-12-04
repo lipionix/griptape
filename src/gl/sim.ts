@@ -1,6 +1,6 @@
 // Pass A (cell-resolution simulation): 10 distinct channel field worlds + 2D wave state + Bayer8 dither.
 import { bayer8 } from '../lib/glsl'
-import { stampDist, stampGate } from './stamp'
+import { stampDist, stampGate, stampWave } from './stamp'
 
 export const MAX_QUIET = 16
 export const MAX_STAMPS = 8
@@ -38,6 +38,7 @@ float fbm(vec2 p) {
 ${bayer8}
 float rectDist(vec2 p, vec4 r) { vec2 d = max(max(r.xy - p, p - r.zw), 0.0); return length(d); }
 ${stampDist}
+${stampWave}
 ${stampGate}
 
 void main() {
@@ -237,20 +238,20 @@ void main() {
   float ld = length(cell - uLamp.xy);
   float mark = uLamp.z * lampGain * (smoothstep(lampIn, 0.0, ld) * 0.5 + smoothstep(lampOut, 0.0, ld) * 0.12);
 
+  float fieldTone = mix(0.68, 1.2, clamp(v, 0.0, 1.0));
   for (int i = 0; i < ${MAX_STAMPS}; i++) {
     vec4 s = uStamps[i];
     if (s.w < 0.5) continue;
     float k = s.z / 0.6;
     float side = max(15.0 * (1.0 - (1.0 - k) * (1.0 - k)), 1.0); // fast launch, slow tail
-    float h = mix(1.2, 0.6, k); // the wave thins as it travels
+    float h = mix(1.4, 0.7, k); // sharpens as it travels
     vec2 d = cell - s.xy;
     vec2 dist = stampDist(d, mode, k);
-    float band = pow(max(1.0 - k, 0.0), 2.0) * 1.2;
-    float ring =
-      step(side - h, dist.x) * step(dist.x, side + h * 0.45) +
-      step(side - h, dist.y) * step(dist.y, side + h * 0.45);
+    float band = pow(max(1.0 - k, 0.0), 1.9) * 1.25;
+    float echoGain = mode == 5 ? 0.72 : 0.42;
+    float ring = stampWave(dist.x, side, h) + stampWave(dist.y, side, h * 0.85) * echoGain;
     float hit = smoothstep(2.4, 0.0, length(d)) * pow(max(1.0 - k * 5.0, 0.0), 2.0); // impact core, ~0.12 s
-    mark += band * ring * stampGate(cell, mode) + hit;
+    mark += band * ring * fieldTone * stampGate(cell, mode) + hit;
   }
 
   float trail = clamp(max(mark, prev.b * uPersist), 0.0, 1.0);

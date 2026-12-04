@@ -20,7 +20,7 @@ export function createMarks(cell: number, full: boolean) {
       stamps.push({ x: d.x / cell, y: d.y / cell, t0: time })
       if (stamps.length > MAX_STAMPS) stamps.shift()
     }
-    // Omarchy hold-to-charge: releasing after >= 160ms unleashes a double square shockwave
+    // Omarchy hold-to-charge: releasing after >= 160ms unleashes a double shockwave
     for (const u of pointer.ups.splice(0)) {
       stamps.push({ x: u.x / cell, y: u.y / cell, t0: time })
       stamps.push({ x: u.x / cell, y: u.y / cell, t0: time - 0.12 })
