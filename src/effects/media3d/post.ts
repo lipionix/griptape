@@ -47,12 +47,12 @@ export function createPost(tokens: Tokens) {
 
         float lum = luma(c.rgb);
         float grad = abs(luma(nR.rgb) - luma(nL.rgb)) + abs(luma(nU.rgb) - luma(nD.rgb));
-        lum = clamp(lum + grad * 0.16 + (rim ? 0.05 : 0.0), 0.0, 1.0);
+        lum = clamp(lum + grad * 0.2 + (rim ? 0.11 : 0.0), 0.0, 1.0);
 
         float d = bayer8(px);
         // 9-step phosphor ramp with controlled Bayer dither so real album/film/book covers stay crisp
         float q = clamp(floor(lum * 8.0 + (d - 0.5) * 0.72 + 0.5) / 8.0, 0.0, 1.0);
-        if (rim) q = max(q, 0.25);
+        if (rim) q = max(q, 0.32);
 
         float s = q * 4.0;
         int i0 = int(floor(s));

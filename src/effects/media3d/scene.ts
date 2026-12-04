@@ -68,24 +68,14 @@ function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean } {
     let baseScale = 1 + 0.16 * focus + 0.08 * s.openX * focus
 
     if (s.kind === 'vinyl') {
-      if (offIdx >= 0) {
-        edgeScale = 1 - smoothEdge(2.8, 4.1, offIdx)
-        x = -0.14 + offIdx * 0.2 - 0.14 * s.openX * focus
-        y = offIdx * 0.16 - 0.14 * focus
-        z = 0.7 * focus - offIdx * 0.82 + 0.2 * s.openX * focus
-        rotX = -0.05 * (1 - focus) + 0.03 * focus - s.ty * 0.2 * focus
-        rotY = -0.14 * (1 - focus) - offIdx * 0.03 + s.tx * 0.3 * focus
-        rotZ = -offIdx * 0.02
-      } else {
-        const flip = clamp(-offIdx, 0, 1.3)
-        edgeScale = 1 - smoothEdge(0.32, 0.98, flip)
-        x = -0.14 * focus - flip * 0.42
-        y = -0.14 * focus - flip * 0.95
-        z = 0.7 + flip * 0.85
-        rotX = 0.03 + flip * 0.92 - s.ty * 0.2 * focus
-        rotY = s.tx * 0.3 * focus + flip * 0.12
-        rotZ = flip * 0.08
-      }
+      // Sweeping 5-record fan: hero sleeve + spinning disc centered, flanking sleeves angled 35° across the width
+      edgeScale = 1 - smoothEdge(2.1, 2.85, absO)
+      x = offIdx * 1.55 + sign * 0.3 * (1 - focus) - 0.16 * focus - 0.14 * s.openX * focus
+      y = 0.04 * focus - absO * 0.07
+      z = -absO * 0.92 + 0.8 * focus + 0.2 * s.openX * focus
+      rotX = 0.03 - s.ty * 0.2 * focus
+      rotY = -sign * 0.62 * (1 - focus) + s.tx * 0.3 * focus
+      rotZ = -offIdx * 0.03
       baseScale = 1.0 + 0.12 * focus + 0.05 * s.openX * focus
     } else if (s.kind === 'vhs') {
       x = offIdx * 1.65
@@ -96,10 +86,12 @@ function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean } {
       rotX = 0.05 - 0.03 * focus - s.ty * 0.2 * focus + 0.1 * s.openX * focus
       baseScale = 1.02 + 0.14 * focus + 0.06 * s.openX * focus
     } else {
-      x = offIdx * 0.56 + sign * 0.68 * (1 - focus) + 0.28 * s.openX * focus
-      y = 0.06 * focus - 0.04 * (1 - focus)
-      z = -1.15 * (1 - focus) - absO * 0.2 + 1.05 * focus + 0.2 * s.openX * focus
-      rotY = 1.48 * (1 - focus) + 0.1 * focus + s.tx * 0.3 * focus
+      // Wide 3/4 showcase shelf: all 7 books visible (no edge slivers), showing both spine & cover art
+      edgeScale = 1
+      x = offIdx * 1.02 + sign * 0.44 * (1 - focus) + 0.28 * s.openX * focus
+      y = 0.06 * focus - absO * 0.02
+      z = -0.8 * (1 - focus) - absO * 0.24 + 1.08 * focus + 0.2 * s.openX * focus
+      rotY = 0.95 * (1 - focus) + 0.08 * focus + s.tx * 0.3 * focus
       rotZ = 0
       baseScale = 1.0 + 0.08 * focus + 0.04 * s.openX * focus
     }
@@ -116,7 +108,7 @@ function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean } {
       })
       spinning = true
     }
-    if (m.slide) m.slide.position.x = 0.22 + 0.36 * focus + 0.3 * s.openX * focus
+    if (m.slide) m.slide.position.x = 0.06 + 0.52 * focus + 0.26 * s.openX * focus
     if (m.hinge) m.hinge.rotation.y = (-0.22 * focus - 1.65 * s.openX * focus) * focus
     visible.push(m)
   }

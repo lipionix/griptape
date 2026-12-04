@@ -17,7 +17,7 @@ Status: base built (M-01/M-02, three.js W-07, D-34); blocks M-03..M-06 wait for 
 
 ## Files
 - `src/components/MediaShelf.astro` (+ `MediaCards.astro`, `MediaDeck.astro`): full-width 3D stage + compact fixed-height bottom deck (`Title (Year)`, creator, note, `01/N` counter, `‹ [ action ] ›`); no bulky item lists (`albums` keeps a 5-artist jump bar above the vinyl crate), audio-ready `shelf:select`/`shelf:play`, static fallback cards; carries `data-effect="media3d"`.
-- `src/effects/media3d/`: `index.ts` (springs, `pause()` auto-stop for `shelf:play`), `input.ts` (drag/wheel + 3D raycast pick: clicking another model selects it, clicking active toggles inspect), `scene.ts` (studio softbox env, `Raycaster` picking, per-kind camera `z` with unclipped headroom, depth layouts: vinyl record crate, VHS pull-forward rack, book spine shelf + pull-out), `models.ts`, `textures.ts`, `post.ts`.
+- `src/effects/media3d/`: `index.ts` (springs, `pause()` auto-stop for `shelf:play`), `input.ts` (drag/wheel + 3D raycast pick: clicking another model selects it, clicking active toggles inspect), `scene.ts` (studio softbox env, `Raycaster` picking, per-kind camera `z` with unclipped headroom, wide 5-vinyl Cover Flow fan, VHS pull-forward rack, all-7-book 3/4 showcase shelf), `models.ts`, `textures.ts`, `post.ts`.
 - `src/blocks/<id>/data.ts`: the items. `src/blocks/<id>/Block.astro`: the DOM list (the real UI).
 
 ## Data model

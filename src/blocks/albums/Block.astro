@@ -38,11 +38,9 @@ const firstOf = (artist: string) =>
   min-width: 0;
 }
 .music-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--spacing) * 3);
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  justify-items: start;
 }
 .lead {
   font-size: var(--text-small);
@@ -52,22 +50,23 @@ const firstOf = (artist: string) =>
 .artist-list {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var(--spacing) * 2);
+  gap: calc(var(--spacing) * 4);
 }
 .artist-btn {
   min-height: var(--tap-min);
-  padding-inline: calc(var(--spacing) * 3);
-  border: 1px solid var(--color-line-strong);
-  font-size: var(--text-micro);
+  padding-inline: var(--spacing);
+  border-bottom: 2px solid transparent;
+  font-size: var(--text-small);
   letter-spacing: 0.06em;
-  color: var(--color-ink-2);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
 }
 .artist-btn:hover {
   background: var(--color-ink);
   color: var(--color-bg);
 }
 .artist-btn[aria-pressed="true"] {
-  border-color: var(--color-signal);
+  border-bottom-color: var(--color-signal);
   color: var(--color-ink);
 }
 </style>
