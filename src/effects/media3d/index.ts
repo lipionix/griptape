@@ -4,17 +4,18 @@
  */
 import { groove } from '../../lib/groove'
 import type { Effect } from '../types'
-import { bindCarousel, clipFor, type ShelfState } from './input'
+import type { ShelfState } from './input'
 import type { Kind } from './models'
 import type { StageDraw } from './scene'
 
-type Renderer = ReturnType<typeof import('./scene').createShelfRenderer>
+type SceneMod = typeof import('./scene')
+type Renderer = ReturnType<SceneMod['createShelfRenderer']>
 
-const toDraw = (s: ShelfState, hudH: number, d: number): StageDraw => ({
+const toDraw = (s: ShelfState, mod: SceneMod, hudH: number, d: number): StageDraw => ({
   kind: s.kind,
   models: s.models,
   rect: s.rect ?? s.stage.getBoundingClientRect(),
-  clip: s.clip ?? clipFor(s.stage, hudH),
+  clip: s.clip ?? mod.clipFor(s.stage, hudH),
   pos: s.pos,
   openX: s.openX,
   tx: s.tx,
@@ -25,23 +26,76 @@ const toDraw = (s: ShelfState, hudH: number, d: number): StageDraw => ({
 
 const shelves = new Set<ShelfState>()
 let r: Renderer | undefined
-let loading: Promise<Renderer | undefined> | undefined
+let sm: SceneMod | undefined
+let loading: Promise<[SceneMod, Renderer] | undefined> | undefined
 let off: (() => void) | undefined
 let stopGlobal: (() => void) | undefined
 let users = 0
 let dirty = true
+let cachedHudH = 40
 
 const markDirty = () => {
   dirty = true
+}
+
+function flush(dt: number) {
+  if (!r || !sm) return
+  const d = Math.min(dt, 0.1)
+  let moving = dirty
+  const draws: StageDraw[] = []
+
+  for (const s of shelves) {
+    if (!s.models.length) continue
+    if (dirty || !s.rect || !s.clip) {
+      s.rect = s.stage.getBoundingClientRect()
+      s.clip = sm.clipFor(s.stage, cachedHudH)
+    }
+    const { rect, clip } = s
+    if (rect.right <= clip.l || rect.left >= clip.r || rect.bottom <= clip.t || rect.top >= clip.b) continue
+
+    const n = Math.ceil(d / 0.004)
+    const h = n ? d / n : 0
+    if (!s.dragging) {
+      for (let i = 0; i < n; i++) {
+        s.vel += (81 * (s.target - s.pos) - 18 * s.vel) * h
+        s.pos += s.vel * h
+      }
+      if (Math.abs(s.vel) > 1e-3 || Math.abs(s.target - s.pos) > 1e-3) moving = true
+    } else moving = true
+
+    const openGoal = s.open ? 1 : 0
+    for (let i = 0; i < n; i++) {
+      s.openV += (64 * (openGoal - s.openX) - 16 * s.openV) * h
+      s.openX += s.openV * h
+    }
+    if (Math.abs(s.openV) > 1e-3 || Math.abs(openGoal - s.openX) > 1e-3) moving = true
+
+    const tk = 1 - Math.exp(-d * 10)
+    s.tx += (s.goalTx - s.tx) * tk
+    s.ty += (s.goalTy - s.ty) * tk
+    if (Math.abs(s.goalTx - s.tx) > 1e-3 || Math.abs(s.goalTy - s.ty) > 1e-3) moving = true
+
+    if (s.kind !== 'book') moving = true
+    draws.push(toDraw(s, sm, cachedHudH, d))
+  }
+
+  if (moving) dirty = r.render(draws)
+}
+
+const onJump = () => {
+  dirty = true
+  flush(0)
 }
 
 function bindGlobalListeners() {
   if (stopGlobal) return
   document.addEventListener('scroll', markDirty, { capture: true, passive: true })
   addEventListener('resize', markDirty, { passive: true })
+  addEventListener('tv:jump', onJump)
   stopGlobal = () => {
     document.removeEventListener('scroll', markDirty, { capture: true })
     removeEventListener('resize', markDirty)
+    removeEventListener('tv:jump', onJump)
     stopGlobal = undefined
   }
 }
@@ -55,23 +109,28 @@ export default function media3d(): Effect {
     async mount(el, ctx) {
       const roots = el.matches('.shelf') ? [el] : [...el.querySelectorAll<HTMLElement>('.shelf')]
       const tilt = ctx.tier === 'full' && matchMedia('(hover: hover) and (pointer: fine)').matches
-      const hudH = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hud-h')) || 40
+      cachedHudH = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hud-h')) || 40
       ro = new ResizeObserver(markDirty)
 
       users++
       bindGlobalListeners()
       loading ??= import('./scene')
-        .then(async ({ createShelfRenderer }) => {
+        .then(async (m) => {
           await document.fonts.ready
-          return createShelfRenderer(ctx.tokens)
+          return [m, m.createShelfRenderer(ctx.tokens)] as [SceneMod, Renderer]
         })
         .catch((err) => {
           console.warn('media3d disabled:', err)
           return undefined
         })
-      r = await loading
-      if (!r || ac.signal.aborted) return
-
+      const loaded = await loading
+      if (ac.signal.aborted) return
+      if (!loaded) {
+        for (const shelf of roots) shelf.setAttribute('data-fallback', '')
+        return
+      }
+      ;[sm, r] = loaded
+      const mod = sm
       const renderer = r
       for (const shelf of roots) {
         const stage = shelf.querySelector<HTMLElement>('[data-carousel-stage]')
@@ -98,7 +157,6 @@ export default function media3d(): Effect {
           stage,
           kind,
           models,
-          active: true,
           rect: null,
           clip: null,
           target: initIdx,
@@ -113,75 +171,26 @@ export default function media3d(): Effect {
           goalTy: 0,
           dragging: false,
         }
-        bindCarousel(
+        mod.bindCarousel(
           st,
           tilt,
           ac.signal,
           markDirty,
           () => ctx.field()?.glitch(),
-          (x, y) => renderer.pick(toDraw(st, hudH, 0), x, y),
+          (x, y) => renderer.pick(toDraw(st, mod, cachedHudH, 0), x, y),
         )
         mine.push(st)
         shelves.add(st)
-        shelf.setAttribute('data-live', '')
       }
       dirty = true
+      flush(0)
+      for (const st of mine) st.shelf.setAttribute('data-live', '')
       if (off) return
 
-      off = ctx.ticker.add(
-        (_t, dt) => {
-          if (!r) return
-          const d = Math.min(dt, 0.1)
-          const refreshGeom = dirty
-          let moving = dirty
-          const draws: StageDraw[] = []
-
-          for (const s of shelves) {
-            if (!s.active || !s.models.length) continue
-            if (refreshGeom || !s.rect || !s.clip) {
-              s.rect = s.stage.getBoundingClientRect()
-              s.clip = clipFor(s.stage, hudH)
-            }
-            const rect = s.rect
-            const clip = s.clip
-            if (rect.right <= clip.l || rect.left >= clip.r || rect.bottom <= clip.t || rect.top >= clip.b) continue
-
-            // Critically damped carousel spring (omega 9) + open spring (omega 8)
-            const n = Math.ceil(d / 0.004)
-            const h = d / n
-            if (!s.dragging) {
-              for (let i = 0; i < n; i++) {
-                s.vel += (81 * (s.target - s.pos) - 18 * s.vel) * h
-                s.pos += s.vel * h
-              }
-              if (Math.abs(s.vel) > 1e-3 || Math.abs(s.target - s.pos) > 1e-3) moving = true
-            } else moving = true
-
-            const openGoal = s.open ? 1 : 0
-            for (let i = 0; i < n; i++) {
-              s.openV += (64 * (openGoal - s.openX) - 16 * s.openV) * h
-              s.openX += s.openV * h
-            }
-            if (Math.abs(s.openV) > 1e-3 || Math.abs(openGoal - s.openX) > 1e-3) moving = true
-
-            const tk = 1 - Math.exp(-d * 10)
-            s.tx += (s.goalTx - s.tx) * tk
-            s.ty += (s.goalTy - s.ty) * tk
-            if (Math.abs(s.goalTx - s.tx) > 1e-3 || Math.abs(s.goalTy - s.ty) > 1e-3) moving = true
-
-            if (s.kind !== 'book') moving = true
-            draws.push(toDraw(s, hudH, d))
-          }
-
-          if (!moving) return
-          dirty = r.render(draws)
-        },
-        { fps: 30 },
-      )
+      off = ctx.ticker.add((_t, dt) => flush(dt), { fps: 30 })
     },
     pause() {
       for (const s of mine) {
-        s.active = false
         if (s.open) {
           s.open = false
           s.shelf.dataset.open = 'false'
@@ -196,7 +205,6 @@ export default function media3d(): Effect {
       dirty = true
     },
     resume() {
-      for (const s of mine) s.active = true
       dirty = true
     },
     destroy() {
@@ -216,6 +224,7 @@ export default function media3d(): Effect {
       off = undefined
       r?.dispose()
       r = undefined
+      sm = undefined
       loading = undefined
     },
   }

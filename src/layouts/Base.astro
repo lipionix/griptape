@@ -62,7 +62,9 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined)
       try {
         if (localStorage.getItem('fx') === 'off') d.dataset.fx = 'off'
         var q = location.search
-        var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&](tier=static|intro=0)/.test(q)
+        var stat = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]tier=static\b/.test(q)
+        if (stat) d.dataset.tier = 'static'
+        var calm = stat || /[?&]intro=0\b/.test(q)
         if (d.dataset.fx !== 'off' && !calm && !location.hash) {
           d.dataset.intro = '1'
         }

@@ -15,6 +15,9 @@ import {
   WebGLRenderTarget,
 } from 'three'
 import type { Tokens } from '../../lib/tokens'
+
+export { bindCarousel, clipFor } from './input'
+
 import { buildModel, type Kind, type Label, type Model } from './models'
 import { createPost } from './post'
 

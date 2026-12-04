@@ -7,7 +7,6 @@ export interface ShelfState {
   stage: HTMLElement
   kind: Kind
   models: Model[]
-  active: boolean
   rect: DOMRect | null
   clip: ClipRect | null
   target: number

@@ -21,6 +21,7 @@
     "snd_off": "SND: OFF",
     "crt": "CRT",
     "inspect": "Drag / scroll",
+    "loading": "Syncing signal...",
     "spin": "Spin record",
     "open_book": "Open cover",
     "inspect_tape": "Inspect tape",

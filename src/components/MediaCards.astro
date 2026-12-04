@@ -62,9 +62,8 @@ const covers = await Promise.all(
   flex: 0 0 calc(var(--spacing) * 52);
   scroll-snap-align: center;
 }
-:global(.shelf[data-live]) .cards {
-  visibility: hidden;
-  pointer-events: none;
+:global(html.js:not([data-fx="off"]):not([data-tier="static"]) .shelf:not([data-fallback])) .cards {
+  display: none;
 }
 .card {
   position: relative;

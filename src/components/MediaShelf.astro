@@ -21,6 +21,7 @@ const t = useT(locale)
 
   <div class="stage" data-carousel-stage tabindex="0" role="region" aria-label={label}>
     <MediaCards kind={kind} items={items} locale={locale} label={label} />
+    <span class="stage-load brackets" aria-hidden="true" data-quiet>[{t('site.loading')}]</span>
     <span class="stage-hint" aria-hidden="true" data-quiet>[{t('site.inspect')}]</span>
   </div>
 
@@ -46,6 +47,32 @@ const t = useT(locale)
 }
 .stage:active {
   cursor: grabbing;
+}
+.stage-load {
+  display: none;
+  position: relative;
+  justify-self: center;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  font-size: var(--text-micro);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+  pointer-events: none;
+  --bi: 0;
+  animation: shelf-sync var(--dur-intro) steps(2, end) infinite;
+}
+:global(html.js:not([data-fx="off"]):not([data-tier="static"]) .shelf:not([data-live]):not([data-fallback]))
+  .stage-load {
+  display: inline-block;
+}
+@keyframes shelf-sync {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.35;
+  }
 }
 .stage-hint {
   position: absolute;

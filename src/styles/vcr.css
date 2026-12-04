@@ -5,7 +5,8 @@ html[data-switch="next"] {
 html[data-switch="prev"] {
   --switch-x: -1;
 }
-html[data-switch] .channel[data-active-ch="true"] .col {
+html[data-switch] .channel[data-active-ch="true"] .col,
+html[data-switch] .shelf3d {
   animation: ch-tune var(--dur-channel) both;
   will-change: transform, clip-path, opacity;
 }
@@ -178,6 +179,7 @@ html[data-switch] .crt::after {
   ::view-transition-old(root),
   ::view-transition-new(root),
   html[data-switch] .channel[data-active-ch="true"] .col,
+  html[data-switch] .shelf3d,
   html[data-switch] .crt::before,
   html[data-switch] .crt::after {
     animation: none;
@@ -186,6 +188,7 @@ html[data-switch] .crt::after {
 html[data-fx="off"]::view-transition-old(root),
 html[data-fx="off"]::view-transition-new(root),
 html[data-fx="off"][data-switch] .channel[data-active-ch="true"] .col,
+html[data-fx="off"][data-switch] .shelf3d,
 html[data-fx="off"][data-switch] .crt::before,
 html[data-fx="off"][data-switch] .crt::after {
   animation: none;
