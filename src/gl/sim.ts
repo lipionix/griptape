@@ -281,11 +281,15 @@ void main() {
   }
 
   float shown = v;
-  // Mode 7 (Books): Haoqi halftone iris reading loupe under pointer
-  if (mode == 7 && uLamp.z > 0.05) {
-    float iris = smoothstep(14.0, 9.0, length(cell - uLamp.xy));
-    float mask = step(bayer8(cell), iris);
-    shown = mix(v, 0.85 - v, mask * amt);
+  // Mode 7 (Books): Haoqi halftone iris loupe on the latest click, fading with its stamp
+  if (mode == 7) {
+    float la = 9.9;
+    vec2 at = vec2(0.0);
+    for (int i = 0; i < ${MAX_STAMPS}; i++) {
+      if (uStamps[i].w > 0.5 && uStamps[i].z < la) { la = uStamps[i].z; at = uStamps[i].xy; }
+    }
+    float fade = max(1.0 - la / 0.6, 0.0);
+    if (fade > 0.0) shown = mix(v, 0.85 - v, step(bayer8(cell), smoothstep(14.0, 9.0, length(cell - at))) * amt * fade);
   }
   float shownLvl = min(floor(clamp(shown, 0.0, 1.0) * 4.0 + bayer8(cell) * 0.999), cap);
   o = vec4(shownLvl / 4.0, hCur, trail, hPrev);

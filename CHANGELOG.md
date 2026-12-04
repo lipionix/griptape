@@ -5,6 +5,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Changed
+- Books (CH-07) halftone iris loupe now fires on click at the click point and fades with the 0.6 s stamp instead of following the pointer permanently (D-65).
 - Field click stamps match the active channel hand instead of always expanding as a square: crosshair cross on Home, vertical rule on Education, bit-gapped packet bar on Learning, ring on Life, concentric grooves on Music, 2.2:1 film gate on Films, dotted ledger ring on Books, hexagon aperture on Projects, swirl ring on Future, diamond on Contact (D-64).
 
 ### Added
