@@ -184,15 +184,10 @@ export function bindCarousel(
           if (pages && pages.spreadCount > 1) {
             const b = s.stage.getBoundingClientRect()
             const dir: -1 | 1 = e.clientX < b.left + b.width * 0.5 ? -1 : 1
-            const next = pages.spreadIdx + dir
-            if (next >= 0 && next < pages.spreadCount) {
-              pages.draw(next)
-              s.flipT = 0.001
-              s.flipDir = dir
-              emitShelf('step', dir, e.clientX)
-            } else {
-              syncOpen(false, true, e.clientX)
-            }
+            pages.draw(pages.spreadIdx + dir)
+            s.flipT = 0.001
+            s.flipDir = dir
+            emitShelf('step', dir, e.clientX)
           } else {
             syncOpen(false, true, e.clientX)
           }

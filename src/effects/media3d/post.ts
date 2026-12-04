@@ -54,9 +54,9 @@ export function createPost(tokens: Tokens) {
 
         float d = bayer8(px);
         float q;
-        if (uCleanPaper > 0.5 && (lum > 0.62 || lum < 0.24)) {
-          // Crisp printed paper & solid ink when reading an opened book (no Bayer checkerboard over text)
-          q = lum > 0.62 ? 1.0 : 0.0;
+        if (uCleanPaper > 0.5) {
+          // Smooth anti-aliased phosphor ramp with strong ink density when reading an opened book
+          q = smoothstep(0.26, 0.8, lum);
         } else {
           q = clamp(floor(lum * 8.0 + (d - 0.5) * 0.72 + 0.5) / 8.0, 0.0, 1.0);
         }

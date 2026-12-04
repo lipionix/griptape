@@ -3,9 +3,9 @@ import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace }
 import { makeCanvas } from './canvas'
 import type { Fonts, Label } from './textures'
 
-const W = 768
-const H = 1024
-const PAD = 54
+const W = 1024
+const H = 1360
+const PAD = 72
 const PAPER = '#ffffff'
 const INK = '#000000'
 
@@ -41,10 +41,10 @@ function drawPaper(g: CanvasRenderingContext2D, side: 'left' | 'right') {
   g.fillRect(0, 0, W, H)
   // Crisp spine crease line on inner gutter edge
   g.fillStyle = INK
-  g.fillRect(side === 'left' ? W - 4 : 0, 0, 4, H)
+  g.fillRect(side === 'left' ? W - 5 : 0, 0, 5, H)
   // Top & bottom book margin rules
-  g.fillRect(PAD, 66, W - PAD * 2, 3)
-  g.fillRect(PAD, H - 96, W - PAD * 2, 3)
+  g.fillRect(PAD, 88, W - PAD * 2, 4)
+  g.fillRect(PAD, H - 124, W - PAD * 2, 4)
 }
 
 function drawPage(
@@ -60,88 +60,88 @@ function drawPage(
   g.fillStyle = INK
   g.textBaseline = 'top'
   g.textAlign = 'left'
-  const innerL = side === 'right' ? PAD + 10 : PAD
-  const maxW = W - PAD * 2 - 14
+  const innerL = side === 'right' ? PAD + 14 : PAD
+  const maxW = W - PAD * 2 - 18
 
   if (page.kind === 'title') {
-    g.font = `700 54px ${fonts.mono}`
-    let y = 148
+    g.font = `700 72px ${fonts.mono}`
+    let y = 196
     for (const ln of wrap(g, l.title, maxW)) {
       g.fillText(ln, innerL, y)
-      y += 68
+      y += 90
     }
-    y += 28
-    g.font = `600 36px ${fonts.mono}`
+    y += 36
+    g.font = `600 46px ${fonts.mono}`
     const author = l.year ? `${l.sub} (${l.year})` : l.sub
     for (const ln of wrap(g, author, maxW)) {
       g.fillText(ln, innerL, y)
-      y += 48
+      y += 62
     }
     if (l.pagesLabel) {
-      y += 32
-      g.fillRect(innerL, y, 160, 4)
-      y += 30
-      g.font = `700 32px ${fonts.mono}`
+      y += 42
+      g.fillRect(innerL, y, 210, 5)
+      y += 40
+      g.font = `600 42px ${fonts.mono}`
       g.fillText(l.pagesLabel.toUpperCase(), innerL, y)
     }
   } else if (page.kind === 'colophon') {
-    g.font = `700 40px ${fonts.mono}`
+    g.font = `700 54px ${fonts.mono}`
     g.textAlign = 'center'
     g.fillText('*  *  *', W / 2, H * 0.4)
-    g.font = `700 34px ${fonts.mono}`
+    g.font = `700 46px ${fonts.mono}`
     g.fillText(l.title.slice(0, 26), W / 2, H * 0.49)
-    g.font = `700 28px ${fonts.mono}`
+    g.font = `600 38px ${fonts.mono}`
     const sub = l.year ? `${l.sub} (${l.year})` : l.sub
     g.fillText(sub.slice(0, 30), W / 2, H * 0.55)
   } else {
     // Running header
-    g.font = `700 24px ${fonts.mono}`
-    g.fillText(l.title.slice(0, 28).toUpperCase(), innerL, 30, maxW)
+    g.font = `700 32px ${fonts.mono}`
+    g.fillText(l.title.slice(0, 28).toUpperCase(), innerL, 40, maxW)
 
-    // Auto-fit bold quote typography so every quote is large, crisp, and never clipped
-    const maxH = H - 240
-    let size = 48
+    // Auto-fit crisp bold quote typography so every quote and attribution is dark, clean, and never clipped
+    const maxH = H - 310
+    let size = 64
     let qLines: string[] = []
     let sLines: string[] = []
-    while (size >= 30) {
+    while (size >= 42) {
       g.font = `700 ${size}px ${fonts.mono}`
       qLines = wrap(g, page.text, maxW)
-      const srcSize = Math.max(26, Math.round(size * 0.72))
-      g.font = `600 ${srcSize}px ${fonts.mono}`
+      const srcSize = Math.max(36, Math.round(size * 0.74))
+      g.font = `700 ${srcSize}px ${fonts.mono}`
       sLines = page.src ? wrap(g, `— ${page.src}`, maxW) : []
-      const totalH = qLines.length * size * 1.36 + (sLines.length ? 34 + sLines.length * srcSize * 1.34 : 0)
+      const totalH = qLines.length * size * 1.38 + (sLines.length ? 46 + sLines.length * srcSize * 1.36 : 0)
       if (totalH <= maxH) break
       size -= 2
     }
 
-    const srcSize = Math.max(26, Math.round(size * 0.72))
-    const blockH = qLines.length * size * 1.36 + (sLines.length ? 34 + sLines.length * srcSize * 1.34 : 0)
-    let y = Math.max(98, Math.round(86 + (H - 196 - blockH) * 0.46))
+    const srcSize = Math.max(36, Math.round(size * 0.74))
+    const blockH = qLines.length * size * 1.38 + (sLines.length ? 46 + sLines.length * srcSize * 1.36 : 0)
+    let y = Math.max(130, Math.round(112 + (H - 252 - blockH) * 0.46))
 
     g.font = `700 ${size}px ${fonts.mono}`
     for (const ln of qLines) {
       g.fillText(ln, innerL, y)
-      y += Math.round(size * 1.36)
+      y += Math.round(size * 1.38)
     }
     if (sLines.length) {
-      y += 28
-      g.font = `600 ${srcSize}px ${fonts.mono}`
+      y += 38
+      g.font = `700 ${srcSize}px ${fonts.mono}`
       for (const ln of sLines) {
         g.fillText(ln, innerL, y)
-        y += Math.round(srcSize * 1.34)
+        y += Math.round(srcSize * 1.36)
       }
     }
   }
 
-  // Printed page folio & subtle turn arrow at bottom outer corner
+  // Printed page folio & turn arrow at bottom outer corner
   const num = String(pageNum).padStart(2, '0')
-  g.font = `700 32px ${fonts.mono}`
+  g.font = `700 42px ${fonts.mono}`
   if (side === 'left') {
     g.textAlign = 'left'
-    g.fillText(canTurn ? `‹  ${num}` : num, PAD, H - 76)
+    g.fillText(canTurn ? `‹  ${num}` : num, PAD, H - 98)
   } else {
     g.textAlign = 'right'
-    g.fillText(canTurn ? `${num}  ›` : num, W - PAD, H - 76)
+    g.fillText(canTurn ? `${num}  ›` : num, W - PAD, H - 98)
   }
 }
 
@@ -171,16 +171,17 @@ export function createBookPages(l: Label, fonts: Fonts): BookPages {
     spreadCount,
     spreadIdx: 0,
     draw(rawIdx: number) {
-      const idx = Math.max(0, Math.min(spreadCount - 1, rawIdx))
+      const idx = ((rawIdx % spreadCount) + spreadCount) % spreadCount
       state.spreadIdx = idx
       const pL = pages[idx * 2] ?? { kind: 'title' }
       const pR = pages[idx * 2 + 1] ?? { kind: 'colophon' }
+      const canTurn = spreadCount > 1
       if (left.g) {
-        drawPage(left.g, 'left', pL, l, fonts, idx * 2 + 1, idx > 0)
+        drawPage(left.g, 'left', pL, l, fonts, idx * 2 + 1, canTurn)
         leftTex.needsUpdate = true
       }
       if (right.g) {
-        drawPage(right.g, 'right', pR, l, fonts, idx * 2 + 2, idx < spreadCount - 1)
+        drawPage(right.g, 'right', pR, l, fonts, idx * 2 + 2, canTurn)
         rightTex.needsUpdate = true
       }
     },

@@ -161,7 +161,7 @@ export function createShelfRenderer(tokens: Tokens) {
           ? (narrow ? 8.2 : 6.9) - openX * 0.2
           : narrow
             ? 8.4 - openX * 1.4
-            : 8.4 - openX * 2.25
+            : 8.4 - openX * 2.1
     camera.updateProjectionMatrix()
   }
   const post = createPost(tokens)
@@ -221,8 +221,8 @@ export function createShelfRenderer(tokens: Tokens) {
       }
       if (canvas.style.visibility !== 'visible') canvas.style.visibility = 'visible'
       const bookOpen = stages.some((st) => st.kind === 'book' && st.openX > 0.35)
-      const wantPixel = bookOpen ? 1 : basePixel
-      if (innerWidth !== w || innerHeight !== h || wantPixel !== pixel) resize(wantPixel)
+      const wantPixel = bookOpen ? 1 / Math.min(2, devicePixelRatio || 1) : basePixel
+      if (innerWidth !== w || innerHeight !== h || Math.abs(wantPixel - pixel) > 1e-3) resize(wantPixel)
       if (post.material.uniforms.uCleanPaper) post.material.uniforms.uCleanPaper.value = bookOpen ? 1 : 0
       renderer.setRenderTarget(target)
       target.scissorTest = false
