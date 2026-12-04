@@ -46,6 +46,7 @@
   --dur-print: 240ms; /* F-03 underline print, 6 steps */
   --dur-channel: 900ms; /* VCR channel switch, arcmarumo 0.9 s steps(1) */
   --dur-osd: 1600ms; /* channel OSD hold + fade */
+  --dur-osd-egg: 2800ms; /* easter-egg OSD hold + fade */
   --dur-glitch: 360ms; /* hover glitch, step-end */
   --dur-intro: 1400ms; /* F-01 total; boot overlay runs --dur-boot, field etch 1200ms */
   --dur-boot: 640ms; /* F-01 black tube -> raster line -> full frame */

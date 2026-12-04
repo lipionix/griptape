@@ -66,8 +66,7 @@ export function initEggs(host: EggHost): () => void {
   const eggSfx = (kind: string) => dispatchEvent(new CustomEvent('tv:egg', { detail: { kind } }))
   const mark = (id: string, big: string, small: string, fx: 'degauss' | 'glitch' | 'relic' | 'blackwall') => {
     found.add(id)
-    const tag = `${small} · [${found.size}/${TOTAL}]`
-    showOsd(big, tag)
+    showOsd(big, small, { tone: 'egg', badge: `[${found.size}/${TOTAL}]` })
     dispatchEvent(new Event('hud:spike'))
     if (fx === 'relic') {
       cyber('relic')

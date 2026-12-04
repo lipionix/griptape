@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-04 (session: hand-shaped field click stamps (D-66..D-68); earlier: idle screen-off removed (D-62), page-open CRT boot (D-63)). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-04 (session: readable CRT plate OSD with stepped timeout bar and egg `[X/10]` highlight; earlier: hand-shaped field click stamps (D-66..D-68)). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + tokens (D-21). i18n en/kk/ru, `/` picker, trilingual 404, instant in-place locale morph (`src/client/lang.ts`, D-57).

@@ -124,43 +124,90 @@ html[data-cursor="on"] * {
   white-space: nowrap;
 }
 
-/* Channel OSD (remote.ts): big CH-0N top right, holds then fades in steps */
+/* Channel / egg OSD (remote.ts): solid CRT plate top right, stepped timeout bar + fade */
 .osd {
+  --osd-dur: var(--dur-osd);
+  --osd-bar: var(--color-ink-3);
   position: fixed;
-  top: calc(var(--hud-h) + var(--spacing) * 4);
+  top: calc(var(--hud-h) + var(--spacing) * 3);
   right: var(--margin);
   z-index: var(--z-cursor);
   display: grid;
   justify-items: end;
+  gap: var(--spacing);
+  max-width: calc(100vw - var(--margin) * 2);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  background: var(--color-bg);
+  border: 1px solid var(--color-line-strong);
+  border-right: 2px solid var(--color-signal);
   font-family: var(--font-display);
-  font-size: var(--text-h1);
+  font-size: var(--text-h2);
   font-weight: 700;
-  line-height: 0.9;
+  line-height: 0.92;
   color: var(--color-ink);
+  text-align: right;
   pointer-events: none;
   opacity: 0;
   view-transition-name: osd; /* stays on top of the channel switch snapshots */
+}
+.osd[data-tone="egg"] {
+  --osd-dur: var(--dur-osd-egg);
+  --osd-bar: var(--color-signal);
+}
+.osd::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--osd-bar);
+  transform-origin: left center;
+  transform: scaleX(0);
 }
 ::view-transition-group(osd) {
   animation: none;
 }
 .osd small {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 2);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
   font-weight: 400;
+  line-height: 1.35;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-ink-2);
+  text-shadow: none;
+}
+.osd-badge {
+  color: var(--color-signal);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .osd[data-show] {
-  animation: osd var(--dur-osd) steps(6, end) both;
+  animation: osd var(--osd-dur) steps(6, end) both;
+}
+.osd[data-show]::before {
+  animation: osd-bar var(--osd-dur) steps(12, end) both;
 }
 @keyframes osd {
   0%,
-  70% {
+  78% {
     opacity: 1;
   }
   100% {
     opacity: 0;
+  }
+}
+@keyframes osd-bar {
+  0% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
   }
 }

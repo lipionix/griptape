@@ -22,13 +22,27 @@ export function initRemote(nav: Nav, enabled: () => boolean) {
   })
 }
 
-/** Big on-screen display, top right (CH-0N + name, or PLAY + title); fades by CSS (motion.css). */
-export function showOsd(big: string, small: string) {
+export interface OsdOptions {
+  tone?: 'channel' | 'egg'
+  badge?: string
+}
+
+/** On-screen display, top right (CH-0N + name, or easter-egg readout + [X/10]); fades by CSS (motion.css). */
+export function showOsd(big: string, small: string, opts?: OsdOptions) {
   const osd = document.querySelector<HTMLElement>('[data-osd]')
   if (!osd) return
+  osd.dataset.tone = opts?.tone ?? 'channel'
   osd.textContent = big
   const sub = document.createElement('small')
-  sub.textContent = small
+  const msg = document.createElement('span')
+  msg.textContent = small
+  sub.append(msg)
+  if (opts?.badge) {
+    const badge = document.createElement('span')
+    badge.className = 'osd-badge'
+    badge.textContent = opts.badge
+    sub.append(badge)
+  }
   osd.append(sub)
   osd.removeAttribute('data-show')
   void osd.offsetWidth // restart the animation
@@ -38,5 +52,5 @@ export function showOsd(big: string, small: string) {
 /** OSD text for a channel section: `CH-03` + its nav name. */
 export function osdChannel(section: HTMLElement | null) {
   const prefix = document.querySelector<HTMLElement>('[data-osd]')?.dataset.prefix ?? 'CH'
-  if (section) showOsd(`${prefix}-${section.dataset.channel ?? ''}`, section.dataset.name ?? '')
+  if (section) showOsd(`${prefix}-${section.dataset.channel ?? ''}`, section.dataset.name ?? '', { tone: 'channel' })
 }
