@@ -10,6 +10,19 @@ import type { StageDraw } from './scene'
 
 type Renderer = ReturnType<typeof import('./scene').createShelfRenderer>
 
+const toDraw = (s: ShelfState, hudH: number, d: number): StageDraw => ({
+  kind: s.kind,
+  models: s.models,
+  rect: s.rect ?? s.stage.getBoundingClientRect(),
+  clip: s.clip ?? clipFor(s.stage, hudH),
+  pos: s.pos,
+  openX: s.openX,
+  tx: s.tx,
+  ty: s.ty,
+  d,
+  grooveRate: groove.rate,
+})
+
 const shelves = new Set<ShelfState>()
 let r: Renderer | undefined
 let loading: Promise<Renderer | undefined> | undefined
@@ -106,25 +119,7 @@ export default function media3d(): Effect {
           ac.signal,
           markDirty,
           () => ctx.field()?.glitch(),
-          (x, y) => {
-            const rect = st.stage.getBoundingClientRect()
-            return renderer.pick(
-              {
-                kind: st.kind,
-                models: st.models,
-                rect,
-                clip: st.clip ?? clipFor(st.stage, hudH),
-                pos: st.pos,
-                openX: st.openX,
-                tx: st.tx,
-                ty: st.ty,
-                d: 0,
-                grooveRate: groove.rate,
-              },
-              x,
-              y,
-            )
-          },
+          (x, y) => renderer.pick(toDraw(st, hudH, 0), x, y),
         )
         mine.push(st)
         shelves.add(st)
@@ -175,18 +170,7 @@ export default function media3d(): Effect {
             if (Math.abs(s.goalTx - s.tx) > 1e-3 || Math.abs(s.goalTy - s.ty) > 1e-3) moving = true
 
             if (s.kind !== 'book') moving = true
-            draws.push({
-              kind: s.kind,
-              models: s.models,
-              rect,
-              clip,
-              pos: s.pos,
-              openX: s.openX,
-              tx: s.tx,
-              ty: s.ty,
-              d,
-              grooveRate: groove.rate,
-            })
+            draws.push(toDraw(s, hudH, d))
           }
 
           if (!moving) return

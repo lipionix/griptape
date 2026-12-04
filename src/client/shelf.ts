@@ -1,10 +1,11 @@
-// Media shelf DOM controller: active index, pip/card/button clicks, inspect/play toggle, keyboard nav, pixel:etch.
+// Media shelf DOM controller: active index, artist jump, counter, inspect/play toggle, keyboard nav, pixel:etch.
 export function initShelves() {
   for (const shelf of document.querySelectorAll<HTMLElement>('.shelf')) {
     const infos = [...shelf.querySelectorAll<HTMLElement>('[data-info]')]
-    const pips = [...shelf.querySelectorAll<HTMLButtonElement>('[data-pip]')]
     const cards = [...shelf.querySelectorAll<HTMLButtonElement>('[data-select]')]
+    const artists = [...shelf.querySelectorAll<HTMLButtonElement>('[data-artist-jump]')]
     const inspectBtn = shelf.querySelector<HTMLButtonElement>('[data-inspect]')
+    const counter = shelf.querySelector<HTMLElement>('[data-counter-cur]')
     const count = infos.length
     const kind = (shelf.dataset.media as 'vinyl' | 'vhs' | 'book' | undefined) ?? 'vinyl'
     const syncInspectBtn = (open: boolean) => {
@@ -17,11 +18,14 @@ export function initShelves() {
       const prev = Number(shelf.dataset.active || 0)
       const idx = ((next % count) + count) % count
       shelf.dataset.active = String(idx)
+      if (counter) counter.textContent = String(idx + 1).padStart(2, '0')
       if (emitSound && idx !== prev) {
         const dir: -1 | 1 = next < prev ? -1 : 1
         dispatchEvent(new CustomEvent('tv:shelf', { detail: { kind, action: 'step', dir } }))
       }
-      infos.forEach((el, i) => {
+      for (let i = 0; i < infos.length; i++) {
+        const el = infos[i]
+        if (!el) continue
         el.hidden = i !== idx
         if (i === idx) {
           el.removeAttribute('data-enter')
@@ -30,34 +34,23 @@ export function initShelves() {
           const titleEl = el.querySelector<HTMLElement>('.pt')
           if (titleEl) dispatchEvent(new CustomEvent('pixel:etch', { detail: titleEl }))
         }
-      })
-      pips.forEach((b, i) => {
-        if (i === idx) b.setAttribute('aria-current', 'true')
-        else b.removeAttribute('aria-current')
-      })
-      cards.forEach((b, i) => {
-        b.setAttribute('aria-pressed', String(i === idx))
-      })
-      const id = shelf.querySelector<HTMLElement>(`li[data-idx="${idx}"]`)?.dataset.item ?? ''
+        cards[i]?.setAttribute('aria-pressed', String(i === idx))
+      }
+      const li = shelf.querySelector<HTMLElement>(`li[data-idx="${idx}"]`)
+      const creator = li?.dataset.sub
+      for (const b of artists) b.setAttribute('aria-pressed', String(b.dataset.artist === creator))
       shelf.dispatchEvent(new CustomEvent('shelf:change', { detail: idx }))
-      shelf.dispatchEvent(new CustomEvent('shelf:select', { bubbles: true, detail: { kind, index: idx, id } }))
+      shelf.dispatchEvent(
+        new CustomEvent('shelf:select', { bubbles: true, detail: { kind, index: idx, id: li?.dataset.item ?? '' } }),
+      )
     }
     const cur = () => Number(shelf.dataset.active || 0)
     shelf.querySelector('[data-prev]')?.addEventListener('click', () => setActive(cur() - 1))
     shelf.querySelector('[data-next]')?.addEventListener('click', () => setActive(cur() + 1))
-    inspectBtn?.addEventListener('click', () => {
-      shelf.dispatchEvent(new CustomEvent('shelf:toggle-open'))
-    })
-    shelf.addEventListener('shelf:play', (e) => {
-      const { playing } = (e as CustomEvent<{ playing: boolean }>).detail
-      syncInspectBtn(playing)
-    })
-    pips.forEach((b, i) => {
-      b.addEventListener('click', () => setActive(i))
-    })
-    cards.forEach((b, i) => {
-      b.addEventListener('click', () => setActive(i))
-    })
+    inspectBtn?.addEventListener('click', () => shelf.dispatchEvent(new CustomEvent('shelf:toggle-open')))
+    shelf.addEventListener('shelf:play', (e) => syncInspectBtn((e as CustomEvent<{ playing: boolean }>).detail.playing))
+    for (let i = 0; i < cards.length; i++) cards[i]?.addEventListener('click', () => setActive(i))
+    for (const b of artists) b.addEventListener('click', () => setActive(Number(b.dataset.artistJump || 0)))
     shelf.addEventListener('shelf:set', (e) => setActive((e as CustomEvent<number>).detail, false))
     shelf.querySelector('[data-carousel-stage]')?.addEventListener('keydown', (e) => {
       const k = (e as KeyboardEvent).key

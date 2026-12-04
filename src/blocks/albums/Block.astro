@@ -6,11 +6,29 @@ import { items } from './data'
 
 const { locale } = Astro.props as BlockProps
 const t = useT(locale)
+const artists = [...new Set(items.map((i) => (typeof i.creator === 'string' ? i.creator : i.creator.en)))]
+const firstOf = (artist: string) =>
+  items.findIndex((i) => (typeof i.creator === 'string' ? i.creator : i.creator.en) === artist)
 ---
 
-<div class="music" data-music>
-  <MediaShelf id="albums" kind="vinyl" items={items} locale={locale} label={t('albums.title')} layout="split">
-    <p slot="head" class="lead">{t('albums.lead')}</p>
+<div class="music">
+  <MediaShelf id="albums" kind="vinyl" items={items} locale={locale} label={t('albums.title')}>
+    <div slot="head" class="music-bar" data-quiet>
+      <p class="lead">{t('albums.lead')}</p>
+      <div class="artist-list" role="group" aria-label={t('albums.artists_label')}>
+        {artists.map((artist, i) => (
+          <button
+            type="button"
+            class="artist-btn"
+            data-artist-jump={firstOf(artist)}
+            data-artist={artist}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          >
+            {artist}
+          </button>
+        ))}
+      </div>
+    </div>
   </MediaShelf>
 </div>
 
@@ -19,8 +37,37 @@ const t = useT(locale)
   width: 100%;
   min-width: 0;
 }
+.music-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+}
 .lead {
   font-size: var(--text-small);
   color: var(--color-ink-2);
+  max-width: var(--measure);
+}
+.artist-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+.artist-btn {
+  min-height: var(--tap-min);
+  padding-inline: calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line-strong);
+  font-size: var(--text-micro);
+  letter-spacing: 0.06em;
+  color: var(--color-ink-2);
+}
+.artist-btn:hover {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.artist-btn[aria-pressed="true"] {
+  border-color: var(--color-signal);
+  color: var(--color-ink);
 }
 </style>

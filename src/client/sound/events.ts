@@ -6,7 +6,7 @@ import { clamp } from './synth'
 const HOVER_TARGETS = 'a, button, summary, [data-cursor]:not(html)'
 const ETCH_TARGETS = 'h1.name, .strip .h2, [data-mask], [data-etch], .card-title, .pt'
 const SUPPRESS_CLICK =
-  '[data-snd-toggle], a[data-jump], [data-ch-step], a[data-lang], details.menu summary, [data-carousel-stage], [data-session-clock], .foot-note, [data-viking], .shelf [data-prev], .shelf [data-next], .shelf [data-pip], .shelf [data-select], .shelf [data-inspect]'
+  '[data-snd-toggle], a[data-jump], [data-ch-step], a[data-lang], details.menu summary, [data-carousel-stage], [data-session-clock], .foot-note, [data-viking], .shelf [data-prev], .shelf [data-next], .shelf [data-select], .shelf [data-inspect], .shelf [data-artist-jump]'
 
 const panOf = (x: number) => clamp((x / Math.max(1, innerWidth) - 0.5) * 0.44, -0.22, 0.22)
 

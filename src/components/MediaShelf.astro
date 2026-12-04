@@ -1,12 +1,9 @@
 ---
-// Media shelf (docs/specs/media-3d.md): bespoke 3D stage & bespoke selector per kind (jukebox, filmstrip, drawer).
+// Media shelf (docs/specs/media-3d.md): full-width 3D stage + compact bottom deck (no bulky lists).
 import type { MediaItem, MediaKind } from '../blocks/types'
 import { type Locale, useT } from '../i18n'
 import MediaCards from './MediaCards.astro'
 import MediaDeck from './MediaDeck.astro'
-import ShelfDrawer from './ShelfDrawer.astro'
-import ShelfFilmstrip from './ShelfFilmstrip.astro'
-import ShelfJukebox from './ShelfJukebox.astro'
 
 interface Props {
   id: string
@@ -14,56 +11,33 @@ interface Props {
   items: MediaItem[]
   locale: Locale
   label: string
-  layout?: 'split' | 'wide'
 }
-const { kind, items, locale, label, layout = kind === 'vhs' ? 'wide' : 'split' } = Astro.props
+const { kind, items, locale, label } = Astro.props
 const t = useT(locale)
 ---
 
-<div class="shelf" data-media={kind} data-layout={layout} data-effect="media3d" data-active="0" data-open="false">
+<div class="shelf" data-media={kind} data-effect="media3d" data-active="0" data-open="false">
+  <slot name="head" />
+
   <div class="stage" data-carousel-stage tabindex="0" role="region" aria-label={label}>
     <MediaCards kind={kind} items={items} locale={locale} label={label} />
     <span class="stage-hint" aria-hidden="true" data-quiet>[{t('site.inspect')}]</span>
   </div>
 
-  <div class="panel" data-quiet>
-    <slot name="head" />
-
-    {kind === 'vinyl' && <ShelfJukebox items={items} locale={locale} label={label} />}
-    {kind === 'vhs' && <ShelfFilmstrip items={items} locale={locale} label={label} />}
-    {kind === 'book' && <ShelfDrawer items={items} locale={locale} label={label} />}
-
-    <MediaDeck kind={kind} items={items} locale={locale} />
-  </div>
+  <MediaDeck kind={kind} items={items} locale={locale} />
 </div>
 
 <style>
 .shelf {
   display: grid;
-  gap: calc(var(--spacing) * 4);
+  gap: calc(var(--spacing) * 3);
   width: 100%;
   min-width: 0;
-}
-.shelf[data-layout="split"] {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
-  grid-template-areas: "panel stage";
-  align-items: center;
-  gap: calc(var(--spacing) * 6);
-}
-.shelf[data-layout="split"] .panel {
-  grid-area: panel;
-}
-.shelf[data-layout="split"] .stage {
-  grid-area: stage;
-  height: var(--stage-split-h);
-}
-.shelf[data-layout="wide"] .stage {
-  height: var(--stage-wide-h);
 }
 .stage {
   position: relative;
   width: 100%;
-  height: var(--stage-h);
+  height: var(--stage-wide-h);
   display: grid;
   align-items: center;
   cursor: grab;
@@ -96,19 +70,8 @@ const t = useT(locale)
   pointer-events: none;
   image-rendering: pixelated;
 }
-.panel {
-  display: grid;
-  gap: calc(var(--spacing) * 3);
-  min-width: 0;
-}
 @media (max-width: 860px) {
-  .shelf[data-layout="split"] {
-    grid-template-columns: 1fr;
-    grid-template-areas: "stage" "panel";
-    gap: calc(var(--spacing) * 4);
-  }
-  .shelf[data-layout="split"] .stage,
-  .shelf[data-layout="wide"] .stage {
+  .stage {
     height: var(--stage-h);
   }
 }

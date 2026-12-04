@@ -16,8 +16,8 @@ Status: base built (M-01/M-02, three.js W-07, D-34); blocks M-03..M-06 wait for 
 - Budgets in `check:dist`: first-screen/all other JS <= 40 kB gz; 3D chunk <= 180 kB gz.
 
 ## Files
-- `src/components/MediaShelf.astro` (+ `MediaCards.astro`, `MediaDeck.astro`, `ShelfJukebox.astro`, `ShelfFilmstrip.astro`, `ShelfDrawer.astro`): bespoke selector & layout per kind (`vinyl` A1–E2 jukebox matrix + Handjet slot deck; `vhs` 35mm dashed filmstrip + wide stage; `book` sliding library card drawer + `.brackets` catalog deck), fixed-height readout (zero jump/scrollbar flash), audio-ready `shelf:select`/`shelf:play`, static fallback; carries `data-effect="media3d"`.
-- `src/effects/media3d/`: `index.ts` (springs, `pause()` auto-stop for `shelf:play`), `input.ts` (drag/wheel + 3D raycast pick: clicking another model selects it, clicking active toggles inspect), `scene.ts` (studio softbox env, `Raycaster` picking, per-kind camera `z` with unclipped headroom, depth layouts), `models.ts`, `textures.ts`, `post.ts`.
+- `src/components/MediaShelf.astro` (+ `MediaCards.astro`, `MediaDeck.astro`): full-width 3D stage + compact fixed-height bottom deck (`Title (Year)`, creator, note, `01/N` counter, `‹ [ action ] ›`); no bulky item lists (`albums` keeps a 5-artist jump bar above the vinyl crate), audio-ready `shelf:select`/`shelf:play`, static fallback cards; carries `data-effect="media3d"`.
+- `src/effects/media3d/`: `index.ts` (springs, `pause()` auto-stop for `shelf:play`), `input.ts` (drag/wheel + 3D raycast pick: clicking another model selects it, clicking active toggles inspect), `scene.ts` (studio softbox env, `Raycaster` picking, per-kind camera `z` with unclipped headroom, depth layouts: vinyl record crate, VHS pull-forward rack, book spine shelf + pull-out), `models.ts`, `textures.ts`, `post.ts`.
 - `src/blocks/<id>/data.ts`: the items. `src/blocks/<id>/Block.astro`: the DOM list (the real UI).
 
 ## Data model

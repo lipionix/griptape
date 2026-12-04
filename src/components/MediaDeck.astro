@@ -1,5 +1,5 @@
 ---
-// Active-item readout + transport/inspect deck (fixed readout height prevents layout/scrollbar jumps; audio-ready for vinyl).
+// Active-item readout + compact counter + transport/inspect deck (fixed height prevents layout/scrollbar jumps; audio-ready for vinyl).
 import type { MediaItem, MediaKind } from '../blocks/types'
 import { type Locale, useT } from '../i18n'
 import { pick } from '../i18n/l10n'
@@ -16,55 +16,36 @@ const creatorOf = (item: MediaItem) => (typeof item.creator === 'string' ? item.
 const caption = (item: MediaItem) => (item.year == null ? nameOf(item) : `${nameOf(item)} (${item.year})`)
 const inspectLabel = kind === 'vinyl' ? t('site.spin') : kind === 'book' ? t('site.open_book') : t('site.inspect_tape')
 const closeLabel = t('site.close_view')
-
-// Compute jukebox slot codes (A1..E2) for vinyl deck indicator
-const slotCodes: string[] = []
-if (kind === 'vinyl') {
-  const seen = new Map<string, { letter: string; n: number }>()
-  for (const item of items) {
-    const artist = creatorOf(item)
-    let entry = seen.get(artist)
-    if (!entry) {
-      entry = { letter: String.fromCharCode(65 + seen.size), n: 0 }
-      seen.set(artist, entry)
-    }
-    entry.n++
-    slotCodes.push(`${entry.letter}${entry.n}`)
-  }
-}
+const totalStr = String(items.length).padStart(2, '0')
 ---
 
-<div class={`deck deck-${kind}${kind === 'book' ? ' brackets' : ''}`} data-deck>
+<div class="deck" data-deck data-quiet>
   <div class="readout" aria-live="polite">
     {items.map((item, i) => (
       <div class="info" data-info={i} hidden={i !== 0}>
-        {kind === 'vinyl' && (
-          <span class="slot-code" aria-hidden="true">
-            {slotCodes[i]}
-          </span>
-        )}
-        <div class="info-text">
-          <p class="pt glitch">{caption(item)}</p>
-          <p class="pc">{creatorOf(item)}</p>
-          {item.note && <p class="pn">{pick(item.note, locale)}</p>}
-        </div>
+        <p class="pt glitch">{caption(item)}</p>
+        <p class="pc">{creatorOf(item)}</p>
+        {item.note && <p class="pn">{pick(item.note, locale)}</p>}
       </div>
     ))}
   </div>
 
-  <div class="transport">
-    <button type="button" class="nav-btn" data-prev aria-label={t('site.prev')}>‹</button>
-    <button
-      type="button"
-      class="act-btn"
-      data-inspect
-      data-label-open={inspectLabel}
-      data-label-close={closeLabel}
-      aria-pressed="false"
-    >
-      {inspectLabel}
-    </button>
-    <button type="button" class="nav-btn" data-next aria-label={t('site.next')}>›</button>
+  <div class="controls">
+    <span class="counter" aria-hidden="true"> <span class="counter-cur" data-counter-cur>01</span>/{totalStr} </span>
+    <div class="transport">
+      <button type="button" class="nav-btn" data-prev aria-label={t('site.prev')}>‹</button>
+      <button
+        type="button"
+        class="act-btn"
+        data-inspect
+        data-label-open={inspectLabel}
+        data-label-close={closeLabel}
+        aria-pressed="false"
+      >
+        {inspectLabel}
+      </button>
+      <button type="button" class="nav-btn" data-next aria-label={t('site.next')}>›</button>
+    </div>
   </div>
 </div>
 
@@ -74,51 +55,25 @@ if (kind === 'vinyl') {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: calc(var(--spacing) * 3);
-}
-:global(.shelf[data-layout="split"]) .deck {
-  display: grid;
-  gap: calc(var(--spacing) * 2);
-}
-.deck-book {
-  position: relative;
-  padding: calc(var(--spacing) * 3);
-  border: 1px solid var(--color-line);
-  background: var(--color-bg-raised);
+  gap: calc(var(--spacing) * 4);
+  padding-top: calc(var(--spacing) * 3);
+  border-top: 1px solid var(--color-line);
 }
 .readout {
   min-width: 0;
   flex: 1 1 auto;
-  height: calc(var(--spacing) * 22);
+  height: calc(var(--spacing) * 20);
   overflow: hidden;
   display: grid;
   align-content: center;
 }
-.deck-vhs .readout {
-  height: calc(var(--spacing) * 20);
-}
 .info {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 3);
+  display: grid;
+  gap: var(--spacing);
   min-width: 0;
 }
 .info[hidden] {
   display: none;
-}
-.slot-code {
-  font-family: var(--font-display);
-  font-size: var(--text-h2);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--color-signal);
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-.info-text {
-  display: grid;
-  gap: var(--spacing);
-  min-width: 0;
 }
 .info[data-enter] .pt {
   animation: title-swap var(--dur-print) steps(6, end) both;
@@ -161,6 +116,20 @@ if (kind === 'vinyl') {
 .pn {
   font-size: var(--text-small);
   color: var(--color-ink-2);
+}
+.controls {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+}
+.counter {
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-3);
+}
+.counter-cur {
+  color: var(--color-signal);
 }
 .transport {
   display: inline-flex;

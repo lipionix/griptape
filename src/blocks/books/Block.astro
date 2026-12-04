@@ -9,8 +9,8 @@ const t = useT(locale)
 ---
 
 <div class="body">
-  <MediaShelf id="books" kind="book" items={items} locale={locale} label={t('books.title')} layout="split">
-    <p slot="head" class="lead">{t('books.lead')}</p>
+  <MediaShelf id="books" kind="book" items={items} locale={locale} label={t('books.title')}>
+    <p slot="head" class="lead" data-quiet>{t('books.lead')}</p>
   </MediaShelf>
 </div>
 
@@ -22,5 +22,6 @@ const t = useT(locale)
 .lead {
   font-size: var(--text-small);
   color: var(--color-ink-2);
+  max-width: var(--measure);
 }
 </style>

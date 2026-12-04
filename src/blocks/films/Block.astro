@@ -9,18 +9,19 @@ const t = useT(locale)
 ---
 
 <div class="body">
-  <p class="lead" data-quiet>{t('films.lead')}</p>
-  <MediaShelf id="films" kind="vhs" items={items} locale={locale} label={t('films.title')} layout="wide" />
+  <MediaShelf id="films" kind="vhs" items={items} locale={locale} label={t('films.title')}>
+    <p slot="head" class="lead" data-quiet>{t('films.lead')}</p>
+  </MediaShelf>
 </div>
 
 <style>
 .body {
-  display: grid;
-  gap: calc(var(--spacing) * 4);
   width: 100%;
+  min-width: 0;
 }
 .lead {
-  color: var(--color-ink-2);
   font-size: var(--text-small);
+  color: var(--color-ink-2);
+  max-width: var(--measure);
 }
 </style>
