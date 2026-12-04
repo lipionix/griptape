@@ -38,7 +38,7 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 
 ## Done
 - [x] Breach Protocol cursor visible above the reticle-occluding modal; enabled controls show clickable cursors (D-70)
-- [x] W-13 CH-09 Viking drag reactions: pedaling, gear wobble, hop/tumble, landing squash and wall-bonk poses; cancel-safe touch release (D-69)
+- [x] W-13 CH-09 Viking drag reactions: pedaling, gear wobble, hop/tumble, crouched landing and wall-bonk poses; cancel-safe touch release and stepped 8-bit sprite motion (D-69, D-72)
 - [x] W-08 drop the cassette-insert deck (D-46)
 - [x] W-09 distinct shelf layouts and a faster pointer tilt (D-47)
 - [x] W-10 horizontal channel reel; no per-channel clock, bars or text plates (D-48, D-49)

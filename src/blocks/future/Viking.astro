@@ -81,6 +81,14 @@ const t = useT(locale)
       <rect class="px-ink" x="8" y="15" width="2" height="1" />
     </g>
 
+    <!-- Legs: landing crouch -->
+    <g class="legs legs-land">
+      <rect class="px-ink2" x="4" y="13" width="3" height="2" />
+      <rect class="px-ink2" x="9" y="13" width="3" height="2" />
+      <rect class="px-ink" x="3" y="15" width="3" height="1" />
+      <rect class="px-ink" x="10" y="15" width="3" height="1" />
+    </g>
+
     <!-- Legs: walk frame 1 -->
     <g class="legs legs-walk1">
       <rect class="px-ink2" x="4" y="13" width="2" height="2" />
@@ -169,7 +177,7 @@ const t = useT(locale)
   display: none;
 }
 .viking[data-pose="idle"] .legs-idle,
-.viking[data-pose="land"] .legs-idle,
+.viking[data-pose="land"] .legs-land,
 .viking[data-pose="walk1"] .legs-walk1,
 .viking[data-pose="walk2"] .legs-walk2,
 .viking[data-pose="drag"] .legs-air,
@@ -189,69 +197,89 @@ const t = useT(locale)
   transform-box: fill-box;
   transform-origin: center;
 }
-.torso,
-.shield {
-  transition: transform var(--dur-out) var(--ease-out);
-}
 .viking[data-pose="drag"] .torso {
-  animation: viking-strain var(--dur-out) steps(2, end) infinite;
+  animation: viking-strain var(--dur-viking) steps(4, end) infinite;
   transform-origin: center bottom;
 }
 .viking[data-pose="drag"] .axe {
-  animation: viking-axe var(--dur-out) steps(2, end) infinite;
+  animation: viking-axe var(--dur-viking) steps(4, end) infinite;
 }
 .viking[data-pose="drag"] .shield,
 .viking[data-pose="bonk"] .shield {
-  animation: viking-shield var(--dur-in) steps(2, end) infinite;
+  animation: viking-shield var(--dur-viking) steps(4, end) infinite;
 }
 .viking[data-pose="drag"] .legs-air,
 .viking[data-pose="hop"] .legs-air,
 .viking[data-pose="fall"] .legs-air,
 .viking[data-pose="tumble"] .legs-air {
-  animation: viking-kick var(--dur-out) steps(2, end) infinite;
+  animation: viking-kick var(--dur-viking) steps(4, end) infinite;
 }
 .viking[data-pose="land"] .torso {
-  transform: translateY(1px) scaleY(0.82);
+  transform: translateY(1px);
   transform-origin: center bottom;
 }
 .viking[data-pose="bonk"] .shield {
   animation: none;
-  transform: rotate(14deg);
+  transform: translate(1px, 1px);
 }
 @keyframes viking-strain {
   0%,
   100% {
-    transform: translateY(0) rotate(-4deg);
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-1px);
   }
   50% {
-    transform: translateY(-1px) rotate(4deg);
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(1px);
   }
 }
 @keyframes viking-axe {
   0%,
   100% {
-    transform: rotate(-8deg);
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-1px, 1px);
   }
   50% {
-    transform: rotate(12deg);
+    transform: translate(0, 0);
+  }
+  75% {
+    transform: translate(1px, 1px);
   }
 }
 @keyframes viking-shield {
   0%,
   100% {
-    transform: rotate(5deg);
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(1px, 0);
   }
   50% {
-    transform: rotate(-8deg);
+    transform: translate(0, 0);
+  }
+  75% {
+    transform: translate(-1px, 0);
   }
 }
 @keyframes viking-kick {
   0%,
   100% {
-    transform: translateY(-1px) rotate(-5deg);
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(1px);
   }
   50% {
-    transform: translateY(1px) rotate(5deg);
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-1px);
   }
 }
 </style>

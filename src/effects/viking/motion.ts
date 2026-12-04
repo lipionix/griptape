@@ -32,7 +32,7 @@ export function createPoseState() {
     choose(grounded: boolean, vAngle: number, vy: number, walking: boolean): VikingPose {
       if (reactionTime > 0) return reaction || 'idle'
       if (!grounded) return Math.abs(vAngle) > 150 ? 'tumble' : vy < -110 ? 'hop' : 'fall'
-      if (walking) return Math.floor(clock * 6) % 2 === 0 ? 'walk1' : 'walk2'
+      if (walking) return Math.floor(clock * 8) % 2 === 0 ? 'walk1' : 'walk2'
       return 'idle'
     },
   }

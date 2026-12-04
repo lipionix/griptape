@@ -62,7 +62,8 @@ export default function viking(): Effect {
       const paint = (pose: VikingPose) => {
         el.dataset.pose = pose
         el.dataset.dir = String(dir)
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${angle.toFixed(1)}deg)`
+        const pixelAngle = Math.round(angle / 90) * 90
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${pixelAngle}deg)`
       }
 
       const hop = () => {
