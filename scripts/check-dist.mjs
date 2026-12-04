@@ -41,6 +41,11 @@ for (const id of blockIds) {
 
 for (const p of ['index.html', '404.html']) if (!existsSync(join(DIST, p))) errors.push(`missing ${p}`)
 
+const site = process.env.SITE_URL?.trim() || ''
+const parsedSite = site ? new URL(site) : undefined
+const rawBase = process.env.BASE_PATH?.trim() || (parsedSite && parsedSite.pathname !== '/' ? parsedSite.pathname : '/')
+const base = rawBase === '/' ? '' : `/${rawBase.replace(/^\/+|\/+$/g, '')}`
+
 for (const l of LOCALES) {
   const file = join(DIST, l, 'index.html')
   if (!existsSync(file)) {
@@ -58,11 +63,11 @@ for (const l of LOCALES) {
     if (!sec) errors.push(`${file}: block "${id}" not rendered`)
     else if (!/<h[12][\s>]/.test(sec[0])) errors.push(`${file}: block "${id}" has no h1/h2`)
   }
-  for (const l2 of LOCALES) if (!html.includes(`href="/${l2}/"`)) errors.push(`${file}: no link to /${l2}/`)
+  for (const l2 of LOCALES)
+    if (!html.includes(`href="${base}/${l2}/"`)) errors.push(`${file}: no link to ${base}/${l2}/`)
 }
 
-const site = process.env.SITE_URL || ''
-const allowedHosts = ['www.w3.org', site && new URL(site).host].filter(Boolean)
+const allowedHosts = ['www.w3.org', parsedSite?.host].filter(Boolean)
 const ids = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))
 let todos = 0
 for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
@@ -96,7 +101,12 @@ for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
       if (url.length > 1 && !own.has(url.slice(1))) errors.push(`${f}: broken anchor ${url}`)
       continue
     }
-    const path = url.split(/[?#]/)[0]
+    const rawPath = url.split(/[?#]/)[0]
+    if (base && rawPath.startsWith('/') && rawPath !== base && !rawPath.startsWith(`${base}/`)) {
+      errors.push(`${f}: link missing base "${base}": ${url}`)
+      continue
+    }
+    const path = base && rawPath.startsWith(base) ? rawPath.slice(base.length) || '/' : rawPath
     const target = join(DIST, path.endsWith('/') ? `${path}index.html` : path)
     if (!existsSync(target)) errors.push(`${f}: broken link ${url}`)
   }

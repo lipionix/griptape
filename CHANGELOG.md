@@ -4,9 +4,13 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 
 ## [Unreleased]
 
+### Added
+- Subpath deployment (`BASE_PATH` / `SITE_URL` pathname) and GitHub Actions workflow (`.github/workflows/deploy.yml`) for GitHub Pages project hosting (D-73).
+
 ### Changed
+- Channel switching rebuilt for zero-lag 60 fps responsiveness (D-71): replaced the 900 ms View Transition + SVG snow + hue-rotate filter chain with a 380 ms interruptible directional CRT lock (3 crisp ~38 ms micro-glitch beats into an `--ease-out` vertical-hold settle), compositor-only blue sync flash + sweeping phosphor bar, synchronized GPU field tear/static (`screen.tune()`), scroll-velocity reset (no false post-jump rewind slip), deferred mask rasterization, and synchronous active-channel updates without double-fading.
 - Breach Protocol now shows the native pointer over its modal, with clickable cursors on enabled controls (D-70).
-- CH-09 Viking now leans and pedals while dragged, tumbles in flight, and squints/recoils on collisions and landings; cancelled pointer gestures no longer fling him, and held keys do not retrigger hops (D-69).
+- CH-09 Viking reactions now use stepped 8-bit sprite poses instead of smooth limb animation, while drag-follow stays immediate; he pedals, snaps through quarter-turn tumbles, and crouches/recoils on impacts. Cancelled pointer gestures no longer fling him, and held keys do not retrigger hops (D-69, D-72).
 - Top-right OSD notifications (channel jumps and easter-egg `[X/10]` readouts) now sit on an opaque `--color-bg` CRT plate with a `1px` hairline border, `2px` `--color-signal` right accent bar, `--text-h2` display scale, stepped top countdown bar, mobile width clamping, and a longer `--dur-osd-egg` (`2800ms`) hold with a `--color-signal` `[X/10]` badge for easter eggs.
 - Click stamps got a wavefront polish: eased expansion (fast launch, slow tail), soft-profiled `stampWave()` (crisp leading edge + Bayer8-feathered wake that thins as it travels), a fainter trailing harmonic echo on every channel, luminance coupled to local background phosphor, smooth CH-08 origin launch, and a 1–2 cell impact core (~0.12 s) (D-68).
 - Books (CH-07) click feedback is now the same outward stippled stamp ring as every other channel; the fixed-radius iris loupe that faded in place (and read as an inward pulse) is gone (D-67).

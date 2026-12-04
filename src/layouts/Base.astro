@@ -3,7 +3,7 @@
 import '../styles/global.css'
 import ChannelRail from '../components/ChannelRail.astro'
 import Hud from '../components/Hud.astro'
-import { type Locale, localePath, locales, ogLocale, useT } from '../i18n'
+import { type Locale, localePath, locales, ogLocale, useT, withBase } from '../i18n'
 
 interface Props {
   locale: Locale
@@ -24,9 +24,9 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined)
     <meta name="description" content={t('meta.description')}>
     <meta name="color-scheme" content="dark">
     <meta name="theme-color" content="#0b0b0a">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/handjet.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml">
+    <link rel="preload" href={withBase('/fonts/geist-mono.woff2')} as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href={withBase('/fonts/handjet.woff2')} as="font" type="font/woff2" crossorigin>
     {abs(localePath(locale)) && <link rel="canonical" href={abs(localePath(locale))} />}
     {site && locales.map((l) => <link rel="alternate" hreflang={l} href={abs(localePath(l))} />)}
     {site && <link rel="alternate" hreflang="x-default" href={abs(localePath('en'))} />}
@@ -35,14 +35,14 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined)
     <meta property="og:locale" content={ogLocale[locale]}>
     <meta property="og:type" content="website">
     {site && <meta property="og:url" content={abs(localePath(locale))} />}
-    {site && <meta property="og:image" content={abs('/og.png')} />}
+    {site && <meta property="og:image" content={abs(withBase('/og.png'))} />}
     {site && <meta property="og:image:width" content="1200" />}
     {site && <meta property="og:image:height" content="630" />}
     <meta property="og:image:alt" content={t('meta.og_alt')}>
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content={t('meta.title')}>
     <meta name="twitter:description" content={t('meta.description')}>
-    {site && <meta name="twitter:image" content={abs('/og.png')} />}
+    {site && <meta name="twitter:image" content={abs(withBase('/og.png'))} />}
     {site && (
       <script
         type="application/ld+json"

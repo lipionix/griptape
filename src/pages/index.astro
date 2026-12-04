@@ -2,7 +2,7 @@
 // Static language picker for "/": no server redirect needed (works on any static host).
 // Order: saved choice (localStorage.locale) -> browser languages -> en.
 import '../styles/global.css'
-import { localePath, locales, useT } from '../i18n'
+import { localePath, locales, useT, withBase } from '../i18n'
 ---
 
 <!doctype html>
@@ -12,7 +12,7 @@ import { localePath, locales, useT } from '../i18n'
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{useT('en')('meta.title')}</title>
     <meta name="robots" content="noindex">
-    <script is:inline define:vars={{ ok: locales }}>
+    <script is:inline define:vars={{ ok: locales, base: withBase('/') }}>
     ;(function () {
       var pick = 'en'
       try {
@@ -29,10 +29,10 @@ import { localePath, locales, useT } from '../i18n'
           }
         }
       }
-      location.replace('/' + pick + '/' + location.hash)
+      location.replace(base + pick + '/' + location.hash)
     })()
     </script>
-    <noscript><meta http-equiv="refresh" content="0; url=/en/"></noscript>
+    <noscript><meta http-equiv="refresh" content={`0; url=${localePath('en')}`}></noscript>
   </head>
   <body>
     <main class="pick">

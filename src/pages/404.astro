@@ -1,7 +1,7 @@
 ---
 // One 404 page in all three languages (static hosts serve a single /404.html).
 import '../styles/global.css'
-import { localePath, locales, useT } from '../i18n'
+import { localePath, locales, useT, withBase } from '../i18n'
 ---
 
 <!doctype html>
@@ -11,7 +11,7 @@ import { localePath, locales, useT } from '../i18n'
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>404 {useT('en')('notfound.title')}</title>
     <meta name="robots" content="noindex">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml">
   </head>
   <body>
     <div class="backdrop" aria-hidden="true"></div>

@@ -23,5 +23,10 @@ export function useT(locale: Locale) {
   }
 }
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+/** Prefix a root-relative path with Astro's configured base path (no-op at "/"). */
+export const withBase = (path: string) => `${base}${path.startsWith('/') ? path : `/${path}`}`
+
 /** Path of a locale's page; always ends with "/". */
-export const localePath = (locale: Locale) => `/${locale}/`
+export const localePath = (locale: Locale) => withBase(`/${locale}/`)

@@ -16,12 +16,13 @@ const SYNC_ATTRS = [
   'data-note',
 ] as const
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 const cache = new Map<string, Promise<Document>>()
 
 function loadDoc(lang: string): Promise<Document> {
   const existing = cache.get(lang)
   if (existing) return existing
-  const p = fetch(`/${lang}/`, { credentials: 'same-origin' })
+  const p = fetch(`${base}/${lang}/`, { credentials: 'same-origin' })
     .then((r) => {
       if (!r.ok) throw new Error(String(r.status))
       return r.text()
@@ -95,7 +96,7 @@ export function initLangSwitch(getActive: () => HTMLElement | undefined, firstCh
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       const active = getActive()
       const hash = location.hash || (active && active !== firstChannel() ? `#${active.id}` : '')
-      const targetUrl = `/${lang}/${hash}`
+      const targetUrl = `${base}/${lang}/${hash}`
       a.href = targetUrl
       prefs.setLocale(lang)
       if (lang === document.documentElement.lang) {

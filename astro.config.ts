@@ -1,12 +1,30 @@
 import { defineConfig } from 'astro/config'
 import { defaultLocale, locales } from './src/i18n/locales'
 
-// SITE_URL: absolute origin of the deployed site. Unset is fine for local work (see docs/deploy.md).
+// SITE_URL: absolute origin (or origin + subpath) of the deployed site. BASE_PATH: optional subpath (e.g. /griptape).
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
-const site = env.SITE_URL || undefined
+const rawSite = env.SITE_URL?.trim() || undefined
+const parsedSite = rawSite ? new URL(rawSite) : undefined
+const site = parsedSite?.origin
+const rawBase = env.BASE_PATH?.trim() || (parsedSite && parsedSite.pathname !== '/' ? parsedSite.pathname : '/')
+const base = rawBase === '/' ? '/' : `/${rawBase.replace(/^\/+|\/+$/g, '')}`
+
+const baseFontsPlugin =
+  base === '/'
+    ? []
+    : [
+        {
+          name: 'griptape-base-fonts',
+          transform(code: string, id: string) {
+            if (!id.endsWith('src/styles/global.css')) return
+            return code.replaceAll('url("/fonts/', `url("${base}/fonts/`)
+          },
+        },
+      ]
 
 export default defineConfig({
   ...(site ? { site } : {}),
+  ...(base !== '/' ? { base } : {}),
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },
   i18n: {
@@ -16,5 +34,5 @@ export default defineConfig({
   },
   devToolbar: { enabled: false },
   // the lazy three.js shelf chunk is ~520 kB raw / ~131 kB gz; check:dist enforces the real gz budgets (D-34)
-  vite: { build: { chunkSizeWarningLimit: 600 } },
+  vite: { plugins: baseFontsPlugin, build: { chunkSizeWarningLimit: 600 } },
 })
