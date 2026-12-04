@@ -132,20 +132,7 @@ function synthCue(ac: BaseAudioContext, id: CueId, variant: number, param = 0): 
         return click + tri4(ph) * 0.75 * expDecay(t, 0.03)
       })
     }
-    case 'power.off': {
-      let ph = 0
-      let tph = 0
-      return renderBuffer(ac, 0.45, (t, _i, sr) => {
-        tph += 140 / sr
-        const thunk = t < 0.06 ? tri4(tph) * 0.7 * expDecay(t, 0.02) : 0
-        const dropF = Math.max(55, 1600 * 0.78 ** Math.floor(t * 60))
-        ph += dropF / sr
-        const drop = t < 0.34 ? (pulse(ph, 0.25) * 0.45 + n15(5000, sr) * 0.2) * expDecay(t, 0.14) : 0
-        const pip = t > 0.39 && t < 0.42 ? pulse(t * 1400, 0.5) * 0.35 * expDecay(t - 0.39, 0.01) : 0
-        return thunk + drop + pip
-      })
-    }
-    case 'power.on': {
+    case 'sound.on': {
       let ph = 0
       let bph = 0
       return renderBuffer(ac, 0.54, (t, _i, sr) => {

@@ -8,7 +8,7 @@ export function startLiveVoices(engine: SoundEngine): () => void {
   const { ac, buses, analyser, animOk } = engine
   const root = document.documentElement
 
-  // 0. Lofi retro ambient background loop (quiet -28 dBFS on bed bus; fades in smoothly, ducks on hero cues & power-off)
+  // 0. Lofi retro ambient background loop (quiet -28 dBFS on bed bus; fades in smoothly, ducks on hero cues)
   const ambSrc = ac.createBufferSource()
   ambSrc.buffer = renderAmbientLoop(ac)
   ambSrc.loop = true

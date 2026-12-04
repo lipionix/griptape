@@ -40,10 +40,6 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 - `src/gl/tape.ts` -> display `uTape` (rewind, catch, tear, seed). Rewind reads `main#main` `scrollLeft` (window `scrollY` only if that reel is missing): 0 below 2500 px/s, 1 at 9000; bands shift, lit cells smear 4 cells, bottom 4.5% shears (head switch); stopping after a rewind triggers a 0.36 s stepped frame catch. Tear = `FieldHost.glitch()` only.
 - `src/gl/targets.ts` ping-pongs two sim textures; the sim reads last frame (`uPrev`) and keeps cells >= level 3 at `0.86^(dt*60)` (trails for lamp, stamps, crests, shelf objects). Quiet caps still apply. Off in static frames.
 
-## Screen off/on (W-04)
-- `src/client/power.ts` sets `html[data-power=off|on]`; `.power` (motion.css) collapses to a line then a dot (`--dur-power`), wakes on any input or when the tab is shown again (`--dur-power-on`). Not during the intro.
-- Sleeps after 60 s with no input (D-41). Hiding the tab does not sleep by itself; time away still counts toward that 60 s.
-
 ## HUD readout
 - `src/client/readout.ts`: pointer position in field cells, digits only, 15 fps on the shared ticker. Hidden when FX is off, tier is static, reduced motion is on, or the pointer is coarse. Also hidden below 560 px.
 

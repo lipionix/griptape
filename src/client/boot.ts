@@ -13,7 +13,6 @@ import { initClickFx } from './clickfx'
 import { initEggs } from './eggs'
 import { initEtch } from './etch'
 import { initNav } from './nav'
-import { initPower } from './power'
 import { syncReadout } from './readout'
 import { initRemote, osdChannel } from './remote'
 import { initShelves } from './shelf'
@@ -161,7 +160,6 @@ document.querySelector<HTMLButtonElement>('[data-crt-dial]')?.addEventListener('
   screen?.setCrt(val)
 })
 initRemote(nav, () => prefs.fxOn())
-initPower(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
 initEtch(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
 initClickFx(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
 initEggs({

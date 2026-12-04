@@ -46,8 +46,7 @@ export const CUES = {
   'channel.preview': { bus: 'ui', db: -27, variants: 2, detune: 8, limitMs: 70, voices: 2, noTouch: true },
   'tape.rewind': { bus: 'bed', db: -26, variants: 1, detune: 0, limitMs: 0, voices: 1, animOnly: true, live: true },
   'tape.catch': { bus: 'fx', db: -21, variants: 2, detune: 25, limitMs: 120, voices: 1, animOnly: true },
-  'power.off': { bus: 'fx', db: -22, variants: 2, detune: 15, limitMs: 200, voices: 1, duck: true, animOnly: true },
-  'power.on': { bus: 'fx', db: -22, variants: 2, detune: 8, limitMs: 200, voices: 1, duck: true, pokeBed: true },
+  'sound.on': { bus: 'fx', db: -22, variants: 2, detune: 8, limitMs: 200, voices: 1, duck: true, pokeBed: true },
   'crt.degauss': {
     bus: 'fx',
     db: -14,

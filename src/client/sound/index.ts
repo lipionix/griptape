@@ -19,7 +19,7 @@ export function startSound(): () => void {
   const stopEvents = bindSoundEvents(engine)
 
   // Subtle POST confirmation chime when sound starts
-  engine.play('power.on', { force: true })
+  engine.play('sound.on', { force: true })
 
   if (new URLSearchParams(location.search).has('debug')) {
     window.__sound = {

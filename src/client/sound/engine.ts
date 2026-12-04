@@ -99,7 +99,7 @@ export function createEngine(): SoundEngine {
   addEventListener('pointerdown', resumeIfNeeded, { passive: true })
   addEventListener('keydown', resumeIfNeeded, { passive: true })
 
-  const duck = (id: CueId) => {
+  const duck = () => {
     const now = ac.currentTime
     const uiG = buses.ui.gain
     const bedG = buses.bed.gain
@@ -107,14 +107,8 @@ export function createEngine(): SoundEngine {
     uiG.setTargetAtTime(dbToGain(-9), now, 0.01)
     uiG.setTargetAtTime(1, now + 0.08, 0.09)
     bedG.cancelScheduledValues(now)
-    if (id === 'power.off') {
-      bedG.setTargetAtTime(0, now, 0.14)
-    } else if (id === 'power.on') {
-      bedG.setTargetAtTime(1, now + 0.2, 0.35)
-    } else {
-      bedG.setTargetAtTime(dbToGain(-9), now, 0.01)
-      bedG.setTargetAtTime(1, now + 0.08, 0.09)
-    }
+    bedG.setTargetAtTime(dbToGain(-9), now, 0.01)
+    bedG.setTargetAtTime(1, now + 0.08, 0.09)
   }
 
   const play = (id: CueId, opts: PlayOpts = {}) => {
@@ -178,7 +172,7 @@ export function createEngine(): SoundEngine {
       if (idx >= 0) list?.splice(idx, 1)
     }
 
-    if (spec.duck) duck(id)
+    if (spec.duck) duck()
     if (spec.pokeBed && animOk()) pokeBed()
     src.start()
   }

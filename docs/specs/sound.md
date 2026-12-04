@@ -23,7 +23,7 @@ Status: ACCEPTED (D-59, supersedes D-37). Cue catalog: `docs/specs/sound-cues.md
 - **Short & crisp:** UI cues `12–140 ms`, widgets/shelves `80–200 ms`, hero cues (`channel.switch`, `power.*`, `crt.degauss`, `egg.*`) `450–850 ms`.
 - **Human variation:** every repeatable cue caches **2–4 micro-varied buffers** and plays with round-robin selection (never the same buffer twice in a row), random detune `±25..40 cents` (except exact musical pitches: `±8 cents`), and gain jitter `±1.5 dB`.
 - **Subtle spatial micro-pan:** pointer-triggered cues map `clientX / innerWidth` to `pan ∈ [-0.22, +0.22]`; system/keyboard cues stay mono-centred (`0`).
-- **Ducking:** hero cues (`channel.switch`, `power.*`, `crt.degauss`, `egg.konami`, `egg.tty`) pull `ui` and `bed` down `-9 dB` (30 ms attack, 280 ms release); `power.off` ducks `bed` to `0`.
+- **Ducking:** hero cues (`channel.switch`, `sound.on`, `crt.degauss`, `egg.konami`, `egg.tty`) pull `ui` and `bed` down `-9 dB` (30 ms attack, 280 ms release).
 - **Zero double-triggers:** a single user click fires at most ONE primary cue (priority rules in `docs/specs/sound-engine.md`).
 - **No painful frequencies:** no pure tones > 8 kHz (no 15.7 kHz CRT flyback whine), no sub-60 Hz energy.
 

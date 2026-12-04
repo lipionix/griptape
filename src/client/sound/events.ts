@@ -128,8 +128,6 @@ export function bindSoundEvents(engine: SoundEngine): () => void {
     const ch = (e as CustomEvent<{ ch?: number }>).detail?.ch ?? 0
     play('channel.switch', { param: animOk() ? ch : -1 })
   }
-  const onPowerOff = () => play('power.off')
-  const onPowerOn = () => play('power.on')
   const onLang = () => play('ui.lang')
   const onDegauss = () => play('crt.degauss')
 
@@ -194,8 +192,6 @@ export function bindSoundEvents(engine: SoundEngine): () => void {
   document.addEventListener('click', onClick)
   addEventListener('pointerover', onOver, { passive: true })
   addEventListener('tv:jump', onJump)
-  addEventListener('tv:power-off', onPowerOff)
-  addEventListener('tv:power-on', onPowerOn)
   addEventListener('lang:changed', onLang)
   addEventListener('field:preview', onPreview)
   addEventListener('tv:degauss', onDegauss)
@@ -209,8 +205,6 @@ export function bindSoundEvents(engine: SoundEngine): () => void {
     document.removeEventListener('click', onClick)
     removeEventListener('pointerover', onOver)
     removeEventListener('tv:jump', onJump)
-    removeEventListener('tv:power-off', onPowerOff)
-    removeEventListener('tv:power-on', onPowerOn)
     removeEventListener('lang:changed', onLang)
     removeEventListener('field:preview', onPreview)
     removeEventListener('tv:degauss', onDegauss)

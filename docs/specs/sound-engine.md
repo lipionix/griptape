@@ -30,7 +30,7 @@ Keep the folder importable as `./sound` from `src/client/boot.ts` (`index.ts` ex
    - Prioritized click/pointer delegation + `window` event listeners (see Wiring below) so **one user click fires at most ONE primary cue** (never `ui.press` + `ui.copy`, or `ui.press` + `channel.switch`).
    - Computes `pan = clamp((clientX / innerWidth - 0.5) * 0.44, -0.22, 0.22)` on pointer events.
 6. **`index.ts`** (~60 lines):
-   - Exports `startSound(): () => void`; starts `engine` + `live` + `events`; plays `power.on` confirmation when toggled on via button click (not on silent page-load gesture wake if desired — or subtle chime on wake).
+   - Exports `startSound(): () => void`; starts `engine` + `live` + `events`; plays `sound.on` confirmation when toggled on via button click.
    - When `?debug` is present, exposes `window.__sound = { list: () => CueId[], play: (id, opts?) => void }` for direct console auditioning.
 
 ## Event wiring & tiny emitter additions (respecting `check:arch`)
@@ -41,7 +41,7 @@ Blocks (`src/blocks/<id>/`) may NOT import `client/` or `lib/` (except `lib/prog
   3. Pixel-etch headings (`h1.name, .strip .h2, [data-mask], [data-etch], .card-title, .pt`) -> `ui.etch.click` (do NOT fire on programmatic `pixel:etch` from channel/lang switches!).
   4. Fallback interactive (`button, summary, .pip`) -> `ui.press`.
   5. Empty background click (non-interactive, non-stage) -> `ui.click_field`.
-- **Existing `window` events wired:** `tv:jump` (add `detail: { ch }` in `boot.ts`), `tv:power-off`, `tv:power-on`, `lang:changed`, `field:preview`, `details.menu` `toggle` event.
+- **Existing `window` events wired:** `tv:jump` (add `detail: { ch }` in `boot.ts`), `lang:changed`, `field:preview`, `details.menu` `toggle` event.
 - **4 tiny new `CustomEvent`s to dispatch** (document in `docs/architecture.md` when S-06 lands):
   - `tv:degauss` — dispatch in `boot.ts` (`[data-session-clock]` click) and `eggs.ts` (field dblclick).
   - `tv:egg` (`detail: { kind: 'konami' | 'ok' | 'ping' | 'warn' | 'tty' | 'devnull' }`) — dispatch in `eggs.ts`.
