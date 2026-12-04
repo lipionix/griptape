@@ -22,7 +22,6 @@ const toDraw = (s: ShelfState, mod: SceneMod, hudH: number, d: number): StageDra
   ty: s.ty,
   d,
   grooveRate: groove.rate,
-  spreadEl: s.spreadEl,
   flipT: s.flipT,
   flipDir: s.flipDir,
 })
@@ -157,6 +156,9 @@ export default function media3d(): Effect {
               signal: li.dataset.tone === 'signal',
               cover: li.dataset.cover || undefined,
               pages: li.dataset.pages ? Number(li.dataset.pages) : undefined,
+              pagesLabel: li.dataset.pagesLabel || undefined,
+              year: li.dataset.year || undefined,
+              quotes: li.dataset.quotes ? (JSON.parse(li.dataset.quotes) as [string, string][]) : undefined,
             },
             markDirty,
           ),
@@ -165,7 +167,6 @@ export default function media3d(): Effect {
         const st: ShelfState = {
           shelf,
           stage,
-          spreadEl: stage.querySelector<HTMLElement>('[data-book-spread]'),
           kind,
           models,
           rect: null,

@@ -17,9 +17,9 @@ import {
   type WebGLRenderer,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { type BookPages, createBookPages } from './bookpages'
 import {
   bookCoverTexture,
-  bookPageTexture,
   bookSpineTexture,
   type Fonts,
   hashId,
@@ -44,6 +44,7 @@ export interface Model {
   hinge?: Object3D
   pageFlip?: Object3D
   bookDim?: { bw: number; bh: number; bd: number }
+  bookPages?: BookPages
   dispose(): void
 }
 
@@ -203,19 +204,22 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
   const spineMat = track(new MeshStandardMaterial({ map: spineTex, roughness: 0.72 }))
   const coverTex = tex(bookCoverTexture(l, fonts, toneHex, onLoad))
   const frontMat = track(new MeshStandardMaterial({ map: coverTex, roughness: 0.82 }))
-  const pageTex = tex(bookPageTexture(l, fonts))
-  const firstPageMat = track(new MeshStandardMaterial({ map: pageTex, roughness: 0.85 }))
+  const bookPages = createBookPages(l, fonts)
+  tex(bookPages.leftTex)
+  tex(bookPages.rightTex)
+  const leftPageMat = track(new MeshStandardMaterial({ map: bookPages.leftTex, roughness: 0.94, metalness: 0 }))
+  const rightPageMat = track(new MeshStandardMaterial({ map: bookPages.rightTex, roughness: 0.94, metalness: 0 }))
   const pageSides = track(new MeshStandardMaterial({ map: pageEdgeTexture(), roughness: 0.88 }))
 
   // Back board
   body.add(at(new Mesh(geo(new RoundedBoxGeometry(bw, bh, 0.032, 2, 0.01)), coverMat), 0, 0, -bd / 2))
-  // Page block with striated edges + dark archival page on front (+Z)
+  // Page block with striated edges + crisp printed quote page on front (+Z)
   const pages = new Mesh(geo(new BoxGeometry(bw - 0.07, bh - 0.09, bd - 0.05)), [
     pageSides,
     pageSides,
     pageSides,
     pageSides,
-    firstPageMat,
+    rightPageMat,
     pageSides,
   ])
   body.add(at(pages, 0.025, 0, 0))
@@ -231,11 +235,7 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
   body.add(at(spine, -bw / 2, 0, 0))
   for (const ry of [-bh * 0.34, bh * 0.34])
     body.add(at(new Mesh(geo(new BoxGeometry(0.068, 0.028, bd + 0.05)), matte(0x6b6860)), -bw / 2, ry, 0))
-  // Bookmark ribbon peeking from bottom edge
-  body.add(
-    at(new Mesh(geo(new PlaneGeometry(0.065, 0.22)), l.signal ? signal : matte(0xd8d3c6)), 0.12, -bh / 2 - 0.07, 0.02),
-  )
-  // Hinged front cover (inside face uses matching dark archival page material)
+  // Hinged front cover (inside face carries the printed left frontispiece page)
   const hinge = at(new Group(), -bw / 2, 0, bd / 2)
   const frontCover = new Mesh(geo(new BoxGeometry(bw, bh, 0.032)), [
     coverMat,
@@ -243,17 +243,17 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
     coverMat,
     coverMat,
     frontMat,
-    firstPageMat,
+    leftPageMat,
   ])
   hinge.add(at(frontCover, bw / 2, 0, 0))
   body.add(hinge)
   // Turning page leaf used during in-book quote flips
   const pageFlip = at(new Group(), -bw / 2 + 0.03, 0, bd / 2 - 0.025)
-  const flipMat = track(new MeshStandardMaterial({ color: 0xd8d3c6, roughness: 0.85, side: DoubleSide }))
-  pageFlip.add(at(new Mesh(geo(new PlaneGeometry(bw - 0.16, bh - 0.2)), flipMat), (bw - 0.16) / 2, 0, 0))
+  const flipMat = track(new MeshStandardMaterial({ color: 0xf4f0e4, roughness: 0.92, side: DoubleSide }))
+  pageFlip.add(at(new Mesh(geo(new PlaneGeometry(bw - 0.14, bh - 0.16)), flipMat), (bw - 0.14) / 2, 0, 0))
   pageFlip.visible = false
   body.add(pageFlip)
-  return { root, body, spin: [], spinRates: [], hinge, pageFlip, bookDim: { bw, bh, bd }, dispose }
+  return { root, body, spin: [], spinRates: [], hinge, pageFlip, bookDim: { bw, bh, bd }, bookPages, dispose }
 }
 
 export function makeStudioEnv(renderer: WebGLRenderer) {

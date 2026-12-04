@@ -5,7 +5,6 @@ import type { ClipRect } from './scene'
 export interface ShelfState {
   shelf: HTMLElement
   stage: HTMLElement
-  spreadEl: HTMLElement | null
   kind: Kind
   models: Model[]
   rect: DOMRect | null
@@ -125,20 +124,9 @@ export function bindCarousel(
     { signal },
   )
 
-  s.shelf.addEventListener(
-    'shelf:flip',
-    (e) => {
-      s.flipT = 0.001
-      s.flipDir = (e as CustomEvent<number>).detail < 0 ? -1 : 1
-      markDirty()
-    },
-    { signal },
-  )
-
   s.stage.addEventListener(
     'pointerdown',
     (e) => {
-      if ((e.target as HTMLElement | null)?.closest('[data-book-spread]')) return
       s.dragging = true
       lastX = e.clientX
       moved = 0
@@ -190,9 +178,23 @@ export function bindCarousel(
           if (delta > n / 2) delta -= n
           if (delta < -n / 2) delta += n
           setIdx(s.target + delta, e.clientX)
+        } else if (s.open && s.kind === 'book') {
+          const pages = s.models[curMod]?.bookPages
+          if (pages && pages.quoteCount > 1) {
+            const b = s.stage.getBoundingClientRect()
+            const dir: -1 | 1 = e.clientX < b.left + b.width * 0.5 ? -1 : 1
+            pages.draw(pages.quoteIdx + dir)
+            s.flipT = 0.001
+            s.flipDir = dir
+            emitShelf('step', dir, e.clientX)
+          } else {
+            syncOpen(false, true, e.clientX)
+          }
         } else {
           syncOpen(!s.open, true, e.clientX)
         }
+      } else if (s.open && s.kind === 'book') {
+        syncOpen(false, true, e.clientX)
       }
     } else {
       setIdx(s.pos + s.vel * 0.06, e.clientX)

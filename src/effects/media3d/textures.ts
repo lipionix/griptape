@@ -12,6 +12,9 @@ export interface Label {
   signal: boolean
   cover?: string | undefined
   pages?: number | undefined
+  pagesLabel?: string | undefined
+  year?: string | undefined
+  quotes?: [string, string][] | undefined
 }
 
 export interface Fonts {
@@ -239,23 +242,4 @@ export function bookCoverTexture(l: Label, fonts: Fonts, bgHex: string, onLoad?:
     onLoad,
   )
   return t
-}
-
-/** Dark archival page surface revealed when the book cover opens (hosts crisp in-book DOM quotes). */
-export function bookPageTexture(l: Label, fonts: Fonts): CanvasTexture {
-  const { c, g } = makeCanvas(384, 512)
-  if (g) {
-    g.fillStyle = '#dcd7ca'
-    g.fillRect(0, 0, 384, 512)
-    g.fillStyle = '#0c0c0b'
-    g.fillRect(14, 14, 356, 484)
-    g.strokeStyle = '#383632'
-    g.lineWidth = 2
-    g.strokeRect(24, 24, 336, 464)
-    g.fillStyle = '#383632'
-    g.font = `500 16px ${fonts.mono}`
-    g.textBaseline = 'top'
-    g.fillText(l.title.slice(0, 24).toUpperCase(), 38, 36, 308)
-  }
-  return toTex(c)
 }

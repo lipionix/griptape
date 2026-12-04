@@ -5,7 +5,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ### Added
-- CH-07 Books now opens into a flat 180° two-page 3D book spread with pixel-locked, readable literary quotes in `en`, `kk`, and `ru` (`BookSpread.astro`, `‹ 01/N ›` quote pager with 3D page-turn animation, plus static/mobile fallback), updated edition covers for all 7 books, and book model thickness scaled proportionally to each book's real page count (`pages` in `src/blocks/books/data.ts`).
+- CH-07 Books now opens into a flat 180° two-page 3D spread rendered at crisp 1:1 resolution with high-contrast literary quotes printed directly onto the 3D book page textures in `en`, `kk`, and `ru` (`bookpages.ts`, click left/right page to flip quotes with a 3D turning leaf), updated edition covers for all 7 books, bookmark ribbons removed, and book thickness scaled proportionally to each book's real page count (`pages` in `src/blocks/books/data.ts`).
 - Subpath deployment (`BASE_PATH` / `SITE_URL` pathname) and GitHub Actions workflow (`.github/workflows/deploy.yml`) for GitHub Pages project hosting (D-73).
 
 ### Changed

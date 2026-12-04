@@ -7,7 +7,6 @@ import {
   Raycaster,
   Scene,
   Vector2,
-  Vector3,
   WebGLRenderer,
   WebGLRenderTarget,
 } from 'three'
@@ -36,7 +35,6 @@ export interface StageDraw {
   ty: number
   d: number
   grooveRate: number
-  spreadEl?: HTMLElement | null
   flipT?: number
   flipDir?: number
 }
@@ -89,13 +87,13 @@ function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean } {
       rotX = 0.05 - 0.03 * focus - s.ty * 0.2 * focus + 0.1 * s.openX * focus
       baseScale = 1.02 + 0.14 * focus + 0.06 * s.openX * focus
     } else {
-      // Wide 3/4 showcase shelf: all 7 books visible; active book centers & opens into a flat 2-page spread
+      // Wide 3/4 showcase shelf: all 7 books stay full size and part gently when the active book opens flat
       const bw = m.bookDim?.bw ?? 1.1
       const op = s.openX * focus
-      edgeScale = focus + (1 - focus) * (1 - s.openX * 0.85)
-      x = offIdx * 1.04 + sign * (0.46 + 2.2 * s.openX) * (1 - focus) + bw * 0.5 * op
+      edgeScale = 1
+      x = offIdx * 1.04 + sign * (0.46 + 1.35 * s.openX) * (1 - focus) + bw * 0.5 * op
       y = 0.06 * focus * (1 - s.openX) - absO * 0.02
-      z = -0.8 * (1 - focus) - absO * 0.24 - 1.5 * s.openX * (1 - focus) + 1.08 * focus + 0.2 * op
+      z = -0.8 * (1 - focus) - absO * 0.24 + 1.08 * focus + 0.2 * op
       rotX = (0.04 - s.ty * 0.24 * focus) * (1 - op)
       rotY = 0.95 * (1 - focus) + (0.08 * focus + s.tx * 0.3 * focus) * (1 - op)
       rotZ = 0
@@ -153,8 +151,6 @@ export function createShelfRenderer(tokens: Tokens) {
   camera.position.z = 6.9
   const raycaster = new Raycaster()
   const ndc = new Vector2()
-  const pA = new Vector3()
-  const pB = new Vector3()
   const setCameraFor = (kind: Kind, aspect: number, openX: number) => {
     camera.aspect = aspect
     const narrow = aspect < 1.15
@@ -164,22 +160,23 @@ export function createShelfRenderer(tokens: Tokens) {
         : kind === 'vinyl'
           ? (narrow ? 8.2 : 6.9) - openX * 0.2
           : narrow
-            ? 9.6 - openX * 0.8
-            : 8.4 - openX * 1.35
+            ? 8.8 - openX * 1.1
+            : 8.4 - openX * 1.75
     camera.updateProjectionMatrix()
   }
   const post = createPost(tokens)
-  const pixel = Math.max(1, Math.min(2, Math.round(tokens.cellPx / 3)))
+  const basePixel = Math.max(1, Math.min(2, Math.round(tokens.cellPx / 3)))
+  let pixel = basePixel
   const css = getComputedStyle(document.documentElement)
   const fonts = { mono: css.getPropertyValue('--font-mono'), display: css.getPropertyValue('--font-display') }
   let w = 0
   let h = 0
-  const resize = () => {
+  const resize = (px = pixel) => {
+    pixel = px
     w = innerWidth
     h = innerHeight
     const tw = Math.ceil(w / pixel)
     const th = Math.ceil(h / pixel)
-    // Backing store matches low-res target (CSS image-rendering: pixelated upscales for free -> 9x less post work)
     renderer.setSize(tw, th, false)
     target.setSize(tw, th)
     post.material.uniforms.uRes?.value.set(tw, th)
@@ -223,7 +220,8 @@ export function createShelfRenderer(tokens: Tokens) {
         return false
       }
       if (canvas.style.visibility !== 'visible') canvas.style.visibility = 'visible'
-      if (innerWidth !== w || innerHeight !== h) resize()
+      const wantPixel = stages.some((st) => st.kind === 'book' && st.openX > 0.35) ? 1 : basePixel
+      if (innerWidth !== w || innerHeight !== h || wantPixel !== pixel) resize(wantPixel)
       renderer.setRenderTarget(target)
       target.scissorTest = false
       renderer.setRenderTarget(target)
@@ -259,26 +257,6 @@ export function createShelfRenderer(tokens: Tokens) {
         renderer.setRenderTarget(target)
         for (const m of laid.visible) m.root.visible = true
         renderer.render(scene, camera)
-        if (kind === 'book' && st.spreadEl) {
-          const n = st.models.length
-          const active = n ? st.models[((Math.round(st.pos) % n) + n) % n] : undefined
-          const op = clamp((openX - 0.65) / 0.35, 0, 1)
-          const ss = st.spreadEl.style
-          if (op > 0.01 && active?.bookDim) {
-            const { bw, bh, bd } = active.bookDim
-            pA.set(-bw * 1.4, bh * 0.4, bd * 0.5)
-              .applyMatrix4(active.body.matrixWorld)
-              .project(camera)
-            pB.set(bw * 0.4, -bh * 0.4, bd * 0.5)
-              .applyMatrix4(active.body.matrixWorld)
-              .project(camera)
-            ss.setProperty('--sl', `${((pA.x + 1) * 0.5 * rect.width).toFixed(1)}px`)
-            ss.setProperty('--st', `${((1 - pA.y) * 0.5 * rect.height).toFixed(1)}px`)
-            ss.setProperty('--sw', `${Math.max(0, (pB.x - pA.x) * 0.5 * rect.width).toFixed(1)}px`)
-            ss.setProperty('--sh', `${Math.max(0, (pA.y - pB.y) * 0.5 * rect.height).toFixed(1)}px`)
-            ss.setProperty('--so', op.toFixed(3))
-          } else if (ss.getPropertyValue('--so') !== '0') ss.setProperty('--so', '0')
-        }
         for (const m of laid.visible) m.root.visible = false
       }
       renderer.setRenderTarget(null)

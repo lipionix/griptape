@@ -2,7 +2,7 @@
 // Static/FX-OFF fallback cards + data-* metadata consumed by src/effects/media3d.
 import { getImage } from 'astro:assets'
 import type { MediaItem, MediaKind } from '../blocks/types'
-import type { Locale } from '../i18n'
+import { type Locale, useT } from '../i18n'
 import { type L10n, pick } from '../i18n/l10n'
 import Figure from './Figure.astro'
 
@@ -13,10 +13,16 @@ interface Props {
   label: string
 }
 const { kind, items, locale, label } = Astro.props
+const t = useT(locale)
 const nameOf = (item: MediaItem) => (typeof item.title === 'string' ? item.title : pick(item.title, locale))
 const altOf = (item: MediaItem): L10n =>
   typeof item.title === 'string' ? { en: item.title, kk: item.title, ru: item.title } : item.title
 const creatorOf = (item: MediaItem) => (typeof item.creator === 'string' ? item.creator : pick(item.creator, locale))
+const pagesText = (item: MediaItem) => (item.pages ? `${item.pages} ${t('books.pages')}` : undefined)
+const quotesJson = (item: MediaItem) =>
+  item.quotes?.length
+    ? JSON.stringify(item.quotes.map((q) => [pick(q.text, locale), pick(q.source, locale)]))
+    : undefined
 const covers = await Promise.all(
   items.map((item) => (item.cover ? getImage({ src: item.cover, width: 384, format: 'webp' }) : null)),
 )
@@ -35,6 +41,9 @@ const covers = await Promise.all(
         data-tone={item.tone ?? 'ink'}
         data-cover={cov?.src}
         data-pages={item.pages}
+        data-pages-label={pagesText(item)}
+        data-year={item.year}
+        data-quotes={quotesJson(item)}
       >
         <button type="button" class={`card card-${kind}`} data-select={i} aria-pressed={i === 0 ? 'true' : 'false'}>
           {item.cover && (

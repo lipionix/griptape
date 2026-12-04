@@ -91,10 +91,7 @@
     "title": "Favorite books",
     "nav": "Books",
     "lead": "Hard science fiction, Russian classics, and Dostoevsky's language.",
-    "pages": "pp.",
-    "quote_prev": "Previous quote",
-    "quote_next": "Next quote",
-    "reader_label": "Book quotes"
+    "pages": "pp."
   },
   "projects": {
     "title": "What I build",
