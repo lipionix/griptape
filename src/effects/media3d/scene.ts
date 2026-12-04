@@ -54,8 +54,8 @@ export function createShelfRenderer(tokens: Tokens) {
         : kind === 'vinyl'
           ? (narrow ? 8.2 : 6.9) - openX * 0.2
           : narrow
-            ? 8.4 - openX * 1.4
-            : 8.4 - openX * 2.1
+            ? 8.8 - openX * 1.2
+            : 8.4 - openX * 1.65
     camera.updateProjectionMatrix()
   }
   const post = createPost(tokens)
