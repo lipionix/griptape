@@ -24,9 +24,101 @@ export interface ClipRect {
 }
 
 export interface StageDraw {
+  kind: Kind
   models: Model[]
   rect: DOMRect
   clip: ClipRect
+  pos: number
+  openX: number
+  tx: number
+  ty: number
+  d: number
+  grooveRate: number
+}
+
+const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n))
+const smoothEdge = (a: number, b: number, x: number) => {
+  const t = clamp((x - a) / (b - a), 0, 1)
+  return t * t * (3 - 2 * t)
+}
+
+function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean } {
+  const visible: Model[] = []
+  let spinning = false
+  const total = s.models.length
+  const maxSpan = total <= 4 ? 2.02 : 3.35
+  const fadeStart = total <= 4 ? 1.35 : 2.3
+  for (let i = 0; i < total; i++) {
+    const m = s.models[i]
+    if (!m) continue
+    let offIdx = (((i - s.pos) % total) + total) % total
+    if (offIdx > total / 2) offIdx -= total
+    const absO = Math.abs(offIdx)
+    const focus = clamp(1 - absO, 0, 1)
+    const sign = Math.sign(offIdx)
+    let edgeScale = 1 - smoothEdge(fadeStart, maxSpan, absO)
+    let x = 0
+    let y = 0
+    let z = 0
+    let rotX = 0.04 - s.ty * 0.24 * focus
+    let rotY = 0
+    let rotZ = 0
+    let baseScale = 1 + 0.16 * focus + 0.08 * s.openX * focus
+
+    if (s.kind === 'vinyl') {
+      if (offIdx >= 0) {
+        edgeScale = 1 - smoothEdge(2.8, 4.1, offIdx)
+        x = -0.14 + offIdx * 0.24 - 0.16 * s.openX * focus
+        y = offIdx * 0.26 - 0.12 * focus
+        z = 0.9 * focus - offIdx * 0.85 + 0.35 * s.openX * focus
+        rotX = -0.05 * (1 - focus) + 0.03 * focus - s.ty * 0.22 * focus
+        rotY = -0.14 * (1 - focus) - offIdx * 0.03 + s.tx * 0.34 * focus
+        rotZ = -offIdx * 0.02
+      } else {
+        const flip = clamp(-offIdx, 0, 1.3)
+        edgeScale = 1 - smoothEdge(0.32, 0.98, flip)
+        x = -0.14 * focus - flip * 0.42
+        y = -0.04 * focus - flip * 1.05
+        z = 0.9 + flip * 0.95
+        rotX = 0.03 + flip * 0.92 - s.ty * 0.22 * focus
+        rotY = s.tx * 0.34 * focus + flip * 0.12
+        rotZ = flip * 0.08
+      }
+      baseScale = 1.04 + 0.14 * focus + 0.08 * s.openX * focus
+    } else if (s.kind === 'vhs') {
+      x = offIdx * 1.68
+      y = 0.06 * focus - absO * 0.12
+      z = -absO * 1.35 + 1.0 * focus + 0.45 * s.openX * focus
+      rotY = -sign * 0.82 * (1 - focus) + s.tx * 0.36 * focus
+      rotZ = -offIdx * 0.04
+      rotX = 0.06 - 0.04 * focus - s.ty * 0.24 * focus + 0.12 * s.openX * focus
+      baseScale = 1.04 + 0.16 * focus + 0.08 * s.openX * focus
+    } else {
+      x = offIdx * 0.56 + sign * 0.68 * (1 - focus) + 0.32 * s.openX * focus
+      y = 0.04 * focus - 0.06 * (1 - focus)
+      z = -1.15 * (1 - focus) - absO * 0.2 + 1.3 * focus + 0.35 * s.openX * focus
+      rotY = 1.48 * (1 - focus) + 0.1 * focus + s.tx * 0.34 * focus
+      rotZ = 0
+      baseScale = 1.02 + 0.12 * focus + 0.08 * s.openX * focus
+    }
+
+    if (edgeScale <= 0.02) continue
+    m.root.position.set(x, y, z)
+    m.root.rotation.set(rotX, rotY, rotZ)
+    m.root.scale.setScalar(baseScale * edgeScale)
+
+    if (focus > 0.35 && m.spin.length) {
+      const rate = s.kind === 'vinyl' ? (1.6 + s.grooveRate * 2.2) * (1 + s.openX * 0.65) : 1.9 * (1 + s.openX * 0.5)
+      m.spin.forEach((p, idx) => {
+        p.rotation.z -= s.d * rate * focus * (m.spinRates[idx] ?? 1)
+      })
+      spinning = true
+    }
+    if (m.slide) m.slide.position.x = 0.22 + 0.36 * focus + 0.3 * s.openX * focus
+    if (m.hinge) m.hinge.rotation.y = (-0.22 * focus - 1.65 * s.openX * focus) * focus
+    visible.push(m)
+  }
+  return { visible, spinning }
 }
 
 function makeStudioEnv(renderer: WebGLRenderer) {
@@ -73,8 +165,8 @@ export function createShelfRenderer(tokens: Tokens) {
   fill.position.set(0, -4, 3)
   scene.add(key, rim, fill)
 
-  const camera = new PerspectiveCamera(20, 1, 0.1, 60)
-  camera.position.z = 8.4
+  const camera = new PerspectiveCamera(22, 1, 0.1, 60)
+  camera.position.z = 6.4
   const post = createPost(tokens)
   const pixel = Math.max(1, Math.min(2, Math.round(tokens.cellPx / 3)))
   const css = getComputedStyle(document.documentElement)
@@ -101,10 +193,10 @@ export function createShelfRenderer(tokens: Tokens) {
       scene.add(m.root)
       return m
     },
-    render(stages: StageDraw[]) {
+    render(stages: StageDraw[]): boolean {
       if (!stages.length) {
         if (canvas.style.visibility !== 'hidden') canvas.style.visibility = 'hidden'
-        return
+        return false
       }
       if (canvas.style.visibility !== 'visible') canvas.style.visibility = 'visible'
       if (innerWidth !== w || innerHeight !== h) resize()
@@ -113,7 +205,9 @@ export function createShelfRenderer(tokens: Tokens) {
       renderer.setRenderTarget(target)
       renderer.clear()
       target.scissorTest = true
-      for (const { models, rect, clip } of stages) {
+      let spinning = false
+      for (const st of stages) {
+        const { kind, rect, clip, openX } = st
         const cl = Math.max(rect.left, clip.l)
         const ct = Math.max(rect.top, clip.t)
         const cr = Math.min(rect.right, clip.r)
@@ -133,20 +227,27 @@ export function createShelfRenderer(tokens: Tokens) {
 
         const aspect = vw / vh
         camera.aspect = aspect
-        camera.position.z = aspect < 1.3 ? 10.2 : 8.2
+        const narrow = aspect < 1.15
+        const baseZ =
+          kind === 'vhs' ? (narrow ? 7.2 : 5.4) : kind === 'vinyl' ? (narrow ? 7.4 : 6.1) : narrow ? 8.6 : 7.3
+        camera.position.z = baseZ - openX * 0.45
         camera.updateProjectionMatrix()
+
+        const laid = layoutStage(st)
+        if (laid.spinning) spinning = true
 
         target.viewport.set(vx, vy, vw, vh)
         target.scissor.set(sx, sy, sw, sh)
         renderer.setRenderTarget(target)
-        for (const m of models) m.root.visible = true
+        for (const m of laid.visible) m.root.visible = true
         renderer.render(scene, camera)
-        for (const m of models) m.root.visible = false
+        for (const m of laid.visible) m.root.visible = false
       }
       renderer.setRenderTarget(null)
       const u = post.material.uniforms
       if (u.tSrc) u.tSrc.value = target.texture
       renderer.render(post.scene, post.camera)
+      return spinning
     },
     dispose() {
       envRt.dispose()

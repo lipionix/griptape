@@ -12,14 +12,10 @@ const firstOf = (artist: string) =>
 ---
 
 <div class="music" data-music>
-  <div class="header-row" data-quiet>
-    <div class="genres">
-      <span class="label">{t('albums.genres_label')}</span>
+  <MediaShelf id="albums" kind="vinyl" items={items} locale={locale} label={t('albums.title')} layout="split">
+    <div slot="head" class="music-head">
       <p class="lead">{t('albums.lead')}</p>
-    </div>
-    <div class="artists" role="group" aria-label={t('albums.artists_label')}>
-      <span class="label">{t('albums.artists_label')}</span>
-      <div class="artist-list">
+      <div class="artist-list" role="group" aria-label={t('albums.artists_label')}>
         {artists.map((artist, i) => (
           <button
             type="button"
@@ -33,12 +29,7 @@ const firstOf = (artist: string) =>
         ))}
       </div>
     </div>
-  </div>
-
-  <div class="shelf-wrap">
-    <span class="sublabel" data-quiet>{t('albums.records_note')}</span>
-    <MediaShelf id="albums" kind="vinyl" items={items} locale={locale} label={t('albums.title')} />
-  </div>
+  </MediaShelf>
 </div>
 
 <script>
@@ -63,29 +54,12 @@ for (const wrap of document.querySelectorAll<HTMLElement>('[data-music]')) {
 
 <style>
 .music {
+  width: 100%;
+  min-width: 0;
+}
+.music-head {
   display: grid;
   gap: calc(var(--spacing) * 3);
-  width: 100%;
-}
-.header-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: calc(var(--spacing) * 5);
-  padding-bottom: calc(var(--spacing) * 3);
-  border-bottom: 1px solid var(--color-line);
-  align-items: start;
-}
-.genres,
-.artists {
-  display: grid;
-  gap: calc(var(--spacing) * 2);
-}
-.label,
-.sublabel {
-  font-size: var(--text-micro);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-3);
 }
 .lead {
   font-size: var(--text-small);
@@ -98,9 +72,10 @@ for (const wrap of document.querySelectorAll<HTMLElement>('[data-music]')) {
 }
 .artist-btn {
   min-height: var(--tap-min);
-  padding-inline: calc(var(--spacing) * 3);
+  padding-inline: calc(var(--spacing) * 2);
   border: 1px solid var(--color-line-strong);
-  font-size: var(--text-small);
+  font-size: var(--text-micro);
+  letter-spacing: 0.06em;
   color: var(--color-ink-2);
 }
 .artist-btn:hover {
@@ -110,16 +85,5 @@ for (const wrap of document.querySelectorAll<HTMLElement>('[data-music]')) {
 .artist-btn[aria-pressed="true"] {
   border-color: var(--color-signal);
   color: var(--color-ink);
-}
-.shelf-wrap {
-  display: grid;
-  gap: var(--spacing);
-  --stage-h: clamp(calc(var(--spacing) * 48), 32vh, calc(var(--spacing) * 66));
-}
-@media (max-width: 780px) {
-  .header-row {
-    grid-template-columns: 1fr;
-    gap: calc(var(--spacing) * 4);
-  }
 }
 </style>

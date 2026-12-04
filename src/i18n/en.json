@@ -21,6 +21,10 @@
     "snd_off": "SND: OFF",
     "crt": "CRT",
     "inspect": "Drag / scroll",
+    "spin": "Spin record",
+    "open_book": "Open cover",
+    "inspect_tape": "Inspect tape",
+    "close_view": "Close view",
     "prev": "Previous",
     "degauss": "Trigger CRT glitch",
     "crt_level": "CRT intensity"
@@ -75,9 +79,7 @@
     "title": "Favorite artists & albums",
     "nav": "Music",
     "lead": "My favorite artists and the albums of\u00A0theirs I love most — hip-hop, rap, country, and a little rock.",
-    "genres_label": "Genres",
-    "artists_label": "Favorite artists",
-    "records_note": "Favorite albums"
+    "artists_label": "Favorite artists"
   },
   "films": {
     "title": "Favorite films",

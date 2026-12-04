@@ -16,8 +16,8 @@ Status: base built (M-01/M-02, three.js W-07, D-34); blocks M-03..M-06 wait for 
 - Budgets in `check:dist`: first-screen/all other JS <= 40 kB gz; 3D chunk <= 180 kB gz.
 
 ## Files
-- `src/components/MediaShelf.astro`: arcmarumo-style 3D arc fan carousel stage (`[data-carousel-stage]`) + centered transport/caption/pips + static horizontal CSS card fallback; carries `data-effect="media3d"`.
-- `src/effects/media3d/`: `index.ts` (arc fan layout, spring scrub, center spin/slide/open, `pause()`), `input.ts` (drag-to-scrub, click left/right to center, click center to open/inspect, hover tilt, clip rects), `scene.ts` (studio softbox env, unified viewport per shelf, clipped scissors), `models.ts` (VHS, square vinyl + grooved disc, varied books with opened first page), `textures.ts` (procedural canvases), `post.ts` (ACES + rim + Bayer8 dither).
+- `src/components/MediaShelf.astro` (+ `MediaCards.astro`, `MediaDeck.astro`): bespoke layout per kind (`split` catalog + tall 3D stage for `vinyl` and `book`; `wide` full-width stage + 4 named film tabs + single-row deck for `vhs`), audio-ready deck bar (`shelf:select` / `shelf:play`), static fallback cards; carries `data-effect="media3d"`.
+- `src/effects/media3d/`: `index.ts` (springs, `pause()` auto-stop for `shelf:play`), `input.ts` (drag/wheel/click-to-inspect + `shelf:toggle-open` / `shelf:play`), `scene.ts` (studio softbox env, per-kind camera `z` + inspect zoom, depth layouts: vinyl record crate, VHS pull-forward rack, book spine shelf + pull-out), `models.ts` (VHS, vinyl + grooved disc, books), `textures.ts`, `post.ts` (ACES + rim + Bayer8 dither).
 - `src/blocks/<id>/data.ts`: the items. `src/blocks/<id>/Block.astro`: the DOM list (the real UI).
 
 ## Data model

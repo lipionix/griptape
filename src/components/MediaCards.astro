@@ -1,0 +1,117 @@
+---
+// Static/FX-OFF fallback cards + data-* metadata consumed by src/effects/media3d.
+import { getImage } from 'astro:assets'
+import type { MediaItem, MediaKind } from '../blocks/types'
+import type { Locale } from '../i18n'
+import { type L10n, pick } from '../i18n/l10n'
+import Figure from './Figure.astro'
+
+interface Props {
+  kind: MediaKind
+  items: MediaItem[]
+  locale: Locale
+  label: string
+}
+const { kind, items, locale, label } = Astro.props
+const nameOf = (item: MediaItem) => (typeof item.title === 'string' ? item.title : pick(item.title, locale))
+const altOf = (item: MediaItem): L10n =>
+  typeof item.title === 'string' ? { en: item.title, kk: item.title, ru: item.title } : item.title
+const creatorOf = (item: MediaItem) => (typeof item.creator === 'string' ? item.creator : pick(item.creator, locale))
+const covers = await Promise.all(
+  items.map((item) => (item.cover ? getImage({ src: item.cover, width: 384, format: 'webp' }) : null)),
+)
+---
+
+<ul class="cards" aria-label={label}>
+  {items.map((item, i) => {
+    const cov = covers[i]
+    return (
+      <li
+        data-idx={i}
+        data-item={item.id}
+        data-title={nameOf(item)}
+        data-sub={creatorOf(item)}
+        data-note={item.note ? pick(item.note, locale) : ''}
+        data-tone={item.tone ?? 'ink'}
+        data-cover={cov?.src}
+      >
+        <button type="button" class={`card card-${kind}`} data-select={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {item.cover && (
+            <span class="card-art">
+              <Figure src={item.cover} alt={altOf(item)} locale={locale} width={240} treatment="mono" />
+            </span>
+          )}
+          <span class="sticker">{nameOf(item)}</span>
+        </button>
+      </li>
+    )
+  })}
+</ul>
+
+<style>
+.cards {
+  display: flex;
+  gap: calc(var(--spacing) * 4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: calc(var(--spacing) * 4) 0;
+  margin: 0;
+  list-style: none;
+}
+.cards > li {
+  flex: 0 0 calc(var(--spacing) * 52);
+  scroll-snap-align: center;
+}
+:global(.shelf[data-live]) .cards {
+  visibility: hidden;
+  pointer-events: none;
+}
+.card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  align-content: end;
+  width: 100%;
+  padding: calc(var(--spacing) * 2);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-bg);
+}
+.card-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.72;
+}
+.card-art :global(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card[aria-pressed="true"] {
+  border-color: var(--color-signal);
+}
+.card-vhs {
+  aspect-ratio: 16 / 10;
+}
+.card-vinyl {
+  align-content: center;
+  aspect-ratio: 1;
+}
+.card-book {
+  aspect-ratio: 3 / 4;
+  max-height: calc(var(--stage-h) - var(--spacing) * 6);
+}
+.sticker {
+  position: relative;
+  padding: var(--spacing) calc(var(--spacing) * 2);
+  background: var(--color-ink);
+  color: var(--color-bg);
+  font-size: var(--text-micro);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+[data-tone="signal"] .sticker {
+  background: var(--color-signal);
+}
+</style>

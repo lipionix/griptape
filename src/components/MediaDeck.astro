@@ -1,0 +1,145 @@
+---
+// Active-item readout + transport/inspect deck (audio-ready slot for vinyl playback).
+import type { MediaItem, MediaKind } from '../blocks/types'
+import { type Locale, useT } from '../i18n'
+import { pick } from '../i18n/l10n'
+
+interface Props {
+  kind: MediaKind
+  items: MediaItem[]
+  locale: Locale
+}
+const { kind, items, locale } = Astro.props
+const t = useT(locale)
+const nameOf = (item: MediaItem) => (typeof item.title === 'string' ? item.title : pick(item.title, locale))
+const creatorOf = (item: MediaItem) => (typeof item.creator === 'string' ? item.creator : pick(item.creator, locale))
+const caption = (item: MediaItem) => (item.year == null ? nameOf(item) : `${nameOf(item)} (${item.year})`)
+const inspectLabel = kind === 'vinyl' ? t('site.spin') : kind === 'book' ? t('site.open_book') : t('site.inspect_tape')
+const closeLabel = t('site.close_view')
+---
+
+<div class="deck" data-deck>
+  <div class="readout" aria-live="polite">
+    {items.map((item, i) => (
+      <div class="info" data-info={i} hidden={i !== 0}>
+        <p class="pt glitch">{caption(item)}</p>
+        <p class="pc">{creatorOf(item)}</p>
+        {item.note && <p class="pn">{pick(item.note, locale)}</p>}
+      </div>
+    ))}
+  </div>
+
+  <div class="transport">
+    <button type="button" class="nav-btn" data-prev aria-label={t('site.prev')}>‹</button>
+    <button
+      type="button"
+      class="act-btn"
+      data-inspect
+      data-label-open={inspectLabel}
+      data-label-close={closeLabel}
+      aria-pressed="false"
+    >
+      {inspectLabel}
+    </button>
+    <button type="button" class="nav-btn" data-next aria-label={t('site.next')}>›</button>
+  </div>
+</div>
+
+<style>
+.deck {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+}
+:global(.shelf[data-layout="split"]) .deck {
+  display: grid;
+}
+.readout {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.info {
+  display: grid;
+  gap: var(--spacing);
+}
+.info[hidden] {
+  display: none;
+}
+.info[data-enter] .pt {
+  animation: title-swap var(--dur-print) steps(6, end) both;
+}
+.info[data-enter] .pc,
+.info[data-enter] .pn {
+  animation: sub-swap var(--dur-out) var(--ease-out) both;
+}
+@keyframes title-swap {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    transform: translateY(var(--spacing));
+  }
+  100% {
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+@keyframes sub-swap {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--spacing) * 2));
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pt {
+  font-size: var(--text-lead);
+  color: var(--color-ink);
+  max-width: none;
+}
+.pc {
+  font-size: var(--text-small);
+  color: var(--color-ink-3);
+  max-width: none;
+}
+.pn {
+  font-size: var(--text-small);
+  color: var(--color-ink-2);
+}
+.transport {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+.nav-btn,
+.act-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink-2);
+  line-height: 1;
+}
+.nav-btn {
+  font-size: var(--text-lead);
+}
+.act-btn {
+  padding-inline: calc(var(--spacing) * 3);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nav-btn:hover,
+.act-btn:hover {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.act-btn[aria-pressed="true"] {
+  border-color: var(--color-signal);
+  color: var(--color-ink);
+}
+:global(.shelf:not([data-live])) .act-btn {
+  display: none;
+}
+</style>

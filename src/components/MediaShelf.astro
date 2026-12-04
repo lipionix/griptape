@@ -1,10 +1,10 @@
 ---
-// Media shelf (docs/specs/media-3d.md): arcmarumo-style 3D arc fan carousel + accessible fallback cards.
-import { getImage } from 'astro:assets'
+// Media shelf (docs/specs/media-3d.md): bespoke 3D stage per kind (vinyl crate, VHS rack, book spine shelf).
 import type { MediaItem, MediaKind } from '../blocks/types'
 import { type Locale, useT } from '../i18n'
-import { type L10n, pick } from '../i18n/l10n'
-import Figure from './Figure.astro'
+import { pick } from '../i18n/l10n'
+import MediaCards from './MediaCards.astro'
+import MediaDeck from './MediaDeck.astro'
 
 interface Props {
   id: string
@@ -12,74 +12,36 @@ interface Props {
   items: MediaItem[]
   locale: Locale
   label: string
+  layout?: 'split' | 'wide'
 }
-const { kind, items, locale, label } = Astro.props
+const { kind, items, locale, label, layout = kind === 'vhs' ? 'wide' : 'split' } = Astro.props
 const t = useT(locale)
 const nameOf = (item: MediaItem) => (typeof item.title === 'string' ? item.title : pick(item.title, locale))
-const altOf = (item: MediaItem): L10n =>
-  typeof item.title === 'string' ? { en: item.title, kk: item.title, ru: item.title } : item.title
 const creatorOf = (item: MediaItem) => (typeof item.creator === 'string' ? item.creator : pick(item.creator, locale))
-const caption = (item: MediaItem) => (item.year == null ? nameOf(item) : `${nameOf(item)} (${item.year})`)
-const covers = await Promise.all(
-  items.map((item) => (item.cover ? getImage({ src: item.cover, width: 384, format: 'webp' }) : null)),
-)
 ---
 
-<div class="shelf" data-media={kind} data-effect="media3d" data-active="0">
+<div class="shelf" data-media={kind} data-layout={layout} data-effect="media3d" data-active="0" data-open="false">
   <div class="stage" data-carousel-stage tabindex="0" role="region" aria-label={label}>
-    <ul class="cards" aria-label={label}>
-      {items.map((item, i) => {
-        const cov = covers[i]
-        return (
-          <li
-            data-idx={i}
-            data-item={item.id}
-            data-title={nameOf(item)}
-            data-sub={creatorOf(item)}
-            data-note={item.note ? pick(item.note, locale) : ''}
-            data-tone={item.tone ?? 'ink'}
-            data-cover={cov?.src}
-          >
-            <button type="button" class={`card card-${kind}`} data-select={i} aria-pressed={i === 0 ? 'true' : 'false'}>
-              {item.cover && (
-                <span class="card-art">
-                  <Figure src={item.cover} alt={altOf(item)} locale={locale} width={240} treatment="mono" />
-                </span>
-              )}
-              <span class="sticker">{nameOf(item)}</span>
-            </button>
-          </li>
-        )
-      })}
-    </ul>
+    <MediaCards kind={kind} items={items} locale={locale} label={label} />
+    <span class="stage-hint" aria-hidden="true" data-quiet>[{t('site.inspect')}]</span>
   </div>
 
-  <div class="meta" data-quiet>
-    <div class="transport">
-      <button type="button" class="nav-btn" data-prev aria-label={t('site.prev')}>‹</button>
-      <span class="hint" aria-hidden="true">[{t('site.inspect')}]</span>
-      <button type="button" class="nav-btn" data-next aria-label={t('site.next')}>›</button>
-    </div>
+  <div class="panel" data-quiet>
+    <slot name="head" />
 
-    <div class="readout-box" aria-live="polite">
-      {items.map((item, i) => (
-        <div class="info" data-info={i} hidden={i !== 0}>
-          <p class="pt glitch">{caption(item)}</p>
-          <p class="pc">{creatorOf(item)}</p>
-          {item.note && <p class="pn">{pick(item.note, locale)}</p>}
-        </div>
-      ))}
-    </div>
-    <ol class="pips" aria-label={label}>
+    <ol class="index" aria-label={label}>
       {items.map((item, i) => (
         <li>
-          <button type="button" class="pip" data-pip={i} aria-current={i === 0 ? 'true' : undefined}>
-            <span>{String(i + 1).padStart(2, '0')}</span>
-            <span class="sr-only"> {nameOf(item)}</span>
+          <button type="button" class="row-btn" data-pip={i} aria-current={i === 0 ? 'true' : undefined}>
+            <span class="row-num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="row-title">{nameOf(item)}</span>
+            <span class="row-meta">{layout === 'split' ? (item.year ?? creatorOf(item)) : (item.year ?? '')}</span>
           </button>
         </li>
       ))}
     </ol>
+
+    <MediaDeck kind={kind} items={items} locale={locale} />
   </div>
 </div>
 
@@ -89,6 +51,22 @@ const covers = await Promise.all(
   gap: calc(var(--spacing) * 4);
   width: 100%;
   min-width: 0;
+}
+.shelf[data-layout="split"] {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.45fr);
+  grid-template-areas: "panel stage";
+  align-items: center;
+  gap: calc(var(--spacing) * 6);
+}
+.shelf[data-layout="split"] .panel {
+  grid-area: panel;
+}
+.shelf[data-layout="split"] .stage {
+  grid-area: stage;
+  height: var(--stage-split-h);
+}
+.shelf[data-layout="wide"] .stage {
+  height: var(--stage-wide-h);
 }
 .stage {
   position: relative;
@@ -103,6 +81,20 @@ const covers = await Promise.all(
 .stage:active {
   cursor: grabbing;
 }
+.stage-hint {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+  pointer-events: none;
+  opacity: 0;
+}
+.shelf[data-live] .stage-hint {
+  opacity: 1;
+}
 :global(.shelf3d) {
   position: fixed;
   inset: 0;
@@ -112,180 +104,97 @@ const covers = await Promise.all(
   pointer-events: none;
   image-rendering: pixelated;
 }
-.cards {
-  display: flex;
-  gap: calc(var(--spacing) * 4);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: calc(var(--spacing) * 4) 0;
-  margin: 0;
-  list-style: none;
-}
-.cards > li {
-  flex: 0 0 calc(var(--spacing) * 52);
-  scroll-snap-align: center;
-}
-.shelf[data-live] .cards {
-  visibility: hidden;
-  pointer-events: none;
-}
-.card {
-  position: relative;
-  overflow: hidden;
+.panel {
   display: grid;
-  align-content: end;
-  width: 100%;
-  padding: calc(var(--spacing) * 2);
-  border: 1px solid var(--color-line-strong);
-  background: var(--color-bg);
-}
-.card-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.72;
-}
-.card-art :global(img) {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.card[aria-pressed="true"] {
-  border-color: var(--color-signal);
-}
-.card-vhs {
-  aspect-ratio: 16 / 10;
-}
-.card-vinyl {
-  align-content: center;
-  aspect-ratio: 1;
-}
-.card-book {
-  aspect-ratio: 3 / 4;
-  max-height: calc(var(--stage-h) - var(--spacing) * 6);
-}
-.sticker {
-  position: relative;
-  padding: var(--spacing) calc(var(--spacing) * 2);
-  background: var(--color-ink);
-  color: var(--color-bg);
-  font-size: var(--text-micro);
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
-}
-[data-tone="signal"] .sticker {
-  background: var(--color-signal);
-}
-.meta {
-  display: grid;
-  justify-items: center;
   gap: calc(var(--spacing) * 3);
-  text-align: center;
+  min-width: 0;
 }
-.transport {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 4);
-}
-.nav-btn {
-  min-width: var(--tap-min);
-  min-height: var(--tap-min);
-  border: 1px solid var(--color-line-strong);
-  color: var(--color-ink-2);
-  font-size: var(--text-lead);
-  line-height: 1;
-}
-.nav-btn:hover {
-  background: var(--color-ink);
-  color: var(--color-bg);
-}
-.hint {
-  font-size: var(--text-micro);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-ink-3);
-}
-.readout-box {
-  height: calc(var(--spacing) * 26);
-  overflow: hidden;
+.index {
   display: grid;
-  align-content: start;
-  justify-items: center;
-}
-.info {
-  display: grid;
-  gap: var(--spacing);
-  justify-items: center;
-}
-.info[hidden] {
-  display: none;
-}
-.info[data-enter] .pt {
-  animation: title-swap var(--dur-print) steps(6, end) both;
-}
-.info[data-enter] .pc,
-.info[data-enter] .pn {
-  animation: sub-swap var(--dur-out) var(--ease-out) both;
-}
-@keyframes title-swap {
-  0% {
-    clip-path: inset(0 100% 0 0);
-    transform: translateY(var(--spacing));
-  }
-  100% {
-    clip-path: inset(0);
-    transform: none;
-  }
-}
-@keyframes sub-swap {
-  0% {
-    opacity: 0;
-    transform: translateY(calc(var(--spacing) * 2));
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-.pt {
-  font-size: var(--text-lead);
-  color: var(--color-ink);
-  max-width: none;
-}
-.pc {
-  font-size: var(--text-small);
-  color: var(--color-ink-3);
-  max-width: none;
-}
-.pn {
-  font-size: var(--text-small);
-  color: var(--color-ink-2);
-}
-.pips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
   gap: 2px;
   margin: 0;
-  padding: 0;
+  padding: calc(var(--spacing) * 2) 0;
   list-style: none;
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
 }
-.pip {
-  min-width: calc(var(--spacing) * 8);
+.shelf[data-layout="wide"] .index {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.row-btn {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 2);
+  width: 100%;
   min-height: var(--tap-min);
-  padding-inline: var(--spacing);
+  padding: var(--spacing) calc(var(--spacing) * 2);
+  border-left: 2px solid transparent;
+  text-align: left;
+  color: var(--color-ink-2);
+  font-size: var(--text-small);
+}
+.shelf[data-layout="wide"] .row-btn {
+  border-left: none;
+  border-bottom: 2px solid var(--color-line);
+  padding: calc(var(--spacing) * 2);
+}
+.row-btn:hover {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.row-btn:hover .row-num,
+.row-btn:hover .row-meta {
+  color: var(--color-bg);
+}
+.row-btn[aria-current="true"] {
+  border-left-color: var(--color-signal);
+  color: var(--color-ink);
+  background: var(--color-bg-raised);
+}
+.shelf[data-layout="wide"] .row-btn[aria-current="true"] {
+  border-left-color: transparent;
+  border-bottom-color: var(--color-signal);
+}
+.row-num {
   font-size: var(--text-micro);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
-  border-bottom: 2px solid transparent;
 }
-.pip:hover {
-  background: var(--color-ink);
-  color: var(--color-bg);
+.row-btn[aria-current="true"] .row-num {
+  color: var(--color-signal);
 }
-.pip[aria-current="true"] {
-  color: var(--color-ink);
-  border-bottom-color: var(--color-signal);
+.row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row-meta {
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-3);
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .shelf[data-layout="split"] {
+    grid-template-columns: 1fr;
+    grid-template-areas: "stage" "panel";
+    gap: calc(var(--spacing) * 4);
+  }
+  .shelf[data-layout="split"] .stage,
+  .shelf[data-layout="wide"] .stage {
+    height: var(--stage-h);
+  }
+  .shelf[data-layout="wide"] .index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .shelf[data-layout="wide"] .index {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

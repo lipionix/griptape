@@ -57,7 +57,9 @@
   --max-w: 1440px;
   --measure: 62ch;
   --hud-h: 40px;
-  --stage-h: clamp(260px, 46vh, 460px); /* 3D arc carousel viewport height */
+  --stage-h: clamp(280px, 46vh, 440px); /* 3D shelf stage mobile/fallback height */
+  --stage-wide-h: clamp(320px, 56vh, 540px); /* 3D wide stage (films) */
+  --stage-split-h: clamp(340px, 60vh, 580px); /* 3D split stage (albums, books) */
 
   --crt: 0.75; /* master CRT dial 0..1 (?crt= overrides) */
 

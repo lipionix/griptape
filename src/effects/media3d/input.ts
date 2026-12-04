@@ -61,6 +61,25 @@ export function bindCarousel(
     const pan = clientX !== undefined ? clamp((clientX / Math.max(1, innerWidth) - 0.5) * 0.44, -0.22, 0.22) : undefined
     dispatchEvent(new CustomEvent('tv:shelf', { detail: { kind: s.kind, action, dir, pan } }))
   }
+  const syncOpen = (open: boolean, emit = true, clientX?: number) => {
+    if (s.open === open && emit) return
+    s.open = open
+    s.shelf.dataset.open = String(open)
+    const n = s.models.length
+    const idx = n ? ((Math.round(s.target) % n) + n) % n : 0
+    const id = s.shelf.querySelector<HTMLElement>(`li[data-idx="${idx}"]`)?.dataset.item ?? ''
+    if (emit) {
+      emitShelf(open ? 'open' : 'close', undefined, clientX)
+      onGlitch()
+    }
+    s.shelf.dispatchEvent(
+      new CustomEvent('shelf:play', {
+        bubbles: true,
+        detail: { kind: s.kind, index: idx, id, playing: open },
+      }),
+    )
+    markDirty()
+  }
   const setIdx = (idx: number, clientX?: number) => {
     const n = s.models.length
     if (!n) return
@@ -70,7 +89,7 @@ export function bindCarousel(
       emitShelf('step', next > s.target ? 1 : -1, clientX)
     }
     s.target = next
-    s.open = false
+    if (s.open) syncOpen(false, false)
     const wrapped = ((next % n) + n) % n
     s.shelf.dispatchEvent(new CustomEvent('shelf:set', { detail: wrapped }))
     markDirty()
@@ -88,10 +107,18 @@ export function bindCarousel(
         if (delta > n / 2) delta -= n
         if (delta < -n / 2) delta += n
         s.target += delta
-        s.open = false
+        if (s.open) syncOpen(false, false)
         onGlitch()
       }
       markDirty()
+    },
+    { signal },
+  )
+
+  s.shelf.addEventListener(
+    'shelf:toggle-open',
+    () => {
+      syncOpen(!s.open, true)
     },
     { signal },
   )
@@ -143,13 +170,9 @@ export function bindCarousel(
     if (moved < 8) {
       const b = s.stage.getBoundingClientRect()
       const rel = ((downX - b.left) / Math.max(1, b.width)) * 2 - 1
-      if (rel < -0.22) setIdx(s.target - 1, e.clientX)
-      else if (rel > 0.22) setIdx(s.target + 1, e.clientX)
-      else {
-        s.open = !s.open
-        emitShelf(s.open ? 'open' : 'close', undefined, e.clientX)
-        onGlitch()
-      }
+      if (s.kind === 'vhs' && rel < -0.3) setIdx(s.target - 1, e.clientX)
+      else if (s.kind === 'vhs' && rel > 0.3) setIdx(s.target + 1, e.clientX)
+      else syncOpen(!s.open, true, e.clientX)
     } else {
       setIdx(s.pos + s.vel * 0.06, e.clientX)
     }

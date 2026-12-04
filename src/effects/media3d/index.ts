@@ -4,16 +4,11 @@
  */
 import { groove } from '../../lib/groove'
 import type { Effect } from '../types'
-import { bindCarousel, clamp, clipFor, type ShelfState } from './input'
+import { bindCarousel, clipFor, type ShelfState } from './input'
 import type { Kind } from './models'
 import type { StageDraw } from './scene'
 
 type Renderer = ReturnType<typeof import('./scene').createShelfRenderer>
-
-const smoothEdge = (a: number, b: number, x: number) => {
-  const t = clamp((x - a) / (b - a), 0, 1)
-  return t * t * (3 - 2 * t)
-}
 
 const shelves = new Set<ShelfState>()
 let r: Renderer | undefined
@@ -154,81 +149,41 @@ export default function media3d(): Effect {
             s.ty += (s.goalTy - s.ty) * tk
             if (Math.abs(s.goalTx - s.tx) > 1e-3 || Math.abs(s.goalTy - s.ty) > 1e-3) moving = true
 
-            const visibleModels = []
-            const total = s.models.length
-            const maxSpan = total <= 4 ? 2.02 : 3.35
-            const fadeStart = total <= 4 ? 1.35 : 2.3
-            for (let i = 0; i < total; i++) {
-              const m = s.models[i]
-              if (!m) continue
-              let offIdx = (((i - s.pos) % total) + total) % total
-              if (offIdx > total / 2) offIdx -= total
-              const absO = Math.abs(offIdx)
-              const edgeScale = 1 - smoothEdge(fadeStart, maxSpan, absO)
-              if (edgeScale <= 0.02) continue
-
-              const focus = clamp(1 - absO, 0, 1)
-              const sign = Math.sign(offIdx)
-              let x = 0
-              let y = 0
-              let z = 0
-              let rotX = 0.06 - s.ty * 0.24 * focus
-              let rotY = 0
-              let rotZ = 0
-
-              if (s.kind === 'vinyl') {
-                // Arcmarumo fan arc: upright center, angled sleeves curving down & back
-                x = offIdx * 2.15 - 0.16 * focus
-                y = -(absO ** 1.65) * 0.22 + 0.14 * focus
-                z = -absO * 1.05 + 0.72 * focus + 0.35 * s.openX * focus
-                rotZ = -offIdx * 0.14
-                rotY = -offIdx * 0.18 + s.tx * 0.38 * focus
-              } else if (s.kind === 'vhs') {
-                // Video-store angled tape rack: side tapes turn 55° into depth, center flips face-on & lifts
-                x = offIdx * 1.95
-                y = 0.22 * focus - absO * 0.1
-                z = -absO * 1.35 + 0.9 * focus + 0.45 * s.openX * focus
-                rotY = -sign * 0.92 * (1 - focus) + s.tx * 0.38 * focus
-                rotZ = -offIdx * 0.05
-                rotX = 0.08 - 0.06 * focus - s.ty * 0.24 * focus
-              } else {
-                // Library shelf: side books stand upright spine-out; center pulls off shelf, turns face-on & opens
-                x = offIdx * 1.15 + sign * 0.48 * (1 - focus)
-                y = 0.16 * focus
-                z = -absO * 0.45 + 1.45 * focus + 0.3 * s.openX * focus
-                rotY = 1.48 * (1 - focus) + 0.1 * focus + s.tx * 0.36 * focus
-                rotZ = 0
-              }
-
-              m.root.position.set(x, y, z)
-              m.root.rotation.set(rotX, rotY, rotZ)
-              m.root.scale.setScalar((1 + 0.14 * focus) * edgeScale)
-
-              // Center mechanical animation
-              if (focus > 0.35 && m.spin.length) {
-                const rate = s.kind === 'vinyl' ? 1.6 + groove.rate * 2.2 : 1.9
-                m.spin.forEach((p, idx) => {
-                  p.rotation.z -= d * rate * focus * (m.spinRates[idx] ?? 1)
-                })
-                moving = true
-              }
-              if (m.slide) m.slide.position.x = 0.22 + 0.42 * focus + 0.22 * s.openX * focus
-              if (m.hinge) m.hinge.rotation.y = (-0.28 * focus - 1.55 * s.openX * focus) * focus
-
-              visibleModels.push(m)
-            }
-            draws.push({ models: visibleModels, rect, clip })
+            if (s.kind !== 'book') moving = true
+            draws.push({
+              kind: s.kind,
+              models: s.models,
+              rect,
+              clip,
+              pos: s.pos,
+              openX: s.openX,
+              tx: s.tx,
+              ty: s.ty,
+              d,
+              grooveRate: groove.rate,
+            })
           }
 
           if (!moving) return
-          dirty = false
-          r.render(draws)
+          dirty = r.render(draws)
         },
         { fps: 30 },
       )
     },
     pause() {
-      for (const s of mine) s.active = false
+      for (const s of mine) {
+        s.active = false
+        if (s.open) {
+          s.open = false
+          s.shelf.dataset.open = 'false'
+          s.shelf.dispatchEvent(
+            new CustomEvent('shelf:play', {
+              bubbles: true,
+              detail: { kind: s.kind, index: Math.round(s.target), id: '', playing: false },
+            }),
+          )
+        }
+      }
       dirty = true
     },
     resume() {
