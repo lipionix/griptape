@@ -45,7 +45,7 @@ async function startField() {
       tier: info.tier,
       tokens: readTokens(),
       animate: info.tier !== 'static',
-      ...(root.dataset.intro ? { introT0: Number(root.dataset.intro) } : {}),
+      ...(root.dataset.intro ? { introT0: performance.now() } : {}),
       onLost: () => {
         screen = undefined
         root.dataset.field = 'off'
@@ -78,18 +78,28 @@ function startEffects() {
   })
 }
 
-// F-01 intro: CSS runs it (global.css); here we end it, skip it on input, or cancel it in static tier
+// F-01 boot: CSS runs it (motion.css); here we end it, skip it on input, or cancel it in static tier
 const SKIP = ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const
+let stopIntroEnd: (() => void) | undefined
 function endIntro() {
   delete root.dataset.intro
   screen?.endIntro()
   for (const e of SKIP) removeEventListener(e, endIntro)
+  stopIntroEnd?.()
+  stopIntroEnd = undefined
 }
 if (root.dataset.intro) {
   if (info.tier === 'static') endIntro()
   else {
     for (const e of SKIP) addEventListener(e, endIntro, { passive: true })
-    setTimeout(endIntro, Math.max(0, Number(root.dataset.intro) + 1400 - performance.now()))
+    // CSS owns the timing: main's intro-show is the last F-01 animation; timeout is only a safety net
+    const main = document.querySelector('main')
+    const onAnimEnd = (e: AnimationEvent) => {
+      if (e.animationName === 'intro-show') endIntro()
+    }
+    main?.addEventListener('animationend', onAnimEnd)
+    stopIntroEnd = () => main?.removeEventListener('animationend', onAnimEnd)
+    setTimeout(endIntro, 2500)
   }
 }
 

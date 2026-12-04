@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-03 (session: D-59 sound system + lofi ambient + D-61 Cyberpunk 2077 eye-candy & discoverable UI triggers). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-04 (session: idle screen-off removed (D-62), page-open CRT boot (D-63)). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + tokens (D-21). i18n en/kk/ru, `/` picker, trilingual 404, instant in-place locale morph (`src/client/lang.ts`, D-57).
@@ -11,7 +11,8 @@ Updated: 2026-12-03 (session: D-59 sound system + lofi ambient + D-61 Cyberpunk 
 - Owner media (D-58): portrait in Hero (`dither`), KBTU facade in Education (`dither`), Omarchy fastfetch monitor in Learning (`crt`), Word Capture screenshot in Projects (`crt`), all EXIF-stripped in `src/assets/` with `.crt-frame` scanline/vignette grading.
 - WebGL field (D-55..D-57): 10 visible-at-rest worlds, non-latching tab-safe phosphor trail, GPU shader grain (removed animated SVG `feTurbulence` `.crt::after`), active-channel-only `readQuiet()`, 2-octave FBM, 9-tap bloom at dpr 1.
 - Interactive top HUD: live session timecode (click = degauss), `‹ CH-nn NAME ▾ ›` stepper, 4-step `CRT` dial, `EN KK RU`, pointer-cell readout, `SND`/`FX`.
-- Sound system (D-59, D-61): lazy `src/client/sound/` (48 procedural 8-bit/CRT cues incl. Viking & Cyber SFX + seamless 16 s lofi retro ambient loop `ambient.ts` at `-28 dBFS` with smooth CRT sleep/wake fades), CRT speaker shaper + `-3 dBFS` limiter, prioritized anti-double-trigger wiring, `?debug` `window.__sound`.
+- Page-open CRT boot (D-63): black cover + 1 px raster line opening to the frame (`.boot`, `--dur-boot`), `tv.boot` cue, every load, skipped in static/reduced motion/FX OFF and `?intro=0`.
+- Sound system (D-59, D-61): lazy `src/client/sound/` (49 procedural 8-bit/CRT cues incl. Viking & Cyber SFX + seamless 16 s lofi retro ambient loop `ambient.ts` at `-28 dBFS` with smooth CRT sleep/wake fades), CRT speaker shaper + `-3 dBFS` limiter, prioritized anti-double-trigger wiring, `?debug` `window.__sound`.
 - Cyberpunk 2077 & secret hunt suite (D-61): WebGL Relic Malfunction + Blackwall Pulse (`display.ts`, `tape.ts`), Kiroshi Optics hold-to-scan telemetry (`cursor.ts`, `kiroshi.ts`), lazy Breach Protocol 4×4 hex mini-game (`breach.ts`, `breach.css`), Contact holocall voice-wave (`contact/Block.astro`), and 10 discoverable UI easter egg triggers with `[X/10]` session hunt tracker in `eggs.ts` (signal meter click / dot hold -> Breach, dot 3× -> TTY1, `~/cwd` 3× -> sudo root, clock 3× -> 2077, CRT 5× -> Relic, hero portrait dblclick -> ping, `.arch` 3× -> Vim `:q!`, Viking 5× -> Wake Up, Contact privacy 3× -> `rm -rf`, footer 2× -> Blackwall).
 
 ## In progress

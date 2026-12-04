@@ -18,8 +18,8 @@ export function startSound(): () => void {
   const stopLive = startLiveVoices(engine)
   const stopEvents = bindSoundEvents(engine)
 
-  // Subtle POST confirmation chime when sound starts
-  engine.play('sound.on', { force: true })
+  // Page-load boot gets the CRT switch-on when audio is already allowed; enabling SND later gets the POST chime
+  engine.play(document.documentElement.dataset.intro ? 'tv.boot' : 'sound.on', { force: true })
 
   if (new URLSearchParams(location.search).has('debug')) {
     window.__sound = {

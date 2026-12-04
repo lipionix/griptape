@@ -1,21 +1,67 @@
 /* Page-level motion: F-01 intro, F-02 reticle, VCR channel switch, hover glitch. Imported by global.css. Off with FX off / reduced motion (global.css). */
-/* F-01 intro (html[data-intro], set before paint, removed by boot.ts on end or skip).
-   Power-on: a 1px line opens into the field, chrome and text arrive last. Pure CSS: ends visible even if JS fails. */
+/* F-01 boot (html[data-intro], set before paint, removed by boot.ts on end or skip).
+   CRT switch-on: black tube, a 1px raster line opens to a full frame, then the field, chrome and text.
+   Pure CSS: the cover ends at opacity 0, so the page is complete even if JS fails. */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-boot);
+  display: none;
+  pointer-events: none;
+  background: var(--color-bg);
+}
+html[data-intro] .boot {
+  display: block;
+  animation: boot-cover var(--dur-boot) var(--ease-in) both;
+}
+html[data-fx="off"] .boot {
+  display: none;
+}
+.boot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-phos-3);
+  opacity: 0;
+  transform: scaleY(0.004);
+}
+html[data-intro] .boot::before {
+  animation: boot-raster var(--dur-boot) var(--ease-out) both;
+}
+@keyframes boot-cover {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes boot-raster {
+  0%,
+  12% {
+    transform: scaleY(0.004);
+    opacity: 0;
+  }
+  20% {
+    transform: scaleY(0.004);
+    opacity: 1;
+  }
+  58% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
 html[data-intro] :is(.field, .backdrop) {
   animation: intro-power calc(var(--dur-intro) * 0.3) var(--ease-out) both;
+  animation-delay: calc(var(--dur-boot) * 0.4);
 }
 html[data-intro] :is(.hud, main, .site-foot) {
   animation: intro-show var(--dur-intro) var(--ease-out) both;
-}
-html[data-intro] body::after {
-  content: "";
-  position: fixed;
-  inset: 50% 0 auto;
-  z-index: var(--z-field);
-  height: 1px;
-  background: var(--color-phos-3);
-  pointer-events: none;
-  animation: intro-line calc(var(--dur-intro) * 0.3) var(--ease-out) both;
 }
 @keyframes intro-power {
   0%,
@@ -26,22 +72,9 @@ html[data-intro] body::after {
     clip-path: inset(0);
   }
 }
-@keyframes intro-line {
-  0% {
-    transform: scaleX(0);
-  }
-  30% {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scaleX(1);
-    opacity: 0;
-  }
-}
 @keyframes intro-show {
   0%,
-  72% {
+  45% {
     opacity: 0;
   }
   100% {

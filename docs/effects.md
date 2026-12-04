@@ -31,10 +31,12 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 - No opaque plate under text. `data-quiet` is the contrast tool. `Back to top` keeps its corner brackets, locked in once during intro; reduced motion/FX OFF show them static.
 - `[data-mask]`: visible element text in the active channel rasterised with its real font into a cell mask, drawn one cell down-right (Hero name, Education years, Projects title, Future horizon).
 
-## Intro (F-01)
-- Head script in `Base.astro` sets `html[data-intro]=<t0 ms>` once per session (`sessionStorage.intro-seen`); not with FX off, reduced motion, `#hash`, `?tier=static`, `?intro=0`. `?intro=1` replays.
-- CSS (`src/styles/motion.css`): 1px line opens the field, chrome/text fade in at 72% of `--dur-intro`; hero h1 `wght` locks in. Ends visible even without JS.
-- Field: `uIntro` (0..1 over 1.2 s) fades the dither in and etches `[data-mask]` in Bayer order. `boot.ts` ends it on timeout, key/pointer/wheel or static tier.
+## Boot (F-01)
+- Runs on every page load. Head script in `Base.astro` sets the `html[data-intro]` flag before paint; skipped with FX off, reduced motion, `#hash`, `?tier=static`, `?intro=0`.
+- CSS (`src/styles/motion.css`): `.boot` black cover (`--z-boot`) holds, a 1 px raster line opens to a full frame (`--dur-boot` 640 ms), then cover and raster fade; field clip opens at 40% of `--dur-boot`, chrome/text fade in from 45% of `--dur-intro`. Ends visible even without JS.
+- Field: `uIntro` (0..1 over 1.2 s) fades the dither in and etches `[data-mask]` in Bayer order; its clock starts at field mount, not at first paint.
+- `boot.ts` ends the flag on key/pointer/wheel, static tier, `animationend` of `intro-show` (the last CSS animation) or a 2.5 s safety timeout.
+- Sound: if audio is already allowed, `startSound()` plays `tv.boot` while `data-intro` is set; otherwise the boot is silent until the first gesture.
 
 ## Tape and persistence (W-02, W-03)
 - `src/gl/tape.ts` -> display `uTape` (rewind, catch, tear, seed). Rewind reads `main#main` `scrollLeft` (window `scrollY` only if that reel is missing): 0 below 2500 px/s, 1 at 9000; bands shift, lit cells smear 4 cells, bottom 4.5% shears (head switch); stopping after a rewind triggers a 0.36 s stepped frame catch. Tear = `FieldHost.glitch()` only.

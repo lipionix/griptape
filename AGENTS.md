@@ -75,7 +75,7 @@ Debug URL params: `?tier=static|lite|full`, `?intro=0|1`, `?crt=0..1`, `?debug` 
 - Imports flow down only (diagram: `docs/architecture.md`). Client code never imports `src/i18n/*.json` (type imports only).
 - Every effect has a static fallback; `?tier=static`, reduced motion and `FX: OFF` must give a complete, readable page; FX OFF also stops grain and page transitions.
 - Text never sits on lit pixels: text containers carry `data-quiet` (big display type: `data-quiet="display"`).
-- Storage allowlist: `localStorage.fx`, `localStorage.locale`, `localStorage.snd`, `sessionStorage.intro-seen` via `src/lib/prefs.ts` (intro: head script). Anything else needs owner approval.
+- Storage allowlist: `localStorage.fx`, `localStorage.locale`, `localStorage.snd` via `src/lib/prefs.ts` (intro: head script, no storage). Anything else needs owner approval.
 - No forms, no analytics/cookies/third-party requests. Self-host everything.
 
 ## Conventions

@@ -1,6 +1,6 @@
 # Sound cue catalog (D-59)
 
-Complete map of all **36 cues** for `src/client/sound/`. Style & mix rules: `docs/specs/sound.md`. DSP primitives, architecture & wiring: `docs/specs/sound-engine.md`. Peaks are dBFS before master limiter (`-3 dBFS`). Buses: `ui`, `fx`, `bed`.
+Complete map of all **37 cues** for `src/client/sound/`. Style & mix rules: `docs/specs/sound.md`. DSP primitives, architecture & wiring: `docs/specs/sound-engine.md`. Peaks are dBFS before master limiter (`-3 dBFS`). Buses: `ui`, `fx`, `bed`.
 
 ## A. Global UI & Chrome (13 cues)
 | Cue | Trigger | 8-bit / CRT recipe | Dur | Peak | Bus | Gate |
@@ -19,13 +19,14 @@ Complete map of all **36 cues** for `src/client/sound/`. Style & mix rules: `doc
 | `ui.etch.click` | User click on pixel-etch heading (`etch.ts`) | 6-8 fast stepped random 12.5% pulse ticks `600–2400 Hz` + 7-bit crunch | 175 ms | -22 | ui | anim |
 | `ui.etch.spark` | Hover shimmer on display text (`etch.ts`, 140 ms limit) | Whisper-quiet single-grain 7-bit bit-sparkle | 12 ms | -34 | ui | anim, no touch |
 
-## B. Broadcast, TV & Field System (7 cues)
+## B. Broadcast, TV & Field System (8 cues)
 | Cue | Trigger | 8-bit / CRT recipe | Dur | Peak | Bus | Gate |
 |---|---|---|---|---|---|---|
 | `channel.switch` | `tv:jump` (`ch: 0..9`) | VHF ka-chunk (4-bit tri + snap) -> stepped 24 Hz 15/7-bit snow -> soft ch-indexed settle tone (ducks) | 680 ms | -14 | fx | anim (chunk-only if FX OFF) |
 | `channel.preview` | `field:preview` non-null (Hero dir hover, 70 ms limit) | Short 12.5% pulse tuner detent, ch `0..9` ascending pentatonic | 36 ms | -27 | ui | no touch |
 | `tape.rewind` | Continuous reel scroll velocity `> 2500 px/s` | Live bitcrushed motor (4-bit tri `85–220 Hz`) + 7-bit gear chatter, tracks speed, 120 ms fades | loop | -26 | bed | anim |
 | `tape.catch` | Rewind stops after velocity `> 2500 px/s` | Short mechanical tape-head brake clunk (`240→95 Hz` tri + click) | 90 ms | -21 | fx | anim |
+| `tv.boot` | Page-load boot (`html[data-intro]`, `startSound()`) | Relay click + HV static fizz over a `120 Hz` tri hum swell, dies before the raster is up | 420 ms | -20 | fx | always |
 | `sound.on` | `SND` toggled ON | Relay click + mini degauss thump + rising static + subtle 3-note POST chime `C5→G5→C6` (25% pulse) | 540 ms | -15 | fx | always |
 | `crt.degauss` | `tv:degauss` (HUD clock click, field dblclick) | Iconic `60/120 Hz` damped FM magnetic coil wobble + HV static crackle (ducks) | 680 ms | -14 | fx | anim |
 | `cursor.scan` | `tv:scan` (`active`, `y` 0..1; hold bg > 140 ms) | Live rhythmic 8 Hz quiet oscilloscope sonar tick, pitch tracks `y`, stops immediately on release | loop | -29 | bed | anim, no touch |

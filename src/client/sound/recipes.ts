@@ -132,6 +132,20 @@ function synthCue(ac: BaseAudioContext, id: CueId, variant: number, param = 0): 
         return click + tri4(ph) * 0.75 * expDecay(t, 0.03)
       })
     }
+    case 'tv.boot': {
+      const lp = createLp(2400, ac.sampleRate)
+      let ph = 0
+      return renderBuffer(ac, 0.42, (t, _i, sr) => {
+        ph += 120 / sr
+        const relay = t < 0.04 ? (tri4(t * 150) * 0.6 + n7(6000, sr) * 0.28) * expDecay(t, 0.012) : 0
+        const fizz =
+          t > 0.02 && t < 0.26
+            ? lp(n15(8000, sr)) * 0.3 * Math.min(1, (t - 0.02) / 0.06) * expDecay(Math.max(0, t - 0.12), 0.1)
+            : 0
+        const hum = tri4(ph) * 0.2 * Math.min(1, t / 0.14) * expDecay(t, 0.5)
+        return relay + fizz + hum
+      })
+    }
     case 'sound.on': {
       let ph = 0
       let bph = 0

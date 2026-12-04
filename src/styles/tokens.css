@@ -47,7 +47,8 @@
   --dur-channel: 900ms; /* VCR channel switch, arcmarumo 0.9 s steps(1) */
   --dur-osd: 1600ms; /* channel OSD hold + fade */
   --dur-glitch: 360ms; /* hover glitch, step-end */
-  --dur-intro: 1400ms; /* F-01 total; field etch runs 1200ms */
+  --dur-intro: 1400ms; /* F-01 total; boot overlay runs --dur-boot, field etch 1200ms */
+  --dur-boot: 640ms; /* F-01 black tube -> raster line -> full frame */
 
   --cell: clamp(6px, 0.5vw, 10px); /* field cell; fixed per session (never change at runtime) */
   --margin: clamp(16px, 4vw, 64px);
@@ -64,5 +65,6 @@
   --z-hud: 20;
   --z-cursor: 30;
   --z-overlay: 40;
+  --z-boot: 45; /* F-01 boot cover, below skip link */
   --z-skip: 100;
 }
