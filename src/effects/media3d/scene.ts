@@ -2,8 +2,12 @@
 import {
   AmbientLight,
   DirectionalLight,
+  Mesh,
+  MeshBasicMaterial,
   NearestFilter,
   PerspectiveCamera,
+  PlaneGeometry,
+  PMREMGenerator,
   Raycaster,
   Scene,
   Vector2,
@@ -16,8 +20,31 @@ export { bindCarousel, clipFor } from './input'
 export type { ClipRect, StageDraw } from './layout'
 
 import { layoutStage, type StageDraw } from './layout'
-import { buildModel, type Kind, type Label, type Model, makeStudioEnv } from './models'
+import { buildModel, type Kind, type Label, type Model } from './models'
 import { createPost } from './post'
+
+function makeStudioEnv(renderer: WebGLRenderer) {
+  const pmrem = new PMREMGenerator(renderer)
+  const env = new Scene()
+  const strip = (w: number, h: number, color: number, x: number, y: number, z: number, rx = 0, ry = 0) => {
+    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color }))
+    m.position.set(x, y, z)
+    m.rotation.set(rx, ry, 0)
+    env.add(m)
+  }
+  strip(9, 2.4, 0xffffff, 0, 5, 2, Math.PI / 2, 0)
+  strip(2.4, 7, 0xfff3de, -5, 1, 3, 0, Math.PI / 3)
+  strip(1.8, 7, 0xd8e4ff, 5, 0, -2, 0, -Math.PI * 0.65)
+  const rt = pmrem.fromScene(env, 0.04)
+  env.traverse((o) => {
+    if (o instanceof Mesh) {
+      o.geometry.dispose()
+      ;(o.material as MeshBasicMaterial).dispose()
+    }
+  })
+  pmrem.dispose()
+  return rt
+}
 
 export function createShelfRenderer(tokens: Tokens) {
   const canvas = document.createElement('canvas')

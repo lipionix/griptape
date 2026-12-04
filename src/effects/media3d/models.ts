@@ -6,15 +6,11 @@ import {
   Group,
   type Material,
   Mesh,
-  MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   type Object3D,
   PlaneGeometry,
-  PMREMGenerator,
-  Scene,
   type Texture,
-  type WebGLRenderer,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { type BookPages, createBookPages } from './bookpages'
@@ -45,6 +41,7 @@ export interface Model {
   pageFlip?: Object3D
   bookDim?: { bw: number; bh: number; bd: number }
   bookPages?: BookPages
+  setFade(a: number): void
   dispose(): void
 }
 
@@ -84,6 +81,12 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
   const matte = (color: number) => track(new MeshStandardMaterial({ color, roughness: 0.82 }))
   const recess = matte(0x060606)
   const signal = track(new MeshStandardMaterial({ color: 0xff2a10, roughness: 0.45 }))
+  let lastFade = 1
+  const setFade = (a: number) => {
+    if (Math.abs(a - lastFade) < 1e-3) return
+    lastFade = a
+    for (const m of ownedMat) m.opacity = a
+  }
   const dispose = () => {
     for (const t of ownedTex) t.dispose()
     for (const m of ownedMat) m.dispose()
@@ -154,7 +157,7 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
       spinRates.push(0.28 / packR)
       body.add(reel)
     }
-    return { root, body, spin, spinRates, dispose }
+    return { root, body, spin, spinRates, setFade, dispose }
   }
 
   if (kind === 'vinyl') {
@@ -190,7 +193,7 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
     body.add(at(sleeve, -0.2, 0, 0.02))
     // Open right mouth slit
     body.add(at(new Mesh(geo(new BoxGeometry(0.012, 1.32, 0.034)), recess), 0.49, 0, 0.02))
-    return { root, body, spin: [disc], spinRates: [1], slide: disc, dispose }
+    return { root, body, spin: [disc], spinRates: [1], slide: disc, setFade, dispose }
   }
 
   // Book: thickness & proportion driven by real page count
@@ -271,28 +274,5 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
   pageFlip.add(at(new Mesh(geo(new PlaneGeometry(bw - 0.14, bh - 0.16)), flipMat), (bw - 0.14) / 2, 0, 0))
   pageFlip.visible = false
   body.add(pageFlip)
-  return { root, body, spin: [], spinRates: [], hinge, pageFlip, bookDim: { bw, bh, bd }, bookPages, dispose }
-}
-
-export function makeStudioEnv(renderer: WebGLRenderer) {
-  const pmrem = new PMREMGenerator(renderer)
-  const env = new Scene()
-  const strip = (w: number, h: number, color: number, x: number, y: number, z: number, rx = 0, ry = 0) => {
-    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color }))
-    m.position.set(x, y, z)
-    m.rotation.set(rx, ry, 0)
-    env.add(m)
-  }
-  strip(9, 2.4, 0xffffff, 0, 5, 2, Math.PI / 2, 0)
-  strip(2.4, 7, 0xfff3de, -5, 1, 3, 0, Math.PI / 3)
-  strip(1.8, 7, 0xd8e4ff, 5, 0, -2, 0, -Math.PI * 0.65)
-  const rt = pmrem.fromScene(env, 0.04)
-  env.traverse((o) => {
-    if (o instanceof Mesh) {
-      o.geometry.dispose()
-      ;(o.material as MeshBasicMaterial).dispose()
-    }
-  })
-  pmrem.dispose()
-  return rt
+  return { root, body, spin: [], spinRates: [], hinge, pageFlip, bookDim: { bw, bh, bd }, bookPages, setFade, dispose }
 }

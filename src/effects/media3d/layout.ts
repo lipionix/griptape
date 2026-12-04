@@ -52,6 +52,7 @@ export function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean
     let rotZ = 0
     let baseScale = 1 + 0.16 * focus + 0.08 * s.openX * focus
 
+    let fade = 1
     if (s.kind === 'vinyl') {
       edgeScale = 1 - smoothEdge(2.1, 2.85, absO)
       x = offIdx * 1.55 + sign * 0.3 * (1 - focus) - 0.16 * focus - 0.14 * s.openX * focus
@@ -72,21 +73,22 @@ export function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean
     } else {
       const bw = m.bookDim?.bw ?? 1.1
       const op = s.openX * focus
-      const edge = smoothEdge(2.92, 3.48, absO)
       const coverAngle = (0.22 * focus + (Math.PI - 0.22) * op) * focus
       const flipAngle = focus > 0.8 && s.flipT && s.flipT > 0 && s.flipT < 1 ? s.flipT * Math.PI : 0
       const swing = Math.max(Math.sin(coverAngle) * op, Math.sin(flipAngle))
-      edgeScale = 1 - edge
+      edgeScale = 1
+      fade = 1 - smoothEdge(3.0, 3.48, absO)
       x = offIdx * 1.04 + sign * (0.46 + 1.35 * s.openX) * (1 - focus) + bw * 0.5 * op
-      y = 0.06 * focus * (1 - s.openX) - absO * 0.02 - edge * 0.22
-      z = -0.8 * (1 - focus) - absO * 0.24 - edge * 1.4 + 1.08 * focus + 0.2 * op - swing * 1.25
+      y = 0.06 * focus * (1 - s.openX) - absO * 0.02
+      z = -0.8 * (1 - focus) - absO * 0.24 + 1.08 * focus + 0.2 * op - swing * 1.25
       rotX = (0.04 - s.ty * 0.24 * focus) * (1 - op)
-      rotY = 0.95 * (1 - focus) + sign * edge * 0.45 + (0.08 * focus + s.tx * 0.3 * focus) * (1 - op)
+      rotY = 0.95 * (1 - focus) + (0.08 * focus + s.tx * 0.3 * focus) * (1 - op)
       rotZ = 0
       baseScale = 1.0 + 0.08 * focus + 0.04 * op
     }
 
-    if (edgeScale <= 0.02) continue
+    if (edgeScale <= 0.02 || fade <= 0.02) continue
+    m.setFade(fade)
     m.root.position.set(x, y, z)
     m.root.rotation.set(rotX, rotY, rotZ)
     m.root.scale.setScalar(baseScale * edgeScale)

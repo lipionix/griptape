@@ -37,14 +37,15 @@ export function createPost(tokens: Tokens) {
       }
       void main() {
         vec4 c = texture(tSrc, vUv);
-        if (c.a < 0.5) discard;
         vec2 px = floor(vUv * uRes);
+        float d = bayer8(px);
+        if (c.a < 0.02 || (c.a < 0.99 && c.a < d)) discard;
         vec2 texel = 1.0 / uRes;
         vec4 nL = texture(tSrc, vUv - vec2(texel.x, 0.0));
         vec4 nR = texture(tSrc, vUv + vec2(texel.x, 0.0));
         vec4 nU = texture(tSrc, vUv + vec2(0.0, texel.y));
         vec4 nD = texture(tSrc, vUv - vec2(0.0, texel.y));
-        bool rim = nL.a < 0.5 || nR.a < 0.5 || nU.a < 0.5 || nD.a < 0.5;
+        bool rim = c.a > 0.98 && (nL.a < 0.02 || nR.a < 0.02 || nU.a < 0.02 || nD.a < 0.02);
 
         float lum = luma(c.rgb);
         float grad = abs(luma(nR.rgb) - luma(nL.rgb)) + abs(luma(nU.rgb) - luma(nD.rgb));
@@ -52,7 +53,6 @@ export function createPost(tokens: Tokens) {
         float crease = grad * 0.2 * smoothstep(0.18, 0.48, lum) * (1.0 - uCleanPaper * 0.85);
         lum = clamp(lum + crease + (rim ? 0.11 : 0.0), 0.0, 1.0);
 
-        float d = bayer8(px);
         float q;
         if (uCleanPaper > 0.5) {
           // Smooth anti-aliased phosphor ramp with strong ink density when reading an opened book
