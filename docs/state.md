@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-04 (session: GitHub Pages project subpath + Actions deploy (D-73); earlier: stepped 8-bit Viking sprite reactions (D-72), zero-lag 380 ms directional CRT channel switch + GPU snow/sync-bar (D-71), Breach Protocol cursor visibility (D-70)). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-04 (session: Breach Protocol localization + keyboard focus management (D-74); earlier: GitHub Pages project subpath + Actions deploy (D-73), 8-bit Viking reactions (D-72)). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + tokens (D-21). i18n en/kk/ru, `/` picker, trilingual 404, instant in-place locale morph (`src/client/lang.ts`, D-57).
@@ -14,19 +14,18 @@ Updated: 2026-12-04 (session: GitHub Pages project subpath + Actions deploy (D-7
 - Page-open CRT boot (D-63): black cover + 1 px raster line opening to the frame (`.boot`, `--dur-boot`), `tv.boot` cue, every load, skipped in static/reduced motion/FX OFF and `?intro=0`.
 - Sound system (D-59, D-61): lazy `src/client/sound/` (49 procedural 8-bit/CRT cues incl. Viking & Cyber SFX + seamless 16 s lofi retro ambient loop `ambient.ts` at `-28 dBFS` with smooth CRT sleep/wake fades), CRT speaker shaper + `-3 dBFS` limiter, prioritized anti-double-trigger wiring, `?debug` `window.__sound`.
 - Deploy (D-73): `BASE_PATH` / subpath support across `astro.config.ts`, `withBase()`/`localePath()`, `lang.ts`, font CSS rewrite, `check-dist.mjs`, and `.github/workflows/deploy.yml` for GitHub Pages (`https://lipionix.github.io/griptape/`).
-- Cyberpunk 2077 & secret hunt suite (D-61): WebGL Relic Malfunction + Blackwall Pulse (`display.ts`, `tape.ts`), Kiroshi Optics hold-to-scan telemetry (`cursor.ts`, `kiroshi.ts`), lazy Breach Protocol 4×4 hex mini-game with native cursor fallback above the modal (D-70), Contact holocall voice-wave (`contact/Block.astro`), and 10 discoverable UI easter egg triggers with `[X/10]` session hunt tracker in `eggs.ts` (signal meter click / dot hold -> Breach, dot 3× -> TTY1, `~/cwd` 3× -> sudo root, clock 3× -> 2077, CRT 5× -> Relic, hero portrait dblclick -> ping, `.arch` 3× -> Vim `:q!`, Viking 5× -> Wake Up, Contact privacy 3× -> `rm -rf`, footer 2× -> Blackwall).
+- Cyberpunk 2077 & secret hunt suite (D-61): WebGL Relic Malfunction + Blackwall Pulse (`display.ts`, `tape.ts`), Kiroshi Optics hold-to-scan telemetry (`cursor.ts`, `kiroshi.ts`), lazy Breach Protocol 4×4 mini-game with localized en/kk/ru copy, trapped keyboard focus and focus restoration (D-70, D-74), Contact holocall voice-wave (`contact/Block.astro`), and 10 discoverable UI easter egg triggers with `[X/10]` session hunt tracker in `eggs.ts`.
 
 ## In progress
 - Nothing.
 
 ## Known issues
 - fps only measured with software GL in headless Chrome.
-- Breach Protocol has English-only game text and no dialog focus management (`src/client/breach.ts`).
 - Live modal interaction was not visually checked because this host's Orca computer-use runtime is unavailable.
 - kk machine-drafted (needs native review); `SITE_URL` unset.
 
 ## Next
-1. S-07 owner audition & mix pass on laptop speakers, phone, and headphones via `?debug` `window.__sound`.
-2. M-06 tune shelves at 390 px + lite tier; keyboard-only pass.
-3. P-05 Breach Protocol dialog focus and localized text.
-4. Release: acceptance, `docs/release.md`, `docs/ai-evidence.md`, tag `v1.0.0` (owner go).
+1. B-08 kk native review (owner to arrange).
+2. F-06 measure fps on a real integrated GPU; tune governor thresholds.
+3. M-06 tune shelves at 390 px + lite tier; keyboard-only pass.
+4. S-07 owner audition & mix pass; P-03/P-04 polish; release with owner approval.

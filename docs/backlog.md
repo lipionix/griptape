@@ -28,7 +28,6 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 ## L2: polish
 - [ ] P-03 lens effect on project images (WebGL in the shared field)
 - [ ] P-04 Lighthouse pass (mobile >= 95)
-- [ ] P-05 Breach Protocol: add dialog focus management and localized game text
 
 ## Tech debt (fix when touching the file)
 
@@ -37,6 +36,7 @@ Priority order. IDs are stable; tick `[x]` and move to Done when finished. Ladde
 - [ ] R-02 acceptance checklist + `docs/release.md`, tag `v1.0.0` (approval)
 
 ## Done
+- [x] P-05 Breach Protocol: trap and restore dialog focus; localize game text in en/kk/ru (D-74)
 - [x] Breach Protocol cursor visible above the reticle-occluding modal; enabled controls show clickable cursors (D-70)
 - [x] W-13 CH-09 Viking drag reactions: pedaling, gear wobble, hop/tumble, crouched landing and wall-bonk poses; cancel-safe touch release and stepped 8-bit sprite motion (D-69, D-72)
 - [x] W-08 drop the cassette-insert deck (D-46)

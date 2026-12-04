@@ -8,6 +8,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Subpath deployment (`BASE_PATH` / `SITE_URL` pathname) and GitHub Actions workflow (`.github/workflows/deploy.yml`) for GitHub Pages project hosting (D-73).
 
 ### Changed
+- Breach Protocol now traps keyboard focus, returns it to its trigger when closed, and displays localized game text in English, Kazakh and Russian (D-74).
 - Channel switching rebuilt for zero-lag 60 fps responsiveness (D-71): replaced the 900 ms View Transition + SVG snow + hue-rotate filter chain with a 380 ms interruptible directional CRT lock (3 crisp ~38 ms micro-glitch beats into an `--ease-out` vertical-hold settle), compositor-only blue sync flash + sweeping phosphor bar, synchronized GPU field tear/static (`screen.tune()`), scroll-velocity reset (no false post-jump rewind slip), deferred mask rasterization, and synchronous active-channel updates without double-fading.
 - Breach Protocol now shows the native pointer over its modal, with clickable cursors on enabled controls (D-70).
 - CH-09 Viking reactions now use stepped 8-bit sprite poses instead of smooth limb animation, while drag-follow stays immediate; he pedals, snaps through quarter-turn tumbles, and crouches/recoils on impacts. Cancelled pointer gestures no longer fling him, and held keys do not retrigger hops (D-69, D-72).

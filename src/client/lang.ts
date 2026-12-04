@@ -14,6 +14,7 @@ const SYNC_ATTRS = [
   'data-title',
   'data-sub',
   'data-note',
+  'data-breach-copy',
 ] as const
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')

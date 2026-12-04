@@ -1,6 +1,6 @@
 import en from './en.json'
 import kk from './kk.json'
-import type { Locale } from './locales'
+import type { BreachCopy, Locale } from './locales'
 import ru from './ru.json'
 
 export { type Locale, locales, ogLocale } from './locales'
@@ -21,6 +21,21 @@ export function useT(locale: Locale) {
     if (typeof node !== 'string') throw new Error(`i18n: missing "${key}" in ${locale}.json`)
     return node
   }
+}
+
+export function getBreachCopy(locale: Locale): BreachCopy {
+  const t = useT(locale)
+  return [
+    t('cyber.breach.title'),
+    t('cyber.breach.close'),
+    t('cyber.breach.daemon'),
+    t('cyber.breach.buffer'),
+    t('cyber.breach.row'),
+    t('cyber.breach.column'),
+    t('cyber.breach.retry'),
+    t('cyber.breach.uploaded'),
+    t('cyber.breach.lockout'),
+  ]
 }
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')

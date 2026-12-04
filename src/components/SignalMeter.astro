@@ -1,0 +1,22 @@
+---
+import { getBreachCopy, type Locale, useT } from '../i18n'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const t = useT(locale)
+const copy = getBreachCopy(locale)
+---
+
+<button
+  type="button"
+  class="sig-meter"
+  data-sig-meter
+  aria-label={t('cyber.breach.trigger')}
+  title={t('cyber.breach.trigger')}
+  data-breach-copy={copy.join('|')}
+>
+  <i></i><i></i><i></i><i></i><i></i><i></i>
+</button>

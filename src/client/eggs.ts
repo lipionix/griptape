@@ -80,9 +80,7 @@ export function initEggs(host: EggHost): () => void {
 
   const launchBreach = () => {
     if (!host.enabled()) return
-    void import('./breach').then((m) =>
-      m.openBreach(() => mark('breach', 'DAEMON', 'ice breached // blackwall', 'blackwall')),
-    )
+    void import('./breach').then((m) => m.openBreach((copy) => mark('breach', copy[2], copy[7], 'blackwall')))
   }
 
   const swapText = (el: Element | null, temp: string, ms: number) => {
@@ -98,10 +96,7 @@ export function initEggs(host: EggHost): () => void {
 
   // 1. HUD signal meter click (or red dot 650ms hold) -> Breach Protocol 4x4
   const meter = document.querySelector<HTMLElement>('[data-sig-meter]')
-  if (meter) {
-    meter.dataset.breachTrigger = '1'
-    meter.title = 'ICE // Breach Protocol'
-  }
+  if (meter) meter.dataset.breachTrigger = '1'
   on(meter, 'click', launchBreach)
 
   // 2. HUD red dot: 3x click -> TTY1 60°N, 650ms hold -> Breach Protocol

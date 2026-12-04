@@ -116,5 +116,19 @@
     "end_reel": "End of reel",
     "rewind": "Rewind to start",
     "privacy": "No forms, no analytics, no third-party requests. On this device the\u00A0site remembers the language, the\u00A0effects toggle and the\u00A0sound toggle, and whether the intro already played in this tab."
+  },
+  "cyber": {
+    "breach": {
+      "trigger": "Open Breach Protocol",
+      "title": "BREACH PROTOCOL // 4x4",
+      "close": "Close Breach Protocol",
+      "daemon": "DAEMON",
+      "buffer": "BUFFER",
+      "row": "ROW",
+      "column": "COLUMN",
+      "retry": "RETRY",
+      "uploaded": "DAEMON UPLOADED // ICE BREACHED",
+      "lockout": "ICE LOCKOUT // BUFFER FULL"
+    }
   }
 }
