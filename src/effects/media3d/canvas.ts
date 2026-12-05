@@ -1,5 +1,5 @@
 /** Shared Canvas2D texture & cover-loading helpers for 3D shelf models. */
-import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NearestFilter, SRGBColorSpace } from 'three'
+import { CanvasTexture, NearestFilter } from 'three'
 
 /** Deterministic 32-bit hash for per-item geometric & graphic variation. */
 export function hashId(s: string): number {
@@ -21,16 +21,6 @@ export function makeCanvas(w: number, h: number) {
 export function toTex(c: HTMLCanvasElement, nearest = true) {
   const t = new CanvasTexture(c)
   if (nearest) t.magFilter = NearestFilter
-  return t
-}
-
-export function toCrispTex(c: HTMLCanvasElement): CanvasTexture {
-  const t = new CanvasTexture(c)
-  t.colorSpace = SRGBColorSpace
-  t.minFilter = LinearMipmapLinearFilter
-  t.magFilter = LinearFilter
-  t.anisotropy = 4
-  t.needsUpdate = true
   return t
 }
 

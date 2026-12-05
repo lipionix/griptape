@@ -1,7 +1,7 @@
 /** Interactive 2D physics for the miniature 8-bit Viking in CH-09 (Future). Uses shared ticker (no own rAF). */
 import type { Effect } from '../types'
 import { createExplosionFx } from './explode'
-import { clamp, createPoseState, physics, snap, stepMotion, type VikingBody, type VikingPose } from './motion'
+import { clamp, createPoseState, physics, stepMotion, type VikingBody, type VikingPose } from './motion'
 
 type VikingAction = 'grab' | 'throw' | 'hop' | 'bounce' | 'bonk' | 'explode'
 
@@ -51,7 +51,6 @@ export default function viking(): Effect {
 
       const frameStep = 1 / physics.RENDER_FPS
       let renderAcc = 0
-      let forcePaint = true
       const poses = createPoseState()
       const fx = createExplosionFx(arena)
 
@@ -67,17 +66,16 @@ export default function viking(): Effect {
         h = el.offsetHeight || 56
         b.x = clamp(b.x, 0, Math.max(0, aw - w))
         b.y = clamp(b.y, 0, Math.max(0, ah - h))
-        forcePaint = true
       }
 
       const paint = (pose: VikingPose) => {
         el.dataset.pose = pose
         el.dataset.dir = String(b.dir)
-        const qx = clamp(snap(b.x), 0, Math.max(0, aw - w))
-        const qy = clamp(snap(b.y), 0, Math.max(0, ah - h))
+        const px = clamp(b.x, 0, Math.max(0, aw - w))
+        const py = clamp(b.y, 0, Math.max(0, ah - h))
         const pixelAngle =
           pose === 'drag' ? clamp(Math.round(b.angle / 15) * 15, -30, 30) : Math.round(b.angle / 90) * 90
-        el.style.transform = `translate3d(${qx}px, ${qy}px, 0) rotate(${pixelAngle}deg)`
+        el.style.transform = `translate3d(${px}px, ${py}px, 0) rotate(${pixelAngle}deg)`
       }
 
       const triggerExplosion = (nx: number, ny: number) => {
@@ -109,7 +107,7 @@ export default function viking(): Effect {
         b.patrolDir = 0
         poses.clear()
         emit('hop')
-        forcePaint = true
+        paint('hop')
       }
 
       const onDown = (e: PointerEvent) => {
@@ -154,6 +152,7 @@ export default function viking(): Effect {
         lastPx = px
         lastPy = py
         lastPt = now
+        paint('drag')
       }
 
       const release = (e: PointerEvent, cancelled = false) => {
@@ -171,7 +170,7 @@ export default function viking(): Effect {
         b.armed = !cancelled && !stale && speed >= physics.EXPLODE_THROW
         if (!cancelled && speed > 120) emit('throw')
         b.patrolTimer = 1.6
-        forcePaint = true
+        paint(poses.choose(b.grounded, b.vAngle, b.vy, false))
       }
 
       const onKey = (e: KeyboardEvent) => {
@@ -212,13 +211,11 @@ export default function viking(): Effect {
             b.grounded = b.armed = false
             b.patrolTimer = 1.4
             poses.clear()
-            forcePaint = true
           }
 
           if (grabbing) {
-            if (performance.now() - lastPt > 90) b.angle = 0
-            if (stepFrame || forcePaint) {
-              forcePaint = false
+            if (performance.now() - lastPt > 90 && b.angle !== 0) {
+              b.angle = 0
               paint('drag')
             }
             return
@@ -237,10 +234,7 @@ export default function viking(): Effect {
           })
           if (res.kind === 'explode') return triggerExplosion(res.nx, res.ny)
 
-          if (stepFrame || forcePaint) {
-            forcePaint = false
-            paint(poses.choose(b.grounded, b.vAngle, b.vy, b.patrolDir !== 0 || Math.abs(b.vx) > 18))
-          }
+          paint(poses.choose(b.grounded, b.vAngle, b.vy, b.patrolDir !== 0 || Math.abs(b.vx) > 18))
         },
         { fps: 60, priority: 6 },
       )

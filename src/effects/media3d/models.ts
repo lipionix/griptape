@@ -113,20 +113,10 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
         body.add(at(new Mesh(geo(new BoxGeometry(0.016, 0.035, 0.2)), flap), sx, -0.32 + i * 0.12, 0))
     // Iconic red write-protect tab on top-left notch
     body.add(at(new Mesh(geo(new BoxGeometry(0.11, 0.055, 0.08)), signal), -0.78, 0.49, 0.06))
-    // Crisp top sticker with poster thumbnail (layer 1 enabled for clean hi-res text pass)
+    // Crisp top sticker with poster thumbnail
     const lblTex = tex(vhsLabelTexture(l, fonts, onLoad))
-    const lblMat = track(
-      new MeshStandardMaterial({
-        map: lblTex,
-        emissive: 0xffffff,
-        emissiveMap: lblTex,
-        emissiveIntensity: 0.35,
-        roughness: 0.85,
-      }),
-    )
-    const labelMesh = at(new Mesh(geo(new BoxGeometry(1.38, 0.42, 0.014)), lblMat), 0.02, 0.2, 0.128)
-    labelMesh.layers.enable(1)
-    body.add(labelMesh)
+    const lblMat = track(new MeshStandardMaterial({ map: lblTex, roughness: 0.82 }))
+    body.add(at(new Mesh(geo(new BoxGeometry(1.38, 0.42, 0.014)), lblMat), 0.02, 0.2, 0.128))
     // Recessed dual-window bay + beveled frame + magnetic tape bridge
     body.add(at(new Mesh(geo(new BoxGeometry(1.3, 0.42, 0.016)), flap), 0, -0.22, 0.122))
     body.add(at(new Mesh(geo(new BoxGeometry(1.22, 0.35, 0.022)), recess), 0, -0.22, 0.124))

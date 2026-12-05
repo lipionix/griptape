@@ -86,10 +86,14 @@ const t = useT(locale)
       <rect class="px-ink" x="9" y="15" width="2" height="1" />
     </g>
     <g class="legs legs-air">
-      <rect class="px-ink2" x="4" y="13" width="2" height="1" />
-      <rect class="px-ink" x="3" y="14" width="2" height="1" />
-      <rect class="px-ink2" x="9" y="13" width="2" height="1" />
-      <rect class="px-ink" x="10" y="14" width="2" height="1" />
+      <g class="leg-l">
+        <rect class="px-ink2" x="4" y="13" width="2" height="1" />
+        <rect class="px-ink" x="3" y="14" width="2" height="1" />
+      </g>
+      <g class="leg-r">
+        <rect class="px-ink2" x="9" y="13" width="2" height="1" />
+        <rect class="px-ink" x="10" y="14" width="2" height="1" />
+      </g>
     </g>
   </svg>
 </div>
@@ -163,11 +167,8 @@ const t = useT(locale)
 .viking[data-pose="land"] .legs-land,
 .viking[data-pose="walk1"] .legs-walk1,
 .viking[data-pose="walk2"] .legs-walk2,
-.viking[data-pose="drag"] .legs-air,
-.viking[data-pose="hop"] .legs-air,
-.viking[data-pose="tumble"] .legs-air,
-.viking[data-pose="bonk"] .legs-air,
-.viking[data-pose="fall"] .legs-air {
+.viking:is([data-pose="drag"], [data-pose="hop"], [data-pose="tumble"], [data-pose="bonk"], [data-pose="fall"])
+  .legs-air {
   display: inline;
 }
 /* Subtle 8-bit 1-pixel bob on walk frame 1 */
@@ -176,7 +177,8 @@ const t = useT(locale)
 }
 .axe,
 .shield,
-.legs-air {
+.leg-l,
+.leg-r {
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -187,22 +189,20 @@ const t = useT(locale)
 .viking[data-pose="drag"] .axe {
   animation: viking-axe var(--dur-viking) steps(1, end) infinite;
 }
-.viking[data-pose="drag"] .shield,
-.viking[data-pose="bonk"] .shield {
+.viking[data-pose="drag"] .shield {
   animation: viking-shield var(--dur-viking) steps(1, end) infinite;
 }
-.viking[data-pose="drag"] .legs-air,
-.viking[data-pose="hop"] .legs-air,
-.viking[data-pose="fall"] .legs-air,
-.viking[data-pose="tumble"] .legs-air {
+.viking:is([data-pose="drag"], [data-pose="hop"], [data-pose="fall"], [data-pose="tumble"]) :is(.leg-l, .leg-r) {
   animation: viking-kick var(--dur-viking) steps(1, end) infinite;
+}
+.viking:is([data-pose="drag"], [data-pose="hop"], [data-pose="fall"], [data-pose="tumble"]) .leg-r {
+  animation-delay: calc(var(--dur-viking) * -0.5);
 }
 .viking[data-pose="land"] .torso {
   transform: translateY(1px);
   transform-origin: center bottom;
 }
 .viking[data-pose="bonk"] .shield {
-  animation: none;
   transform: translate(1px, 1px);
 }
 @keyframes viking-strain {
@@ -220,41 +220,47 @@ const t = useT(locale)
 }
 @keyframes viking-axe {
   0%,
-  50%,
   100% {
-    transform: translate(0, 0);
+    transform: translate(-1px, -2px);
   }
   25% {
-    transform: translate(-1px, 1px);
+    transform: translate(0, -1px);
   }
-  75% {
+  50% {
     transform: translate(1px, 1px);
-  }
-}
-@keyframes viking-shield {
-  0%,
-  50%,
-  100% {
-    transform: translate(0, 0);
-  }
-  25% {
-    transform: translate(1px, 0);
   }
   75% {
     transform: translate(-1px, 0);
   }
 }
-@keyframes viking-kick {
+@keyframes viking-shield {
   0%,
-  50%,
   100% {
-    transform: translateY(0);
+    transform: translate(1px, -1px);
   }
   25% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-1px, 1px);
+  }
+  75% {
+    transform: translate(1px, 0);
+  }
+}
+@keyframes viking-kick {
+  0%,
+  100% {
+    transform: translateY(-1px);
+  }
+  25% {
+    transform: translate(0, 0);
+  }
+  50% {
     transform: translateY(1px);
   }
   75% {
-    transform: translateY(-1px);
+    transform: translate(-1px, 0);
   }
 }
 
