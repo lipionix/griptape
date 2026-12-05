@@ -14,6 +14,12 @@ const SYNC_ATTRS = [
   'data-title',
   'data-sub',
   'data-note',
+  'data-quotes',
+  'data-pages-label',
+  'data-label-open',
+  'data-label-close',
+  'data-play-label',
+  'data-stop-label',
   'data-breach-copy',
 ] as const
 
@@ -131,12 +137,16 @@ export function initLangSwitch(getActive: () => HTMLElement | undefined, firstCh
             else link.removeAttribute('aria-current')
           }
 
-          // Re-sync live toggle labels from updated data-on / data-off
+          // Re-sync live toggle labels from updated data-on / data-off and shelf inspect buttons
           for (const sel of ['[data-fx-toggle]', '[data-snd-toggle]']) {
             const btn = document.querySelector<HTMLButtonElement>(sel)
             if (!btn) continue
             const on = btn.getAttribute('aria-pressed') === 'true'
             btn.textContent = (on ? btn.dataset.on : btn.dataset.off) ?? btn.textContent
+          }
+          for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-inspect]')) {
+            const open = btn.getAttribute('aria-pressed') === 'true'
+            btn.textContent = (open ? btn.dataset.labelClose : btn.dataset.labelOpen) ?? btn.textContent
           }
 
           // Re-sync HUD active channel label

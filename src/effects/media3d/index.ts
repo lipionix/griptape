@@ -136,10 +136,13 @@ const onLangChanged = () => {
       m.root.removeFromParent()
       m.dispose()
     }
-    s.models = [...s.shelf.querySelectorAll<HTMLElement>('li[data-item]')].map((li, i) => {
+    const lis = [...s.shelf.querySelectorAll<HTMLElement>('li[data-item]')]
+    const total = lis.length
+    const activeIdx = total ? ((Math.round(s.target) % total) + total) % total : -1
+    s.models = lis.map((li, i) => {
       const m = renderer.add(s.kind, readLabel(li), markDirty)
       const prevSpread = spreadIndices[i] ?? 0
-      const isOpenActive = s.open && i === Math.round(s.target)
+      const isOpenActive = s.open && i === activeIdx
       if ((prevSpread > 0 || isOpenActive) && m.bookPages) m.bookPages.draw(prevSpread)
       return m
     })
