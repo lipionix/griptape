@@ -112,7 +112,13 @@ for (const rack of document.querySelectorAll<HTMLElement>('[data-rack]')) {
   letter-spacing: 0.08em;
   color: var(--color-ink-3);
 }
-.mode-btn:hover {
+@media (hover: hover) {
+  .mode-btn:hover {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+}
+.mode-btn:active {
   background: var(--color-ink);
   color: var(--color-bg);
 }
@@ -224,12 +230,12 @@ for (const rack of document.querySelectorAll<HTMLElement>('[data-rack]')) {
 .arch:hover {
   color: var(--color-signal);
 }
-@media (max-width: 900px) {
+@container channel (max-width: 840px) {
   .rack-grid {
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 640px) {
+@container channel (max-width: 580px) {
   .hit {
     grid-template-columns: calc(var(--spacing) * 10) minmax(0, 1fr);
     padding: calc(var(--spacing) * 3) calc(var(--spacing) * 2);

@@ -17,12 +17,15 @@ const t = useT(locale)
 ---
 
 <div class="shelf" data-media={kind} data-effect="media3d" data-active="0" data-open="false">
-  <slot name="head" />
+  <div class="head-wrap">
+    <slot name="head" />
+  </div>
 
   <div class="stage" data-carousel-stage tabindex="0" role="region" aria-label={label}>
     <MediaCards kind={kind} items={items} locale={locale} label={label} />
     <span class="stage-load brackets" aria-hidden="true" data-quiet>[{t('site.loading')}]</span>
-    <span class="stage-hint" aria-hidden="true" data-quiet>[{t('site.inspect')}]</span>
+    <span class="stage-hint stage-hint-fine" aria-hidden="true" data-quiet>[{t('site.inspect')}]</span>
+    <span class="stage-hint stage-hint-touch" aria-hidden="true" data-quiet>[{t('site.inspect_touch')}]</span>
   </div>
 
   <MediaDeck kind={kind} items={items} locale={locale} />
@@ -47,7 +50,11 @@ const t = useT(locale)
   align-items: center;
   cursor: grab;
   touch-action: pan-y;
+  overscroll-behavior-x: contain;
   outline: none;
+}
+.shelf[data-live] .stage {
+  touch-action: none;
 }
 .stage:active {
   cursor: grabbing;
@@ -89,8 +96,27 @@ const t = useT(locale)
   pointer-events: none;
   opacity: 0;
 }
-.shelf[data-live] .stage-hint {
+.shelf[data-live] .stage-hint-fine {
   opacity: 1;
+}
+.stage-hint-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .stage-hint-fine {
+    display: none;
+  }
+  .stage-hint-touch {
+    display: block;
+  }
+  .shelf[data-live] .stage-hint-touch {
+    opacity: 1;
+  }
+}
+@media (max-width: 760px) {
+  .shelf[data-media="book"][data-open="true"] .head-wrap {
+    display: none;
+  }
 }
 :global(.shelf3d) {
   position: fixed;

@@ -84,16 +84,25 @@ for (const nav of document.querySelectorAll<HTMLElement>('.dir')) {
 .is-home .num {
   color: var(--color-signal);
 }
-.cell:hover,
-.cell:focus-visible {
+@media (hover: hover) {
+  .cell:hover {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+  .cell:hover .num {
+    color: var(--color-bg);
+  }
+}
+.cell:focus-visible,
+.cell:active {
   background: var(--color-ink);
   color: var(--color-bg);
 }
-.cell:hover .num,
-.cell:focus-visible .num {
+.cell:focus-visible .num,
+.cell:active .num {
   color: var(--color-bg);
 }
-@media (max-width: 560px) {
+@container channel (max-width: 520px) {
   .grid {
     grid-template-columns: 1fr;
   }

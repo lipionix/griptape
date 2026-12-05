@@ -21,6 +21,7 @@
     "snd_off": "SND: OFF",
     "crt": "CRT",
     "inspect": "Drag / scroll",
+    "inspect_touch": "Swipe / tap",
     "loading": "Syncing signal...",
     "spin": "Spin record",
     "open_book": "Open cover",

@@ -39,7 +39,16 @@ const { idx, track, playLabel, stopLabel } = Astro.props
   white-space: nowrap;
   color: var(--color-ink-2);
 }
-.track-btn:hover {
+@media (hover: hover) {
+  .track-btn:hover {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+  .track-btn[aria-pressed="true"]:hover .track-glyph {
+    color: var(--color-bg);
+  }
+}
+.track-btn:active {
   background: var(--color-ink);
   color: var(--color-bg);
 }
@@ -49,8 +58,5 @@ const { idx, track, playLabel, stopLabel } = Astro.props
 }
 .track-btn[aria-pressed="true"] .track-glyph {
   color: var(--color-signal);
-}
-.track-btn[aria-pressed="true"]:hover .track-glyph {
-  color: var(--color-bg);
 }
 </style>

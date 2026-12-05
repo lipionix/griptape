@@ -63,6 +63,7 @@ const covers = await Promise.all(
   display: flex;
   gap: calc(var(--spacing) * 4);
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   padding: calc(var(--spacing) * 4) 0;
   margin: 0;

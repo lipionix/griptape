@@ -33,8 +33,8 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
   align-items: center;
   justify-content: space-between;
   gap: calc(var(--spacing) * 4);
-  min-height: var(--foot-h);
-  padding: var(--spacing) var(--margin);
+  min-height: calc(var(--foot-h) + var(--safe-bottom));
+  padding: var(--spacing) var(--margin) calc(var(--spacing) + var(--safe-bottom));
   font-size: var(--text-micro);
   color: var(--color-ink-3);
   background: var(--color-bg);
@@ -64,9 +64,20 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
   color: var(--color-ink-3);
   border-top: 2px solid transparent;
 }
-.rail a:hover {
+@media (hover: hover) {
+  .rail a:hover {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+}
+.rail a:active {
   background: var(--color-ink);
   color: var(--color-bg);
+}
+@media (pointer: coarse) {
+  .rail a {
+    min-height: var(--tap-min);
+  }
 }
 .rail a[aria-current="true"] {
   background: var(--color-ink);

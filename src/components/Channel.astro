@@ -76,8 +76,8 @@ const titleId = `${block.id}-title`
   overflow-y: auto;
   box-sizing: border-box;
   outline: none;
-  padding-top: var(--hud-h);
-  padding-bottom: calc(var(--foot-h) + var(--spacing) * 3);
+  padding-top: calc(var(--hud-h) + var(--safe-top));
+  padding-bottom: calc(var(--foot-h) + var(--safe-bottom) + var(--spacing) * 3);
 }
 .channel:focus,
 .channel:focus-visible {
@@ -86,6 +86,8 @@ const titleId = `${block.id}-title`
 .col {
   position: relative;
   min-height: 100%;
+  container-type: inline-size;
+  container-name: channel;
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: var(--ch-gap);
@@ -161,7 +163,13 @@ const titleId = `${block.id}-title`
     clip-path: inset(0);
   }
 }
-.next:hover {
+@media (hover: hover) {
+  .next:hover {
+    color: var(--color-bg);
+    background: var(--color-ink);
+  }
+}
+.next:active {
   color: var(--color-bg);
   background: var(--color-ink);
 }

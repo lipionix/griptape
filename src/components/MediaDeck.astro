@@ -198,17 +198,24 @@ const totalStr = String(items.length).padStart(2, '0')
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.nav-btn:hover,
-.act-btn:hover {
+@media (hover: hover) {
+  .nav-btn:hover,
+  .act-btn:hover {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+  .act-btn[aria-pressed="true"]:hover {
+    color: var(--color-bg);
+  }
+}
+.nav-btn:active,
+.act-btn:active {
   background: var(--color-ink);
   color: var(--color-bg);
 }
 .act-btn[aria-pressed="true"] {
   border-color: var(--color-signal);
   color: var(--color-ink);
-}
-.act-btn[aria-pressed="true"]:hover {
-  color: var(--color-bg);
 }
 :global(.shelf:not([data-live])) .act-btn {
   display: none;

@@ -185,7 +185,13 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
   text-align: center;
   color: var(--color-ink-2);
 }
-.copy:hover,
+@media (hover: hover) {
+  .copy:hover {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+}
+.copy:active,
 .copy[data-copied] {
   background: var(--color-ink);
   color: var(--color-bg);
@@ -226,11 +232,17 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
   text-decoration: none;
   color: var(--color-ink);
 }
-.rewind:hover {
+@media (hover: hover) {
+  .rewind:hover {
+    background: var(--color-signal);
+    color: var(--color-bg);
+  }
+}
+.rewind:active {
   background: var(--color-signal);
   color: var(--color-bg);
 }
-@media (max-width: 760px) {
+@container channel (max-width: 720px) {
   .row {
     grid-template-columns: minmax(0, 1fr) auto;
   }

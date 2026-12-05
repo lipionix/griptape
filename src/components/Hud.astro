@@ -87,7 +87,8 @@ const first = blocks[0]
   inset: 0 0 auto;
   z-index: var(--z-hud);
   view-transition-name: hud;
-  height: var(--hud-h);
+  height: calc(var(--hud-h) + var(--safe-top));
+  padding-top: var(--safe-top);
   display: flex;
   align-items: center;
   gap: calc(var(--spacing) * 3);
@@ -150,7 +151,13 @@ button {
   padding-inline: calc(var(--spacing) * 2);
   border-bottom: 2px solid transparent;
 }
-.langs a:hover {
+@media (hover: hover) {
+  .langs a:hover {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+}
+.langs a:active {
   background: var(--color-ink);
   color: var(--color-bg);
 }
@@ -175,7 +182,13 @@ button {
   padding-inline: calc(var(--spacing) * 2);
   cursor: pointer;
 }
-.fx:hover {
+@media (hover: hover) {
+  .fx:hover {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+}
+.fx:active {
   background: var(--color-ink);
   color: var(--color-bg);
 }

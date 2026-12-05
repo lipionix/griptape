@@ -58,6 +58,8 @@
   --measure: 62ch;
   --hud-h: 40px;
   --foot-h: 40px; /* bottom channel rail height */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --ch-gap: clamp(8px, 2.2dvh, 24px); /* channel frame vertical gap */
   --stage-h: clamp(200px, 38dvh, 420px); /* 3D shelf stage mobile/fallback height */
   --stage-min-h: clamp(190px, 36dvh, 340px); /* 3D shelf flexible stage floor */
@@ -102,5 +104,13 @@
     --tap-min: 26px;
     --text-lead: 15px;
     --text-small: 12px;
+  }
+}
+
+/* Comfortable touch targets on coarse-pointer devices */
+@media (pointer: coarse) {
+  :root {
+    --tap-min: 36px;
+    --foot-h: 44px;
   }
 }

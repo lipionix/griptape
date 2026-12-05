@@ -65,7 +65,13 @@ const firstOf = (artist: string) =>
   text-transform: uppercase;
   color: var(--color-ink-3);
 }
-.artist-btn:hover {
+@media (hover: hover) {
+  .artist-btn:hover {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+}
+.artist-btn:active {
   background: var(--color-ink);
   color: var(--color-bg);
 }
