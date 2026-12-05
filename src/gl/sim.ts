@@ -76,19 +76,21 @@ void main() {
   vec2 p = cell;
   float einstein = 0.0;
   if (mode == 8) {
+    float focus = uHand.w;
     vec2 center = uLamp.z > 0.05 ? uLamp.xy : uGrid * vec2(0.72, 0.5);
     vec2 d = cell - center;
     float r = length(d);
     float a = atan(d.y, d.x);
-    float E = 11.0 + 1.4 * (sin(3.0 * a + t * 0.8) * 0.6 + sin(5.0 * a - t * 0.55) * 0.4);
-    float reach = 34.0;
+    float E = (11.0 + focus * 4.5) + 1.4 * (sin(3.0 * a + t * 0.8) * 0.6 + sin(5.0 * a - t * 0.55) * 0.4);
+    float reach = 34.0 + focus * 12.0;
     if (r > 0.5 && r < reach) {
       float b = r - (E * E) / r;
-      float k = clamp(b / r, 0.08, 1.4);
+      float k = clamp(b / r, 0.08, 1.4 + focus * 0.25);
       k = mix(1.0, k, amt * smoothstep(reach, E * 1.15, r));
       p = center + d * k;
     }
-    einstein = amt * smoothstep(2.2, 0.0, abs(r - E)) * 0.95;
+    einstein = amt * smoothstep(2.2 + focus * 0.8, 0.0, abs(r - E)) * (0.95 + focus * 0.3);
+    einstein += amt * focus * smoothstep(1.2, 0.0, abs(r - E * 1.65)) * 0.55;
     if (r < E * 0.72) einstein = -1.0; // event horizon
   }
   if (mode == 6 && uLamp.z > 0.05) {

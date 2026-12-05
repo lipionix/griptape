@@ -59,6 +59,7 @@ async function startField() {
       },
     })
     fieldErr = ''
+    info = { ...info, renderer: screen.renderer, softwareGl: screen.softwareGl }
     screen.setProgram(program)
     root.dataset.field = 'on'
     if (info.webglAnim) bindPointer()
@@ -239,9 +240,7 @@ if (prefs.sndOn())
   for (const e of ['pointerdown', 'keydown'] as const)
     addEventListener(e, () => stopSound || void syncSound(), { once: true, passive: true })
 
-function readoutOn(): boolean {
-  return fxActive() && !matchMedia('(pointer: coarse)').matches
-}
+const readoutOn = () => fxActive() && !matchMedia('(pointer: coarse)').matches
 
 // F-02 cursor reticle: fine pointer + animated tier only; native cursor until it mounts
 let stopCursor: (() => void) | undefined
@@ -256,14 +255,7 @@ function syncCursor() {
   })
 }
 
-// field after first paint
-// Safari has no requestIdleCallback
-const afterPaint: (cb: () => void) => void =
-  'requestIdleCallback' in window ? (cb) => window.requestIdleCallback(cb, { timeout: 300 }) : (cb) => setTimeout(cb, 0)
-afterPaint(() => {
-  void startField()
-  syncCursor()
-  syncReadout(readoutOn())
+const loadEggs = () =>
   void import('./eggs').then((m) =>
     m.initEggs({
       enabled: fxActive,
@@ -274,8 +266,19 @@ afterPaint(() => {
       jump: (id) => nav.jump(id),
     }),
   )
+const afterPaint: (cb: () => void) => void =
+  'requestIdleCallback' in window
+    ? (cb) => window.requestIdleCallback(cb, { timeout: 1500 })
+    : (cb) => setTimeout(cb, 50)
+afterPaint(() => {
+  void startField()
+  setTimeout(() => {
+    startEffects()
+    syncCursor()
+    syncReadout(readoutOn())
+  }, 60)
+  setTimeout(loadEggs, 160)
 })
-startEffects()
 initShelves()
 
 // debug: ?debug exposes window.__field() -> { tier, reason, fps, webgl, softwareGl, reducedMotion, renderer, error }

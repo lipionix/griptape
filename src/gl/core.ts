@@ -1,3 +1,25 @@
+/** Open a low-power WebGL2 context and report renderer + software-GL status. */
+export function openGl(canvas: HTMLCanvasElement): {
+  gl: WebGL2RenderingContext
+  renderer: string
+  softwareGl: boolean
+} {
+  const opts: WebGLContextAttributes = {
+    antialias: false,
+    alpha: false,
+    depth: false,
+    stencil: false,
+    powerPreference: 'low-power',
+    preserveDrawingBuffer: false,
+  }
+  const gl = canvas.getContext('webgl2', opts) ?? canvas.getContext('webgl2', { ...opts, powerPreference: 'default' })
+  if (!gl) throw new Error('webgl2 unavailable')
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info')
+  const renderer = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER))
+  const softwareGl = /swiftshader|llvmpipe|software|basic render/i.test(renderer)
+  return { gl, renderer, softwareGl }
+}
+
 /** Small WebGL2 helpers shared by the field passes. */
 
 /** Throws instead of returning null (WebGL object creation only fails on context loss). */

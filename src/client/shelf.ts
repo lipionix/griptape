@@ -67,12 +67,21 @@ export function initShelves() {
     shelf.addEventListener('shelf:set', (e) => setActive((e as CustomEvent<number>).detail, false))
     shelf.querySelector('[data-carousel-stage]')?.addEventListener('keydown', (e) => {
       const k = (e as KeyboardEvent).key
+      const bookOpen = kind === 'book' && shelf.dataset.open === 'true'
       if (k === 'ArrowLeft' || k === 'ArrowUp') {
         e.preventDefault()
-        setActive(cur() - 1)
+        if (bookOpen) shelf.dispatchEvent(new CustomEvent('shelf:flip', { detail: -1 }))
+        else setActive(cur() - 1)
       } else if (k === 'ArrowRight' || k === 'ArrowDown') {
         e.preventDefault()
-        setActive(cur() + 1)
+        if (bookOpen) shelf.dispatchEvent(new CustomEvent('shelf:flip', { detail: 1 }))
+        else setActive(cur() + 1)
+      } else if (k === 'Home' && !bookOpen) {
+        e.preventDefault()
+        setActive(0)
+      } else if (k === 'End' && !bookOpen) {
+        e.preventDefault()
+        setActive(count - 1)
       } else if (k === 'Enter' || k === ' ') {
         e.preventDefault()
         shelf.dispatchEvent(new CustomEvent('shelf:toggle-open'))

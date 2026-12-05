@@ -5,7 +5,7 @@ import { approachProgram, type FieldProgram, resolveProgram } from '../lib/progr
 import { type Tick, ticker } from '../lib/ticker'
 import type { Tier } from '../lib/tier'
 import type { Tokens } from '../lib/tokens'
-import { makeTex, type Rect } from './core'
+import { makeTex, openGl, type Rect } from './core'
 import { createGovernor, type Quality } from './governor'
 import { createHand } from './hand'
 import { createMarks } from './marks'
@@ -30,31 +30,23 @@ export interface ScreenApi extends FieldHost {
   destroy(): void
   /** Average fps over the last second (debug). */
   readonly fps: number
+  readonly renderer: string
+  readonly softwareGl: boolean
 }
 
 export function mountScreen(
   canvas: HTMLCanvasElement,
   opts: { tier: Tier; tokens: Tokens; animate: boolean; softwareGl?: boolean; introT0?: number; onLost: () => void },
 ): ScreenApi {
-  const glOpts: WebGLContextAttributes = {
-    antialias: false,
-    alpha: false,
-    depth: false,
-    stencil: false,
-    powerPreference: 'low-power',
-    preserveDrawingBuffer: false,
-  }
-  const ctx =
-    canvas.getContext('webgl2', glOpts) ?? canvas.getContext('webgl2', { ...glOpts, powerPreference: 'default' })
-  if (!ctx) throw new Error('webgl2 unavailable')
-  const gl: WebGL2RenderingContext = ctx
+  const { gl, renderer, softwareGl: glSoft } = openGl(canvas)
+  const softwareGl = opts.softwareGl || glSoft
   const { tier, tokens } = opts
-  const full = tier === 'full'
+  const full = tier === 'full' && !softwareGl
   const cell = Math.round(tokens.cellPx * (tier === 'lite' ? 1.5 : 1)) // fixed for the session
-  const bendFor = () => (full && cssW >= 768 && cssW >= cssH ? 0.1 * tokens.crt : 0)
+  const bendFor = () => (full && sz.cssW >= 768 && sz.cssW >= sz.cssH ? 0.1 * tokens.crt : 0)
   const q: Quality = {
     dpr: 1, // field cells are 6-10px chunky LED pixels; dpr 1 cuts fragment work 2.25x with zero visual loss
-    fpsCap: opts.softwareGl ? 20 : full ? 60 : 30,
+    fpsCap: softwareGl ? 20 : full ? 60 : 30,
     bloom: full ? 1 : 0,
     bend: 0,
   }
@@ -62,10 +54,7 @@ export function mountScreen(
   const pipe = createPipeline(gl)
   const tex = (w: number, h: number, data: ArrayBufferView | null, fmt: 'rgba' | 'r8') => makeTex(gl, w, h, data, fmt)
 
-  let gw = 1,
-    gh = 1,
-    cssW = 1,
-    cssH = 1
+  const sz = { gw: 1, gh: 1, cssW: 1, cssH: 1 }
   const tg = createTargets(gl)
   const tape = createTape(opts.animate)
   let maskTex = tex(1, 1, new Uint8Array([0]), 'r8')
@@ -74,30 +63,30 @@ export function mountScreen(
 
   function resize() {
     const cr = canvas.getBoundingClientRect()
-    cssW = Math.round(cr.width) || innerWidth
-    cssH = Math.round(cr.height) || innerHeight
+    sz.cssW = Math.round(cr.width) || innerWidth
+    sz.cssH = Math.round(cr.height) || innerHeight
     q.bend = bendFor()
-    const cw = Math.round(cssW * q.dpr)
-    const ch = Math.round(cssH * q.dpr)
+    const cw = Math.round(sz.cssW * q.dpr)
+    const ch = Math.round(sz.cssH * q.dpr)
     if (canvas.width !== cw || canvas.height !== ch) {
       canvas.width = cw
       canvas.height = ch
     }
-    const ngw = Math.ceil(cssW / cell) + 1
-    const ngh = Math.ceil(cssH / cell) + 1
-    if (ngw !== gw || ngh !== gh) {
-      gw = ngw
-      gh = ngh
-      tg.resize(gw, gh)
+    const ngw = Math.ceil(sz.cssW / cell) + 1
+    const ngh = Math.ceil(sz.cssH / cell) + 1
+    if (ngw !== sz.gw || ngh !== sz.gh) {
+      sz.gw = ngw
+      sz.gh = ngh
+      tg.resize(sz.gw, sz.gh)
     }
   }
 
   const measureMask = () => {
-    const m = rasterMask(cell, gw)
+    const m = rasterMask(cell, sz.gw)
     maskH = m.h
     if (!m.data) return
     gl.deleteTexture(maskTex)
-    maskTex = tex(gw, maskH, m.data, 'r8')
+    maskTex = tex(sz.gw, maskH, m.data, 'r8')
   }
 
   const cur = resolveProgram()
@@ -133,7 +122,7 @@ export function mountScreen(
     approachProgram(cur, target, k)
 
     marks.update(dt, time)
-    const handU = handFx.update(dt, time, target.hand, marks.lamp, { w: gw, h: gh }, cssW, cssH)
+    const handU = handFx.update(dt, time, target.hand, marks.lamp, { w: sz.gw, h: sz.gh }, sz.cssW, sz.cssH)
 
     // Map DOM quiet zones through the display bend so the dim field stays under text (zero per-frame alloc).
     const sy = scrollY
@@ -141,14 +130,14 @@ export function mountScreen(
     let qn = 0
     for (const r of quiet) {
       if (qn >= MAX_QUIET) break
-      if (r.x1 <= r.x0 || r.y1 <= r.y0 || r.x1 < 0 || r.x0 > cssW || r.y1 - sy < 0 || r.y0 - sy > cssH) continue
+      if (r.x1 <= r.x0 || r.y1 <= r.y0 || r.x1 < 0 || r.x0 > sz.cssW || r.y1 - sy < 0 || r.y0 - sy > sz.cssH) continue
       const off4 = qn * 4
       capBuf[qn] = r.cap
       quietPxBuf[off4] = r.x0
       quietPxBuf[off4 + 1] = r.y0 - sy
       quietPxBuf[off4 + 2] = r.x1
       quietPxBuf[off4 + 3] = r.y1 - sy
-      bendRectInto(r, sy, cssW, cssH, q.bend, quietBuf, off4, invCell)
+      bendRectInto(r, sy, sz.cssW, sz.cssH, q.bend, quietBuf, off4, invCell)
       qn++
     }
 
@@ -156,8 +145,8 @@ export function mountScreen(
     tg.bindWrite()
     tape.update(dt, time)
     pipe.drawSim({
-      gw,
-      gh,
+      gw: sz.gw,
+      gh: sz.gh,
       time,
       animate: opts.animate,
       cur,
@@ -176,11 +165,11 @@ export function mountScreen(
       persist: dt > 0 ? 0.91 ** (Math.min(dt, 0.05) * 60) : 0,
     })
     pipe.drawDisplay({
-      gw,
-      gh,
+      gw: sz.gw,
+      gh: sz.gh,
       width: canvas.width,
       height: canvas.height,
-      cssW,
+      cssW: sz.cssW,
       cell,
       tokens,
       phosBuf,
@@ -230,7 +219,8 @@ export function mountScreen(
   const onLoad = (e: Event) => e.target instanceof HTMLImageElement && markDirty()
   const ro = new ResizeObserver(markDirty)
   ro.observe(document.body)
-  for (const el of document.querySelectorAll('section[data-channel] .body > *')) ro.observe(el)
+  const mainEl = document.querySelector('main')
+  if (mainEl) ro.observe(mainEl)
   addEventListener('resize', onResize)
   addEventListener('scroll', markDirty, { capture: true, passive: true })
   document.addEventListener('load', onLoad, true)
@@ -243,9 +233,11 @@ export function mountScreen(
 
   resize()
   quiet = readQuiet()
-  measureMask()
-  if (opts.animate) off = ticker.add(tick, { fps: q.fpsCap, priority: 10 })
-  else {
+  if (opts.animate) {
+    scheduleMask(240)
+    off = ticker.add(tick, { fps: q.fpsCap, priority: 10 })
+  } else {
+    measureMask()
     time = 4
     render(0)
   }
@@ -294,6 +286,8 @@ export function mountScreen(
     get fps() {
       return gov.state.fps
     },
+    renderer,
+    softwareGl,
   }
   return api
 }

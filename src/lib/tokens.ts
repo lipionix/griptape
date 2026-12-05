@@ -19,12 +19,8 @@ export function readTokens(): Tokens {
   const v = (name: string) => cs.getPropertyValue(name)
   const crtParam = new URLSearchParams(location.search).get('crt')
   const crt = crtParam !== null ? Math.min(1, Math.max(0, Number(crtParam) || 0)) : Number(v('--crt')) || 0.75
-  // --cell is a clamp(); resolve it by measuring a probe element once.
-  const probe = document.createElement('div')
-  probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--cell)'
-  document.body.appendChild(probe)
-  const cellPx = probe.getBoundingClientRect().width || 8
-  probe.remove()
+  // --cell is clamp(6px, 0.5vw, 10px) in tokens.css; compute directly to avoid a forced DOM reflow at boot.
+  const cellPx = Math.min(10, Math.max(6, innerWidth * 0.005))
   return {
     bg: hex(v('--color-bg')),
     phos: [hex(v('--color-phos-0')), hex(v('--color-phos-1')), hex(v('--color-phos-2')), hex(v('--color-phos-3'))],

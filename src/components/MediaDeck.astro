@@ -203,4 +203,14 @@ const totalStr = String(items.length).padStart(2, '0')
 :global(.shelf:not([data-live])) .act-btn {
   display: none;
 }
+@media (max-width: 520px) {
+  .deck {
+    gap: calc(var(--spacing) * 2);
+    padding-top: calc(var(--spacing) * 2);
+  }
+  .controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
 </style>

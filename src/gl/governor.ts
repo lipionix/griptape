@@ -13,6 +13,7 @@ export function createGovernor(full: boolean, q: Quality, on: { fps(cap: number)
   let slow = 0
   const state = { fps: 0 }
   function govern(dt: number) {
+    if (dt > 0.25) return // ignore tab-switch / wake stalls
     acc += dt
     frames++
     if (acc < 1) return

@@ -6,6 +6,7 @@ import { layoutRect } from '../lib/rect'
 const LAMP = handIndex('lamp')
 const TUNE = handIndex('tune')
 const GROOVE = handIndex('groove')
+const LENS = handIndex('lens')
 const LOCK = handIndex('lock')
 
 export function createHand(animate: boolean, full: boolean) {
@@ -17,6 +18,10 @@ export function createHand(animate: boolean, full: boolean) {
   let tuneY = 0
   let tuneEl: HTMLElement | null = null
   let lockEl: HTMLElement | null = null
+  let lensEl: HTMLElement | null = null
+  let lensCx = 0
+  let lensCy = 0
+  let lensFocus = 0
   let held = -1
   let idle = 0
 
@@ -85,6 +90,30 @@ export function createHand(animate: boolean, full: boolean) {
       groove.rate = rate
       param = 0.05 + rate * 0.22
     }
+    if (mode === LENS) {
+      if (!lensEl) {
+        lensEl = document.querySelector<HTMLElement>('#projects [data-lens]')
+        if (lensEl) {
+          const r = layoutRect(lensEl)
+          if (r.width > 0 && r.height > 0) {
+            lensCx = ((r.left + r.right) / 2 / Math.max(cssW, 1)) * grid.w
+            lensCy = ((r.top + r.bottom) / 2 / Math.max(cssH, 1)) * grid.h
+          }
+        }
+      }
+      const hotLens = Boolean(lensEl?.matches(':hover'))
+      lensFocus += ((hotLens ? 1 : 0) - lensFocus) * k
+      if (animate && !pointer.active && lensCx > 0) {
+        lamp.x = lensCx
+        lamp.y = lensCy
+        lamp.s = Math.max(lamp.s, 0.4)
+      }
+      param = lensFocus
+      wVal = lensFocus
+    } else {
+      lensFocus += (0 - lensFocus) * k
+      lensEl = null
+    }
     if (mode === LOCK) param = lockY
     return [mode, amt, param, wVal]
   }
@@ -92,6 +121,7 @@ export function createHand(animate: boolean, full: boolean) {
   const invalidate = () => {
     tuneEl = null
     lockEl = null
+    lensEl = null
   }
 
   return { update, invalidate }

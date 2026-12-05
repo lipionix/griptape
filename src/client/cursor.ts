@@ -1,6 +1,7 @@
 /** F-02 cursor reticle: context modes (drag/etch/press), 3-echo phosphor trail, hold-to-scan crosshair, zero 60fps reflow. */
 import { bindPointer, pointer } from '../lib/pointer'
 import { ticker } from '../lib/ticker'
+import { createMagnet, createReticleDom, stepSpring, stepTrail } from './cursor-fx'
 import { kiroshiLabel } from './kiroshi'
 
 const TARGETS =
@@ -13,31 +14,8 @@ const OUTSET = 1
 export function mountCursor(cell: number): () => void {
   bindPointer()
   const root = document.documentElement
-
-  const mk = (tag: string, cls: string) => {
-    const n = document.createElement(tag)
-    n.className = cls
-    n.setAttribute('aria-hidden', 'true')
-    return n
-  }
-  const el = mk('div', 'reticle brackets')
-  el.hidden = true
-  const mark = mk('span', 'mark')
-  mark.hidden = true
-  el.append(mark)
-  const ghosts = [0, 1, 2].map((i) => {
-    const g = mk('div', 'reticle-ghost')
-    g.dataset.g = String(i)
-    g.hidden = true
-    return g
-  })
-  const xhair = mk('div', 'reticle-xhair')
-  xhair.hidden = true
-  const xh = mk('span', 'xh')
-  const xv = mk('span', 'xv')
-  xhair.append(xh, xv)
-
-  document.body.append(xhair, ...ghosts, el)
+  const { el, mark, ghosts, xhair, xh, xv } = createReticleDom()
+  const magnet = createMagnet(cell, TARGETS)
 
   const p = [0, 0, cell * 2, cell * 2]
   const v = [0, 0, 0, 0]
@@ -46,8 +24,6 @@ export function mountCursor(cell: number): () => void {
     [0, 0],
     [0, 0],
   ]
-  let cachedRects: DOMRect[] = []
-  let rectsDirty = true
   let target: Element | null = null
   let targetRect: DOMRect | null = null
   let mode: '' | 'drag' | 'etch' = ''
@@ -65,41 +41,8 @@ export function mountCursor(cell: number): () => void {
   let sx = 1
   let sy = 1
 
-  const refreshRects = () => {
-    const out: DOMRect[] = []
-    const vw = innerWidth
-    const vh = innerHeight
-    for (const node of document.querySelectorAll(TARGETS)) {
-      const r = node.getBoundingClientRect()
-      if (r.width > 0 && r.height > 0 && r.right > 0 && r.left < vw && r.bottom > 0 && r.top < vh) out.push(r)
-    }
-    cachedRects = out
-    rectsDirty = false
-  }
-
-  const magnet = (x: number, y: number): [number, number] => {
-    if (rectsDirty) refreshRects()
-    const range = cell * 4
-    let best = range
-    let dx = 0
-    let dy = 0
-    for (const r of cachedRects) {
-      const tx = Math.max(r.left, Math.min(x, r.right))
-      const ty = Math.max(r.top, Math.min(y, r.bottom))
-      const vx = tx - x
-      const vy = ty - y
-      const dist = Math.hypot(vx, vy)
-      if (!dist || dist >= best) continue
-      best = dist
-      const pull = ((1 - dist / range) * cell * 0.5) / dist
-      dx = vx * pull
-      dy = vy * pull
-    }
-    return [dx, dy]
-  }
-
   const invalidate = () => {
-    rectsDirty = true
+    magnet.invalidate()
     if (target?.isConnected) targetRect = target.getBoundingClientRect()
   }
   const over = (e: PointerEvent) => {
@@ -166,7 +109,7 @@ export function mountCursor(cell: number): () => void {
         const bh = pressed ? cell * 2 : cell * 2.5
         goal = [pointer.x - bw / 2, pointer.y - bh / 2, bw, bh]
       } else {
-        const [ox, oy] = magnet(pointer.x, pointer.y)
+        const [ox, oy] = magnet.pull(pointer.x, pointer.y)
         goal = [pointer.x + ox - cell, pointer.y + oy - cell, cell * 2, cell * 2]
       }
       if (fresh) {
@@ -186,25 +129,8 @@ export function mountCursor(cell: number): () => void {
       prevPy = pointer.y
       const spd = Math.hypot(dvx, dvy)
 
-      // Update 3-echo phosphor trail when moving freely
-      const showTrail = !target && spd > 2.5
-      let lx = pointer.x
-      let ly = pointer.y
-      for (let i = 0; i < trail.length; i++) {
-        const pt = trail[i]
-        const g = ghosts[i]
-        if (!pt || !g) continue
-        const follow = 1 - Math.exp(-d * (22 - i * 5))
-        pt[0] = (pt[0] ?? lx) + (lx - (pt[0] ?? lx)) * follow
-        pt[1] = (pt[1] ?? ly) + (ly - (pt[1] ?? ly)) * follow
-        lx = pt[0]
-        ly = pt[1]
-        const dist = Math.hypot(pt[0] - pointer.x, pt[1] - pointer.y)
-        g.hidden = !showTrail && dist < 4
-        if (!g.hidden) g.style.transform = `translate3d(${pt[0] - 2}px, ${pt[1] - 2}px, 0)`
-      }
+      stepTrail(trail, ghosts, pointer.x, pointer.y, d, !target && spd > 2.5)
 
-      // Hold-to-scan Kiroshi Optics crosshair (> 140ms hold; locks at 520ms)
       xhair.hidden = !scanning
       if (scanning) {
         xh.style.transform = `translate3d(0, ${Math.round(pointer.y)}px, 0)`
@@ -220,7 +146,6 @@ export function mountCursor(cell: number): () => void {
         dispatchEvent(new CustomEvent('tv:scan', { detail: { active: false } }))
       }
 
-      // Velocity squash-stretch
       let goalSx = 1
       let goalSy = 1
       if (!target && spd > 2) {
@@ -245,13 +170,7 @@ export function mountCursor(cell: number): () => void {
         p.splice(0, 4, ...goal)
         v.fill(0)
       } else {
-        const n = Math.ceil(d / 0.004)
-        const h = d / n
-        for (let k = 0; k < n; k++)
-          for (let i = 0; i < 4; i++) {
-            v[i] = (v[i] ?? 0) + (W * W * ((goal[i] ?? 0) - (p[i] ?? 0)) - 2 * W * (v[i] ?? 0)) * h
-            p[i] = (p[i] ?? 0) + (v[i] ?? 0) * h
-          }
+        stepSpring(p, v, goal, d, W)
       }
 
       const [x = 0, y = 0, w = 0, hh = 0] = p

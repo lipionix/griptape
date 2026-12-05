@@ -5,9 +5,9 @@
 import { groove } from '../../lib/program'
 import { layoutRect } from '../../lib/rect'
 import type { Effect } from '../types'
-import type { ShelfState } from './input'
 import type { Kind, Label } from './models'
 import type { StageDraw } from './scene'
+import { createShelfState, type ShelfState } from './state'
 
 type SceneMod = typeof import('./scene')
 type Renderer = ReturnType<SceneMod['createShelfRenderer']>
@@ -37,6 +37,7 @@ let users = 0
 let dirty = true
 let layoutDirty = true
 let cachedHudH = 40
+let isLite = false
 
 const markDirty = () => {
   dirty = true
@@ -73,7 +74,7 @@ function flush(dt: number) {
     }
     const { rect, clip } = s
     if (rect.right <= clip.l || rect.left >= clip.r || rect.bottom <= clip.t || rect.top >= clip.b) continue
-    warmCovers(s, 3)
+    warmCovers(s, isLite ? 1 : 3)
 
     const n = Math.ceil(d / 0.004)
     const h = n ? d / n : 0
@@ -184,6 +185,7 @@ export default function media3d(): Effect {
         for (const shelf of roots) shelf.setAttribute('data-fallback', '')
         return
       }
+      isLite = ctx.tier === 'lite'
       const tilt = ctx.tier === 'full' && matchMedia('(hover: hover) and (pointer: fine)').matches
       cachedHudH = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hud-h')) || 40
       ro = new ResizeObserver(markLayoutDirty)
@@ -193,7 +195,7 @@ export default function media3d(): Effect {
       loading ??= import('./scene')
         .then(async (m) => {
           await document.fonts.ready
-          return [m, m.createShelfRenderer(ctx.tokens)] as [SceneMod, Renderer]
+          return [m, m.createShelfRenderer(ctx.tokens, isLite)] as [SceneMod, Renderer]
         })
         .catch((err) => {
           console.warn('media3d disabled:', err)
@@ -217,27 +219,7 @@ export default function media3d(): Effect {
           renderer.add(kind, readLabel(li), markDirty),
         )
         const initIdx = Number(shelf.dataset.active || 0)
-        const st: ShelfState = {
-          shelf,
-          stage,
-          kind,
-          models,
-          rect: null,
-          clip: null,
-          target: initIdx,
-          pos: initIdx,
-          vel: 0,
-          open: false,
-          openX: 0,
-          openV: 0,
-          flipT: 0,
-          flipDir: 1,
-          tx: 0,
-          ty: 0,
-          goalTx: 0,
-          goalTy: 0,
-          dragging: false,
-        }
+        const st = createShelfState(shelf, stage, kind, models, initIdx)
         mod.bindCarousel(
           st,
           tilt,
@@ -255,7 +237,7 @@ export default function media3d(): Effect {
       for (const st of mine) st.shelf.setAttribute('data-live', '')
       if (off) return
 
-      off = ctx.ticker.add((_t, dt) => flush(dt), { fps: 30 })
+      off = ctx.ticker.add((_t, dt) => flush(dt), { fps: isLite ? 20 : 30 })
     },
     pause() {
       for (const s of mine) {

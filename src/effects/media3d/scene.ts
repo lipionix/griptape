@@ -46,7 +46,7 @@ function makeStudioEnv(renderer: WebGLRenderer) {
   return rt
 }
 
-export function createShelfRenderer(tokens: Tokens) {
+export function createShelfRenderer(tokens: Tokens, lite = false) {
   const canvas = document.createElement('canvas')
   canvas.className = 'shelf3d'
   canvas.setAttribute('aria-hidden', 'true')
@@ -95,7 +95,9 @@ export function createShelfRenderer(tokens: Tokens) {
     camera.updateProjectionMatrix()
   }
   const post = createPost(tokens)
-  const basePixel = Math.max(1, Math.min(2, Math.round(tokens.cellPx / 3)))
+  const rawPixel = Math.max(1, Math.min(2, Math.round(tokens.cellPx / 3)))
+  const basePixel = lite ? Math.max(2, rawPixel) : rawPixel
+  const hiDpr = lite ? 1 : Math.min(1.5, devicePixelRatio || 1)
   const css = getComputedStyle(document.documentElement)
   const fonts = { mono: css.getPropertyValue('--font-mono'), display: css.getPropertyValue('--font-display') }
   let w = 0
@@ -111,9 +113,8 @@ export function createShelfRenderer(tokens: Tokens) {
     h = innerHeight
     tw = Math.ceil(w / basePixel)
     th = Math.ceil(h / basePixel)
-    const dpr = Math.min(1.5, devicePixelRatio || 1)
-    hiW = Math.ceil(w * dpr)
-    hiH = Math.ceil(h * dpr)
+    hiW = Math.ceil(w * hiDpr)
+    hiH = Math.ceil(h * hiDpr)
     const cw = hi ? hiW : tw
     const ch = hi ? hiH : th
     if (canvas.width !== cw || canvas.height !== ch) renderer.setSize(cw, ch, false)
@@ -210,7 +211,7 @@ export function createShelfRenderer(tokens: Tokens) {
       }
 
       renderTo(target, basePixel, loPass)
-      if (bookOpen) renderTo(hiTarget, 1 / Math.min(1.5, devicePixelRatio || 1), hiPass)
+      if (bookOpen) renderTo(hiTarget, 1 / hiDpr, hiPass)
 
       renderer.setRenderTarget(null)
       const u = post.material.uniforms

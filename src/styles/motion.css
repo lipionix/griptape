@@ -75,7 +75,7 @@ html[data-intro] :is(.hud, main, .site-foot) {
 @keyframes intro-show {
   0%,
   45% {
-    opacity: 0;
+    opacity: 0.01;
   }
   100% {
     opacity: 1;

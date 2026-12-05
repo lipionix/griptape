@@ -53,6 +53,10 @@ const t = useT(locale)
   overscroll-behavior-x: contain;
   outline: none;
 }
+.stage:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: -2px;
+}
 .shelf[data-live] .stage {
   touch-action: none;
 }
@@ -143,6 +147,11 @@ const t = useT(locale)
 @media (max-width: 860px) {
   .stage {
     min-height: var(--stage-h);
+  }
+}
+@media (max-width: 520px) {
+  .shelf {
+    gap: calc(var(--spacing) * 2);
   }
 }
 </style>

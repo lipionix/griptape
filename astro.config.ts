@@ -51,7 +51,7 @@ export default defineConfig({
   ...(site ? { site } : {}),
   ...(base !== '/' ? { base } : {}),
   trailingSlash: 'always',
-  build: { format: 'directory', inlineStylesheets: 'auto' },
+  build: { format: 'directory', inlineStylesheets: 'always' },
   i18n: {
     locales: [...locales],
     defaultLocale,
