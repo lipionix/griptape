@@ -38,6 +38,7 @@ export interface Model {
   hinge?: Object3D
   bookDim?: { bw: number; bh: number; bd: number }
   bookPages?: BookPages
+  loadCover(): void
   setFade(a: number): void
   dispose(): void
 }
@@ -86,7 +87,20 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
     lastFade = a
     for (const m of ownedMat) m.opacity = a
   }
+  let disposed = false
+  let coverFn: (() => void) | undefined
+  const deferCover = (fn: () => void) => {
+    coverFn = fn
+  }
+  const loadCover = () => {
+    if (!disposed) coverFn?.()
+  }
+  const onCoverLoad = () => {
+    if (!disposed) onLoad?.()
+  }
   const dispose = () => {
+    disposed = true
+    coverFn = undefined
     for (const t of ownedTex) t.dispose()
     for (const m of ownedMat) m.dispose()
     for (const g of ownedGeo) g.dispose()
@@ -108,7 +122,7 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
     // Iconic red write-protect tab on top-left notch
     body.add(at(new Mesh(geo(new BoxGeometry(0.11, 0.055, 0.08)), signal), -0.78, 0.49, 0.06))
     // Crisp top sticker with poster thumbnail
-    const lblTex = tex(vhsLabelTexture(l, fonts, onLoad))
+    const lblTex = tex(vhsLabelTexture(l, fonts, onCoverLoad, deferCover))
     const lblMat = track(new MeshStandardMaterial({ map: lblTex, roughness: 0.82 }))
     body.add(at(new Mesh(geo(new BoxGeometry(1.38, 0.42, 0.014)), lblMat), 0.02, 0.2, 0.128))
     // Recessed dual-window bay + beveled frame + magnetic tape bridge
@@ -154,7 +168,7 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
       spinRates.push(0.28 / packR)
       body.add(reel)
     }
-    return { root, body, spin, spinRates, setFade, dispose }
+    return { root, body, spin, spinRates, loadCover, setFade, dispose }
   }
 
   if (kind === 'vinyl') {
@@ -182,7 +196,7 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
     body.add(at(disc, 0.22, 0, -0.022))
 
     // Square jacket with album cover
-    const sleeveTex = tex(vinylSleeveTexture(l, fonts, onLoad))
+    const sleeveTex = tex(vinylSleeveTexture(l, fonts, onCoverLoad, deferCover))
     const sleeveSide = matte(0x4a4843)
     const sleeveFront = track(new MeshStandardMaterial({ map: sleeveTex, roughness: 0.82 }))
     const sleeveGeo = geo(new BoxGeometry(1.38, 1.38, 0.056))
@@ -190,7 +204,7 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
     body.add(at(sleeve, -0.2, 0, 0.02))
     // Open right mouth slit
     body.add(at(new Mesh(geo(new BoxGeometry(0.012, 1.32, 0.034)), recess), 0.49, 0, 0.02))
-    return { root, body, spin: [disc], spinRates: [1], slide: disc, setFade, dispose }
+    return { root, body, spin: [disc], spinRates: [1], slide: disc, loadCover, setFade, dispose }
   }
 
   // Book: thickness & proportion driven by real page count
@@ -202,7 +216,7 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
   const coverMat = shell(toneNum, 0.35)
   const spineTex = tex(bookSpineTexture(l, fonts, toneHex))
   const spineMat = track(new MeshStandardMaterial({ map: spineTex, roughness: 0.72 }))
-  const coverTex = tex(bookCoverTexture(l, fonts, toneHex, onLoad))
+  const coverTex = tex(bookCoverTexture(l, fonts, toneHex, onCoverLoad, deferCover))
   const frontMat = track(new MeshStandardMaterial({ map: coverTex, roughness: 0.82 }))
   const bookPages = createBookPages(l, fonts)
   tex(bookPages.leftTex)
@@ -274,5 +288,5 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
   ])
   hinge.add(at(leftPage, bw / 2 + 0.025, 0, -0.017))
   body.add(hinge)
-  return { root, body, spin: [], spinRates: [], hinge, bookDim: { bw, bh, bd }, bookPages, setFade, dispose }
+  return { root, body, spin: [], spinRates: [], hinge, bookDim: { bw, bh, bd }, bookPages, loadCover, setFade, dispose }
 }

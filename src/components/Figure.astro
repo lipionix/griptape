@@ -39,7 +39,7 @@ const widths = [...new Set([Math.round(w / 2), w, Math.min(w * 2, src.width)])]
 ---
 
 <figure class="fig" data-treatment={treatment}>
-  <div class:list={['frame', treatment !== 'none' && 'crt-frame']}>
+  <div class:list={['frame crt-raster', treatment !== 'none' && 'crt-frame']}>
     {compact ? (
       <Image src={src} alt={pick(alt, locale)} format="webp" width={w} loading={eager ? 'eager' : 'lazy'} />
     ) : (

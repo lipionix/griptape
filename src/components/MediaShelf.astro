@@ -23,7 +23,7 @@ const t = useT(locale)
 
   <div class="stage" data-carousel-stage tabindex="0" role="region" aria-label={label}>
     <MediaCards kind={kind} items={items} locale={locale} label={label} />
-    <span class="stage-load brackets" aria-hidden="true" data-quiet>[{t('site.loading')}]</span>
+    <span class="stage-load brackets crt-raster" aria-hidden="true" data-quiet>[{t('site.loading')}]</span>
     <span class="stage-hint stage-hint-fine" aria-hidden="true" data-quiet>[{t('site.inspect')}]</span>
     <span class="stage-hint stage-hint-touch" aria-hidden="true" data-quiet>[{t('site.inspect_touch')}]</span>
   </div>
@@ -63,18 +63,31 @@ const t = useT(locale)
   display: none;
   position: relative;
   justify-self: center;
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  align-items: center;
+  justify-content: center;
+  height: min(62%, var(--stage-min-h));
+  max-width: 100%;
+  aspect-ratio: 1;
+  padding: calc(var(--spacing) * 3);
+  border: 1px dashed var(--color-line-strong);
   font-size: var(--text-micro);
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  text-align: center;
   color: var(--color-ink-3);
   pointer-events: none;
   --bi: 0;
   animation: shelf-sync var(--dur-intro) steps(2, end) infinite;
 }
+.shelf[data-media="vhs"] .stage-load {
+  aspect-ratio: 16 / 10;
+}
+.shelf[data-media="book"] .stage-load {
+  aspect-ratio: 3 / 4;
+}
 :global(html.js:not([data-fx="off"]):not([data-tier="static"]) .shelf:not([data-live]):not([data-fallback]))
   .stage-load {
-  display: inline-block;
+  display: inline-flex;
 }
 @keyframes shelf-sync {
   0%,

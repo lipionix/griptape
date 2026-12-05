@@ -57,16 +57,24 @@ export function loadCover(
   tex: CanvasTexture,
   onDraw: (img: HTMLImageElement) => void,
   onLoad?: () => void,
+  defer?: (load: () => void) => void,
 ) {
   if (!url) return
-  const img = new Image()
-  img.decoding = 'async'
-  img.onload = () => {
-    onDraw(img)
-    tex.needsUpdate = true
-    onLoad?.()
+  let started = false
+  const start = () => {
+    if (started) return
+    started = true
+    const img = new Image()
+    img.decoding = 'async'
+    img.onload = () => {
+      onDraw(img)
+      tex.needsUpdate = true
+      onLoad?.()
+    }
+    img.src = url
   }
-  img.src = url
+  if (defer) defer(start)
+  else start()
 }
 
 function wrapWords(g: CanvasRenderingContext2D, text: string, maxW: number): string[] {

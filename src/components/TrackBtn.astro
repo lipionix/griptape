@@ -44,4 +44,21 @@ const { idx, track, playLabel, stopLabel } = Astro.props
 .track-btn[aria-pressed="true"] .track-glyph {
   color: var(--inv-accent);
 }
+.track-btn[aria-busy="true"] {
+  border-color: var(--color-signal);
+  color: var(--color-ink);
+  animation: track-busy var(--dur-boot) steps(2, end) infinite;
+}
+.track-btn[aria-busy="true"] .track-glyph {
+  color: var(--color-signal);
+}
+@keyframes track-busy {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
 </style>

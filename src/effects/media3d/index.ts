@@ -45,6 +45,17 @@ const markLayoutDirty = () => {
   layoutDirty = true
 }
 
+function warmCovers(s: ShelfState, radius: number) {
+  const total = s.models.length
+  if (!total) return
+  const center = ((Math.round(s.target) % total) + total) % total
+  s.models[center]?.loadCover()
+  for (let step = 1; step <= radius; step++) {
+    s.models[(center + step) % total]?.loadCover()
+    s.models[(center - step + total) % total]?.loadCover()
+  }
+}
+
 function flush(dt: number) {
   if (!r || !sm) return
   const d = Math.min(dt, 0.1)
@@ -61,6 +72,7 @@ function flush(dt: number) {
     }
     const { rect, clip } = s
     if (rect.right <= clip.l || rect.left >= clip.r || rect.bottom <= clip.t || rect.top >= clip.b) continue
+    warmCovers(s, 3)
 
     const n = Math.ceil(d / 0.004)
     const h = n ? d / n : 0
@@ -227,6 +239,7 @@ export default function media3d(): Effect {
         )
         mine.push(st)
         shelves.add(st)
+        warmCovers(st, 0)
       }
       markLayoutDirty()
       flush(0)

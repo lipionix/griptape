@@ -289,3 +289,11 @@ html[data-fx="off"] .fringe {
 html[data-fx="off"] .crt-frame::after {
   display: none;
 }
+/* CRT raster backdrop for lazy photo frames and syncing shelf placeholders */
+.crt-raster {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--color-bg-raised) 0 1px,
+    var(--color-bg) 1px var(--scan-period)
+  );
+}

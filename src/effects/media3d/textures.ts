@@ -66,7 +66,12 @@ export function pageEdgeTexture(): CanvasTexture {
 }
 
 /** Crisp VHS front sticker: poster thumbnail on left + wrapped Geist Mono title block on right. */
-export function vhsLabelTexture(l: Label, fonts: Fonts, onLoad?: () => void): CanvasTexture {
+export function vhsLabelTexture(
+  l: Label,
+  fonts: Fonts,
+  onLoad?: () => void,
+  defer?: (load: () => void) => void,
+): CanvasTexture {
   const { c, g } = makeCanvas(512, 160)
   const drawText = (x: number, w: number) => {
     if (!g) return
@@ -120,12 +125,18 @@ export function vhsLabelTexture(l: Label, fonts: Fonts, onLoad?: () => void): Ca
       drawText(206, 306)
     },
     onLoad,
+    defer,
   )
   return t
 }
 
 /** Album sleeve front: procedural fallback immediately, replaced by real album art on load. */
-export function vinylSleeveTexture(l: Label, fonts: Fonts, onLoad?: () => void): CanvasTexture {
+export function vinylSleeveTexture(
+  l: Label,
+  fonts: Fonts,
+  onLoad?: () => void,
+  defer?: (load: () => void) => void,
+): CanvasTexture {
   const { c, g } = makeCanvas(512, 512)
   const h = hashId(l.id)
   const variant = h % 5
@@ -179,6 +190,7 @@ export function vinylSleeveTexture(l: Label, fonts: Fonts, onLoad?: () => void):
       g.strokeRect(5, 5, 502, 502)
     },
     onLoad,
+    defer,
   )
   return t
 }
@@ -233,7 +245,13 @@ export function bookSpineTexture(l: Label, fonts: Fonts, bgHex: string): CanvasT
 }
 
 /** Archival book front cover (real edition cover when available, typographic fallback otherwise). */
-export function bookCoverTexture(l: Label, fonts: Fonts, bgHex: string, onLoad?: () => void): CanvasTexture {
+export function bookCoverTexture(
+  l: Label,
+  fonts: Fonts,
+  bgHex: string,
+  onLoad?: () => void,
+  defer?: (load: () => void) => void,
+): CanvasTexture {
   const { c, g } = makeCanvas(384, 512)
   if (g) {
     g.fillStyle = bgHex
@@ -264,6 +282,7 @@ export function bookCoverTexture(l: Label, fonts: Fonts, bgHex: string, onLoad?:
       g.strokeRect(4, 4, 376, 504)
     },
     onLoad,
+    defer,
   )
   return t
 }
