@@ -159,7 +159,7 @@ export function openPongModal(ctx: SecretCtx): void {
 
   const egg = (kind: 'ok' | 'warn' | 'konami') => dispatchEvent(new CustomEvent('tv:egg', { detail: { kind } }))
   const hitSfx = (action: 'bounce' | 'bonk', pan: number) =>
-    dispatchEvent(new CustomEvent('tv:viking', { detail: { action, pan } }))
+    dispatchEvent(new CustomEvent('tv:pong', { detail: { action, pan } }))
 
   stopTick = ticker.add(
     (_t, rawDt) => {
