@@ -154,10 +154,21 @@ export interface BookPages {
 }
 
 export function createBookPages(l: Label, fonts: Fonts): BookPages {
-  const left = makeCanvas(W, H)
-  const right = makeCanvas(W, H)
+  // Start as 2x2 white paper placeholders (~16 B each) so mounting CH-07 allocates 0 MB of offscreen pages.
+  // Resized lazily to W x H on the first draw() when the user actually opens this book.
+  const left = makeCanvas(2, 2)
+  const right = makeCanvas(2, 2)
+  if (left.g) {
+    left.g.fillStyle = PAPER
+    left.g.fillRect(0, 0, 2, 2)
+  }
+  if (right.g) {
+    right.g.fillStyle = PAPER
+    right.g.fillRect(0, 0, 2, 2)
+  }
   const leftTex = makePageTex(left.c)
   const rightTex = makePageTex(right.c)
+  let allocated = false
 
   const quotes = l.quotes?.length ? l.quotes : [[l.note || l.title, l.sub]]
   const pages: PageContent[] = [{ kind: 'title' }]
@@ -171,6 +182,13 @@ export function createBookPages(l: Label, fonts: Fonts): BookPages {
     spreadCount,
     spreadIdx: 0,
     draw(rawIdx: number) {
+      if (!allocated) {
+        allocated = true
+        left.c.width = W
+        left.c.height = H
+        right.c.width = W
+        right.c.height = H
+      }
       const idx = ((rawIdx % spreadCount) + spreadCount) % spreadCount
       state.spreadIdx = idx
       const pL = pages[idx * 2] ?? { kind: 'title' }
@@ -186,6 +204,5 @@ export function createBookPages(l: Label, fonts: Fonts): BookPages {
       }
     },
   }
-  state.draw(0)
   return state
 }

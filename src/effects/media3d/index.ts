@@ -126,8 +126,9 @@ const onLangChanged = () => {
     }
     s.models = [...s.shelf.querySelectorAll<HTMLElement>('li[data-item]')].map((li, i) => {
       const m = renderer.add(s.kind, readLabel(li), markDirty)
-      const prevSpread = spreadIndices[i]
-      if (prevSpread && m.bookPages) m.bookPages.draw(prevSpread)
+      const prevSpread = spreadIndices[i] ?? 0
+      const isOpenActive = s.open && i === Math.round(s.target)
+      if ((prevSpread > 0 || isOpenActive) && m.bookPages) m.bookPages.draw(prevSpread)
       return m
     })
   }
