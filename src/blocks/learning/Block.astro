@@ -142,7 +142,7 @@ for (const rack of document.querySelectorAll<HTMLElement>('[data-rack]')) {
   align-items: center;
   gap: calc(var(--spacing) * 4);
   width: 100%;
-  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   text-align: left;
 }
 .num {
@@ -209,6 +209,11 @@ for (const rack of document.querySelectorAll<HTMLElement>('[data-rack]')) {
   border: 1px solid var(--color-line-strong);
   background: var(--color-bg);
   --bi: calc(var(--spacing) * -1);
+}
+.monitor :global(img) {
+  max-height: var(--aperture-h);
+  width: 100%;
+  object-fit: contain;
 }
 .arch {
   justify-self: start;

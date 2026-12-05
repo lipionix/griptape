@@ -86,7 +86,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-edu]')) {
 <style>
 .edu {
   display: grid;
-  gap: calc(var(--spacing) * 6);
+  gap: calc(var(--spacing) * 4);
   width: 100%;
 }
 .monoliths {
@@ -214,6 +214,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-edu]')) {
 }
 .campus :global(img) {
   aspect-ratio: 16 / 8;
+  max-height: var(--media-max-h);
+  width: 100%;
   object-fit: cover;
 }
 @media (max-width: 780px) {

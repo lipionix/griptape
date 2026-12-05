@@ -26,16 +26,16 @@ const t = useT(locale)
 <style>
 .future {
   display: grid;
-  grid-template-rows: minmax(calc(var(--spacing) * 36), 1fr) auto auto;
+  grid-template-rows: minmax(var(--sky-h), 1fr) auto auto;
   gap: calc(var(--spacing) * 6);
   width: 100%;
-  min-height: calc(var(--spacing) * 110);
+  min-height: var(--future-h);
   align-content: end;
 }
 .sky {
   position: relative;
   width: 100%;
-  min-height: calc(var(--spacing) * 36);
+  min-height: var(--sky-h);
   overflow: hidden;
   border-bottom: 1px solid var(--color-line);
 }

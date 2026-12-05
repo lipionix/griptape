@@ -31,13 +31,13 @@
   --text-small: 14px;
   --text-body: 16px;
   --text-lead: 20px;
-  --text-h2: clamp(32px, 4vw, 56px); /* Handjet floor 32px */
-  --text-h1: clamp(48px, 9.5vw, 136px);
-  --text-name: clamp(48px, 11.5cqi, 168px); /* hero name; needs a container-type parent */
-  --text-monolith: clamp(44px, 7.8vw, 124px); /* education years, project hero title */
-  --text-rack: clamp(32px, 4.4vw, 64px); /* learning tuner bands */
-  --text-handle: clamp(32px, 4vw, 56px); /* contact clickable handles */
-  --text-horizon: clamp(56px, 11vw, 168px); /* future horizon display word */
+  --text-h2: clamp(32px, min(4vw, 5.4dvh), 56px); /* Handjet floor 32px */
+  --text-h1: clamp(48px, min(9.5vw, 13dvh), 136px);
+  --text-name: clamp(48px, min(11.5cqi, 14.5dvh), 168px); /* hero name; container-type parent + height cap */
+  --text-monolith: clamp(44px, min(7.8vw, 10dvh), 124px); /* education years, project hero title */
+  --text-rack: clamp(32px, min(4.4vw, 5dvh), 64px); /* learning tuner bands */
+  --text-handle: clamp(32px, min(4vw, 5.2dvh), 56px); /* contact clickable handles */
+  --text-horizon: clamp(56px, min(11vw, 14dvh), 168px); /* future horizon display word */
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
@@ -57,8 +57,16 @@
   --max-w: 1440px;
   --measure: 62ch;
   --hud-h: 40px;
-  --stage-h: clamp(280px, 46vh, 420px); /* 3D shelf stage mobile/fallback height */
-  --stage-wide-h: clamp(300px, 48vh, 460px); /* 3D full-width stage height */
+  --foot-h: 40px; /* bottom channel rail height */
+  --ch-gap: clamp(8px, 2.2dvh, 24px); /* channel frame vertical gap */
+  --stage-h: clamp(200px, 38dvh, 420px); /* 3D shelf stage mobile/fallback height */
+  --stage-wide-h: clamp(190px, 39dvh, 460px); /* 3D full-width stage height */
+  --life-stage-h: clamp(230px, 44dvh, 384px); /* CH-04 specimen stage height */
+  --aperture-h: clamp(210px, 42dvh, 344px); /* CH-08 project aperture min-height */
+  --future-h: clamp(250px, 50dvh, 440px); /* CH-09 future stage min-height */
+  --sky-h: clamp(72px, 16dvh, 144px); /* CH-09 viking arena min-height */
+  --deck-readout-h: clamp(56px, 10dvh, 96px); /* MediaDeck readout min-height */
+  --media-max-h: clamp(100px, 20dvh, 240px); /* inline photo/screenshot max height */
 
   --crt: 0.75; /* master CRT dial 0..1 (?crt= overrides) */
 
@@ -70,4 +78,29 @@
   --z-overlay: 40;
   --z-boot: 45; /* F-01 boot cover, below skip link */
   --z-skip: 100;
+}
+
+/* Compact vertical density for scaled laptops and short landscape viewports */
+@media (max-height: 780px) {
+  :root {
+    --spacing: 3px;
+    --hud-h: 36px;
+    --foot-h: 36px;
+    --tap-min: 28px;
+    --strip-h: 20px;
+    --text-body: 14px;
+    --text-lead: 17px;
+    --text-small: 13px;
+  }
+}
+
+@media (max-height: 640px) {
+  :root {
+    --spacing: 2.5px;
+    --hud-h: 34px;
+    --foot-h: 34px;
+    --tap-min: 26px;
+    --text-lead: 15px;
+    --text-small: 12px;
+  }
 }

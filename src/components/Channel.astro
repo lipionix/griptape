@@ -77,7 +77,7 @@ const titleId = `${block.id}-title`
   box-sizing: border-box;
   outline: none;
   padding-top: var(--hud-h);
-  padding-bottom: calc(var(--spacing) * 18);
+  padding-bottom: calc(var(--foot-h) + var(--spacing) * 3);
 }
 .channel:focus,
 .channel:focus-visible {
@@ -88,7 +88,7 @@ const titleId = `${block.id}-title`
   min-height: 100%;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: calc(var(--spacing) * 6);
+  gap: var(--ch-gap);
   max-width: var(--max-w);
   margin-inline: auto;
   padding-inline: var(--margin);

@@ -160,7 +160,7 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-capture]')) {
   position: relative;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  min-height: calc(var(--spacing) * 86);
+  min-height: var(--aperture-h);
   padding: calc(var(--spacing) * 5);
   border: 1px solid var(--color-line-strong);
   --bi: calc(var(--spacing) * -1);
@@ -190,8 +190,13 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-capture]')) {
   padding-block: calc(var(--spacing) * 4);
 }
 .shot {
-  width: 100%;
-  max-width: calc(var(--spacing) * 108);
+  width: fit-content;
+  max-width: min(100%, calc(var(--spacing) * 108));
+}
+.shot :global(img) {
+  max-height: var(--media-max-h);
+  width: auto;
+  max-width: 100%;
 }
 .captured {
   font-family: var(--font-mono);
