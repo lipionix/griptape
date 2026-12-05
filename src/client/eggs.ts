@@ -181,23 +181,17 @@ export function initEggs(host: SecretHost): () => void {
     }
   })
 
-  // 3. CH-05 Music: play 3 distinct vinyl records
+  // 3. CH-05 Music: play audio on every vinyl record
   const spun = new Set<number>()
-  const noteVinyl = (idx: number | undefined) => {
+  const vinylTotal = document.querySelectorAll('[data-vinyl-play]').length || 10
+  on(window, 'tv:vinyl-state', (e) => {
+    const idx = (e as CustomEvent<{ idx?: number }>).detail?.idx
     if (!host.enabled() || idx === undefined || idx < 0) return
     spun.add(idx)
-    if (spun.size >= 3 && !found.has('vinyl')) {
+    if (spun.size >= vinylTotal && !found.has('vinyl')) {
       eggSfx('ok')
-      mark('vinyl', 'B-SIDE LOCK', '3 records spun on deck', 'glitch')
+      mark('vinyl', 'FULL ROTATION', `${vinylTotal}/${vinylTotal} records played`, 'glitch')
     }
-  }
-  on(window, 'tv:vinyl-request', (e) => {
-    const d = (e as CustomEvent<{ idx?: number; play?: boolean }>).detail
-    if (d?.play) noteVinyl(d.idx)
-  })
-  on(window, 'tv:shelf', (e) => {
-    const d = (e as CustomEvent<{ kind?: string; action?: string; idx?: number }>).detail
-    if (d?.kind === 'vinyl' && (d.action === 'open' || d.action === 'step')) noteVinyl(d.idx)
   })
 
   // 4. CH-08 Projects: real text capture (selection or tty1 capture <word>)

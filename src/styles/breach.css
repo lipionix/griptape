@@ -24,6 +24,8 @@ html[data-cursor="on"] .breach-wrap button:not(:disabled) {
   cursor: pointer !important;
 }
 .breach {
+  position: relative;
+  overflow: hidden;
   width: min(calc(var(--spacing) * 84), calc(100vw - var(--margin) * 2));
   padding: calc(var(--spacing) * 5);
   background: var(--color-bg-raised);
@@ -86,8 +88,105 @@ html[data-cursor="on"] .breach-wrap button:not(:disabled) {
   background: var(--color-ink);
   color: var(--color-bg);
 }
-.b-foot [data-ok] {
+.b-foot [data-ok],
+.b-foot [data-lose],
+.pong-status[data-win="1"],
+.pong-status[data-lose="1"] {
   color: var(--color-signal);
+  font-weight: 700;
+}
+
+/* Shared CRT minigame win / lose / collapse animations (breach.ts + pong.ts) */
+:is(.breach, .pong-court)[data-result="win"] {
+  border-color: var(--color-signal);
+  animation: mg-win-pulse var(--dur-out) steps(4, end) both;
+}
+:is(.breach, .pong-court)[data-result="win"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--color-signal);
+  pointer-events: none;
+  animation: mg-win-scan var(--dur-slow) steps(8, end) both;
+}
+.breach[data-result="win"] .b-cell[data-used] {
+  opacity: 1;
+  border-color: var(--color-signal);
+  color: var(--color-signal);
+}
+:is(.breach, .pong-dialog .sec-card)[data-result="lose"] {
+  border-color: var(--color-signal);
+  animation: mg-lose-shake var(--dur-out) steps(5, end) both;
+}
+.pong-court[data-result="lose"] {
+  border-color: var(--color-signal);
+}
+.breach[data-closing="1"] {
+  animation: mg-crt-close var(--dur-out) steps(5, end) forwards;
+}
+@keyframes mg-win-pulse {
+  0%,
+  50% {
+    background: var(--color-bg-raised);
+  }
+  25% {
+    background: var(--color-bg);
+  }
+  100% {
+    background: var(--color-bg-raised);
+  }
+}
+@keyframes mg-win-scan {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, calc(var(--spacing) * 90), 0);
+    opacity: 0;
+  }
+}
+@keyframes mg-lose-shake {
+  0% {
+    transform: translate3d(calc(var(--spacing) * -1.5), 0, 0);
+  }
+  25% {
+    transform: translate3d(calc(var(--spacing) * 1.5), 0, 0);
+  }
+  50% {
+    transform: translate3d(calc(var(--spacing) * -1), 0, 0);
+  }
+  75% {
+    transform: translate3d(calc(var(--spacing) * 0.75), 0, 0);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes mg-crt-close {
+  0% {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(1.04, 0.04);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.35, 0);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.breach, .pong-court, .pong-dialog .sec-card)[data-result],
+  :is(.breach, .pong-court)[data-result="win"]::after,
+  .breach[data-closing="1"] {
+    animation: none;
+  }
 }
 
 /* Lazy-loaded CRT Pong mini-game (pong.ts) */
@@ -133,8 +232,4 @@ html[data-cursor="on"] .breach-wrap button:not(:disabled) {
 .pong-status {
   color: var(--color-ink-2);
   text-transform: uppercase;
-}
-.pong-status[data-win="1"] {
-  color: var(--color-signal);
-  font-weight: 700;
 }

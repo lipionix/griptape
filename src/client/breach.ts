@@ -61,9 +61,11 @@ export function openBreach(onSuccess: (copy: BreachCopy) => void): void {
   let line = 0
   let done = false
   let closeTimer: number | undefined
+  let collapseTimer: number | undefined
 
   const close = () => {
     clearTimeout(closeTimer)
+    clearTimeout(collapseTimer)
     const osd = dialog.querySelector<HTMLElement>('[data-osd]')
     if (osd) document.body.append(osd)
     dialog.close()
@@ -119,14 +121,20 @@ export function openBreach(onSuccess: (copy: BreachCopy) => void): void {
     const want = target.join(' ')
     if (joined.includes(want)) {
       done = true
+      box.dataset.result = 'win'
       statusEl.textContent = uploadedText
       statusEl.dataset.ok = '1'
       emit('breach', 1)
       onSuccess(copy as BreachCopy)
-      closeTimer = window.setTimeout(close, 950)
+      collapseTimer = window.setTimeout(() => {
+        box.dataset.closing = '1'
+      }, 720)
+      closeTimer = window.setTimeout(close, 960)
     } else if (buf.length >= 4) {
       done = true
+      box.dataset.result = 'lose'
       statusEl.textContent = lockoutText
+      statusEl.dataset.lose = '1'
       emit('breach', 2)
     } else {
       emit('breach', 0)
@@ -143,6 +151,9 @@ export function openBreach(onSuccess: (copy: BreachCopy) => void): void {
 
   const reset = () => {
     clearTimeout(closeTimer)
+    clearTimeout(collapseTimer)
+    delete box.dataset.result
+    delete box.dataset.closing
     grid = Array.from({ length: N }, () => Array.from({ length: N }, pickHex))
     // Guarantee a solvable 3-byte alternating path starting in row 0
     const c0 = Math.floor(Math.random() * N)
@@ -155,6 +166,7 @@ export function openBreach(onSuccess: (copy: BreachCopy) => void): void {
     line = 0
     done = false
     delete statusEl.dataset.ok
+    delete statusEl.dataset.lose
     render()
   }
 

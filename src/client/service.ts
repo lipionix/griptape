@@ -35,10 +35,8 @@ export function openServiceModal(ctx: SecretCtx): void {
   const prefix = document.querySelector<HTMLElement>('[data-osd]')?.dataset.prefix ?? 'CH'
   for (const s of SECRETS) {
     const ok = ctx.found.has(s.id)
-    const row = document.createElement('button')
-    row.type = 'button'
+    const row = document.createElement('div')
     row.className = 'svc-item'
-    row.dataset.quietClick = '1'
     if (ok) row.dataset.ok = '1'
 
     const ch = document.createElement('span')
@@ -61,12 +59,6 @@ export function openServiceModal(ctx: SecretCtx): void {
     st.textContent = ok ? '[OK]' : '[--]'
 
     row.append(ch, body, st)
-    row.addEventListener('click', () => {
-      close(true)
-      if (s.target === 'tty') ctx.openTty()
-      else if (s.target === 'pong') ctx.openPong()
-      else ctx.host.jump(s.target)
-    })
     list.append(row)
   }
 

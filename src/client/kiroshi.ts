@@ -35,7 +35,7 @@ export function kiroshiLabel(el: Element | null, cellX: number, cellY: number, l
       : k === 'book'
         ? 'MEDIA // HARDCOVER / PRINT'
         : plus
-          ? 'MEDIA // VINYL LP / SPIN 3 FOR B-SIDE'
+          ? 'MEDIA // VINYL LP / PLAY ALL TRACKS'
           : 'MEDIA // VINYL LP / 33RPM'
   }
   if (el.closest('#top .fig')) {

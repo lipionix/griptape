@@ -98,8 +98,13 @@ function flush(dt: number) {
     if (Math.abs(s.goalTx - s.tx) > 1e-3 || Math.abs(s.goalTy - s.ty) > 1e-3) moving = true
 
     if (s.flipT > 0) {
-      s.flipT += d * 5.8
-      if (s.flipT >= 1) s.flipT = 0
+      s.flipT += d * 2.4
+      if (s.flipT >= 1) {
+        s.flipT = 0
+        const total = s.models.length
+        const idx = total ? ((Math.round(s.target) % total) + total) % total : -1
+        s.models[idx]?.bookPages?.finishFlip()
+      }
       moving = true
     }
 

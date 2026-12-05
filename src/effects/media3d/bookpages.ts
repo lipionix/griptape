@@ -148,63 +148,97 @@ function drawPage(
 export interface BookPages {
   leftTex: CanvasTexture
   rightTex: CanvasTexture
+  turnFrontTex: CanvasTexture
+  turnBackTex: CanvasTexture
   spreadCount: number
   spreadIdx: number
   draw(idx: number): void
+  startFlip(dir: -1 | 1): void
+  finishFlip(): void
+}
+
+function makePlaceholder() {
+  const pair = makeCanvas(2, 2)
+  if (pair.g) {
+    pair.g.fillStyle = PAPER
+    pair.g.fillRect(0, 0, 2, 2)
+  }
+  return { ...pair, tex: makePageTex(pair.c), allocated: false }
 }
 
 export function createBookPages(l: Label, fonts: Fonts): BookPages {
   // Start as 2x2 white paper placeholders (~16 B each) so mounting CH-07 allocates 0 MB of offscreen pages.
-  // Resized lazily to W x H on the first draw() when the user actually opens this book.
-  const left = makeCanvas(2, 2)
-  const right = makeCanvas(2, 2)
-  if (left.g) {
-    left.g.fillStyle = PAPER
-    left.g.fillRect(0, 0, 2, 2)
+  // Resized lazily to W x H on the first draw() / startFlip() when the user actually opens or turns this book.
+  const left = makePlaceholder()
+  const right = makePlaceholder()
+  const turnFront = makePlaceholder()
+  const turnBack = makePlaceholder()
+
+  const ensureSize = (slot: ReturnType<typeof makePlaceholder>) => {
+    if (slot.allocated) return
+    slot.allocated = true
+    slot.c.width = W
+    slot.c.height = H
+    // WebGL2 texStorage2D is immutable: dispose the 2x2 GPU texture so Three.js allocates a fresh W x H texture
+    slot.tex.dispose()
   }
-  if (right.g) {
-    right.g.fillStyle = PAPER
-    right.g.fillRect(0, 0, 2, 2)
-  }
-  const leftTex = makePageTex(left.c)
-  const rightTex = makePageTex(right.c)
-  let allocated = false
 
   const quotes = l.quotes?.length ? l.quotes : [[l.note || l.title, l.sub]]
   const pages: PageContent[] = [{ kind: 'title' }]
   for (const [text = '', src = ''] of quotes) pages.push({ kind: 'quote', text, src })
   if (pages.length % 2 === 1) pages.push({ kind: 'colophon' })
   const spreadCount = pages.length / 2
+  const canTurn = spreadCount > 1
+
+  const paintSlot = (slot: ReturnType<typeof makePlaceholder>, side: 'left' | 'right', spreadIdx: number) => {
+    ensureSize(slot)
+    if (!slot.g) return
+    const pIdx = spreadIdx * 2 + (side === 'right' ? 1 : 0)
+    const content = pages[pIdx] ?? (side === 'left' ? { kind: 'title' } : { kind: 'colophon' })
+    drawPage(slot.g, side, content, l, fonts, pIdx + 1, canTurn)
+    slot.tex.needsUpdate = true
+  }
+
+  let pendingSide: 'left' | 'right' | null = null
 
   const state: BookPages = {
-    leftTex,
-    rightTex,
+    leftTex: left.tex,
+    rightTex: right.tex,
+    turnFrontTex: turnFront.tex,
+    turnBackTex: turnBack.tex,
     spreadCount,
     spreadIdx: 0,
     draw(rawIdx: number) {
-      if (!allocated) {
-        allocated = true
-        left.c.width = W
-        left.c.height = H
-        right.c.width = W
-        right.c.height = H
-        // WebGL2 texStorage2D is immutable: dispose the 2x2 GPU texture so Three.js allocates a fresh W x H texture
-        leftTex.dispose()
-        rightTex.dispose()
-      }
+      pendingSide = null
       const idx = ((rawIdx % spreadCount) + spreadCount) % spreadCount
       state.spreadIdx = idx
-      const pL = pages[idx * 2] ?? { kind: 'title' }
-      const pR = pages[idx * 2 + 1] ?? { kind: 'colophon' }
-      const canTurn = spreadCount > 1
-      if (left.g) {
-        drawPage(left.g, 'left', pL, l, fonts, idx * 2 + 1, canTurn)
-        leftTex.needsUpdate = true
+      paintSlot(left, 'left', idx)
+      paintSlot(right, 'right', idx)
+    },
+    startFlip(dir: -1 | 1) {
+      if (pendingSide) state.finishFlip()
+      const prev = state.spreadIdx
+      const next = (((prev + dir) % spreadCount) + spreadCount) % spreadCount
+      state.spreadIdx = next
+      if (dir > 0) {
+        paintSlot(left, 'left', prev)
+        paintSlot(right, 'right', next)
+        paintSlot(turnFront, 'right', prev)
+        paintSlot(turnBack, 'left', next)
+        pendingSide = 'left'
+      } else {
+        paintSlot(right, 'right', prev)
+        paintSlot(left, 'left', next)
+        paintSlot(turnBack, 'left', prev)
+        paintSlot(turnFront, 'right', next)
+        pendingSide = 'right'
       }
-      if (right.g) {
-        drawPage(right.g, 'right', pR, l, fonts, idx * 2 + 2, canTurn)
-        rightTex.needsUpdate = true
-      }
+    },
+    finishFlip() {
+      if (!pendingSide) return
+      const side = pendingSide
+      pendingSide = null
+      paintSlot(side === 'left' ? left : right, side, state.spreadIdx)
     },
   }
   return state

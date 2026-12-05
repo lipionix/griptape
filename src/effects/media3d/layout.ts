@@ -80,16 +80,25 @@ export function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean
       const op = s.openX * focus
       const coverAngle = (0.22 * focus + (Math.PI - 0.22) * op) * focus
       const swing = Math.sin(coverAngle) * op
+      const ft = s.flipT ?? 0
+      const flipping = ft > 0 && op > 0.35 && focus > 0.8
+      const fe = ft < 0.5 ? 4 * ft * ft * ft : 1 - (-2 * ft + 2) ** 3 / 2
+      const leafAngle = flipping ? ((s.flipDir ?? 1) >= 0 ? -Math.PI * fe : -Math.PI * (1 - fe)) : 0
+      const leafSwing = flipping ? Math.sin(Math.abs(leafAngle)) : 0
       edgeScale = 1
       fade = narrow ? 1 - smoothEdge(0.95, 1.55, absO) : 1 - smoothEdge(3.0, 3.48, absO)
       if (s.openX > 0.05 && focus < 0.5) fade *= 1 - s.openX * 0.85
       x = offIdx * (narrow ? 1.18 : 1.04) + sign * (0.46 + 1.35 * s.openX) * (1 - focus) + bw * 0.5 * op
       y = 0.06 * focus * (1 - s.openX) - absO * 0.02
-      z = -0.8 * (1 - focus) - absO * 0.24 + 1.08 * focus + 0.2 * op - swing * 1.15
+      z = -0.8 * (1 - focus) - absO * 0.24 + 1.08 * focus + 0.2 * op - swing * 1.15 - leafSwing * bw * 1.15 * op
       rotX = (0.04 - s.ty * 0.24 * focus) * (1 - op)
       rotY = 0.95 * (1 - focus) + (0.08 * focus + s.tx * 0.3 * focus) * (1 - op)
       rotZ = 0
       baseScale = 1.0 + 0.08 * focus + 0.04 * op
+      if (m.flipLeaf) {
+        m.flipLeaf.visible = flipping
+        if (flipping) m.flipLeaf.rotation.y = leafAngle
+      }
     }
 
     if (edgeScale <= 0.02 || fade <= 0.02) continue

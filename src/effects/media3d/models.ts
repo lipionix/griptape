@@ -36,6 +36,7 @@ export interface Model {
   spinRates: number[]
   slide?: Object3D
   hinge?: Object3D
+  flipLeaf?: Object3D
   bookDim?: { bw: number; bh: number; bd: number }
   bookPages?: BookPages
   loadCover(): void
@@ -219,28 +220,21 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
   const coverTex = tex(bookCoverTexture(l, fonts, toneHex, onCoverLoad, deferCover))
   const frontMat = track(new MeshStandardMaterial({ map: coverTex, roughness: 0.82 }))
   const bookPages = createBookPages(l, fonts)
-  tex(bookPages.leftTex)
-  tex(bookPages.rightTex)
-  const leftPageMat = track(
-    new MeshStandardMaterial({
-      map: bookPages.leftTex,
-      emissive: 0xffffff,
-      emissiveMap: bookPages.leftTex,
-      emissiveIntensity: 0.55,
-      roughness: 0.96,
-      metalness: 0,
-    }),
-  )
-  const rightPageMat = track(
-    new MeshStandardMaterial({
-      map: bookPages.rightTex,
-      emissive: 0xffffff,
-      emissiveMap: bookPages.rightTex,
-      emissiveIntensity: 0.55,
-      roughness: 0.96,
-      metalness: 0,
-    }),
-  )
+  const pageMat = (map: Texture) =>
+    track(
+      new MeshStandardMaterial({
+        map: tex(map),
+        emissive: 0xffffff,
+        emissiveMap: map,
+        emissiveIntensity: 0.55,
+        roughness: 0.96,
+        metalness: 0,
+      }),
+    )
+  const leftPageMat = pageMat(bookPages.leftTex)
+  const rightPageMat = pageMat(bookPages.rightTex)
+  const turnFrontMat = pageMat(bookPages.turnFrontTex)
+  const turnBackMat = pageMat(bookPages.turnBackTex)
   const pageSides = track(new MeshStandardMaterial({ map: pageEdgeTexture(), roughness: 0.88 }))
 
   // Back board
@@ -278,15 +272,27 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
     coverMat,
   ])
   hinge.add(at(frontCover, bw / 2, 0, 0))
-  const leftPage = new Mesh(geo(new BoxGeometry(bw - 0.07, bh - 0.09, 0.004)), [
-    pageSides,
-    pageSides,
-    pageSides,
-    pageSides,
-    pageSides,
-    leftPageMat,
-  ])
+  const sheetGeo = geo(new BoxGeometry(bw - 0.07, bh - 0.09, 0.004))
+  const leftPage = new Mesh(sheetGeo, [pageSides, pageSides, pageSides, pageSides, pageSides, leftPageMat])
   hinge.add(at(leftPage, bw / 2 + 0.025, 0, -0.017))
   body.add(hinge)
-  return { root, body, spin: [], spinRates: [], hinge, bookDim: { bw, bh, bd }, bookPages, loadCover, setFade, dispose }
+  // Dedicated 3D turning leaf pivoted at the spine above both open pages (zero z-fighting)
+  const flipLeaf = at(new Group(), -bw / 2, 0, bd / 2 + 0.018)
+  const leafMesh = new Mesh(sheetGeo, [pageSides, pageSides, pageSides, pageSides, turnFrontMat, turnBackMat])
+  flipLeaf.add(at(leafMesh, bw / 2 + 0.025, 0, 0))
+  flipLeaf.visible = false
+  body.add(flipLeaf)
+  return {
+    root,
+    body,
+    spin: [],
+    spinRates: [],
+    hinge,
+    flipLeaf,
+    bookDim: { bw, bh, bd },
+    bookPages,
+    loadCover,
+    setFade,
+    dispose,
+  }
 }

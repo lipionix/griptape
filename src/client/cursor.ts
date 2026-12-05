@@ -115,7 +115,7 @@ export function mountCursor(cell: number): () => void {
     if (e.button !== 0) return
     pressed = true
     holdNode = e.target instanceof Element ? e.target : null
-    holdOnBg = mode !== 'drag' && !holdNode?.closest('[data-viking], input, textarea, select')
+    holdOnBg = mode !== 'drag' && !holdNode?.closest('dialog, [data-viking], input, textarea, select')
     holdAt = performance.now()
     scanLocked = false
   }

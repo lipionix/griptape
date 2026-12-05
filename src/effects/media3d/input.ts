@@ -69,6 +69,10 @@ export function bindCarousel(
     s.shelf.dataset.open = String(open)
     const n = s.models.length
     const idx = n ? ((Math.round(s.target) % n) + n) % n : 0
+    if (s.flipT > 0) {
+      s.flipT = 0
+      s.models[idx]?.bookPages?.finishFlip()
+    }
     if (open && s.kind === 'book') s.models[idx]?.bookPages?.draw(0)
     const id = s.shelf.querySelector<HTMLElement>(`li[data-idx="${idx}"]`)?.dataset.item ?? ''
     if (emit) {
@@ -128,13 +132,7 @@ export function bindCarousel(
     { signal },
   )
 
-  s.shelf.addEventListener(
-    'shelf:toggle-open',
-    () => {
-      syncOpen(!s.open, true)
-    },
-    { signal },
-  )
+  s.shelf.addEventListener('shelf:toggle-open', () => syncOpen(!s.open, true), { signal })
 
   s.shelf.addEventListener(
     'shelf:open',
@@ -237,7 +235,7 @@ export function bindCarousel(
           if (pages && pages.spreadCount > 1) {
             const b = s.stage.getBoundingClientRect()
             const dir: -1 | 1 = e.clientX < b.left + b.width * 0.5 ? -1 : 1
-            pages.draw(pages.spreadIdx + dir)
+            pages.startFlip(dir)
             s.flipT = 0.001
             s.flipDir = dir
             onGlitch()

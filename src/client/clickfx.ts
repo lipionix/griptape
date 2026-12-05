@@ -15,6 +15,7 @@ export function initClickFx(enabled: () => boolean): () => void {
 
   const onDown = (e: PointerEvent) => {
     if (!enabled() || e.button !== 0) return
+    if (e.target instanceof Element && e.target.closest('dialog')) return
     const target = e.target instanceof Element ? e.target.closest<HTMLElement>(HIT_SELECTOR) : null
 
     // Exact-coordinate square CRT burst

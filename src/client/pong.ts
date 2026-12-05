@@ -119,7 +119,11 @@ export function openPongModal(ctx: SecretCtx): void {
     pScore = 0
     aScore = 0
     over = false
+    delete card.dataset.result
+    delete court.dataset.result
     delete status.dataset.win
+    delete status.dataset.lose
+    ballEl.hidden = false
     status.textContent = copy.pongHint
     paintScore()
     serve(Math.random() < 0.5 ? 1 : -1)
@@ -209,6 +213,10 @@ export function openPongModal(ctx: SecretCtx): void {
           egg('warn')
           if (aScore >= WIN_SCORE) {
             over = true
+            ballEl.hidden = true
+            card.dataset.result = 'lose'
+            court.dataset.result = 'lose'
+            status.dataset.lose = '1'
             status.textContent = copy.pongLose
           } else serve(1)
         } else if (bx > cw) {
@@ -216,6 +224,9 @@ export function openPongModal(ctx: SecretCtx): void {
           paintScore()
           if (pScore >= WIN_SCORE) {
             over = true
+            ballEl.hidden = true
+            card.dataset.result = 'win'
+            court.dataset.result = 'win'
             status.dataset.win = '1'
             status.textContent = copy.pongWin
             egg('konami')
