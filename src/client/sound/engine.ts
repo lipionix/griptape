@@ -33,8 +33,7 @@ function makeSoftClipCurve(): Float32Array<ArrayBuffer> {
 
 export function createEngine(): SoundEngine {
   const ac = new AudioContext()
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const animOk = () => prefs.fxOn() && !reducedMotion && document.documentElement.dataset.tier !== 'static'
+  const animOk = () => prefs.fxOn() && document.documentElement.dataset.tier !== 'static'
 
   // Buses: ui / fx / bed -> master -> CRT speaker shaper -> -3 dBFS limiter -> analyser -> destination
   const master = ac.createGain()

@@ -56,7 +56,7 @@ export function createPost(tokens: Tokens) {
         float q;
         if (uCleanPaper > 0.5) {
           // Smooth anti-aliased phosphor ramp with strong ink density when reading an opened book
-          q = smoothstep(0.26, 0.8, lum);
+          q = smoothstep(0.42, 0.86, lum);
         } else {
           q = clamp(floor(lum * 8.0 + (d - 0.5) * 0.72 + 0.5) / 8.0, 0.0, 1.0);
         }

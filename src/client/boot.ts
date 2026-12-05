@@ -92,27 +92,27 @@ function startEffects() {
 // F-01 boot: CSS runs it (motion.css); here we end it, skip it on input, or cancel it in static tier
 const SKIP = ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const
 let stopIntroEnd: (() => void) | undefined
+let introTimer: number | undefined
 function endIntro() {
+  clearTimeout(introTimer)
   delete root.dataset.intro
   screen?.endIntro()
   for (const e of SKIP) removeEventListener(e, endIntro)
   stopIntroEnd?.()
   stopIntroEnd = undefined
 }
-if (root.dataset.intro) {
-  if (info.tier === 'static') endIntro()
-  else {
-    for (const e of SKIP) addEventListener(e, endIntro, { passive: true })
-    // CSS owns the timing: main's intro-show is the last F-01 animation; timeout is only a safety net
-    const main = document.querySelector('main')
-    const onAnimEnd = (e: AnimationEvent) => {
-      if (e.animationName === 'intro-show') endIntro()
-    }
-    main?.addEventListener('animationend', onAnimEnd)
-    stopIntroEnd = () => main?.removeEventListener('animationend', onAnimEnd)
-    setTimeout(endIntro, 2500)
-  }
+function runIntro() {
+  endIntro()
+  if (!fxActive()) return
+  root.dataset.intro = '1'
+  for (const e of SKIP) addEventListener(e, endIntro, { passive: true })
+  const main = document.querySelector('main')
+  const onAnimEnd = (e: AnimationEvent) => e.animationName === 'intro-show' && endIntro()
+  main?.addEventListener('animationend', onAnimEnd)
+  stopIntroEnd = () => main?.removeEventListener('animationend', onAnimEnd)
+  introTimer = window.setTimeout(endIntro, 2500)
 }
+if (root.dataset.intro) info.tier === 'static' ? endIntro() : runIntro()
 
 // FX toggle
 const fxBtn = document.querySelector<HTMLButtonElement>('[data-fx-toggle]')
@@ -124,13 +124,15 @@ function paintFx() {
 }
 fxBtn?.addEventListener('click', () => {
   const on = !fxActive()
-  endIntro()
   prefs.setFx(on)
   info = detectTier(on ? 'on' : 'off')
   syncRootAttrs()
   paintFx()
   stopField()
-  if (on) void startField()
+  if (on) {
+    runIntro()
+    void startField()
+  } else endIntro()
   startEffects()
   syncCursor()
   syncReadout(readoutOn())

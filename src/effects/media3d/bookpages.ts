@@ -43,8 +43,8 @@ function drawPaper(g: CanvasRenderingContext2D, side: 'left' | 'right') {
   g.fillStyle = INK
   g.fillRect(side === 'left' ? W - 5 : 0, 0, 5, H)
   // Top & bottom book margin rules
-  g.fillRect(PAD, 88, W - PAD * 2, 4)
-  g.fillRect(PAD, H - 124, W - PAD * 2, 4)
+  g.fillRect(PAD, 88, W - PAD * 2, 6)
+  g.fillRect(PAD, H - 124, W - PAD * 2, 6)
 }
 
 function drawPage(
@@ -64,49 +64,49 @@ function drawPage(
   const maxW = W - PAD * 2 - 18
 
   if (page.kind === 'title') {
-    g.font = `700 72px ${fonts.mono}`
-    let y = 196
+    g.font = `700 78px ${fonts.mono}`
+    let y = 192
     for (const ln of wrap(g, l.title, maxW)) {
       g.fillText(ln, innerL, y)
-      y += 90
+      y += 96
     }
     y += 36
-    g.font = `600 46px ${fonts.mono}`
+    g.font = `700 54px ${fonts.mono}`
     const author = l.year ? `${l.sub} (${l.year})` : l.sub
     for (const ln of wrap(g, author, maxW)) {
       g.fillText(ln, innerL, y)
-      y += 62
+      y += 72
     }
     if (l.pagesLabel) {
       y += 42
-      g.fillRect(innerL, y, 210, 5)
+      g.fillRect(innerL, y, 220, 6)
       y += 40
-      g.font = `600 42px ${fonts.mono}`
+      g.font = `700 48px ${fonts.mono}`
       g.fillText(l.pagesLabel.toUpperCase(), innerL, y)
     }
   } else if (page.kind === 'colophon') {
-    g.font = `700 54px ${fonts.mono}`
+    g.font = `700 58px ${fonts.mono}`
     g.textAlign = 'center'
     g.fillText('*  *  *', W / 2, H * 0.4)
-    g.font = `700 46px ${fonts.mono}`
+    g.font = `700 52px ${fonts.mono}`
     g.fillText(l.title.slice(0, 26), W / 2, H * 0.49)
-    g.font = `600 38px ${fonts.mono}`
+    g.font = `700 44px ${fonts.mono}`
     const sub = l.year ? `${l.sub} (${l.year})` : l.sub
     g.fillText(sub.slice(0, 30), W / 2, H * 0.55)
   } else {
     // Running header
-    g.font = `700 32px ${fonts.mono}`
-    g.fillText(l.title.slice(0, 28).toUpperCase(), innerL, 40, maxW)
+    g.font = `700 40px ${fonts.mono}`
+    g.fillText(l.title.slice(0, 24).toUpperCase(), innerL, 34, maxW)
 
     // Auto-fit crisp bold quote typography so every quote and attribution is dark, clean, and never clipped
     const maxH = H - 310
-    let size = 64
+    let size = 68
     let qLines: string[] = []
     let sLines: string[] = []
-    while (size >= 42) {
+    while (size >= 48) {
       g.font = `700 ${size}px ${fonts.mono}`
       qLines = wrap(g, page.text, maxW)
-      const srcSize = Math.max(36, Math.round(size * 0.74))
+      const srcSize = Math.max(42, Math.round(size * 0.78))
       g.font = `700 ${srcSize}px ${fonts.mono}`
       sLines = page.src ? wrap(g, `— ${page.src}`, maxW) : []
       const totalH = qLines.length * size * 1.38 + (sLines.length ? 46 + sLines.length * srcSize * 1.36 : 0)
@@ -114,7 +114,7 @@ function drawPage(
       size -= 2
     }
 
-    const srcSize = Math.max(36, Math.round(size * 0.74))
+    const srcSize = Math.max(42, Math.round(size * 0.78))
     const blockH = qLines.length * size * 1.38 + (sLines.length ? 46 + sLines.length * srcSize * 1.36 : 0)
     let y = Math.max(130, Math.round(112 + (H - 252 - blockH) * 0.46))
 
@@ -135,7 +135,7 @@ function drawPage(
 
   // Printed page folio & turn arrow at bottom outer corner
   const num = String(pageNum).padStart(2, '0')
-  g.font = `700 42px ${fonts.mono}`
+  g.font = `700 48px ${fonts.mono}`
   if (side === 'left') {
     g.textAlign = 'left'
     g.fillText(canTurn ? `‹  ${num}` : num, PAD, H - 98)

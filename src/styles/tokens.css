@@ -50,7 +50,7 @@
   --dur-osd-egg: 2800ms; /* easter-egg OSD hold + fade */
   --dur-glitch: 360ms; /* hover glitch, step-end */
   --dur-intro: 1400ms; /* F-01 total; boot overlay runs --dur-boot, field etch 1200ms */
-  --dur-boot: 640ms; /* F-01 black tube -> raster line -> full frame */
+  --dur-boot: 860ms; /* F-01 black tube -> raster line -> full frame */
 
   --cell: clamp(6px, 0.5vw, 10px); /* field cell; fixed per session (never change at runtime) */
   --margin: clamp(16px, 4vw, 64px);
@@ -61,8 +61,8 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --ch-gap: clamp(8px, 2.2dvh, 24px); /* channel frame vertical gap */
-  --stage-h: clamp(200px, 38dvh, 420px); /* 3D shelf stage mobile/fallback height */
-  --stage-min-h: clamp(190px, 36dvh, 340px); /* 3D shelf flexible stage floor */
+  --stage-h: clamp(180px, 32dvh, 420px); /* 3D shelf stage mobile/fallback height */
+  --stage-min-h: clamp(160px, 28dvh, 340px); /* 3D shelf flexible stage floor */
   --life-stage-h: clamp(230px, 44dvh, 384px); /* CH-04 specimen stage height */
   --aperture-h: clamp(210px, 42dvh, 344px); /* CH-08 project aperture min-height */
   --future-h: clamp(250px, 50dvh, 440px); /* CH-09 future stage min-height */

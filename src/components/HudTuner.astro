@@ -18,7 +18,8 @@ const first = blocks[0]
   <details class="menu">
     <summary>
       <span class="ch-live" data-hud-ch data-prefix={t('site.channels')} aria-hidden="true">
-        {t('site.channels')}-01 {first ? t(first.navKey) : ''}
+        <span class="ch-code" data-hud-code>{t('site.channels')}-01</span>
+        <span class="ch-name" data-hud-name>{first ? t(first.navKey) : ''}</span>
       </span>
       <span aria-hidden="true">▾</span>
       <span class="sr-only">{t('site.nav_label')}</span>
@@ -77,6 +78,9 @@ summary::-webkit-details-marker {
   display: none;
 }
 .ch-live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing);
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -133,14 +137,11 @@ summary::-webkit-details-marker {
 }
 @media (max-width: 560px) {
   summary {
-    padding-inline: calc(var(--spacing) * 1.5);
+    gap: var(--spacing);
+    padding-inline: var(--spacing);
   }
-}
-@media (max-width: 460px) {
-  .ch-live {
-    max-width: 6ch;
-    overflow: hidden;
-    text-overflow: clip;
+  .ch-name {
+    display: none;
   }
 }
 </style>

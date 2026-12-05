@@ -154,8 +154,17 @@ export function initLangSwitch(getActive: () => HTMLElement | undefined, firstCh
           const cur = getActive()
           const hudCh = document.querySelector<HTMLElement>('[data-hud-ch]')
           if (hudCh && cur?.dataset.channel) {
-            hudCh.textContent = `${hudCh.dataset.prefix ?? 'CH'}-${cur.dataset.channel} ${cur.dataset.name ?? ''}`
-            dispatchEvent(new CustomEvent('pixel:etch', { detail: hudCh }))
+            const code = `${hudCh.dataset.prefix ?? 'CH'}-${cur.dataset.channel}`
+            const name = cur.dataset.name ?? ''
+            const hudCode = hudCh.querySelector<HTMLElement>('[data-hud-code]')
+            const hudName = hudCh.querySelector<HTMLElement>('[data-hud-name]')
+            if (hudCode && hudName) {
+              hudCode.textContent = code
+              hudName.textContent = name
+            } else {
+              hudCh.textContent = `${code} ${name}`
+            }
+            dispatchEvent(new CustomEvent('pixel:etch', { detail: hudCode ?? hudCh }))
           }
 
           // Morph visible display heading with Omarchy pixel-etch

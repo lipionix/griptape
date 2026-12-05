@@ -196,8 +196,11 @@ button {
 }
 @media (max-width: 560px) {
   .hud {
-    gap: calc(var(--spacing) * 1.5);
-    padding-inline: calc(var(--spacing) * 3);
+    gap: var(--spacing);
+    padding-inline: calc(var(--spacing) * 2);
+  }
+  .brand {
+    padding-inline: var(--spacing);
   }
   .fx,
   .langs a {

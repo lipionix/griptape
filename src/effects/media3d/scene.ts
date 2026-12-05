@@ -2,6 +2,7 @@
 import {
   AmbientLight,
   DirectionalLight,
+  LinearFilter,
   Mesh,
   MeshBasicMaterial,
   NearestFilter,
@@ -60,7 +61,7 @@ export function createShelfRenderer(tokens: Tokens, lite = false) {
   renderer.setPixelRatio(1)
   renderer.setClearColor(0x000000, 0)
   const target = new WebGLRenderTarget(1, 1, { minFilter: NearestFilter, magFilter: NearestFilter })
-  const hiTarget = new WebGLRenderTarget(1, 1, { minFilter: NearestFilter, magFilter: NearestFilter })
+  const hiTarget = new WebGLRenderTarget(1, 1, { minFilter: LinearFilter, magFilter: LinearFilter })
   const scene = new Scene()
   const envRt = makeStudioEnv(renderer)
   scene.environment = envRt.texture
@@ -97,7 +98,7 @@ export function createShelfRenderer(tokens: Tokens, lite = false) {
   const post = createPost(tokens)
   const rawPixel = Math.max(1, Math.min(2, Math.round(tokens.cellPx / 3)))
   const basePixel = lite ? Math.max(2, rawPixel) : rawPixel
-  const hiDpr = lite ? 1 : Math.min(1.5, devicePixelRatio || 1)
+  const hiDpr = Math.min(2, devicePixelRatio || 1)
   const css = getComputedStyle(document.documentElement)
   const fonts = { mono: css.getPropertyValue('--font-mono'), display: css.getPropertyValue('--font-display') }
   let w = 0
@@ -109,14 +110,15 @@ export function createShelfRenderer(tokens: Tokens, lite = false) {
   let isHi = false
   const resize = (hi = isHi) => {
     isHi = hi
-    w = innerWidth
-    h = innerHeight
+    w = canvas.clientWidth || innerWidth
+    h = canvas.clientHeight || innerHeight
     tw = Math.ceil(w / basePixel)
     th = Math.ceil(h / basePixel)
     hiW = Math.ceil(w * hiDpr)
     hiH = Math.ceil(h * hiDpr)
     const cw = hi ? hiW : tw
     const ch = hi ? hiH : th
+    canvas.style.imageRendering = hi ? 'auto' : ''
     if (canvas.width !== cw || canvas.height !== ch) renderer.setSize(cw, ch, false)
     if (target.width !== tw || target.height !== th) target.setSize(tw, th)
     if (hi && (hiTarget.width !== hiW || hiTarget.height !== hiH)) hiTarget.setSize(hiW, hiH)
@@ -161,7 +163,9 @@ export function createShelfRenderer(tokens: Tokens, lite = false) {
       }
       if (canvas.style.visibility !== 'visible') canvas.style.visibility = 'visible'
       const bookOpen = stages.some((st) => st.kind === 'book' && st.openX > 0.35)
-      if (innerWidth !== w || innerHeight !== h || bookOpen !== isHi) resize(bookOpen)
+      const cwNow = canvas.clientWidth || innerWidth
+      const chNow = canvas.clientHeight || innerHeight
+      if (cwNow !== w || chNow !== h || bookOpen !== isHi) resize(bookOpen)
       const renderTo = (rt: WebGLRenderTarget, px: number, list: { st: StageDraw; models: Model[] }[]) => {
         rt.scissorTest = false
         renderer.setRenderTarget(rt)

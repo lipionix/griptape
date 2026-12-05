@@ -28,8 +28,17 @@ export function initNav(opts: NavOpts) {
     }
     const hudCh = document.querySelector<HTMLElement>('[data-hud-ch]')
     if (hudCh && active.dataset.channel) {
-      hudCh.textContent = `${hudCh.dataset.prefix ?? 'CH'}-${active.dataset.channel} ${active.dataset.name ?? ''}`
-      if (changed) dispatchEvent(new CustomEvent('pixel:etch', { detail: hudCh }))
+      const code = `${hudCh.dataset.prefix ?? 'CH'}-${active.dataset.channel}`
+      const name = active.dataset.name ?? ''
+      const hudCode = hudCh.querySelector<HTMLElement>('[data-hud-code]')
+      const hudName = hudCh.querySelector<HTMLElement>('[data-hud-name]')
+      if (hudCode && hudName) {
+        hudCode.textContent = code
+        hudName.textContent = name
+      } else {
+        hudCh.textContent = `${code} ${name}`
+      }
+      if (changed) dispatchEvent(new CustomEvent('pixel:etch', { detail: hudCode ?? hudCh }))
     }
     const cwd = document.querySelector<HTMLElement>('[data-hud-cwd]')
     if (cwd && active.id) {
