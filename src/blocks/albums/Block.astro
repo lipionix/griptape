@@ -19,7 +19,7 @@ const firstOf = (artist: string) =>
         {artists.map((artist, i) => (
           <button
             type="button"
-            class="artist-btn"
+            class="artist-btn inv"
             data-artist-jump={firstOf(artist)}
             data-artist={artist}
             aria-pressed={i === 0 ? 'true' : 'false'}
@@ -63,20 +63,9 @@ const firstOf = (artist: string) =>
   font-size: var(--text-small);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--color-ink-3);
-}
-@media (hover: hover) {
-  .artist-btn:hover {
-    background: var(--color-ink);
-    color: var(--color-bg);
-  }
-}
-.artist-btn:active {
-  background: var(--color-ink);
-  color: var(--color-bg);
+  --inv-rest: var(--color-ink-3);
 }
 .artist-btn[aria-pressed="true"] {
   border-bottom-color: var(--color-signal);
-  color: var(--color-ink);
 }
 </style>

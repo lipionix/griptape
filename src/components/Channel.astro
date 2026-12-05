@@ -46,13 +46,13 @@ const titleId = `${block.id}-title`
     <footer class="strip foot">
       <span class="fill dotfill" aria-hidden="true"></span>
       {next ? (
-        <a class="next" href={`#${next.id}`} data-jump>
+        <a class="next inv" href={`#${next.id}`} data-jump>
           <span class="next-label" data-quiet>
             {t('site.next')}: {t('site.channels')}-{ch(index + 1)} {t(next.navKey)} <span aria-hidden="true">→</span>
           </span>
         </a>
       ) : (
-        <a class="next" href="#top" data-jump>
+        <a class="next inv" href="#top" data-jump>
           <span class="next-label top-label brackets" data-quiet>
             {t('site.top')} <span aria-hidden="true">↑</span>
           </span>
@@ -137,7 +137,6 @@ const titleId = `${block.id}-title`
   flex: 1;
 }
 .next {
-  color: var(--color-ink-2);
   text-decoration: none;
   padding: calc(var(--spacing) * 2) 0;
 }
@@ -162,16 +161,6 @@ const titleId = `${block.id}-title`
   to {
     clip-path: inset(0);
   }
-}
-@media (hover: hover) {
-  .next:hover {
-    color: var(--color-bg);
-    background: var(--color-ink);
-  }
-}
-.next:active {
-  color: var(--color-bg);
-  background: var(--color-ink);
 }
 @media (prefers-reduced-motion: no-preference) {
   .channel[data-active-ch="true"] .strip .h2 {

@@ -10,7 +10,7 @@ const { idx, track, playLabel, stopLabel } = Astro.props
 
 <button
   type="button"
-  class="track-btn"
+  class="track-btn inv"
   data-vinyl-play={idx}
   data-track-name={track}
   data-play-label={playLabel}
@@ -37,26 +37,11 @@ const { idx, track, playLabel, stopLabel } = Astro.props
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--color-ink-2);
-}
-@media (hover: hover) {
-  .track-btn:hover {
-    background: var(--color-ink);
-    color: var(--color-bg);
-  }
-  .track-btn[aria-pressed="true"]:hover .track-glyph {
-    color: var(--color-bg);
-  }
-}
-.track-btn:active {
-  background: var(--color-ink);
-  color: var(--color-bg);
 }
 .track-btn[aria-pressed="true"] {
   border-color: var(--color-signal);
-  color: var(--color-ink);
 }
 .track-btn[aria-pressed="true"] .track-glyph {
-  color: var(--color-signal);
+  color: var(--inv-accent);
 }
 </style>

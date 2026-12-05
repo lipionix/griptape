@@ -33,8 +33,8 @@ const pad = (i: number) => String(i + 1).padStart(2, '0')
       <div class="card-top">
         <span class="counter" data-counter>01 / 0{items.length}</span>
         <div class="actions">
-          <button type="button" class="btn" data-flip>{t('life.flip')}</button>
-          <button type="button" class="btn" data-next>{t('life.next_card')} →</button>
+          <button type="button" class="btn inv" data-flip>{t('life.flip')}</button>
+          <button type="button" class="btn inv" data-next>{t('life.next_card')} →</button>
         </div>
       </div>
 
@@ -209,17 +209,6 @@ for (const deck of document.querySelectorAll<HTMLElement>('[data-deck]')) {
   font-size: var(--text-micro);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-ink-2);
-}
-@media (hover: hover) {
-  .btn:hover {
-    background: var(--color-ink);
-    color: var(--color-bg);
-  }
-}
-.btn:active {
-  background: var(--color-ink);
-  color: var(--color-bg);
 }
 .faces {
   display: grid;

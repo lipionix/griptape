@@ -231,6 +231,29 @@ html[data-fx="off"] .fringe {
   background-size: 100% 2px;
   transition: background-size var(--dur-print) steps(6, end);
 }
+/* Inverted terminal control: rest via --inv-rest, active lifts to --color-ink, hover/active inverts to --inv-bg/--inv-fg */
+.inv {
+  --inv-accent: var(--color-signal);
+  --inv-muted: var(--color-ink-3);
+  color: var(--inv-rest, var(--color-ink-2));
+}
+.inv:is([aria-pressed="true"], [aria-current="true"]) {
+  color: var(--color-ink);
+}
+@media (hover: hover) {
+  :is(a, button).inv:hover {
+    background: var(--inv-bg, var(--color-ink));
+    color: var(--inv-fg, var(--color-bg));
+    --inv-accent: var(--inv-fg, var(--color-bg));
+    --inv-muted: var(--inv-fg, var(--color-bg));
+  }
+}
+:is(a, button).inv:active {
+  background: var(--inv-bg, var(--color-ink));
+  color: var(--inv-fg, var(--color-bg));
+  --inv-accent: var(--inv-fg, var(--color-bg));
+  --inv-muted: var(--inv-fg, var(--color-bg));
+}
 /* dotted filler line */
 .dotfill {
   height: 1px;

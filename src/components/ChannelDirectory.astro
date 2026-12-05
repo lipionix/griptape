@@ -20,7 +20,7 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
           href={`#${b.id}`}
           data-jump
           data-preview={JSON.stringify(resolveProgram(b.program))}
-          class:list={['cell', i === 0 && 'is-home']}
+          class:list={['cell', 'inv', i === 0 && 'is-home']}
         >
           <span class="num" aria-hidden="true">
             {ch(i)}
@@ -71,7 +71,6 @@ for (const nav of document.querySelectorAll<HTMLElement>('.dir')) {
   border-bottom: 1px solid var(--color-line);
   text-decoration: none;
   font-size: var(--text-small);
-  color: var(--color-ink-2);
   transition:
     background-color var(--dur-print) steps(2, end),
     color var(--dur-print) steps(2, end);
@@ -79,28 +78,16 @@ for (const nav of document.querySelectorAll<HTMLElement>('.dir')) {
 .num {
   font-variant-numeric: tabular-nums;
   font-size: var(--text-micro);
-  color: var(--color-ink-3);
+  color: var(--inv-muted);
 }
 .is-home .num {
-  color: var(--color-signal);
+  color: var(--inv-accent);
 }
-@media (hover: hover) {
-  .cell:hover {
-    background: var(--color-ink);
-    color: var(--color-bg);
-  }
-  .cell:hover .num {
-    color: var(--color-bg);
-  }
-}
-.cell:focus-visible,
-.cell:active {
+.cell:focus-visible {
   background: var(--color-ink);
   color: var(--color-bg);
-}
-.cell:focus-visible .num,
-.cell:active .num {
-  color: var(--color-bg);
+  --inv-muted: var(--color-bg);
+  --inv-accent: var(--color-bg);
 }
 @container channel (max-width: 520px) {
   .grid {

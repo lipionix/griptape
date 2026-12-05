@@ -15,7 +15,7 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
   <p class="foot-note" data-quiet>{t('site.footer')}</p>
   <nav class="rail" aria-label={t('site.nav_label')}>
     {blocks.map((b, i) => (
-      <a href={`#${b.id}`} data-jump data-nav={b.id} aria-current={i === 0 ? 'true' : undefined}>
+      <a class="inv" href={`#${b.id}`} data-jump data-nav={b.id} aria-current={i === 0 ? 'true' : undefined}>
         <span>{ch(i)}</span>
         <span class="sr-only"> {t(b.navKey)}</span>
       </a>
@@ -61,18 +61,8 @@ const ch = (i: number) => String(i + 1).padStart(2, '0')
   min-height: calc(var(--spacing) * 6);
   padding-inline: var(--spacing);
   text-decoration: none;
-  color: var(--color-ink-3);
+  --inv-rest: var(--color-ink-3);
   border-top: 2px solid transparent;
-}
-@media (hover: hover) {
-  .rail a:hover {
-    background: var(--color-ink);
-    color: var(--color-bg);
-  }
-}
-.rail a:active {
-  background: var(--color-ink);
-  color: var(--color-bg);
 }
 @media (pointer: coarse) {
   .rail a {

@@ -40,7 +40,7 @@ const totalStr = String(items.length).padStart(2, '0')
   <div class="controls">
     <span class="counter" aria-hidden="true"> <span class="counter-cur" data-counter-cur>01</span>/{totalStr} </span>
     <div class="transport">
-      <button type="button" class="nav-btn" data-prev aria-label={t('site.prev')}>‹</button>
+      <button type="button" class="nav-btn inv" data-prev aria-label={t('site.prev')}>‹</button>
       {kind === 'vinyl' ? (
         <div class="track-stack">
           {items.map((item, i) => (
@@ -65,7 +65,7 @@ const totalStr = String(items.length).padStart(2, '0')
       ) : (
         <button
           type="button"
-          class="act-btn"
+          class="act-btn inv"
           data-inspect
           data-label-open={inspectLabel}
           data-label-close={closeLabel}
@@ -74,7 +74,7 @@ const totalStr = String(items.length).padStart(2, '0')
           {inspectLabel}
         </button>
       )}
-      <button type="button" class="nav-btn" data-next aria-label={t('site.next')}>›</button>
+      <button type="button" class="nav-btn inv" data-next aria-label={t('site.next')}>›</button>
     </div>
   </div>
 </div>
@@ -186,7 +186,6 @@ const totalStr = String(items.length).padStart(2, '0')
   min-width: var(--tap-min);
   min-height: var(--tap-min);
   border: 1px solid var(--color-line-strong);
-  color: var(--color-ink-2);
   line-height: 1;
 }
 .nav-btn {
@@ -198,24 +197,8 @@ const totalStr = String(items.length).padStart(2, '0')
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-@media (hover: hover) {
-  .nav-btn:hover,
-  .act-btn:hover {
-    background: var(--color-ink);
-    color: var(--color-bg);
-  }
-  .act-btn[aria-pressed="true"]:hover {
-    color: var(--color-bg);
-  }
-}
-.nav-btn:active,
-.act-btn:active {
-  background: var(--color-ink);
-  color: var(--color-bg);
-}
 .act-btn[aria-pressed="true"] {
   border-color: var(--color-signal);
-  color: var(--color-ink);
 }
 :global(.shelf:not([data-live])) .act-btn {
   display: none;

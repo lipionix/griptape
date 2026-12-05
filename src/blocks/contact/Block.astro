@@ -39,7 +39,7 @@ const pad = (i: number) => String(i + 1).padStart(2, '0')
         </span>
         <button
           type="button"
-          class="copy"
+          class="copy inv"
           data-copy={pick(item.text, locale)}
           data-label={t('contact.copy')}
           data-done={t('contact.copied')}
@@ -54,7 +54,7 @@ const pad = (i: number) => String(i + 1).padStart(2, '0')
     <p class="privacy brackets" data-quiet>{t('contact.privacy')}</p>
     <div class="signoff" data-quiet>
       <span class="end">{t('contact.end_reel')}</span>
-      <a class="rewind" href="#top" data-jump> {t('contact.rewind')} ↑ </a>
+      <a class="rewind inv" href="#top" data-jump> {t('contact.rewind')} ↑ </a>
     </div>
   </div>
 </div>
@@ -183,15 +183,7 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-align: center;
-  color: var(--color-ink-2);
 }
-@media (hover: hover) {
-  .copy:hover {
-    background: var(--color-ink);
-    color: var(--color-bg);
-  }
-}
-.copy:active,
 .copy[data-copied] {
   background: var(--color-ink);
   color: var(--color-bg);
@@ -230,17 +222,8 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--color-ink);
-}
-@media (hover: hover) {
-  .rewind:hover {
-    background: var(--color-signal);
-    color: var(--color-bg);
-  }
-}
-.rewind:active {
-  background: var(--color-signal);
-  color: var(--color-bg);
+  --inv-rest: var(--color-ink);
+  --inv-bg: var(--color-signal);
 }
 @container channel (max-width: 720px) {
   .row {

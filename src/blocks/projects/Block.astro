@@ -61,7 +61,7 @@ const words = ['Papanatas', 'griptape', 'Omarchy', 'Almaty', 'Anki']
           </span>
         </div>
         <div class="bar">
-          <button type="button" class="cap-btn" data-cap-btn>
+          <button type="button" class="cap-btn inv" data-cap-btn>
             {t('projects.capture_btn')}
           </button>
           <span class="count" data-cap-count aria-hidden="true">
@@ -235,17 +235,7 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-capture]')) {
   font-size: var(--text-micro);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-ink);
-}
-@media (hover: hover) {
-  .cap-btn:hover {
-    background: var(--color-ink);
-    color: var(--color-bg);
-  }
-}
-.cap-btn:active {
-  background: var(--color-ink);
-  color: var(--color-bg);
+  --inv-rest: var(--color-ink);
 }
 .count {
   font-size: var(--text-micro);
