@@ -10,7 +10,7 @@ Updated: 2026-12-05 (agent-context cleanup & gate optimization, D-80). Keep unde
 ## Known issues
 - fps only measured with software GL in headless Chrome.
 - `kk` is machine-drafted (needs native review); `SITE_URL` unset.
-- 5 files sit near the 300-line `check:arch` ceiling: `Viking.astro` (300), `screen.ts` (299), `Hud.astro` (298), `input.ts` (297), `cursor.ts` (296).
+- 2 files sit near the 300-line `check:arch` ceiling: `input.ts` (296), `cursor.ts` (296).
 
 ## Next
 1. B-08 `kk` native review (owner to arrange).

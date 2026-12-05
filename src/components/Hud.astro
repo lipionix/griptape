@@ -2,6 +2,7 @@
 // Fixed top HUD: brand, live session clock / degauss, interactive channel stepper + menu, CRT level, langs, readout, SND/FX.
 import { blocks } from '../blocks'
 import { type Locale, localePath, locales, useT } from '../i18n'
+import HudTuner from './HudTuner.astro'
 import SignalMeter from './SignalMeter.astro'
 
 interface Props {
@@ -9,7 +10,6 @@ interface Props {
 }
 const { locale } = Astro.props
 const t = useT(locale)
-const ch = (i: number) => String(i + 1).padStart(2, '0')
 const first = blocks[0]
 ---
 
@@ -24,30 +24,7 @@ const first = blocks[0]
     00:00:00
   </button>
 
-  <div class="tuner">
-    <button type="button" class="step" data-ch-step="-1" aria-label={t('site.prev')}>‹</button>
-    <details class="menu">
-      <summary>
-        <span class="ch-live" data-hud-ch data-prefix={t('site.channels')} aria-hidden="true">
-          {t('site.channels')}-01 {first ? t(first.navKey) : ''}
-        </span>
-        <span aria-hidden="true">▾</span>
-        <span class="sr-only">{t('site.nav_label')}</span>
-      </summary>
-      <nav aria-label={t('site.nav_label')}>
-        <ul>
-          {blocks.map((b, i) => (
-            <li>
-              <a href={`#${b.id}`} data-jump data-nav={b.id}>
-                <span aria-hidden="true">{ch(i)}</span> {t(b.navKey)}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </details>
-    <button type="button" class="step" data-ch-step="1" aria-label={t('site.next')}>›</button>
-  </div>
+  <HudTuner locale={locale} />
 
   <button type="button" class="crt-btn" data-crt-dial aria-label={t('site.crt_level')} title={t('site.crt_level')}>
     <span aria-hidden="true">{t('site.crt')}</span>
@@ -123,7 +100,6 @@ const first = blocks[0]
   border-bottom: 1px solid var(--color-line);
 }
 a,
-summary,
 button {
   color: inherit;
   text-decoration: none;
@@ -151,59 +127,6 @@ button {
 .clock:hover {
   color: var(--color-ink);
   border-color: var(--color-line-strong);
-}
-.tuner {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--color-line);
-}
-.step {
-  padding-inline: calc(var(--spacing) * 2);
-  color: var(--color-ink-3);
-}
-.step:hover {
-  background: var(--color-ink);
-  color: var(--color-bg);
-}
-.menu {
-  position: relative;
-}
-summary {
-  cursor: pointer;
-  list-style: none;
-  gap: calc(var(--spacing) * 2);
-  padding-inline: calc(var(--spacing) * 2);
-  border-inline: 1px solid var(--color-line);
-}
-summary::-webkit-details-marker {
-  display: none;
-}
-.ch-live {
-  color: var(--color-ink);
-  font-variant-numeric: tabular-nums;
-}
-.menu nav {
-  position: absolute;
-  inset-inline-start: 0;
-  top: calc(100% + var(--spacing));
-  width: min(var(--menu-w), calc(100vw - var(--margin) * 2));
-  background: var(--color-bg-raised);
-  border: 1px solid var(--color-line-strong);
-  padding: calc(var(--spacing) * 2);
-}
-.menu a {
-  width: 100%;
-  padding-inline: calc(var(--spacing) * 2);
-  gap: calc(var(--spacing) * 2);
-  white-space: normal;
-}
-.menu a span {
-  color: var(--color-ink-3);
-}
-.menu a:hover,
-.menu a[aria-current="true"] {
-  background: var(--color-ink);
-  color: var(--color-bg);
 }
 .crt-btn {
   gap: calc(var(--spacing) * 1.5);
@@ -263,15 +186,8 @@ summary::-webkit-details-marker {
   }
 }
 @media (max-width: 820px) {
-  .crt-btn,
-  .step {
+  .crt-btn {
     display: none;
-  }
-  .tuner {
-    border: 0;
-  }
-  summary {
-    border: 0;
   }
 }
 @media (max-width: 560px) {
@@ -279,8 +195,7 @@ summary::-webkit-details-marker {
     gap: calc(var(--spacing) * 2);
   }
   .fx,
-  .langs a,
-  summary {
+  .langs a {
     padding-inline: calc(var(--spacing) * 1.5);
   }
   .fx {

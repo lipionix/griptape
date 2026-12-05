@@ -2,7 +2,7 @@
 // The only way to show an image: astro:assets <Picture> (AVIF + WebP, responsive widths), alt required per locale.
 // Files live in src/assets/<block-id>/ (pnpm media:add) and are imported in the block's data.ts (docs/media.md).
 
-import { Picture } from 'astro:assets'
+import { Image, Picture } from 'astro:assets'
 import type { ImageMetadata } from 'astro'
 import { type L10n, pick } from '../i18n/l10n'
 import type { Locale } from '../i18n/locales'
@@ -20,24 +20,40 @@ interface Props {
   eager?: boolean
   /** mono: grayscale; dither: high-contrast monochrome + pixel screen-door; crt: terminal phosphor grade; none: raw. */
   treatment?: 'mono' | 'dither' | 'crt' | 'none'
+  /** Single-size WebP output (used for hidden 2D shelf fallbacks so they share the 3D texture asset). */
+  compact?: boolean
 }
-const { src, alt, locale, caption, width = 720, sizes, eager = false, treatment = 'mono' } = Astro.props
+const {
+  src,
+  alt,
+  locale,
+  caption,
+  width = 720,
+  sizes,
+  eager = false,
+  treatment = 'mono',
+  compact = false,
+} = Astro.props
 const w = Math.min(width, src.width)
 const widths = [...new Set([Math.round(w / 2), w, Math.min(w * 2, src.width)])]
 ---
 
 <figure class="fig" data-treatment={treatment}>
   <div class:list={['frame', treatment !== 'none' && 'crt-frame']}>
-    <Picture
-      src={src}
-      alt={pick(alt, locale)}
-      formats={['avif', 'webp']}
-      widths={widths}
-      sizes={sizes ?? `(max-width: ${w}px) 100vw, ${w}px`}
-      width={w}
-      loading={eager ? 'eager' : 'lazy'}
-      fetchpriority={eager ? 'high' : 'auto'}
-    />
+    {compact ? (
+      <Image src={src} alt={pick(alt, locale)} format="webp" width={w} loading={eager ? 'eager' : 'lazy'} />
+    ) : (
+      <Picture
+        src={src}
+        alt={pick(alt, locale)}
+        formats={['avif', 'webp']}
+        widths={widths}
+        sizes={sizes ?? `(max-width: ${w}px) 100vw, ${w}px`}
+        width={w}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+      />
+    )}
   </div>
   {caption && <figcaption>{pick(caption, locale)}</figcaption>}
 </figure>

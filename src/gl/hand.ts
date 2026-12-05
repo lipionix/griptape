@@ -1,7 +1,6 @@
 /** Per-channel pointer law (D-53). Caches DOM rects to avoid per-frame layout reflows. */
-import { groove } from '../lib/groove'
 import { pointer } from '../lib/pointer'
-import { type Hand, handIndex } from '../lib/program'
+import { groove, type Hand, handIndex } from '../lib/program'
 
 const LAMP = handIndex('lamp')
 const TUNE = handIndex('tune')

@@ -48,7 +48,7 @@ const covers = await Promise.all(
         <button type="button" class={`card card-${kind}`} data-select={i} aria-pressed={i === 0 ? 'true' : 'false'}>
           {item.cover && (
             <span class="card-art">
-              <Figure src={item.cover} alt={altOf(item)} locale={locale} width={240} treatment="mono" />
+              <Figure src={item.cover} alt={altOf(item)} locale={locale} width={384} treatment="mono" compact />
             </span>
           )}
           <span class="sticker">{nameOf(item)}</span>

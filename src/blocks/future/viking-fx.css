@@ -1,0 +1,91 @@
+/* 8-bit Viking keyframes & hard-throw explosion debris (D-32, D-79) */
+@keyframes viking-strain {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-1px);
+  }
+  75% {
+    transform: translateY(1px);
+  }
+}
+@keyframes viking-axe {
+  0%,
+  100% {
+    transform: translate(-1px, -2px);
+  }
+  25% {
+    transform: translate(0, -1px);
+  }
+  50% {
+    transform: translate(1px, 1px);
+  }
+  75% {
+    transform: translate(-1px, 0);
+  }
+}
+@keyframes viking-shield {
+  0%,
+  100% {
+    transform: translate(1px, -1px);
+  }
+  25% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-1px, 1px);
+  }
+  75% {
+    transform: translate(1px, 0);
+  }
+}
+@keyframes viking-kick {
+  0%,
+  100% {
+    transform: translateY(-1px);
+  }
+  25% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translateY(1px);
+  }
+  75% {
+    transform: translate(-1px, 0);
+  }
+}
+
+[data-viking-arena] .viking-px,
+[data-viking-arena] .viking-burst {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+[data-viking-arena] .viking-px-sm {
+  width: calc(var(--spacing) * 1);
+  height: calc(var(--spacing) * 1);
+}
+[data-viking-arena] .viking-px-md {
+  width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 2);
+}
+[data-viking-arena] .viking-px-ink {
+  background: var(--color-ink);
+}
+[data-viking-arena] .viking-px-ink2 {
+  background: var(--color-ink-2);
+}
+[data-viking-arena] .viking-px-sig {
+  background: var(--color-signal);
+}
+[data-viking-arena] .viking-burst {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  border: 2px solid var(--color-signal);
+}

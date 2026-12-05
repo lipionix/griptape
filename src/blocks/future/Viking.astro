@@ -1,6 +1,7 @@
 ---
 // Miniature 8-bit 16x16 pixel-art Viking sprite for the Future channel (strict palette: mono + --color-signal).
 import { type Locale, useT } from '../../i18n'
+import './viking-fx.css'
 
 interface Props {
   locale: Locale
@@ -204,96 +205,5 @@ const t = useT(locale)
 }
 .viking[data-pose="bonk"] .shield {
   transform: translate(1px, 1px);
-}
-@keyframes viking-strain {
-  0%,
-  50%,
-  100% {
-    transform: translateY(0);
-  }
-  25% {
-    transform: translateY(-1px);
-  }
-  75% {
-    transform: translateY(1px);
-  }
-}
-@keyframes viking-axe {
-  0%,
-  100% {
-    transform: translate(-1px, -2px);
-  }
-  25% {
-    transform: translate(0, -1px);
-  }
-  50% {
-    transform: translate(1px, 1px);
-  }
-  75% {
-    transform: translate(-1px, 0);
-  }
-}
-@keyframes viking-shield {
-  0%,
-  100% {
-    transform: translate(1px, -1px);
-  }
-  25% {
-    transform: translate(0, 0);
-  }
-  50% {
-    transform: translate(-1px, 1px);
-  }
-  75% {
-    transform: translate(1px, 0);
-  }
-}
-@keyframes viking-kick {
-  0%,
-  100% {
-    transform: translateY(-1px);
-  }
-  25% {
-    transform: translate(0, 0);
-  }
-  50% {
-    transform: translateY(1px);
-  }
-  75% {
-    transform: translate(-1px, 0);
-  }
-}
-
-/* 8-bit hard-throw explosion debris + single-beat square burst (D-32 safe) */
-:global([data-viking-arena]) :global(.viking-px),
-:global([data-viking-arena]) :global(.viking-burst) {
-  position: absolute;
-  left: 0;
-  top: 0;
-  border-radius: 0;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-:global([data-viking-arena]) :global(.viking-px-sm) {
-  width: calc(var(--spacing) * 1);
-  height: calc(var(--spacing) * 1);
-}
-:global([data-viking-arena]) :global(.viking-px-md) {
-  width: calc(var(--spacing) * 2);
-  height: calc(var(--spacing) * 2);
-}
-:global([data-viking-arena]) :global(.viking-px-ink) {
-  background: var(--color-ink);
-}
-:global([data-viking-arena]) :global(.viking-px-ink2) {
-  background: var(--color-ink-2);
-}
-:global([data-viking-arena]) :global(.viking-px-sig) {
-  background: var(--color-signal);
-}
-:global([data-viking-arena]) :global(.viking-burst) {
-  width: calc(var(--spacing) * 4);
-  height: calc(var(--spacing) * 4);
-  border: 2px solid var(--color-signal);
 }
 </style>

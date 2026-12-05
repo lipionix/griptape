@@ -5,12 +5,13 @@ import { approachProgram, type FieldProgram, resolveProgram } from '../lib/progr
 import { type Tick, ticker } from '../lib/ticker'
 import type { Tier } from '../lib/tier'
 import type { Tokens } from '../lib/tokens'
-import { compile, makeTex, type Rect } from './core'
+import { makeTex, type Rect } from './core'
 import { createGovernor, type Quality } from './governor'
 import { createHand } from './hand'
 import { createMarks } from './marks'
 import { bendRect, rasterMask, readQuiet } from './measure'
-import { DISP_U, display, MAX_QUIET, SIM_U, sim, vert } from './shaders'
+import { createPipeline } from './pipeline'
+import { MAX_QUIET } from './shaders'
 import { createTape } from './tape'
 import { createTargets } from './targets'
 
@@ -53,17 +54,7 @@ export function mountScreen(
     bend: full ? 0.1 * tokens.crt : 0,
   }
 
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1) // R8 rows are not 4-byte aligned
-  const simP = compile(gl, vert, sim)
-  const dispP = compile(gl, vert, display)
-  const loc = (p: WebGLProgram, n: string) => gl.getUniformLocation(p, n)
-
-  const vbo = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, vbo)
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-  gl.enableVertexAttribArray(0)
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-
+  const pipe = createPipeline(gl)
   const tex = (w: number, h: number, data: ArrayBufferView | null, fmt: 'rgba' | 'r8') => makeTex(gl, w, h, data, fmt)
 
   let gw = 1,
@@ -113,9 +104,6 @@ export function mountScreen(
   const handFx = createHand(opts.animate, full)
   let introT0 = opts.introT0 ?? -1e9 // performance.now() when the intro started
 
-  const locs = <N extends string>(p: WebGLProgram, names: readonly N[]) =>
-    Object.fromEntries(names.map((n) => [n, loc(p, n)])) as Record<N, WebGLUniformLocation | null>
-  const u = { s: locs(simP, SIM_U), d: locs(dispP, DISP_U) }
   const quietBuf = new Float32Array(MAX_QUIET * 4)
   const capBuf = new Float32Array(MAX_QUIET)
   const phosBuf = new Float32Array(tokens.phos.flat())
@@ -155,57 +143,44 @@ export function mountScreen(
       quietBuf.set([rBend.x0 / cell, rBend.y0 / cell, rBend.x1 / cell, rBend.y1 / cell], qn++ * 4)
     }
 
-    // pass A: sim
+    // pass A: sim -> pass B: display
     tg.bindWrite()
     tape.update(dt, time)
-    gl.viewport(0, 0, gw, gh)
-    gl.useProgram(simP)
-    gl.uniform2f(u.s.uGrid, gw, gh)
-    gl.uniform1f(u.s.uTime, time)
-    // a frozen scan bar/rain reads as a blob: static frames show noise only
-    const still = !opts.animate
-    gl.uniform4f(u.s.uProg, cur.noise, still ? 0 : cur.scan, still ? 0 : cur.rain, cur.rings)
-    gl.uniform2f(u.s.uProg2, cur.level, cur.speed)
-    gl.uniform3f(u.s.uLamp, marks.lamp.x, marks.lamp.y, marks.lamp.s)
-    gl.uniform4f(u.s.uHand, handU[0], handU[1], handU[2], handU[3])
-    gl.uniform4fv(u.s.uStamps, marks.stampBuf)
-    gl.uniform1f(u.s.uIntro, Math.min(1, Math.max(0, (performance.now() - introT0) / 1200)))
-    gl.uniform4fv(u.s.uQuiet, quietBuf)
-    gl.uniform1fv(u.s.uQuietCap, capBuf)
-    gl.uniform1i(u.s.uQuietN, qn)
-    gl.uniform3f(u.s.uMaskInfo, maskH, sy / cell, maskH ? 1 : 0)
-    gl.uniform1i(u.s.uOctaves, tier === 'lite' ? 1 : 2)
-    gl.activeTexture(gl.TEXTURE0)
-    gl.bindTexture(gl.TEXTURE_2D, maskTex)
-    gl.uniform1i(u.s.uMask, 0)
-    gl.activeTexture(gl.TEXTURE1)
-    gl.bindTexture(gl.TEXTURE_2D, tg.previous())
-    gl.uniform1i(u.s.uPrev, 1)
-    // Clamp dt so returning from another browser tab keeps the trail intact instead of wiping it
-    gl.uniform1f(u.s.uPersist, dt > 0 ? 0.91 ** (Math.min(dt, 0.05) * 60) : 0)
-    gl.activeTexture(gl.TEXTURE0)
-    gl.drawArrays(gl.TRIANGLES, 0, 3)
-
-    // pass B: display
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-    gl.viewport(0, 0, canvas.width, canvas.height)
-    gl.useProgram(dispP)
-    gl.bindTexture(gl.TEXTURE_2D, tg.current())
-    gl.uniform1i(u.d.uSim, 0)
-    gl.uniform2f(u.d.uGrid, gw, gh)
-    gl.uniform2f(u.d.uRes, canvas.width, canvas.height)
-    gl.uniform1f(u.d.uDpr, canvas.width / cssW)
-    gl.uniform1f(u.d.uCell, cell)
-    gl.uniform1f(u.d.uCrt, tokens.crt)
-    gl.uniform1f(u.d.uBend, q.bend)
-    gl.uniform1f(u.d.uBloom, q.bloom)
-    gl.uniform3f(u.d.uBg, ...tokens.bg)
-    gl.uniform3fv(u.d.uPhos, phosBuf)
-    gl.uniform3f(u.d.uSignal, ...tokens.signal)
-    gl.uniform4fv(u.d.uTape, tape.out)
-    gl.uniform1f(u.d.uDegauss, tape.degaussVal)
-    gl.uniform2fv(u.d.uCyber, tape.cyber)
-    gl.drawArrays(gl.TRIANGLES, 0, 3)
+    pipe.drawSim({
+      gw,
+      gh,
+      time,
+      animate: opts.animate,
+      cur,
+      lamp: marks.lamp,
+      handU,
+      stampBuf: marks.stampBuf,
+      intro: Math.min(1, Math.max(0, (performance.now() - introT0) / 1200)),
+      quietBuf,
+      capBuf,
+      qn,
+      maskH,
+      scrollCell: sy / cell,
+      octaves: tier === 'lite' ? 1 : 2,
+      maskTex,
+      prevTex: tg.previous(),
+      persist: dt > 0 ? 0.91 ** (Math.min(dt, 0.05) * 60) : 0,
+    })
+    pipe.drawDisplay({
+      gw,
+      gh,
+      width: canvas.width,
+      height: canvas.height,
+      cssW,
+      cell,
+      tokens,
+      phosBuf,
+      q,
+      simTex: tg.current(),
+      tapeOut: tape.out,
+      degauss: tape.degaussVal,
+      cyber: tape.cyber,
+    })
     tg.swap()
   }
 

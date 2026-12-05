@@ -1,5 +1,8 @@
 /** Field "program": the look of the global field while a block is active. Plain data, no code. */
 
+/** Vinyl groove rate 0..1. The field writes it; the record shelf reads it. */
+export const groove = { rate: 0.5 }
+
 /** Pointer law in the sim shader (D-53). `none` on the static tier. Order is the uniform index. */
 const HANDS = ['none', 'lamp', 'ruler', 'tune', 'radar', 'groove', 'head', 'page', 'lens', 'weather', 'lock'] as const
 export type Hand = (typeof HANDS)[number]

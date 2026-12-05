@@ -2,7 +2,7 @@
  * media3d: arcmarumo-style 3D arc fan carousel for VHS, vinyl and books (D-34).
  * Renders each visible shelf's items into one shared 3D viewport with spring scrub and center inspect motion.
  */
-import { groove } from '../../lib/groove'
+import { groove } from '../../lib/program'
 import type { Effect } from '../types'
 import type { ShelfState } from './input'
 import type { Kind, Label } from './models'

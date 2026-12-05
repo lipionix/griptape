@@ -15,8 +15,7 @@ Priority order. IDs are stable; remove finished items (history lives in `git log
 - [ ] P-04 Lighthouse pass (mobile >= 95)
 
 ## Tech debt (fix when touching)
-- [ ] T-16 split 296–300-line files (`Viking.astro`, `screen.ts`, `Hud.astro`, `input.ts`, `cursor.ts`) before adding features to them
-- [ ] T-17 audit image variants in `Figure.astro` / `MediaCards.astro` (currently 242 generated files in `dist/_astro/`)
+- [ ] T-16 split remaining 296-line files (`input.ts`, `cursor.ts`) before adding features to them
 
 ## Release (needs owner)
 - [ ] R-01 confirm host (`SITE_URL` / `BASE_PATH`), deploy, post-deploy checks (`docs/deploy.md`)
