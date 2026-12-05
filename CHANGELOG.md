@@ -2,7 +2,7 @@
 
 All notable user-visible changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer (`docs/git.md`).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-05
 
 ### Added
 - P-03 WebGL lens on CH-08 project images (`projects/Block.astro`, `src/gl/hand.ts`, `src/gl/sim.ts`): `[data-lens]` anchors the shared field's idle gravitational lens to the project image and intensifies the Einstein ring, concentric reticle, and CRT frame highlight on hover.

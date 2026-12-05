@@ -1,6 +1,6 @@
 {
   "name": "griptape",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Personal interactive site of Alexander Chernov (en/kk/ru). Static Astro build.",
   "license": "MIT",
