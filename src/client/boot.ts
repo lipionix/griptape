@@ -19,15 +19,22 @@ import { initShelves } from './shelf'
 
 const root = document.documentElement
 const locale = locales.find((l) => l === root.lang) ?? defaultLocale
-let info: TierInfo = detectTier(prefs.fxOn())
+let info: TierInfo = detectTier(prefs.fxPref())
 let screen: ScreenApi | undefined
+let fieldErr = ''
 let program: FieldProgram = {}
 let stopEffects: (() => void) | undefined
 
-root.dataset.tier = info.tier
+const fxActive = () => info.tier !== 'static'
+function syncRootAttrs() {
+  root.dataset.tier = info.tier
+  if (fxActive() && matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.fxForce = '1'
+  else delete root.dataset.fxForce
+}
+syncRootAttrs()
 
 async function startField() {
-  if (!info.webgl || !prefs.fxOn()) return
+  if (!info.webgl || prefs.fxPref() === 'off') return
   let canvas = document.querySelector<HTMLCanvasElement>('canvas[data-field]')
   if (!canvas) return
   // a canvas whose context was destroyed cannot get a new one: replace it
@@ -44,17 +51,20 @@ async function startField() {
     screen = mountScreen(canvas, {
       tier: info.tier,
       tokens: readTokens(),
-      animate: info.tier !== 'static',
+      animate: info.webglAnim,
+      softwareGl: info.softwareGl,
       ...(root.dataset.intro ? { introT0: performance.now() } : {}),
       onLost: () => {
         screen = undefined
         root.dataset.field = 'off'
       },
     })
+    fieldErr = ''
     screen.setProgram(program)
     root.dataset.field = 'on'
-    if (info.tier === 'full' || info.tier === 'lite') bindPointer()
+    if (info.webglAnim) bindPointer()
   } catch (err) {
+    fieldErr = err instanceof Error ? err.message : String(err)
     console.warn('field disabled:', err)
     root.dataset.field = 'off'
   }
@@ -71,6 +81,7 @@ function startEffects() {
   stopEffects = loadEffects({
     tier: info.tier,
     reducedMotion: info.reducedMotion,
+    webgl: info.webgl,
     tokens: readTokens(),
     ticker,
     locale,
@@ -107,16 +118,16 @@ if (root.dataset.intro) {
 const fxBtn = document.querySelector<HTMLButtonElement>('[data-fx-toggle]')
 function paintFx() {
   if (!fxBtn) return
-  const on = prefs.fxOn()
+  const on = fxActive()
   fxBtn.textContent = (on ? fxBtn.dataset.on : fxBtn.dataset.off) ?? ''
   fxBtn.setAttribute('aria-pressed', String(on))
 }
 fxBtn?.addEventListener('click', () => {
-  const on = !prefs.fxOn()
+  const on = !fxActive()
   endIntro()
   prefs.setFx(on)
-  info = detectTier(on)
-  root.dataset.tier = info.tier
+  info = detectTier(on ? 'on' : 'off')
+  syncRootAttrs()
   paintFx()
   stopField()
   if (on) void startField()
@@ -134,11 +145,11 @@ const nav = initNav({
   onJump: (section) => {
     const ch = Number(section?.dataset.channel ?? 0)
     dispatchEvent(new CustomEvent('tv:jump', { detail: { ch } }))
-    if (!prefs.fxOn() || info.reducedMotion) return
+    if (!fxActive()) return
     screen?.tune()
     osdChannel(section)
   },
-  motion: () => prefs.fxOn() && !info.reducedMotion,
+  motion: fxActive,
 })
 addEventListener('field:preview', (e) => {
   const detail = (e as CustomEvent<FieldProgram | null>).detail
@@ -146,10 +157,10 @@ addEventListener('field:preview', (e) => {
 })
 addEventListener('lang:changed', () => {
   screen?.setProgram(program)
-  if (prefs.fxOn() && !info.reducedMotion) screen?.glitch()
+  if (fxActive()) screen?.glitch()
 })
 document.querySelector<HTMLButtonElement>('[data-session-clock]')?.addEventListener('click', () => {
-  if (!prefs.fxOn() || info.reducedMotion) return
+  if (!fxActive()) return
   dispatchEvent(new Event('hud:spike'))
   dispatchEvent(new Event('tv:degauss'))
   screen?.degauss()
@@ -169,11 +180,11 @@ document.querySelector<HTMLButtonElement>('[data-crt-dial]')?.addEventListener('
   if (b) b.textContent = bars
   screen?.setCrt(val)
 })
-initRemote(nav, () => prefs.fxOn())
-initEtch(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
-initClickFx(() => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion)
+initRemote(nav, fxActive)
+initEtch(fxActive)
+initClickFx(fxActive)
 initEggs({
-  enabled: () => prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion,
+  enabled: fxActive,
   degauss: () => screen?.degauss(),
   glitch: () => screen?.glitch(),
   relic: () => screen?.relic(),
@@ -235,7 +246,7 @@ if (prefs.sndOn())
     addEventListener(e, () => stopSound || void syncSound(), { once: true, passive: true })
 
 function readoutOn(): boolean {
-  return prefs.fxOn() && info.tier !== 'static' && !info.reducedMotion && !matchMedia('(pointer: coarse)').matches
+  return fxActive() && !matchMedia('(pointer: coarse)').matches
 }
 
 // F-02 cursor reticle: fine pointer + animated tier only; native cursor until it mounts
@@ -263,11 +274,16 @@ afterPaint(() => {
 startEffects()
 initShelves()
 
-// debug: ?debug exposes window.__field() -> { tier, reason, fps }
+// debug: ?debug exposes window.__field() -> { tier, reason, fps, webgl, softwareGl, reducedMotion, renderer, error }
 if (new URLSearchParams(location.search).has('debug')) {
   ;(window as unknown as { __field: () => unknown }).__field = () => ({
     tier: info.tier,
     reason: info.reason,
     fps: screen?.fps ?? 0,
+    webgl: info.webgl,
+    softwareGl: info.softwareGl,
+    reducedMotion: info.reducedMotion,
+    renderer: info.renderer,
+    ...(fieldErr ? { error: fieldErr } : {}),
   })
 }

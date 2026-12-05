@@ -32,16 +32,18 @@ export interface ScreenApi extends FieldHost {
 
 export function mountScreen(
   canvas: HTMLCanvasElement,
-  opts: { tier: Tier; tokens: Tokens; animate: boolean; introT0?: number; onLost: () => void },
+  opts: { tier: Tier; tokens: Tokens; animate: boolean; softwareGl?: boolean; introT0?: number; onLost: () => void },
 ): ScreenApi {
-  const ctx = canvas.getContext('webgl2', {
+  const glOpts: WebGLContextAttributes = {
     antialias: false,
     alpha: false,
     depth: false,
     stencil: false,
     powerPreference: 'low-power',
     preserveDrawingBuffer: false,
-  })
+  }
+  const ctx =
+    canvas.getContext('webgl2', glOpts) ?? canvas.getContext('webgl2', { ...glOpts, powerPreference: 'default' })
   if (!ctx) throw new Error('webgl2 unavailable')
   const gl: WebGL2RenderingContext = ctx
   const { tier, tokens } = opts
@@ -50,7 +52,7 @@ export function mountScreen(
   const bendFor = () => (full && cssW >= 768 && cssW >= cssH ? 0.1 * tokens.crt : 0)
   const q: Quality = {
     dpr: 1, // field cells are 6-10px chunky LED pixels; dpr 1 cuts fragment work 2.25x with zero visual loss
-    fpsCap: full ? 60 : 30,
+    fpsCap: opts.softwareGl ? 20 : full ? 60 : 30,
     bloom: full ? 1 : 0,
     bend: 0,
   }

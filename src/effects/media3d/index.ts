@@ -151,6 +151,10 @@ export default function media3d(): Effect {
   return {
     async mount(el, ctx) {
       const roots = el.matches('.shelf') ? [el] : [...el.querySelectorAll<HTMLElement>('.shelf')]
+      if (!ctx.webgl) {
+        for (const shelf of roots) shelf.setAttribute('data-fallback', '')
+        return
+      }
       const tilt = ctx.tier === 'full' && matchMedia('(hover: hover) and (pointer: fine)').matches
       cachedHudH = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hud-h')) || 40
       ro = new ResizeObserver(markDirty)

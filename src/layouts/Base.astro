@@ -60,9 +60,13 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined)
       var d = document.documentElement
       d.classList.add('js')
       try {
-        if (localStorage.getItem('fx') === 'off') d.dataset.fx = 'off'
+        var fx = localStorage.getItem('fx')
+        if (fx === 'off') d.dataset.fx = 'off'
         var q = location.search
-        var stat = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]tier=static\b/.test(q)
+        var rm = matchMedia('(prefers-reduced-motion: reduce)').matches
+        var forceFx = fx !== 'off' && (fx === 'on' || /[?&]tier=(lite|full)\b/.test(q))
+        if (rm && forceFx) d.dataset.fxForce = '1'
+        var stat = (rm && !forceFx) || /[?&]tier=static\b/.test(q)
         if (stat) d.dataset.tier = 'static'
         var calm = stat || /[?&]intro=0\b/.test(q)
         if (d.dataset.fx !== 'off' && !calm && !location.hash) {

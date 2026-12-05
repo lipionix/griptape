@@ -16,7 +16,13 @@ function write(key: string, value: string) {
   }
 }
 
+export type FxPref = 'on' | 'off' | null
+
 export const prefs = {
+  fxPref(): FxPref {
+    const v = read(KEYS.fx)
+    return v === 'on' || v === 'off' ? v : null
+  },
   fxOn: () => read(KEYS.fx) !== 'off',
   setFx(on: boolean) {
     write(KEYS.fx, on ? 'on' : 'off')

@@ -8,6 +8,7 @@ import type { Tokens } from '../lib/tokens'
 export interface EffectContext {
   tier: Tier
   reducedMotion: boolean
+  webgl: boolean
   tokens: Tokens
   ticker: typeof ticker
   locale: Locale

@@ -51,7 +51,12 @@ export function createShelfRenderer(tokens: Tokens) {
   canvas.className = 'shelf3d'
   canvas.setAttribute('aria-hidden', 'true')
   document.body.append(canvas)
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' })
+  let renderer: WebGLRenderer
+  try {
+    renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' })
+  } catch {
+    renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false })
+  }
   renderer.setPixelRatio(1)
   renderer.setClearColor(0x000000, 0)
   const target = new WebGLRenderTarget(1, 1, { minFilter: NearestFilter, magFilter: NearestFilter })
