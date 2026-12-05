@@ -16,7 +16,7 @@ export const SECRETS: readonly SecretDef[] = [
   { id: 'deck', ch: 'CH-04', name: 'DECK CLEARED', target: 'life' },
   { id: 'vinyl', ch: 'CH-05', name: 'FULL ROTATION', target: 'albums' },
   { id: 'capture', ch: 'CH-08', name: 'WORD CAPTURED', target: 'projects' },
-  { id: 'valhalla', ch: 'CH-09', name: 'VALHALLA AIR', target: 'future' },
+  { id: 'valhalla', ch: 'CH-09', name: 'PIXEL RAGNAROK', target: 'future' },
   { id: 'breach', ch: 'CH-10', name: 'ICE BREACHED', target: 'contact' },
   { id: 'vim', ch: 'TTY1', name: 'VIM ESCAPED', target: 'tty' },
   { id: 'pong', ch: 'CH-00', name: 'SIGNAL WON', target: 'pong' },

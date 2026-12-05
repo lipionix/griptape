@@ -202,24 +202,16 @@ export function initEggs(host: SecretHost): () => void {
     mark('capture', 'WORD CAPTURED', word || 'live buffer', 'glitch')
   })
 
-  // 5. CH-09 Future: Viking 3 ricochets (incl. at least 1 wall/ceiling bonk) in a single throw -> red pixel crown
-  let airRicochets = 0
-  let hadWall = false
+  // 5. CH-09 Future: explode the Viking 10 times -> red pixel crown
+  let vikingExplosions = 0
   on(window, 'tv:viking', (e) => {
-    if (!host.enabled()) return
+    if (!host.enabled() || found.has('valhalla')) return
     const act = (e as CustomEvent<{ action?: string }>).detail?.action
-    if (act === 'grab' || act === 'throw' || act === 'explode') {
-      airRicochets = 0
-      hadWall = false
-    } else if (act === 'bonk' || act === 'bounce') {
-      if (act === 'bonk') hadWall = true
-      airRicochets++
-      if (hadWall && airRicochets >= 3 && !found.has('valhalla')) {
-        airRicochets = 0
-        hadWall = false
-        eggSfx('konami')
-        mark('valhalla', 'VALHALLA AIR', '3x ricochet // crown unlocked', 'relic')
-      }
+    if (act !== 'explode') return
+    vikingExplosions++
+    if (vikingExplosions >= 10) {
+      eggSfx('konami')
+      mark('valhalla', 'PIXEL RAGNAROK', '10x explode // crown unlocked', 'relic')
     }
   })
 
