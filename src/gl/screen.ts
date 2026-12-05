@@ -9,7 +9,7 @@ import { makeTex, type Rect } from './core'
 import { createGovernor, type Quality } from './governor'
 import { createHand } from './hand'
 import { createMarks } from './marks'
-import { bendRect, rasterMask, readQuiet } from './measure'
+import { bendRectInto, rasterMask, readQuiet } from './measure'
 import { createPipeline } from './pipeline'
 import { MAX_QUIET } from './shaders'
 import { createTape } from './tape'
@@ -138,16 +138,21 @@ export function mountScreen(
     marks.update(dt, time)
     const handU = handFx.update(dt, time, target.hand, marks.lamp, { w: gw, h: gh }, cssW, cssH)
 
-    // Map DOM quiet zones through the display bend so the dim field stays under text.
+    // Map DOM quiet zones through the display bend so the dim field stays under text (zero per-frame alloc).
     const sy = scrollY
+    const invCell = 1 / cell
     let qn = 0
     for (const r of quiet) {
       if (qn >= MAX_QUIET) break
       if (r.x1 <= r.x0 || r.y1 <= r.y0 || r.x1 < 0 || r.x0 > cssW || r.y1 - sy < 0 || r.y0 - sy > cssH) continue
-      const rBend = bendRect(r, sy, cssW, cssH, q.bend)
+      const off4 = qn * 4
       capBuf[qn] = r.cap
-      quietPxBuf.set([r.x0, r.y0 - sy, r.x1, r.y1 - sy], qn * 4)
-      quietBuf.set([rBend.x0 / cell, rBend.y0 / cell, rBend.x1 / cell, rBend.y1 / cell], qn++ * 4)
+      quietPxBuf[off4] = r.x0
+      quietPxBuf[off4 + 1] = r.y0 - sy
+      quietPxBuf[off4 + 2] = r.x1
+      quietPxBuf[off4 + 3] = r.y1 - sy
+      bendRectInto(r, sy, cssW, cssH, q.bend, quietBuf, off4, invCell)
+      qn++
     }
 
     // pass A: sim -> pass B: display

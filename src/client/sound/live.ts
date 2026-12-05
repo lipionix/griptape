@@ -1,8 +1,8 @@
-/** Continuous live voices on the shared 30 fps ticker (D-59): tape.rewind/catch, cursor.scan, activity-only bed.room, --snd meter. */
+/** Continuous live voices on the shared 30 fps ticker (D-59): async ambient bed, tape.rewind/catch, cursor.scan, bed.room. */
 import { ticker } from '../../lib/ticker'
-import { renderAmbientLoop } from './ambient'
 import type { SoundEngine } from './engine'
 import { clamp, createBp, createLfsr, createLp, dbToGain, renderBuffer, tri4 } from './synth'
+import { renderAmbientTrack } from './synth-pool'
 
 export interface LiveVoices {
   stop: () => void
@@ -10,8 +10,8 @@ export interface LiveVoices {
 }
 
 export function startLiveVoices(engine: SoundEngine): LiveVoices {
-  const { ac, buses, analyser, animOk } = engine
-  const root = document.documentElement
+  const { ac, buses, animOk } = engine
+  const abort = new AbortController()
 
   const loopVoice = (buf: AudioBuffer) => {
     const src = ac.createBufferSource()
@@ -24,20 +24,33 @@ export function startLiveVoices(engine: SoundEngine): LiveVoices {
     return [src, g] as const
   }
 
-  // 0. Lofi retro ambient background loop (quiet -28 dBFS on bed bus; fades in smoothly, ducks on hero cues)
-  const [ambSrc, ambGain] = loopVoice(renderAmbientLoop(ac))
-  ambGain.gain.setTargetAtTime(dbToGain(-28), ac.currentTime + 0.15, 0.6)
-
-  // 1. bed.room: 2 s loopable band-limited 15-bit CRT breath (wakes on activity, decays after 1.5 s)
-  const bedN15 = createLfsr(15, 409)
-  const bedBp = createBp(720, 0.7, ac.sampleRate)
-  const [bedSrc, bedGain] = loopVoice(renderBuffer(ac, 2, (_t, _i, sr) => bedBp(bedN15(6000, sr)) * 0.55))
-
   const setTarget = (p: AudioParam, v: number, tc: number) => {
     const t = ac.currentTime
     p.cancelScheduledValues(t)
     p.setTargetAtTime(v, t, tc)
   }
+
+  // 0. Lofi retro ambient background loop (synthesized off-thread in Web Worker; 0 ms main-thread block)
+  let ambSrc: AudioBufferSourceNode | null = null
+  const ambGain = ac.createGain()
+  ambGain.gain.value = 0
+  ambGain.connect(buses.bed)
+  let ambMuted = false
+  void renderAmbientTrack(ac, abort.signal).then((buf) => {
+    if (!buf || abort.signal.aborted) return
+    const src = ac.createBufferSource()
+    src.buffer = buf
+    src.loop = true
+    src.connect(ambGain)
+    src.start()
+    ambSrc = src
+    if (!ambMuted) ambGain.gain.setTargetAtTime(dbToGain(-28), ac.currentTime + 0.05, 0.5)
+  })
+
+  // 1. bed.room: 2 s loopable band-limited 15-bit CRT breath (wakes on activity, decays after 1.5 s)
+  const bedN15 = createLfsr(15, 409)
+  const bedBp = createBp(720, 0.7, ac.sampleRate)
+  const [bedSrc, bedGain] = loopVoice(renderBuffer(ac, 2, (_t, _i, sr) => bedBp(bedN15(6000, sr)) * 0.55))
 
   let bedTimer: number | undefined
   const pokeBed = () => {
@@ -83,8 +96,8 @@ export function startLiveVoices(engine: SoundEngine): LiveVoices {
   const pos = () => (reel ? reel.scrollLeft : scrollY)
   let lastPos = pos()
   let vel = 0
+  let lastRew = -1
   let wasRewinding = false
-  const samples = new Uint8Array(analyser.fftSize)
 
   const off = ticker.add(
     (_t, dt) => {
@@ -96,8 +109,11 @@ export function startLiveVoices(engine: SoundEngine): LiveVoices {
       const activeAnim = animOk() && !document.hidden
       const rew = activeAnim ? clamp((Math.abs(vel) - 2500) / 6500, 0, 1) : 0
       const now = ac.currentTime
-      rewSrc.playbackRate.setTargetAtTime(0.78 + rew * 1.25, now, 0.04)
-      rewGain.gain.setTargetAtTime(rew * dbToGain(-26), now, 0.04)
+      if (rew > 0 || lastRew !== 0) {
+        lastRew = rew
+        rewSrc.playbackRate.setTargetAtTime(0.78 + rew * 1.25, now, 0.04)
+        rewGain.gain.setTargetAtTime(rew * dbToGain(-26), now, 0.04)
+      }
       if (rew > 0.15) {
         wasRewinding = true
         pokeBed()
@@ -117,30 +133,29 @@ export function startLiveVoices(engine: SoundEngine): LiveVoices {
           scanGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032)
         }
       }
-
-      // Grain pulse: write --snd (0..1) from master analyser
-      analyser.getByteTimeDomainData(samples)
-      let sum = 0
-      for (const b of samples) sum += ((b - 128) / 128) ** 2
-      root.style.setProperty('--snd', Math.min(1, Math.sqrt(sum / samples.length) * 6).toFixed(2))
     },
     { fps: 30 },
   )
 
-  const setAmbientMuted = (muted: boolean) => setTarget(ambGain.gain, muted ? 0 : dbToGain(-28), muted ? 0.14 : 0.28)
+  const setAmbientMuted = (muted: boolean) => {
+    ambMuted = muted
+    setTarget(ambGain.gain, muted ? 0 : dbToGain(-28), muted ? 0.14 : 0.28)
+  }
 
   return {
     setAmbientMuted,
     stop: () => {
+      abort.abort()
       off()
       clearTimeout(bedTimer)
       removeEventListener('tv:scan', onScan)
-      root.style.removeProperty('--snd')
       for (const s of [ambSrc, bedSrc, rewSrc, scanOsc]) {
+        if (!s) continue
         try {
           s.stop()
         } catch {}
       }
+      ambGain.disconnect()
     },
   }
 }

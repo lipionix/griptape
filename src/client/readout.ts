@@ -10,6 +10,14 @@ let lastX = 0
 let lastY = 0
 let energy = 0.15
 let has = false
+let lastSec = -1
+let sessEl: HTMLElement | null = null
+let clockEl: HTMLElement | null = null
+let meterEl: HTMLElement | null = null
+let meterBars: HTMLElement[] = []
+let meterLast: string[] = []
+let meterPeak: boolean[] = []
+let readoutEl: HTMLElement | null = null
 
 function measureCell() {
   const raw = getComputedStyle(root).getPropertyValue('--cell').trim()
@@ -24,10 +32,6 @@ function measureCell() {
   root.append(probe)
   cell = probe.getBoundingClientRect().width || cell || 8
   probe.remove()
-}
-
-function el(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('[data-readout]')
 }
 
 function digits(n: number): string {
@@ -62,8 +66,7 @@ const almatyFmt = new Intl.DateTimeFormat('en-GB', {
 
 const sessionStart = performance.now()
 
-function fmtSession(ms: number): string {
-  const s = Math.max(0, Math.floor(ms / 1000))
+function fmtSession(s: number): string {
   const hh = String(Math.floor(s / 3600)).padStart(2, '0')
   const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0')
   const ss = String(s % 60).padStart(2, '0')
@@ -71,36 +74,44 @@ function fmtSession(ms: number): string {
 }
 
 function paint() {
-  const sess = document.querySelector<HTMLElement>('[data-session-clock]')
-  if (sess) {
-    const val = fmtSession(performance.now() - sessionStart)
-    if (sess.textContent !== val) sess.textContent = val
+  const nowPerf = performance.now()
+  const sec = Math.max(0, Math.floor((nowPerf - sessionStart) / 1000))
+  if (sec !== lastSec) {
+    lastSec = sec
+    if (sessEl) {
+      const val = fmtSession(sec)
+      if (sessEl.textContent !== val) sessEl.textContent = val
+    }
+    if (clockEl) {
+      const now = `${almatyFmt.format(new Date())} UTC+5`
+      if (clockEl.textContent !== now) clockEl.textContent = now
+    }
   }
-  const clock = document.querySelector<HTMLElement>('[data-almaty-clock]')
-  if (clock) {
-    const now = `${almatyFmt.format(new Date())} UTC+5`
-    if (clock.textContent !== now) clock.textContent = now
-  }
-  const meter = document.querySelector<HTMLElement>('[data-sig-meter]')
-  if (meter) {
+  if (meterEl && meterBars.length) {
     energy = Math.max(0.12, energy * 0.84)
-    const bars = meter.children
-    const t = performance.now() * 0.008
-    for (let i = 0; i < bars.length; i++) {
-      const b = bars[i] as HTMLElement | undefined
+    const t = nowPerf * 0.008
+    for (let i = 0; i < meterBars.length; i++) {
+      const b = meterBars[i]
       if (!b) continue
       const wave = 0.25 + 0.75 * Math.abs(Math.sin(t + i * 1.15))
       const lvl = Math.max(0.15, Math.min(1, energy * wave + 0.08))
-      b.style.transform = `scaleY(${lvl.toFixed(2)})`
-      b.toggleAttribute('data-peak', lvl > 0.78)
+      const tf = `scaleY(${lvl.toFixed(2)})`
+      if (meterLast[i] !== tf) {
+        meterLast[i] = tf
+        b.style.transform = tf
+      }
+      const peak = lvl > 0.78
+      if (meterPeak[i] !== peak) {
+        meterPeak[i] = peak
+        b.toggleAttribute('data-peak', peak)
+      }
     }
   }
-  const node = el()
-  if (!node || !(cell > 0)) return
+  if (!readoutEl || !(cell > 0)) return
   const text = has
     ? `${digits(x / cell)} ${digits(y / cell)}`
-    : (IDLE_FRAMES[Math.floor(performance.now() / 3000) % IDLE_FRAMES.length] ?? '--- ---')
-  if (node.textContent !== text) node.textContent = text
+    : (IDLE_FRAMES[Math.floor(nowPerf / 3000) % IDLE_FRAMES.length] ?? '--- ---')
+  if (readoutEl.textContent !== text) readoutEl.textContent = text
 }
 
 function unbind() {
@@ -119,18 +130,24 @@ export function syncReadout(on: boolean) {
   stopTick = undefined
   unbind()
   has = false
-  const node = el()
-  if (!node) return
-  node.textContent = ''
-  const meter = document.querySelector<HTMLElement>('[data-sig-meter]')
+  lastSec = -1
+  readoutEl = document.querySelector<HTMLElement>('[data-readout]')
+  sessEl = document.querySelector<HTMLElement>('[data-session-clock]')
+  clockEl = document.querySelector<HTMLElement>('[data-almaty-clock]')
+  meterEl = document.querySelector<HTMLElement>('[data-sig-meter]')
+  meterBars = meterEl ? ([...meterEl.children] as HTMLElement[]) : []
+  meterLast = meterBars.map(() => '')
+  meterPeak = meterBars.map(() => false)
+  if (!readoutEl) return
+  readoutEl.textContent = ''
   if (!on) {
-    node.hidden = true
-    if (meter) meter.hidden = true
+    readoutEl.hidden = true
+    if (meterEl) meterEl.hidden = true
     return
   }
-  node.textContent = IDLE_FRAMES[0]
-  node.hidden = false
-  if (meter) meter.hidden = false
+  readoutEl.textContent = IDLE_FRAMES[0]
+  readoutEl.hidden = false
+  if (meterEl) meterEl.hidden = false
   measureCell()
   window.addEventListener('pointermove', onMove, { passive: true })
   window.addEventListener('pointerdown', onSpike, { passive: true })

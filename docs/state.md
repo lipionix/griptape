@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-05 (agent-context cleanup & gate optimization, D-80). Keep under 30 lines; rewrite with current snapshot only.
+Updated: 2026-12-05 (performance optimization pass: off-thread Web Worker audio synth, zero-alloc field loop, 3D shelf material/layout fixes). Keep under 30 lines; rewrite with current snapshot only.
 
 ## Current build
 - Astro 7 static, TS 6, en/kk/ru (`/` picker, trilingual 404, in-place locale morph), GitHub Pages subpath deploy (`.github/workflows/deploy.yml`).

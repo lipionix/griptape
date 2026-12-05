@@ -1,8 +1,8 @@
 /** Vinyl turntable 8-bit synthesizer & spin-up / wind-down player (CH-05). */
 import type { SoundEngine } from './engine'
 import { dbToGain } from './synth'
+import { renderVinylTrack } from './synth-pool'
 import { VINYL_TRACKS } from './tracks'
-import { renderVinylTrack } from './vinyl-render'
 
 export interface VinylPlayer {
   play: (idx: number, ifPlaying?: boolean) => void

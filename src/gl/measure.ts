@@ -26,25 +26,54 @@ export function readQuiet(): Rect[] {
   return out
 }
 
-/** Map a document-space quiet rect through the display bend, using a conservative bound. */
-export function bendRect(r: Rect, sy: number, w: number, h: number, bend: number): Rect {
+/** Map a document-space quiet rect through the display bend directly into a Float32Array (zero alloc). */
+export function bendRectInto(
+  r: Rect,
+  sy: number,
+  w: number,
+  h: number,
+  bend: number,
+  out: Float32Array,
+  off: number,
+  invCell: number,
+): void {
+  if (bend === 0) {
+    out[off] = r.x0 * invCell
+    out[off + 1] = (r.y0 - sy) * invCell
+    out[off + 2] = r.x1 * invCell
+    out[off + 3] = (r.y1 - sy) * invCell
+    return
+  }
   let x0 = Infinity,
     y0 = Infinity,
     x1 = -Infinity,
     y1 = -Infinity
-  for (let iy = 0; iy <= 2; iy++)
+  const invB = 1 / (1 + bend)
+  const dx = (r.x1 - r.x0) * 0.5
+  const dy = (r.y1 - r.y0) * 0.5
+  const ry0 = r.y0 - sy
+  const invW = 2 / w
+  const invH = 2 / h
+  const hw = w * 0.5
+  const hh = h * 0.5
+  for (let iy = 0; iy <= 2; iy++) {
+    const ny = (ry0 + dy * iy) * invH - 1
+    const ny2 = ny * ny
     for (let ix = 0; ix <= 2; ix++) {
-      const x = r.x0 + ((r.x1 - r.x0) * ix) / 2
-      const y = r.y0 - sy + ((r.y1 - r.y0) * iy) / 2
-      const nx = (x / w) * 2 - 1
-      const ny = (y / h) * 2 - 1
-      const scale = (1 + bend * (nx * nx + ny * ny)) / (1 + bend)
-      x0 = Math.min(x0, ((nx * scale + 1) * w) / 2)
-      y0 = Math.min(y0, ((ny * scale + 1) * h) / 2)
-      x1 = Math.max(x1, ((nx * scale + 1) * w) / 2)
-      y1 = Math.max(y1, ((ny * scale + 1) * h) / 2)
+      const nx = (r.x0 + dx * ix) * invW - 1
+      const scale = (1 + bend * (nx * nx + ny2)) * invB
+      const bx = (nx * scale + 1) * hw
+      const by = (ny * scale + 1) * hh
+      if (bx < x0) x0 = bx
+      if (bx > x1) x1 = bx
+      if (by < y0) y0 = by
+      if (by > y1) y1 = by
     }
-  return { x0, y0, x1, y1, cap: r.cap }
+  }
+  out[off] = x0 * invCell
+  out[off + 1] = y0 * invCell
+  out[off + 2] = x1 * invCell
+  out[off + 3] = y1 * invCell
 }
 
 /** Rasterise visible [data-mask] text with its real font into a cell-resolution mask. */

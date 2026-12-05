@@ -111,12 +111,14 @@ export function createShelfRenderer(tokens: Tokens) {
     h = innerHeight
     tw = Math.ceil(w / basePixel)
     th = Math.ceil(h / basePixel)
-    const dpr = Math.min(2, devicePixelRatio || 1)
+    const dpr = Math.min(1.5, devicePixelRatio || 1)
     hiW = Math.ceil(w * dpr)
     hiH = Math.ceil(h * dpr)
-    renderer.setSize(hi ? hiW : tw, hi ? hiH : th, false)
-    target.setSize(tw, th)
-    if (hi) hiTarget.setSize(hiW, hiH)
+    const cw = hi ? hiW : tw
+    const ch = hi ? hiH : th
+    if (canvas.width !== cw || canvas.height !== ch) renderer.setSize(cw, ch, false)
+    if (target.width !== tw || target.height !== th) target.setSize(tw, th)
+    if (hi && (hiTarget.width !== hiW || hiTarget.height !== hiH)) hiTarget.setSize(hiW, hiH)
   }
   resize(false)
 
@@ -208,7 +210,7 @@ export function createShelfRenderer(tokens: Tokens) {
       }
 
       renderTo(target, basePixel, loPass)
-      if (bookOpen) renderTo(hiTarget, 1 / Math.min(2, devicePixelRatio || 1), hiPass)
+      if (bookOpen) renderTo(hiTarget, 1 / Math.min(1.5, devicePixelRatio || 1), hiPass)
 
       renderer.setRenderTarget(null)
       const u = post.material.uniforms

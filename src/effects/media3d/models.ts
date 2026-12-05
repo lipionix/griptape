@@ -62,6 +62,8 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
   const ownedGeo: { dispose(): void }[] = []
 
   const track = <T extends Material>(m: T) => {
+    m.transparent = true
+    m.depthWrite = true
     ownedMat.push(m)
     return m
   }
@@ -82,15 +84,7 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
   const setFade = (a: number) => {
     if (Math.abs(a - lastFade) < 1e-3) return
     lastFade = a
-    const wantTrans = a < 0.99
-    for (const m of ownedMat) {
-      m.opacity = a
-      if (m.transparent !== wantTrans) {
-        m.transparent = wantTrans
-        m.depthWrite = true
-        m.needsUpdate = true
-      }
-    }
+    for (const m of ownedMat) m.opacity = a
   }
   const dispose = () => {
     for (const t of ownedTex) t.dispose()
@@ -107,10 +101,10 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
     // Top dust-flap ridge & horizontal parting seam
     body.add(at(new Mesh(geo(new RoundedBoxGeometry(1.86, 0.1, 0.265, 2, 0.015)), flap), 0, 0.48, 0))
     body.add(at(new Mesh(geo(new BoxGeometry(1.89, 0.016, 0.258)), recess), 0, 0.04, 0))
-    // Side grip ribs
+    // Side grip ribs (shared geometry)
+    const ribGeo = geo(new BoxGeometry(0.016, 0.035, 0.2))
     for (const sx of [-0.945, 0.945])
-      for (let i = 0; i < 4; i++)
-        body.add(at(new Mesh(geo(new BoxGeometry(0.016, 0.035, 0.2)), flap), sx, -0.32 + i * 0.12, 0))
+      for (let i = 0; i < 4; i++) body.add(at(new Mesh(ribGeo, flap), sx, -0.32 + i * 0.12, 0))
     // Iconic red write-protect tab on top-left notch
     body.add(at(new Mesh(geo(new BoxGeometry(0.11, 0.055, 0.08)), signal), -0.78, 0.49, 0.06))
     // Crisp top sticker with poster thumbnail
@@ -121,40 +115,38 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
     body.add(at(new Mesh(geo(new BoxGeometry(1.3, 0.42, 0.016)), flap), 0, -0.22, 0.122))
     body.add(at(new Mesh(geo(new BoxGeometry(1.22, 0.35, 0.022)), recess), 0, -0.22, 0.124))
     body.add(at(new Mesh(geo(new BoxGeometry(0.76, 0.055, 0.01)), matte(0x1f1e1c)), 0, -0.22, 0.132))
-    // 4 recessed corner screw bosses
+    // 4 recessed corner screw bosses (shared geometry)
+    const screwGeo = geo(new CylinderGeometry(0.028, 0.028, 0.01, 10).rotateX(Math.PI / 2))
     for (const [sx, sy] of [
       [-0.84, 0.38],
       [0.84, 0.38],
       [-0.84, -0.42],
       [0.84, -0.42],
     ] as const)
-      body.add(
-        at(new Mesh(geo(new CylinderGeometry(0.028, 0.028, 0.01, 10).rotateX(Math.PI / 2)), recess), sx, sy, 0.126),
-      )
-    // Asymmetric tape packs + 6-spoke reels
+      body.add(at(new Mesh(screwGeo, recess), sx, sy, 0.126))
+    // Asymmetric tape packs + 6-spoke reels (shared spoke/hub materials & geometries)
     const fullL = 0.22 + ((h % 100) / 100) * 0.09
     const fullR = 0.31 - (fullL - 0.22)
     const spin: Object3D[] = []
     const spinRates: number[] = []
+    const packMat = matte(0x181715)
+    const hubMat = matte(0xe6e2d6)
+    const spokeMat = matte(0x282725)
+    const hubGeo = geo(new CylinderGeometry(0.145, 0.145, 0.018, 18).rotateX(Math.PI / 2))
+    const pinGeo = geo(new CylinderGeometry(0.048, 0.048, 0.022, 12).rotateX(Math.PI / 2))
+    const spokeGeo = geo(new BoxGeometry(0.026, 0.13, 0.022))
     for (const [x, packR] of [
       [-0.36, fullL],
       [0.36, fullR],
     ] as const) {
       body.add(
-        at(
-          new Mesh(geo(new CylinderGeometry(packR, packR, 0.014, 24).rotateX(Math.PI / 2)), matte(0x181715)),
-          x,
-          -0.22,
-          0.131,
-        ),
+        at(new Mesh(geo(new CylinderGeometry(packR, packR, 0.014, 24).rotateX(Math.PI / 2)), packMat), x, -0.22, 0.131),
       )
       const reel = new Group()
-      reel.add(new Mesh(geo(new CylinderGeometry(0.145, 0.145, 0.018, 18).rotateX(Math.PI / 2)), matte(0xe6e2d6)))
-      reel.add(
-        at(new Mesh(geo(new CylinderGeometry(0.048, 0.048, 0.022, 12).rotateX(Math.PI / 2)), recess), 0, 0, 0.002),
-      )
+      reel.add(new Mesh(hubGeo, hubMat))
+      reel.add(at(new Mesh(pinGeo, recess), 0, 0, 0.002))
       for (let i = 0; i < 6; i++) {
-        const spoke = new Mesh(geo(new BoxGeometry(0.026, 0.13, 0.022)), matte(0x282725))
+        const spoke = new Mesh(spokeGeo, spokeMat)
         spoke.rotation.z = (i / 6) * Math.PI * 2
         reel.add(spoke)
       }

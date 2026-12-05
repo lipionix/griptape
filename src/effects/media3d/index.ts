@@ -34,10 +34,15 @@ let off: (() => void) | undefined
 let stopGlobal: (() => void) | undefined
 let users = 0
 let dirty = true
+let layoutDirty = true
 let cachedHudH = 40
 
 const markDirty = () => {
   dirty = true
+}
+const markLayoutDirty = () => {
+  dirty = true
+  layoutDirty = true
 }
 
 function flush(dt: number) {
@@ -46,9 +51,11 @@ function flush(dt: number) {
   let moving = dirty
   const draws: StageDraw[] = []
 
+  const needLayout = layoutDirty
+  layoutDirty = false
   for (const s of shelves) {
     if (!s.models.length) continue
-    if (dirty || !s.rect || !s.clip) {
+    if (needLayout || !s.rect || !s.clip) {
       s.rect = s.stage.getBoundingClientRect()
       s.clip = sm.clipFor(s.stage, cachedHudH)
     }
@@ -104,7 +111,7 @@ const readLabel = (li: HTMLElement): Label => ({
 })
 
 const onJump = () => {
-  dirty = true
+  markLayoutDirty()
   flush(0)
 }
 
@@ -130,13 +137,13 @@ const onLangChanged = () => {
 
 function bindGlobalListeners() {
   if (stopGlobal) return
-  document.addEventListener('scroll', markDirty, { capture: true, passive: true })
-  addEventListener('resize', markDirty, { passive: true })
+  document.addEventListener('scroll', markLayoutDirty, { capture: true, passive: true })
+  addEventListener('resize', markLayoutDirty, { passive: true })
   addEventListener('tv:jump', onJump)
   addEventListener('lang:changed', onLangChanged)
   stopGlobal = () => {
-    document.removeEventListener('scroll', markDirty, { capture: true })
-    removeEventListener('resize', markDirty)
+    document.removeEventListener('scroll', markLayoutDirty, { capture: true })
+    removeEventListener('resize', markLayoutDirty)
     removeEventListener('tv:jump', onJump)
     removeEventListener('lang:changed', onLangChanged)
     stopGlobal = undefined
@@ -157,7 +164,7 @@ export default function media3d(): Effect {
       }
       const tilt = ctx.tier === 'full' && matchMedia('(hover: hover) and (pointer: fine)').matches
       cachedHudH = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hud-h')) || 40
-      ro = new ResizeObserver(markDirty)
+      ro = new ResizeObserver(markLayoutDirty)
 
       users++
       bindGlobalListeners()
@@ -220,7 +227,7 @@ export default function media3d(): Effect {
         mine.push(st)
         shelves.add(st)
       }
-      dirty = true
+      markLayoutDirty()
       flush(0)
       for (const st of mine) st.shelf.setAttribute('data-live', '')
       if (off) return
@@ -243,7 +250,7 @@ export default function media3d(): Effect {
       dirty = true
     },
     resume() {
-      dirty = true
+      markLayoutDirty()
     },
     destroy() {
       ac.abort()

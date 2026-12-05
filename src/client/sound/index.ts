@@ -3,6 +3,7 @@ import { CUE_IDS, type CueId } from './cues'
 import { createEngine, type PlayOpts } from './engine'
 import { bindSoundEvents } from './events'
 import { startLiveVoices } from './live'
+import { disposeSynthWorker } from './synth-pool'
 import { createVinylPlayer, type VinylPlayer } from './vinyl'
 
 declare global {
@@ -36,6 +37,7 @@ export function startSound(): () => void {
     vinyl.destroy()
     stopEvents()
     live.stop()
+    disposeSynthWorker()
     delete window.__sound
     engine.close()
   }

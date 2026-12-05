@@ -16,7 +16,7 @@ Static Astro site. One long page per locale (`/en/ /kk/ /ru/`), each block = a "
 | `src/i18n/` | `locales.ts` (the one locale list), `en.json` (source), `kk.json`, `ru.json`, `useT`, `MessageKey` type |
 | `src/styles/tokens.css` | all design values (`:root` custom properties); `global.css` reset, base, field fallback, `.crt`, view transitions, helpers (`.brackets` `.dotfill` `.sr-only`) |
 | `src/client/boot.ts` | client entry: prefs -> tier -> nav -> field -> effects; race-safe lazy sound start |
-| `src/client/sound/vinyl-render.ts` | cooperative CH-05 PCM rendering: short slices yield to the browser; `AbortSignal` cancels stale work |
+| `src/client/sound/synth.worker.ts` | dedicated Web Worker for off-main-thread ambient + CH-05 vinyl PCM synthesis (`synth-pool.ts`, `vinyl-render.ts`, `ambient.ts`) |
 | `src/client/nav.ts` | active channel, view-transition jumps, language links keep `#hash` |
 | `src/lib/` | `ticker` (only rAF), `tier`, `prefs` (storage allowlist), `tokens` (CSS -> GL), `pointer`, `program` |
 | `src/gl/` | `screen.ts` (context, passes, governor), `measure.ts` (quiet zones, text mask), `core.ts` (compile, textures), `shaders.ts` |

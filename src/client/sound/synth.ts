@@ -124,10 +124,15 @@ export function renderBuffer(
   return buf
 }
 
+/** Seamless loop-boundary crossfade (in-place on raw PCM). */
+export function crossfadePcm(ch: Float32Array, sr: number, sec: number): Float32Array {
+  const xf = Math.min(Math.floor(sr * sec), ch.length >> 2)
+  for (let i = 0; i < xf; i++) ch[i] = (ch[i] ?? 0) * (i / xf) + (ch[ch.length - xf + i] ?? 0) * (1 - i / xf)
+  return ch
+}
+
 /** Seamless loop-boundary crossfade (in-place). */
 export function crossfadeLoop(buf: AudioBuffer, sec: number): AudioBuffer {
-  const ch = buf.getChannelData(0)
-  const xf = Math.min(Math.floor(buf.sampleRate * sec), ch.length >> 2)
-  for (let i = 0; i < xf; i++) ch[i] = (ch[i] ?? 0) * (i / xf) + (ch[ch.length - xf + i] ?? 0) * (1 - i / xf)
+  crossfadePcm(buf.getChannelData(0), buf.sampleRate, sec)
   return buf
 }

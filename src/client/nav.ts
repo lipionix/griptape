@@ -1,5 +1,6 @@
 /** Channel navigation: active channel tracking, view-transition jumps, instant language switching. */
 import type { FieldProgram } from '../lib/program'
+import { ticker } from '../lib/ticker'
 import { initLangSwitch } from './lang'
 
 export interface NavOpts {
@@ -83,6 +84,7 @@ export function initNav(opts: NavOpts) {
   }
 
   let switchTimer: number | undefined
+  let stopSwitchFrame: (() => void) | undefined
 
   /** Jump to #id (or 'top') as a channel switch: zero-snapshot directional CRT lock + WebGL tear. */
   function jump(id: string, stepDir?: number) {
@@ -102,12 +104,16 @@ export function initNav(opts: NavOpts) {
 
     if (opts.motion()) {
       clearTimeout(switchTimer)
+      stopSwitchFrame?.()
       delete root.dataset.switch
-      void main?.offsetWidth
-      root.dataset.switch = dir
-      switchTimer = window.setTimeout(() => {
-        delete root.dataset.switch
-      }, 400)
+      stopSwitchFrame = ticker.add(() => {
+        stopSwitchFrame?.()
+        stopSwitchFrame = undefined
+        root.dataset.switch = dir
+        switchTimer = window.setTimeout(() => {
+          delete root.dataset.switch
+        }, 400)
+      })
     }
   }
 
