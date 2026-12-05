@@ -106,6 +106,9 @@ summary::-webkit-details-marker {
   padding-top: var(--spacing);
   border-top: 1px solid var(--color-line);
 }
+:global(html:is([data-fx="off"], [data-tier="static"])) .svc-row {
+  display: none;
+}
 .menu .svc-btn {
   --inv-rest: var(--color-ink-3);
 }

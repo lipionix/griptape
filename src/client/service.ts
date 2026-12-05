@@ -32,17 +32,20 @@ export function openServiceModal(ctx: SecretCtx): void {
   const list = document.createElement('div')
   list.className = 'svc-list'
   const decrypted = ctx.found.has('breach')
+  const prefix = document.querySelector<HTMLElement>('[data-osd]')?.dataset.prefix ?? 'CH'
   for (const s of SECRETS) {
     const ok = ctx.found.has(s.id)
-    const row = document.createElement('div')
+    const row = document.createElement('button')
+    row.type = 'button'
     row.className = 'svc-item'
+    row.dataset.quietClick = '1'
     if (ok) row.dataset.ok = '1'
 
     const ch = document.createElement('span')
     ch.className = 'svc-ch'
-    ch.textContent = s.ch
+    ch.textContent = s.ch.startsWith('CH-') ? `${prefix}-${s.ch.slice(3)}` : s.ch
 
-    const body = document.createElement('div')
+    const body = document.createElement('span')
     body.className = 'svc-body'
     const name = document.createElement('span')
     name.className = 'svc-name'
@@ -58,6 +61,12 @@ export function openServiceModal(ctx: SecretCtx): void {
     st.textContent = ok ? '[OK]' : '[--]'
 
     row.append(ch, body, st)
+    row.addEventListener('click', () => {
+      close(true)
+      if (s.target === 'tty') ctx.openTty()
+      else if (s.target === 'pong') ctx.openPong()
+      else ctx.host.jump(s.target)
+    })
     list.append(row)
   }
 

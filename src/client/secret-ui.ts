@@ -8,17 +8,18 @@ export interface SecretDef {
   id: SecretId
   ch: string
   name: string
+  target: string
 }
 
 export const SECRETS: readonly SecretDef[] = [
-  { id: 'sync', ch: 'CH-03', name: 'KERNEL SYNC' },
-  { id: 'deck', ch: 'CH-04', name: 'DECK CLEARED' },
-  { id: 'vinyl', ch: 'CH-05', name: 'B-SIDE LOCK' },
-  { id: 'capture', ch: 'CH-08', name: 'WORD CAPTURED' },
-  { id: 'valhalla', ch: 'CH-09', name: 'VALHALLA AIR' },
-  { id: 'breach', ch: 'CH-10', name: 'ICE BREACHED' },
-  { id: 'vim', ch: 'TTY1', name: 'VIM ESCAPED' },
-  { id: 'pong', ch: 'CH-00', name: 'SIGNAL WON' },
+  { id: 'sync', ch: 'CH-03', name: 'KERNEL SYNC', target: 'learning' },
+  { id: 'deck', ch: 'CH-04', name: 'DECK CLEARED', target: 'life' },
+  { id: 'vinyl', ch: 'CH-05', name: 'B-SIDE LOCK', target: 'albums' },
+  { id: 'capture', ch: 'CH-08', name: 'WORD CAPTURED', target: 'projects' },
+  { id: 'valhalla', ch: 'CH-09', name: 'VALHALLA AIR', target: 'future' },
+  { id: 'breach', ch: 'CH-10', name: 'ICE BREACHED', target: 'contact' },
+  { id: 'vim', ch: 'TTY1', name: 'VIM ESCAPED', target: 'tty' },
+  { id: 'pong', ch: 'CH-00', name: 'SIGNAL WON', target: 'pong' },
 ] as const
 
 export interface SecretHost {
