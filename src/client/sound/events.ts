@@ -8,7 +8,7 @@ import type { VinylPlayer } from './vinyl'
 const HOVER_TARGETS = 'a, button, summary, [data-cursor]:not(html)'
 const ETCH_TARGETS = 'h1.name, .strip .h2, [data-mask], [data-etch], .card-title, .pt'
 const SUPPRESS_CLICK =
-  '[data-snd-toggle], a[data-jump], [data-ch-step], a[data-lang], details.menu summary, [data-carousel-stage], [data-session-clock], .foot-note, [data-viking], .shelf [data-prev], .shelf [data-next], .shelf [data-pip], .shelf [data-select], .shelf [data-inspect], .shelf [data-artist-jump], [data-vinyl-play], [data-copy]'
+  '[data-snd-toggle], a[data-jump], [data-ch-step], a[data-lang], details.menu summary, [data-carousel-stage], [data-session-clock], .foot-note, [data-viking], .shelf [data-prev], .shelf [data-next], .shelf [data-pip], .shelf [data-select], .shelf [data-inspect], .shelf [data-artist-jump], [data-vinyl-play], [data-copy], [data-service-open], [data-quiet-click]'
 
 const SIMPLE_CLICKS: readonly [string, CueId][] = [
   ['.arch', 'learning.arch'],
@@ -36,6 +36,8 @@ export function bindSoundEvents(engine: SoundEngine, vinyl: VinylPlayer): () => 
 
     // 2. Specific controls (first match wins)
     if (t.closest('[data-fx-toggle]')) return play(prefs.fxOn() ? 'ui.toggle.on' : 'ui.toggle.off', { pan })
+    const modBtn = t.closest<HTMLButtonElement>('[data-mod-btn]')
+    if (modBtn) return play(modBtn.getAttribute('aria-pressed') === 'true' ? 'ui.toggle.on' : 'ui.toggle.off', { pan })
     if (t.closest('[data-crt-dial]')) {
       const bars = document.querySelector<HTMLElement>('[data-crt-bars]')?.textContent ?? ''
       return play('ui.crt_dial', { param: Math.max(0, (bars.match(/▮/g)?.length ?? 3) - 1), pan })
@@ -109,6 +111,14 @@ export function bindSoundEvents(engine: SoundEngine, vinyl: VinylPlayer): () => 
       },
     ],
     ['tv:degauss', () => play('crt.degauss')],
+    [
+      'tv:modal',
+      (e) => {
+        const d = (e as CustomEvent<{ action?: string; kind?: string }>).detail
+        if (d?.action === 'open') play(d.kind === 'tty' ? 'egg.tty' : 'ui.menu.open')
+        else if (d?.action === 'close') play('ui.menu.close')
+      },
+    ],
     [
       'tv:egg',
       (e) => {

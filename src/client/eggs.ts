@@ -1,13 +1,15 @@
-/** Discoverable UI + IT/Linux/Cyberpunk 2077 easter eggs with [X/10] session hunt tracker (D-61). */
+/** Lazy-loaded 8-node themed secrets hunt + CH-00 Service, tty1, CRT Pong, and tab signal gag. */
 import { showOsd } from './remote'
-
-interface EggHost {
-  enabled: () => boolean
-  degauss: () => void
-  glitch: () => void
-  relic: () => void
-  blackwall: () => void
-}
+import {
+  applyModifiers,
+  hasOpenDialog,
+  type ModId,
+  readSecretCopy,
+  SECRETS,
+  type SecretCtx,
+  type SecretHost,
+  type SecretId,
+} from './secret-ui'
 
 const KONAMI = [
   'ArrowUp',
@@ -22,51 +24,58 @@ const KONAMI = [
   'a',
 ]
 const TYPING = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
-const TOTAL = 10
+const SYNC_SEQ = [1, 4, 2] // 0-based band indices: 02 -> 05 -> 03
 
-export function initEggs(host: EggHost): () => void {
+export function initEggs(host: SecretHost): () => void {
   const cs = getComputedStyle(document.documentElement)
   console.info(
-    '%cgriptape%c — 10 hidden nodes on this page. Poke HUD, clock, CRT, signal bars, portrait, Arch, Viking, privacy box & footer.',
+    '%cCH-00 // SERVICE%c - 8 hidden nodes active. Press ` for tty1, or open channel 00 in the HUD menu.',
     `color:${cs.getPropertyValue('--color-signal').trim()};font-weight:700`,
     `color:${cs.getPropertyValue('--color-ink-2').trim()}`,
   )
 
-  const found = new Set<string>()
+  const found = new Set<SecretId>()
+  const mods: Record<ModId, boolean> = { crown: false, lowg: false, kiroshi: false, overdrive: false }
   const offs: (() => void)[] = []
-  const timers: number[] = []
-  const after = (ms: number, fn: () => void) => {
-    const id = window.setTimeout(fn, ms)
-    timers.push(id)
-    return id
-  }
   const on = (el: EventTarget | null, ev: string, fn: (e: Event) => void) => {
     if (!el) return
     el.addEventListener(ev, fn)
     offs.push(() => el.removeEventListener(ev, fn))
   }
-  const multi = (el: Element | null, need: number, win: number, fn: (e: Event) => void, preventFrom = 99) => {
-    let n = 0
-    let t = 0
-    on(el, 'click', (e) => {
-      if (!host.enabled()) return
-      n++
-      clearTimeout(t)
-      if (n >= preventFrom) e.preventDefault()
-      if (n >= need) {
-        n = 0
-        fn(e)
-        return
-      }
-      t = after(win, () => (n = 0))
-    })
-  }
 
   const cyber = (kind: string, param = 0) => dispatchEvent(new CustomEvent('tv:cyber', { detail: { kind, param } }))
   const eggSfx = (kind: string) => dispatchEvent(new CustomEvent('tv:egg', { detail: { kind } }))
-  const mark = (id: string, big: string, small: string, fx: 'degauss' | 'glitch' | 'relic' | 'blackwall') => {
+
+  const canMod = (id: ModId): boolean => {
+    if (id === 'crown') return found.has('valhalla')
+    if (id === 'lowg') return found.size >= 3
+    if (id === 'kiroshi') return found.size >= 4
+    return found.size >= SECRETS.length
+  }
+
+  const toggleMod = (id: ModId): boolean => {
+    if (!canMod(id)) return false
+    mods[id] = !mods[id]
+    applyModifiers(mods)
+    return mods[id]
+  }
+
+  const mark: SecretCtx['mark'] = (id, big, small, fx = 'glitch') => {
+    const isNew = !found.has(id)
     found.add(id)
-    showOsd(big, small, { tone: 'egg', badge: `[${found.size}/${TOTAL}]` })
+    if (id === 'valhalla' && isNew) {
+      mods.crown = true
+      applyModifiers(mods)
+    }
+    if (found.size >= 4 && !mods.kiroshi) {
+      mods.kiroshi = true
+      applyModifiers(mods)
+    }
+    if (found.size >= SECRETS.length && !mods.overdrive) {
+      mods.overdrive = true
+      applyModifiers(mods)
+    }
+    showOsd(big, small, { tone: 'egg', badge: `[${found.size}/${SECRETS.length}]` })
     dispatchEvent(new Event('hud:spike'))
     if (fx === 'relic') {
       cyber('relic')
@@ -78,138 +87,146 @@ export function initEggs(host: EggHost): () => void {
     else host.glitch()
   }
 
-  const launchBreach = () => {
+  const openBreach = () => {
     if (!host.enabled()) return
     void import('./breach').then((m) => m.openBreach((copy) => mark('breach', copy[2], copy[7], 'blackwall')))
   }
-
-  const swapText = (el: Element | null, temp: string, ms: number) => {
-    if (!el) return
-    const prev = el.textContent ?? ''
-    el.textContent = temp
-    dispatchEvent(new CustomEvent('pixel:etch', { detail: el }))
-    after(ms, () => {
-      el.textContent = prev
-      dispatchEvent(new CustomEvent('pixel:etch', { detail: el }))
-    })
+  const openService = () => {
+    if (!host.enabled()) return
+    void import('./service').then((m) => m.openServiceModal(ctx))
+  }
+  const openTty = () => {
+    if (!host.enabled()) return
+    void import('./tty').then((m) => m.openTtyModal(ctx))
+  }
+  const openPong = () => {
+    if (!host.enabled()) return
+    void import('./pong').then((m) => m.openPongModal(ctx))
   }
 
-  // 1. HUD signal meter click (or red dot 650ms hold) -> Breach Protocol 4x4
+  const ctx: SecretCtx = {
+    host,
+    found,
+    mods,
+    mark,
+    toggleMod,
+    canMod,
+    openService,
+    openTty,
+    openPong,
+    openBreach,
+  }
+
+  // Entry points: HUD 00 service button, footer note, ~/cwd -> tty1, signal meter & red dot hold -> Breach
+  const svcBtn = document.querySelector<HTMLButtonElement>('[data-service-open]')
+  on(svcBtn, 'click', () => {
+    svcBtn?.closest('details')?.removeAttribute('open')
+    openService()
+  })
+  on(document.querySelector('.foot-note'), 'click', openService)
+
+  const cwd = document.querySelector<HTMLElement>('[data-hud-cwd]')
+  on(cwd, 'click', (e) => {
+    if (!host.enabled()) return
+    e.preventDefault()
+    e.stopPropagation()
+    openTty()
+  })
+
   const meter = document.querySelector<HTMLElement>('[data-sig-meter]')
   if (meter) meter.dataset.breachTrigger = '1'
-  on(meter, 'click', launchBreach)
+  on(meter, 'click', openBreach)
 
-  // 2. HUD red dot: 3x click -> TTY1 60°N, 650ms hold -> Breach Protocol
   const dot = document.querySelector<HTMLElement>('.brand .dot')
   let dotHold = 0
-  multi(
-    dot,
-    3,
-    650,
-    () => {
-      eggSfx('tty')
-      mark('tty', 'TTY1', '60°N // signal locked', 'degauss')
-    },
-    2,
-  )
   on(dot, 'pointerdown', () => {
     if (!host.enabled()) return
     clearTimeout(dotHold)
-    dotHold = after(650, launchBreach)
+    dotHold = window.setTimeout(openBreach, 650)
   })
   on(window, 'pointerup', () => clearTimeout(dotHold))
 
-  // 3. HUD ~/cwd prompt 3x click -> sudo root
-  const cwd = document.querySelector<HTMLElement>('[data-hud-cwd]')
-  multi(
-    cwd,
-    3,
-    900,
-    () => {
-      eggSfx('ok')
-      swapText(cwd, 'root@tty1:~#', 3000)
-      mark('sudo', 'SUDO', 'uid=0(root)', 'glitch')
-    },
-    2,
-  )
-
-  // 4. HUD clock 3x click -> 2077 jump
-  const clock = document.querySelector<HTMLElement>('[data-session-clock]')
-  multi(clock, 3, 900, () => {
-    cyber('kiroshi')
-    swapText(clock, '2077:12:03', 2500)
-    mark('2077', '2077', 'night city // signal lock', 'glitch')
-  })
-
-  // 5. HUD CRT dial 5x rapid click -> Relic Malfunction overclock
-  multi(document.querySelector('[data-crt-dial]'), 5, 1800, () => {
-    mark('relic', 'RELIC', 'overclock // biochip err', 'relic')
-  })
-
-  // 6. Hero portrait double-click -> PING 0.042 ms
-  on(document.querySelector('#top .fig'), 'dblclick', () => {
-    if (!host.enabled()) return
-    eggSfx('ping')
-    mark('ping', 'PING', '0.042 ms · 0% loss', 'glitch')
-  })
-
-  // 7. Learning "// i use arch btw" 3x rapid click -> VIM :q! + pacman
-  const arch = document.querySelector('.arch')
-  multi(arch, 3, 1100, () => {
-    eggSfx('ok')
-    swapText(arch, '// :q! · pacman -Syu', 2600)
-    mark('vim', 'VIM', ':q! escaped cleanly', 'degauss')
-  })
-
-  // 8. Future Viking 5x rapid grab -> WAKE UP samurai + Relic
-  let vikN = 0
-  let vikT = 0
-  on(window, 'tv:viking', (e) => {
-    if (!host.enabled() || (e as CustomEvent<{ action?: string }>).detail?.action !== 'grab') return
-    vikN++
-    clearTimeout(vikT)
-    if (vikN >= 5) {
-      vikN = 0
-      mark('samurai', 'WAKE UP', 'we have a site to burn', 'relic')
-      return
-    }
-    vikT = after(2200, () => (vikN = 0))
-  })
-
-  // 9. Contact privacy box 3x click -> RM -RF read-only fs
-  multi(document.querySelector('[data-contact] .privacy'), 3, 1100, () => {
-    eggSfx('warn')
-    mark('rmrf', 'RM -RF', 'nice try — read-only fs', 'degauss')
-  })
-
-  // 10. Footer click (/dev/null) -> 2nd click triggers Blackwall Pulse
-  const foot = document.querySelector<HTMLElement>('.foot-note')
-  let footOrig: string | null = null
-  let footT = 0
-  on(foot, 'click', () => {
-    if (!host.enabled() || !foot) return
-    if (footOrig !== null) {
-      mark('blackwall', 'BLACKWALL', 'trace purged // /dev/null', 'blackwall')
-      return
-    }
-    footOrig = foot.textContent ?? ''
-    foot.textContent = '0 cookies · 0 trackers · /dev/null'
-    dispatchEvent(new CustomEvent('pixel:etch', { detail: foot }))
-    eggSfx('devnull')
-    dispatchEvent(new Event('hud:spike'))
-    clearTimeout(footT)
-    footT = after(2600, () => {
-      if (footOrig !== null) {
-        foot.textContent = footOrig
-        dispatchEvent(new CustomEvent('pixel:etch', { detail: foot }))
+  // 1. CH-03 Learning: WAVE mode + bands 02 / 05 / 03
+  const rack = document.querySelector<HTMLElement>('[data-rack]')
+  const bands = [...document.querySelectorAll<HTMLElement>('[data-rack] [data-tune]')]
+  let syncPos = 0
+  for (let i = 0; i < bands.length; i++) {
+    on(bands[i] ?? null, 'click', () => {
+      if (!host.enabled() || rack?.dataset.wave !== '1') {
+        syncPos = 0
+        return
       }
-      footOrig = null
+      if (i === SYNC_SEQ[syncPos]) {
+        syncPos++
+        if (syncPos === SYNC_SEQ.length) {
+          syncPos = 0
+          eggSfx('ok')
+          mark('sync', 'KERNEL SYNC', 'wave // 02-05-03 locked', 'degauss')
+        }
+      } else syncPos = i === SYNC_SEQ[0] ? 1 : 0
     })
+  }
+
+  // 2. CH-04 Life: flip all 5 specimen cards
+  const flipped = new Set<number>()
+  const deck = document.querySelector<HTMLElement>('[data-deck]')
+  on(deck?.querySelector('[data-flip]') ?? null, 'click', () => {
+    if (!host.enabled() || !deck) return
+    const specs = [...deck.querySelectorAll<HTMLElement>('[data-specimen]')]
+    const idx = specs.findIndex((s) => !s.hidden)
+    if (idx >= 0) flipped.add(idx)
+    if (specs.length > 0 && flipped.size >= specs.length && !found.has('deck')) {
+      eggSfx('ok')
+      mark('deck', 'DECK CLEARED', '5/5 cards inspected', 'glitch')
+    }
   })
 
-  // Bonus: empty field dblclick -> degauss; Konami & typed commands still work
-  on(document, 'dblclick', (e) => {
+  // 3. CH-05 Music: play 3 distinct vinyl records
+  const spun = new Set<number>()
+  const noteVinyl = (idx: number | undefined) => {
+    if (!host.enabled() || idx === undefined || idx < 0) return
+    spun.add(idx)
+    if (spun.size >= 3 && !found.has('vinyl')) {
+      eggSfx('ok')
+      mark('vinyl', 'B-SIDE LOCK', '3 records spun on deck', 'glitch')
+    }
+  }
+  on(window, 'tv:vinyl-request', (e) => {
+    const d = (e as CustomEvent<{ idx?: number; play?: boolean }>).detail
+    if (d?.play) noteVinyl(d.idx)
+  })
+  on(window, 'tv:shelf', (e) => {
+    const d = (e as CustomEvent<{ kind?: string; action?: string; idx?: number }>).detail
+    if (d?.kind === 'vinyl' && (d.action === 'open' || d.action === 'step')) noteVinyl(d.idx)
+  })
+
+  // 4. CH-08 Projects: real text capture (selection or tty1 capture <word>)
+  on(window, 'ch08:captured', (e) => {
     if (!host.enabled()) return
+    const word = (e as CustomEvent<{ word?: string }>).detail?.word ?? ''
+    eggSfx('ok')
+    mark('capture', 'WORD CAPTURED', word || 'live buffer', 'glitch')
+  })
+
+  // 5. CH-09 Future: Viking 3 wall/ceiling bounces in a single throw -> red pixel crown
+  let airBonks = 0
+  on(window, 'tv:viking', (e) => {
+    if (!host.enabled()) return
+    const act = (e as CustomEvent<{ action?: string }>).detail?.action
+    if (act === 'grab' || act === 'throw' || act === 'explode') airBonks = 0
+    else if (act === 'bonk') {
+      airBonks++
+      if (airBonks >= 3 && !found.has('valhalla')) {
+        airBonks = 0
+        eggSfx('konami')
+        mark('valhalla', 'VALHALLA AIR', '3x ricochet // crown unlocked', 'relic')
+      }
+    }
+  })
+
+  // Empty field dblclick -> degauss
+  on(document, 'dblclick', (e) => {
+    if (!host.enabled() || hasOpenDialog()) return
     const t = e.target instanceof Element ? e.target : null
     if (!t || t.closest('a, button, summary, [data-carousel-stage], h1, h2, [data-etch], [data-viking], .fig')) return
     dispatchEvent(new Event('hud:spike'))
@@ -217,41 +234,59 @@ export function initEggs(host: EggHost): () => void {
     host.degauss()
   })
 
-  let buf = ''
+  // Keyboard: backtick -> tty1, double-0 -> CH-00 Service, Konami -> CRT Pong
   let kIdx = 0
+  let lastZero = 0
   on(window, 'keydown', (ev) => {
     const e = ev as KeyboardEvent
-    if (!host.enabled() || e.ctrlKey || e.metaKey || e.altKey) return
+    if (!host.enabled() || e.ctrlKey || e.metaKey || e.altKey || hasOpenDialog()) return
     if (e.target instanceof Element && e.target.closest(TYPING)) return
+    if (e.key === '`' || e.key === '~') {
+      e.preventDefault()
+      openTty()
+      return
+    }
+    if (e.key === '0') {
+      const now = performance.now()
+      if (now - lastZero < 420) {
+        lastZero = 0
+        e.preventDefault()
+        openService()
+        return
+      }
+      lastZero = now
+    }
     const expect = KONAMI[kIdx]
     if (expect && (e.key === expect || e.key.toLowerCase() === expect)) {
       if (++kIdx === KONAMI.length) {
         kIdx = 0
         eggSfx('konami')
-        mark('konami', 'TTY0', 'kernel panic (jk)', 'degauss')
-        return
+        openPong()
       }
     } else kIdx = e.key === KONAMI[0] ? 1 : 0
-    if (e.key.length !== 1) return
-    buf = (buf + e.key.toLowerCase()).slice(-12)
-    if (buf.endsWith('breach')) {
-      buf = ''
-      launchBreach()
-    } else if (buf.endsWith('relic') || buf.endsWith('samurai')) {
-      buf = ''
-      mark('relic', 'RELIC', 'malfunction detected', 'relic')
-    } else if (buf.endsWith('blackwall')) {
-      buf = ''
-      mark('blackwall', 'BLACKWALL', 'ice breach detected', 'blackwall')
-    }
   })
+
+  // Tab signal loss gag (respects live locale switches)
+  let savedTitle = document.title
+  let hiddenTitle = ''
   on(window, 'lang:changed', () => {
-    clearTimeout(footT)
-    footOrig = null
+    savedTitle = document.title
+  })
+  on(document, 'visibilitychange', () => {
+    if (!host.enabled()) return
+    if (document.hidden) {
+      savedTitle = document.title
+      hiddenTitle = readSecretCopy().noSignal
+      document.title = hiddenTitle
+    } else if (hiddenTitle && document.title === hiddenTitle) {
+      document.title = savedTitle
+      hiddenTitle = ''
+      host.glitch()
+    }
   })
 
   return () => {
+    clearTimeout(dotHold)
     for (const off of offs) off()
-    for (const id of timers) clearTimeout(id)
   }
 }

@@ -10,7 +10,6 @@ import { ticker } from '../lib/ticker'
 import { detectTier, type TierInfo } from '../lib/tier'
 import { readTokens } from '../lib/tokens'
 import { initClickFx } from './clickfx'
-import { initEggs } from './eggs'
 import { initEtch } from './etch'
 import { initNav } from './nav'
 import { syncReadout } from './readout'
@@ -185,13 +184,6 @@ document.querySelector<HTMLButtonElement>('[data-crt-dial]')?.addEventListener('
 initRemote(nav, fxActive)
 initEtch(fxActive)
 initClickFx(fxActive)
-initEggs({
-  enabled: fxActive,
-  degauss: () => screen?.degauss(),
-  glitch: () => screen?.glitch(),
-  relic: () => screen?.relic(),
-  blackwall: () => screen?.blackwall(),
-})
 
 // W-05 sound: opt-in, default off, never autoplays (starts on the toggle click or the first gesture)
 const sndBtn = document.querySelector<HTMLButtonElement>('[data-snd-toggle]')
@@ -272,6 +264,16 @@ afterPaint(() => {
   void startField()
   syncCursor()
   syncReadout(readoutOn())
+  void import('./eggs').then((m) =>
+    m.initEggs({
+      enabled: fxActive,
+      degauss: () => screen?.degauss(),
+      glitch: () => screen?.glitch(),
+      relic: () => screen?.relic(),
+      blackwall: () => screen?.blackwall(),
+      jump: (id) => nav.jump(id),
+    }),
+  )
 })
 startEffects()
 initShelves()

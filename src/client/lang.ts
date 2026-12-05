@@ -21,6 +21,7 @@ const SYNC_ATTRS = [
   'data-play-label',
   'data-stop-label',
   'data-breach-copy',
+  'data-secret-copy',
 ] as const
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')

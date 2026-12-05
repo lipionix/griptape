@@ -7,6 +7,7 @@ const TYPING = 'input, textarea, select, [contenteditable]:not([contenteditable=
 export function initRemote(nav: Nav, enabled: () => boolean) {
   addEventListener('keydown', (e) => {
     if (!enabled() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
+    if (document.querySelector('dialog[open]')) return
     if (e.target instanceof Element && e.target.closest(TYPING)) return
     const list = nav.channels
     const at = Math.max(0, list.indexOf(nav.active() ?? list[0] ?? document.body))
@@ -27,10 +28,12 @@ export interface OsdOptions {
   badge?: string
 }
 
-/** On-screen display, top right (CH-0N + name, or easter-egg readout + [X/10]); fades by CSS (motion.css). */
+/** On-screen display, top right (CH-0N + name, or easter-egg readout + [X/N]); mounts inside open <dialog> so Top Layer never hides it. */
 export function showOsd(big: string, small: string, opts?: OsdOptions) {
   const osd = document.querySelector<HTMLElement>('[data-osd]')
   if (!osd) return
+  const host = document.querySelector<HTMLDialogElement>('dialog[open]') ?? document.body
+  if (osd.parentElement !== host) host.append(osd)
   osd.dataset.tone = opts?.tone ?? 'channel'
   osd.textContent = big
   const sub = document.createElement('small')

@@ -29,6 +29,13 @@ const t = useT(locale)
       <rect class="px-ink" x="12" y="1" width="2" height="2" />
       <rect class="px-ink" x="11" y="3" width="2" height="1" />
       <rect class="px-ink2" x="5" y="2" width="5" height="1" />
+      <g class="crown">
+        <rect class="px-sig" x="5" y="1" width="5" height="1" />
+        <rect class="px-sig" x="5" y="0" width="1" height="1" />
+        <rect class="px-sig" x="7" y="0" width="1" height="1" />
+        <rect class="px-sig" x="9" y="0" width="1" height="1" />
+        <rect class="px-ink" x="7" y="1" width="1" height="1" />
+      </g>
       <rect class="px-ink2" x="4" y="3" width="7" height="1" />
       <rect class="px-ink" x="7" y="2" width="1" height="2" />
       <rect class="px-sig" x="4" y="4" width="7" height="1" />
@@ -134,8 +141,12 @@ const t = useT(locale)
 .viking[data-dir="-1"] .sprite {
   transform: scaleX(-1);
 }
-.eyes-squint {
+.eyes-squint,
+.crown {
   display: none;
+}
+.viking[data-crowned="true"] .crown {
+  display: inline;
 }
 .viking[data-pose="bonk"] .eyes-open,
 .viking[data-pose="land"] .eyes-open {

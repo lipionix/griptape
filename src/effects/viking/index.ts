@@ -222,16 +222,25 @@ export default function viking(): Effect {
           }
 
           poses.advance(dt)
-          const res = stepMotion(b, dt, aw, ah, w, h, (ev) => {
-            if (ev === 'bonk') {
-              emit('bonk')
-              poses.react('bonk', 0.28)
-            } else if (ev === 'land') {
-              poses.react('land', 0.22)
-            } else {
-              emit('bounce')
-            }
-          })
+          const res = stepMotion(
+            b,
+            dt,
+            aw,
+            ah,
+            w,
+            h,
+            (ev) => {
+              if (ev === 'bonk') {
+                emit('bonk')
+                poses.react('bonk', 0.28)
+              } else if (ev === 'land') {
+                poses.react('land', 0.22)
+              } else {
+                emit('bounce')
+              }
+            },
+            el.dataset.lowg === 'true',
+          )
           if (res.kind === 'explode') return triggerExplosion(res.nx, res.ny)
 
           paint(poses.choose(b.grounded, b.vAngle, b.vy, b.patrolDir !== 0 || Math.abs(b.vx) > 18))
