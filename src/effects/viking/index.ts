@@ -240,7 +240,7 @@ export default function viking(): Effect {
       )
 
       cleanup = () => {
-        fx.clear()
+        fx.clear(true)
         ro.disconnect()
         el.removeEventListener('pointerdown', onDown)
         el.removeEventListener('pointermove', onMove)

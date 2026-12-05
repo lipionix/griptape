@@ -65,7 +65,6 @@
   top: 0;
   border-radius: 0;
   pointer-events: none;
-  will-change: transform, opacity;
 }
 [data-viking-arena] .viking-px-sm {
   width: calc(var(--spacing) * 1);
