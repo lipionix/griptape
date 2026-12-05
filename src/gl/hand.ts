@@ -1,6 +1,7 @@
 /** Per-channel pointer law (D-53). Caches DOM rects to avoid per-frame layout reflows. */
 import { pointer } from '../lib/pointer'
 import { groove, type Hand, handIndex } from '../lib/program'
+import { layoutRect } from '../lib/rect'
 
 const LAMP = handIndex('lamp')
 const TUNE = handIndex('tune')
@@ -43,7 +44,7 @@ export function createHand(animate: boolean, full: boolean) {
       lock += ((hotLink ? 1 : 0) - lock) * k
       if (hotLink && hotLink !== lockEl) {
         lockEl = hotLink
-        const r = hotLink.getBoundingClientRect()
+        const r = layoutRect(hotLink)
         if (r.height > 0) lockY = (r.top + r.bottom) / 2 / (cssH / Math.max(grid.h, 1))
       } else if (!hotLink) lockEl = null
     } else {
@@ -66,7 +67,7 @@ export function createHand(animate: boolean, full: boolean) {
       const activeBand = document.querySelector<HTMLElement>('[data-tune][data-active="true"]')
       if (activeBand && activeBand !== tuneEl) {
         tuneEl = activeBand
-        const r = activeBand.getBoundingClientRect()
+        const r = layoutRect(activeBand)
         if (r.height > 0) tuneY = (r.top + r.bottom) / 2 / (cssH / Math.max(grid.h, 1))
       }
       param = tuneY || grid.h * 0.5
@@ -88,5 +89,10 @@ export function createHand(animate: boolean, full: boolean) {
     return [mode, amt, param, wVal]
   }
 
-  return { update }
+  const invalidate = () => {
+    tuneEl = null
+    lockEl = null
+  }
+
+  return { update, invalidate }
 }

@@ -1,4 +1,5 @@
 /** DOM measurements the field needs: quiet zones and the [data-mask] text mask (document space). */
+import { layoutRect } from '../lib/rect'
 import { must, type Rect } from './core'
 
 /** data-quiet (text) caps the field at phos-0; data-quiet="display" (big Handjet type) at phos-1. */
@@ -13,7 +14,7 @@ export function readQuiet(): Rect[] {
     : [...document.querySelectorAll<HTMLElement>('[data-quiet]')]
   const out: Rect[] = []
   for (const el of nodes) {
-    const r = el.getBoundingClientRect()
+    const r = layoutRect(el)
     if (r.width <= 0 || r.height <= 0 || r.right <= 0 || r.left >= innerWidth) continue
     out.push({
       x0: r.left,
@@ -76,15 +77,16 @@ export function bendRectInto(
   out[off + 3] = y1 * invCell
 }
 
-/** Rasterise visible [data-mask] text with its real font into a cell-resolution mask. */
+/** Rasterise visible [data-mask] text in the active channel with its real font into a cell-resolution mask. */
 export function rasterMask(cell: number, gw: number): { h: number; data: Uint8Array | null } {
-  const els = [...document.querySelectorAll<HTMLElement>('[data-mask]')].filter((el) => {
-    const r = el.getBoundingClientRect()
-    return r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth
-  })
-  if (!els.length) return { h: 0, data: null }
+  const active = document.querySelector<HTMLElement>('section[data-active-ch="true"]')
+  const scope = active ?? document
+  const items = [...scope.querySelectorAll<HTMLElement>('[data-mask]')]
+    .map((el) => ({ el, r: layoutRect(el) }))
+    .filter(({ r }) => r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth)
+  if (!items.length) return { h: 0, data: null }
   const sy = scrollY
-  const bottom = Math.max(...els.map((e) => e.getBoundingClientRect().bottom + sy))
+  const bottom = Math.max(...items.map(({ r }) => r.bottom + sy))
   const h = Math.ceil(bottom / cell) + 2
   const c = document.createElement('canvas')
   c.width = gw
@@ -92,11 +94,8 @@ export function rasterMask(cell: number, gw: number): { h: number; data: Uint8Ar
   const g = must(c.getContext('2d', { willReadFrequently: true }), 'mask 2d context')
   g.fillStyle = '#fff'
   g.textBaseline = 'alphabetic'
-  for (const el of els) {
+  for (const { el, r } of items) {
     const cs = getComputedStyle(el)
-    const range = document.createRange()
-    range.selectNodeContents(el)
-    const r = range.getBoundingClientRect()
     g.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) / cell}px ${cs.fontFamily}`
     const m = g.measureText(el.textContent ?? '')
     // centre the glyph box vertically in the line box

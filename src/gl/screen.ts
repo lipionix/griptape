@@ -20,6 +20,8 @@ export interface ScreenApi extends FieldHost {
   setCrt(v: number): void
   /** Channel jump tear: resets scroll velocity (no false rewind smear) and defers mask raster until settled. */
   tune(): void
+  /** Channel/language change: clears stale mask immediately, refreshes quiet/hand rects, schedules new mask. */
+  invalidate(delay?: number): void
   degauss(): void
   relic(): void
   blackwall(): void
@@ -96,11 +98,6 @@ export function mountScreen(
     if (!m.data) return
     gl.deleteTexture(maskTex)
     maskTex = tex(gw, maskH, m.data, 'r8')
-  }
-  const remeasure = () => {
-    quiet = readQuiet()
-    measureMask()
-    renderOnce()
   }
 
   const cur = resolveProgram()
@@ -217,19 +214,26 @@ export function mountScreen(
     })
   }
 
-  const onResize = () => {
-    resize()
-    remeasure()
-  }
-  const ro = new ResizeObserver(remeasure)
-  ro.observe(document.body)
   const markDirty = () => {
     quietDirty = true
+    handFx.invalidate()
     scheduleMask(time - jumpAt < 0.44 ? 440 : 120)
     renderOnce()
   }
+  const onResize = () => {
+    resize()
+    handFx.invalidate()
+    quiet = readQuiet()
+    measureMask()
+    renderOnce()
+  }
+  const onLoad = (e: Event) => e.target instanceof HTMLImageElement && markDirty()
+  const ro = new ResizeObserver(markDirty)
+  ro.observe(document.body)
+  for (const el of document.querySelectorAll('section[data-channel] .body > *')) ro.observe(el)
   addEventListener('resize', onResize)
   addEventListener('scroll', markDirty, { capture: true, passive: true })
+  document.addEventListener('load', onLoad, true)
   const lost = (e: Event) => {
     e.preventDefault()
     api.destroy()
@@ -249,7 +253,7 @@ export function mountScreen(
   const api: ScreenApi = {
     setProgram(p) {
       target = resolveProgram(p)
-      markDirty()
+      renderOnce()
     },
     setCrt(v) {
       tokens.crt = Math.max(0, Math.min(1, v))
@@ -263,6 +267,7 @@ export function mountScreen(
       ro.disconnect()
       removeEventListener('resize', onResize)
       removeEventListener('scroll', markDirty, { capture: true })
+      document.removeEventListener('load', onLoad, true)
       canvas.removeEventListener('webglcontextlost', lost)
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     },
@@ -271,8 +276,14 @@ export function mountScreen(
       jumpAt = time
       tape.resetScroll()
       tape.tear(time, true)
+      api.invalidate(440)
+    },
+    invalidate(delay) {
+      maskH = 0
       quietDirty = true
-      scheduleMask(440)
+      handFx.invalidate()
+      scheduleMask(delay ?? (time - jumpAt < 0.44 ? 440 : 120))
+      renderOnce()
     },
     degauss: () => tape.degauss(time),
     relic: () => tape.relic(time),

@@ -1,4 +1,5 @@
 /** Per-shelf 3D stage layout math (vinyl fan, VHS rack, 7-book showcase + open spread). */
+import type { LayoutRect } from '../../lib/rect'
 import type { Kind, Model } from './models'
 
 export interface ClipRect {
@@ -11,7 +12,7 @@ export interface ClipRect {
 export interface StageDraw {
   kind: Kind
   models: Model[]
-  rect: DOMRect
+  rect: LayoutRect
   clip: ClipRect
   pos: number
   openX: number

@@ -138,9 +138,10 @@ fxBtn?.addEventListener('click', () => {
 paintFx()
 
 const nav = initNav({
-  onChannel: (p) => {
+  onChannel: (p, changed) => {
     program = p
     screen?.setProgram(p)
+    if (changed) screen?.invalidate()
   },
   onJump: (section) => {
     const ch = Number(section?.dataset.channel ?? 0)
@@ -157,6 +158,7 @@ addEventListener('field:preview', (e) => {
 })
 addEventListener('lang:changed', () => {
   screen?.setProgram(program)
+  screen?.invalidate(120)
   if (fxActive()) screen?.glitch()
 })
 document.querySelector<HTMLButtonElement>('[data-session-clock]')?.addEventListener('click', () => {

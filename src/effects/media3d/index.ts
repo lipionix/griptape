@@ -3,6 +3,7 @@
  * Renders each visible shelf's items into one shared 3D viewport with spring scrub and center inspect motion.
  */
 import { groove } from '../../lib/program'
+import { layoutRect } from '../../lib/rect'
 import type { Effect } from '../types'
 import type { ShelfState } from './input'
 import type { Kind, Label } from './models'
@@ -14,7 +15,7 @@ type Renderer = ReturnType<SceneMod['createShelfRenderer']>
 const toDraw = (s: ShelfState, mod: SceneMod, hudH: number, d: number): StageDraw => ({
   kind: s.kind,
   models: s.models,
-  rect: s.rect ?? s.stage.getBoundingClientRect(),
+  rect: s.rect ?? layoutRect(s.stage),
   clip: s.clip ?? mod.clipFor(s.stage, hudH),
   pos: s.pos,
   openX: s.openX,
@@ -67,7 +68,7 @@ function flush(dt: number) {
   for (const s of shelves) {
     if (!s.models.length) continue
     if (needLayout || !s.rect || !s.clip) {
-      s.rect = s.stage.getBoundingClientRect()
+      s.rect = layoutRect(s.stage)
       s.clip = sm.clipFor(s.stage, cachedHudH)
     }
     const { rect, clip } = s

@@ -1,4 +1,5 @@
 /** Carousel drag, click-to-center, hover tilt and ancestor scroll-clip math for media3d. */
+import { type LayoutRect, layoutRect } from '../../lib/rect'
 import type { Kind, Model } from './models'
 import type { ClipRect } from './scene'
 
@@ -7,7 +8,7 @@ export interface ShelfState {
   stage: HTMLElement
   kind: Kind
   models: Model[]
-  rect: DOMRect | null
+  rect: LayoutRect | null
   clip: ClipRect | null
   target: number
   pos: number
@@ -35,7 +36,7 @@ export function clipFor(el: HTMLElement, hudH: number): ClipRect {
   while (cur && cur !== document.body) {
     const cs = getComputedStyle(cur)
     if (/auto|scroll|hidden|clip/.test(cs.overflowX + cs.overflowY)) {
-      const cr = cur.getBoundingClientRect()
+      const cr = layoutRect(cur)
       l = Math.max(l, cr.left)
       t = Math.max(t, cr.top)
       r = Math.min(r, cr.right)

@@ -4,7 +4,7 @@ import { ticker } from '../lib/ticker'
 import { initLangSwitch } from './lang'
 
 export interface NavOpts {
-  onChannel: (program: FieldProgram) => void
+  onChannel: (program: FieldProgram, changed: boolean) => void
   /** A real jump (link, remote key): glitch, OSD, click sound. Not plain scrolling. */
   onJump: (section: HTMLElement | null) => void
   motion: () => boolean
@@ -41,7 +41,7 @@ export function initNav(opts: NavOpts) {
       if (h2) dispatchEvent(new CustomEvent('pixel:etch', { detail: h2 }))
     }
     try {
-      opts.onChannel(JSON.parse(active.dataset.program || '{}'))
+      opts.onChannel(JSON.parse(active.dataset.program || '{}'), changed)
     } catch {
       /* ignore bad program */
     }
