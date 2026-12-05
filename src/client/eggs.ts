@@ -4,6 +4,7 @@ import {
   applyModifiers,
   hasOpenDialog,
   type ModId,
+  readSecretCopy,
   SECRETS,
   type SecretCtx,
   type SecretHost,
@@ -56,7 +57,6 @@ export function initEggs(host: SecretHost): () => void {
     if (!canMod(id)) return false
     mods[id] = !mods[id]
     applyModifiers(mods)
-    eggSfx(mods[id] ? 'ok' : 'ping')
     return mods[id]
   }
 
@@ -268,6 +268,7 @@ export function initEggs(host: SecretHost): () => void {
 
   // Tab signal loss gag (respects live locale switches)
   let savedTitle = document.title
+  let hiddenTitle = ''
   on(window, 'lang:changed', () => {
     savedTitle = document.title
   })
@@ -275,9 +276,11 @@ export function initEggs(host: SecretHost): () => void {
     if (!host.enabled()) return
     if (document.hidden) {
       savedTitle = document.title
-      document.title = 'NO SIGNAL // GRIPTAPE'
-    } else if (document.title === 'NO SIGNAL // GRIPTAPE') {
+      hiddenTitle = readSecretCopy().noSignal
+      document.title = hiddenTitle
+    } else if (hiddenTitle && document.title === hiddenTitle) {
       document.title = savedTitle
+      hiddenTitle = ''
       host.glitch()
     }
   })

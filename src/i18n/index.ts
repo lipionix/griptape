@@ -1,6 +1,6 @@
 import en from './en.json'
 import kk from './kk.json'
-import type { BreachCopy, Locale } from './locales'
+import type { BreachCopy, Locale, SecretCopy } from './locales'
 import ru from './ru.json'
 
 export { type Locale, locales, ogLocale } from './locales'
@@ -36,6 +36,38 @@ export function getBreachCopy(locale: Locale): BreachCopy {
     t('cyber.breach.uploaded'),
     t('cyber.breach.lockout'),
   ]
+}
+
+export function getSecretCopy(locale: Locale): SecretCopy {
+  const t = useT(locale)
+  return {
+    title: t('cyber.secrets.title'),
+    close: t('cyber.secrets.close'),
+    decrypted: t('cyber.secrets.decrypted'),
+    locked: t('cyber.secrets.locked'),
+    mods: t('cyber.secrets.mods'),
+    on: t('cyber.secrets.on'),
+    off: t('cyber.secrets.off'),
+    ttyWelcome: t('cyber.secrets.tty_welcome'),
+    ttyRun: t('cyber.secrets.tty_run'),
+    pongTitle: t('cyber.secrets.pong_title'),
+    pongYou: t('cyber.secrets.pong_you'),
+    pongHint: t('cyber.secrets.pong_hint'),
+    pongRestart: t('cyber.secrets.pong_restart'),
+    pongLose: t('cyber.secrets.pong_lose'),
+    pongWin: t('cyber.secrets.pong_win'),
+    noSignal: t('cyber.secrets.no_signal'),
+    clues: {
+      sync: [t('cyber.secrets.c_sync'), t('cyber.secrets.d_sync')],
+      deck: [t('cyber.secrets.c_deck'), t('cyber.secrets.d_deck')],
+      vinyl: [t('cyber.secrets.c_vinyl'), t('cyber.secrets.d_vinyl')],
+      capture: [t('cyber.secrets.c_capture'), t('cyber.secrets.d_capture')],
+      valhalla: [t('cyber.secrets.c_valhalla'), t('cyber.secrets.d_valhalla')],
+      breach: [t('cyber.secrets.c_breach'), t('cyber.secrets.d_breach')],
+      vim: [t('cyber.secrets.c_vim'), t('cyber.secrets.d_vim')],
+      pong: [t('cyber.secrets.c_pong'), t('cyber.secrets.d_pong')],
+    },
+  }
 }
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')

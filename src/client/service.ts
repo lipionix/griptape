@@ -1,5 +1,5 @@
-/** Lazy-loaded CH-00 // SERVICE modal: [X/8] secret dossier, tool launchers, and session modifiers. */
-import { createSecretDialog, type ModId, SECRETS, type SecretCtx } from './secret-ui'
+/** Lazy-loaded CH-00 // SERVICE modal: [X/8] localized secret dossier, tool launchers, and session modifiers. */
+import { createSecretDialog, type ModId, readSecretCopy, SECRETS, type SecretCtx } from './secret-ui'
 
 const MODS: readonly { id: ModId; label: string; req: string }[] = [
   { id: 'crown', label: 'CROWN', req: 'CH-09' },
@@ -9,22 +9,24 @@ const MODS: readonly { id: ModId; label: string; req: string }[] = [
 ]
 
 export function openServiceModal(ctx: SecretCtx): void {
-  const { card, open, close } = createSecretDialog('svc-dialog', 'CH-00 Service')
+  const copy = readSecretCopy()
+  const { card, open, close } = createSecretDialog('svc-dialog', copy.title)
 
   const head = document.createElement('div')
   head.className = 'sec-head'
   const title = document.createElement('span')
   title.className = 'sec-title'
-  title.textContent = 'CH-00 // SERVICE'
+  title.textContent = copy.title
   const meta = document.createElement('span')
   meta.className = 'sec-meta'
-  meta.textContent = `[${ctx.found.size}/${SECRETS.length}]${ctx.found.has('breach') ? ' DECRYPTED' : ''}`
+  meta.textContent = `[${ctx.found.size}/${SECRETS.length}]${ctx.found.has('breach') ? ` ${copy.decrypted}` : ''}`
   const closeBtn = document.createElement('button')
   closeBtn.type = 'button'
   closeBtn.className = 'sec-btn inv'
+  closeBtn.dataset.quietClick = '1'
   closeBtn.textContent = '[X]'
-  closeBtn.ariaLabel = 'Close'
-  closeBtn.addEventListener('click', close)
+  closeBtn.ariaLabel = copy.close
+  closeBtn.addEventListener('click', () => close())
   head.append(title, meta, closeBtn)
 
   const list = document.createElement('div')
@@ -44,10 +46,11 @@ export function openServiceModal(ctx: SecretCtx): void {
     body.className = 'svc-body'
     const name = document.createElement('span')
     name.className = 'svc-name'
-    name.textContent = ok ? s.name : 'LOCKED NODE'
+    name.textContent = ok ? s.name : copy.locked
     const hint = document.createElement('span')
     hint.className = 'svc-hint'
-    hint.textContent = ok || decrypted ? s.clearClue : s.clue
+    const pair = copy.clues[s.id]
+    hint.textContent = pair ? (ok || decrypted ? pair[1] : pair[0]) : ''
     body.append(name, hint)
 
     const st = document.createElement('span')
@@ -64,9 +67,10 @@ export function openServiceModal(ctx: SecretCtx): void {
     const b = document.createElement('button')
     b.type = 'button'
     b.className = 'sec-btn inv'
+    b.dataset.quietClick = '1'
     b.textContent = label
     b.addEventListener('click', () => {
-      close()
+      close(true)
       fn()
     })
     return b
@@ -85,7 +89,7 @@ export function openServiceModal(ctx: SecretCtx): void {
   modWrap.className = 'svc-group'
   const modLabel = document.createElement('span')
   modLabel.className = 'svc-label'
-  modLabel.textContent = 'SESSION MODS'
+  modLabel.textContent = copy.mods
   const modBar = document.createElement('div')
   modBar.className = 'svc-mods'
 
@@ -94,12 +98,12 @@ export function openServiceModal(ctx: SecretCtx): void {
     const b = document.createElement('button')
     b.type = 'button'
     b.className = 'sec-btn inv'
+    b.dataset.modBtn = m.id
     b.disabled = !unlocked
-    b.setAttribute('aria-pressed', String(ctx.mods[m.id]))
     const paint = () => {
       const on = ctx.mods[m.id]
       b.setAttribute('aria-pressed', String(on))
-      b.textContent = unlocked ? `${m.label}: ${on ? 'ON' : 'OFF'}` : `${m.label} [${m.req}]`
+      b.textContent = unlocked ? `${m.label}: ${on ? copy.on : copy.off}` : `${m.label} [${m.req}]`
     }
     paint()
     b.addEventListener('click', () => {

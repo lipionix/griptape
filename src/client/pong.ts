@@ -1,11 +1,13 @@
-/** Lazy-loaded CRT Pong mini-game: pure DOM + shared ticker.ts (zero canvas, zero own rAF). */
+/** Lazy-loaded CRT Pong mini-game: pure DOM + shared ticker.ts + ResizeObserver (zero canvas, zero 60fps reflow). */
 import { ticker } from '../lib/ticker'
-import { createSecretDialog, type SecretCtx } from './secret-ui'
+import { createSecretDialog, readSecretCopy, type SecretCtx } from './secret-ui'
 
 const WIN_SCORE = 3
 
 export function openPongModal(ctx: SecretCtx): void {
+  const copy = readSecretCopy()
   let stopTick: (() => void) | undefined
+  let ro: ResizeObserver | undefined
   const keys = { up: false, down: false }
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -17,8 +19,9 @@ export function openPongModal(ctx: SecretCtx): void {
     if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') keys.down = false
   }
 
-  const { card, open, close } = createSecretDialog('pong-dialog', 'CRT Pong', () => {
+  const { card, open, close } = createSecretDialog('pong-dialog', copy.pongTitle, () => {
     stopTick?.()
+    ro?.disconnect()
     removeEventListener('keydown', onKeyDown)
     removeEventListener('keyup', onKeyUp)
   })
@@ -27,15 +30,16 @@ export function openPongModal(ctx: SecretCtx): void {
   head.className = 'sec-head'
   const title = document.createElement('span')
   title.className = 'sec-title'
-  title.textContent = 'CH-00 // CRT PONG'
+  title.textContent = copy.pongTitle
   const scoreEl = document.createElement('span')
   scoreEl.className = 'sec-meta'
   const closeBtn = document.createElement('button')
   closeBtn.type = 'button'
   closeBtn.className = 'sec-btn inv'
+  closeBtn.dataset.quietClick = '1'
   closeBtn.textContent = '[X]'
-  closeBtn.ariaLabel = 'Close'
-  closeBtn.addEventListener('click', close)
+  closeBtn.ariaLabel = copy.close
+  closeBtn.addEventListener('click', () => close())
   head.append(title, scoreEl, closeBtn)
 
   const court = document.createElement('div')
@@ -57,22 +61,35 @@ export function openPongModal(ctx: SecretCtx): void {
   foot.className = 'sec-foot'
   const status = document.createElement('span')
   status.className = 'pong-status'
-  status.textContent = 'DRAG COURT OR W/S - FIRST TO 3'
+  status.textContent = copy.pongHint
   const resetBtn = document.createElement('button')
   resetBtn.type = 'button'
   resetBtn.className = 'sec-btn inv'
-  resetBtn.textContent = 'RESTART'
+  resetBtn.textContent = copy.pongRestart
   foot.append(status, resetBtn)
 
   card.append(head, court, foot)
   open()
 
-  let cw = court.clientWidth || 320
-  let ch = court.clientHeight || 200
-  let padW = pPad.offsetWidth || 8
-  let padH = pPad.offsetHeight || 56
-  let ballS = ballEl.offsetWidth || 8
+  let cw = 320
+  let ch = 200
+  let padW = 8
+  let padH = 56
+  let ballS = 8
+  let courtTop = 0
   const inset = 12
+
+  const syncBounds = () => {
+    cw = court.clientWidth || 320
+    ch = court.clientHeight || 200
+    padW = pPad.offsetWidth || 8
+    padH = pPad.offsetHeight || 56
+    ballS = ballEl.offsetWidth || 8
+    courtTop = court.getBoundingClientRect().top
+  }
+  syncBounds()
+  ro = new ResizeObserver(syncBounds)
+  ro.observe(court)
 
   let py = (ch - padH) / 2
   let ay = (ch - padH) / 2
@@ -85,20 +102,11 @@ export function openPongModal(ctx: SecretCtx): void {
   let over = false
   let dragging = false
 
-  const syncBounds = () => {
-    cw = court.clientWidth || 320
-    ch = court.clientHeight || 200
-    padW = pPad.offsetWidth || 8
-    padH = pPad.offsetHeight || 56
-    ballS = ballEl.offsetWidth || 8
-  }
-
   const paintScore = () => {
-    scoreEl.textContent = `YOU ${pScore} / ${aScore} CRT`
+    scoreEl.textContent = `${copy.pongYou} ${pScore} / ${aScore} CRT`
   }
 
   const serve = (dir: 1 | -1) => {
-    syncBounds()
     bx = (cw - ballS) / 2
     by = (ch - ballS) / 2
     const speed = Math.max(190, cw * 0.56)
@@ -112,7 +120,7 @@ export function openPongModal(ctx: SecretCtx): void {
     aScore = 0
     over = false
     delete status.dataset.win
-    status.textContent = 'DRAG COURT OR W/S - FIRST TO 3'
+    status.textContent = copy.pongHint
     paintScore()
     serve(Math.random() < 0.5 ? 1 : -1)
     py = (ch - padH) / 2
@@ -120,12 +128,12 @@ export function openPongModal(ctx: SecretCtx): void {
   }
 
   const moveToPointer = (clientY: number) => {
-    const r = court.getBoundingClientRect()
-    py = Math.max(0, Math.min(ch - padH, clientY - r.top - padH / 2))
+    py = Math.max(0, Math.min(ch - padH, clientY - courtTop - padH / 2))
   }
 
   court.addEventListener('pointerdown', (e) => {
     dragging = true
+    courtTop = court.getBoundingClientRect().top
     court.setPointerCapture(e.pointerId)
     moveToPointer(e.clientY)
   })
@@ -145,11 +153,12 @@ export function openPongModal(ctx: SecretCtx): void {
   addEventListener('keyup', onKeyUp)
   restart()
 
-  const ping = (kind: 'ok' | 'ping' | 'warn') => dispatchEvent(new CustomEvent('tv:egg', { detail: { kind } }))
+  const egg = (kind: 'ok' | 'warn' | 'konami') => dispatchEvent(new CustomEvent('tv:egg', { detail: { kind } }))
+  const hitSfx = (action: 'bounce' | 'bonk', pan: number) =>
+    dispatchEvent(new CustomEvent('tv:viking', { detail: { action, pan } }))
 
   stopTick = ticker.add(
     (_t, rawDt) => {
-      syncBounds()
       const dt = Math.min(rawDt, 0.04)
       const padSpeed = ch * 1.15
       if (keys.up) py -= padSpeed * dt
@@ -169,49 +178,52 @@ export function openPongModal(ctx: SecretCtx): void {
         if (by <= 0) {
           by = 0
           vy = Math.abs(vy)
+          hitSfx('bonk', (bx / cw - 0.5) * 0.4)
         } else if (by + ballS >= ch) {
           by = ch - ballS
           vy = -Math.abs(vy)
+          hitSfx('bonk', (bx / cw - 0.5) * 0.4)
         }
 
-        // Player paddle (left)
         const pRight = inset + padW
         if (vx < 0 && bx <= pRight && bx + ballS >= inset && by + ballS >= py && by <= py + padH) {
           bx = pRight
           const offset = (by + ballS / 2 - (py + padH / 2)) / (padH / 2)
           vx = Math.min(cw * 1.05, Math.abs(vx) * 1.06)
           vy = offset * Math.abs(vx) * 0.75
-          ping('ping')
+          hitSfx('bounce', -0.22)
         }
 
-        // AI paddle (right)
         const aLeft = cw - inset - padW
         if (vx > 0 && bx + ballS >= aLeft && bx <= cw - inset && by + ballS >= ay && by <= ay + padH) {
           bx = aLeft - ballS
           const offset = (by + ballS / 2 - (ay + padH / 2)) / (padH / 2)
           vx = -Math.min(cw * 1.05, Math.abs(vx) * 1.05)
           vy = offset * Math.abs(vx) * 0.7
-          ping('ping')
+          hitSfx('bounce', 0.22)
         }
 
         if (bx + ballS < 0) {
           aScore++
           paintScore()
-          ping('warn')
+          egg('warn')
           if (aScore >= WIN_SCORE) {
             over = true
-            status.textContent = 'CRT WINS - PRESS RESTART'
+            status.textContent = copy.pongLose
           } else serve(1)
         } else if (bx > cw) {
           pScore++
           paintScore()
-          ping('ok')
           if (pScore >= WIN_SCORE) {
             over = true
             status.dataset.win = '1'
-            status.textContent = 'SIGNAL WON // NODE UNLOCKED'
-            ctx.mark('pong', 'SIGNAL WON', 'crt pong // 3 points', 'degauss')
-          } else serve(-1)
+            status.textContent = copy.pongWin
+            egg('konami')
+            ctx.mark('pong', 'SIGNAL WON', copy.pongTitle, 'degauss')
+          } else {
+            egg('ok')
+            serve(-1)
+          }
         }
       }
 

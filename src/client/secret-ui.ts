@@ -1,4 +1,5 @@
-/** Shared secret catalog, session state, modifiers, and native <dialog> helper. */
+/** Shared secret catalog, localized copy reader, session modifiers, and native <dialog> helper. */
+import type { SecretCopy } from '../i18n/locales'
 
 export type SecretId = 'sync' | 'deck' | 'vinyl' | 'capture' | 'valhalla' | 'breach' | 'vim' | 'pong'
 export type ModId = 'crown' | 'lowg' | 'kiroshi' | 'overdrive'
@@ -7,67 +8,17 @@ export interface SecretDef {
   id: SecretId
   ch: string
   name: string
-  clue: string
-  clearClue: string
 }
 
 export const SECRETS: readonly SecretDef[] = [
-  {
-    id: 'sync',
-    ch: 'CH-03',
-    name: 'KERNEL SYNC',
-    clue: 'Scan the Linux monitor in CH-03 to read the band sequence.',
-    clearClue: 'CH-03: set tuner to WAVE, then tap bands 02 / 05 / 03.',
-  },
-  {
-    id: 'deck',
-    ch: 'CH-04',
-    name: 'DECK CLEARED',
-    clue: 'Inspect the reverse side of every specimen card in CH-04.',
-    clearClue: 'CH-04: flip all 5 cards in the Life deck.',
-  },
-  {
-    id: 'vinyl',
-    ch: 'CH-05',
-    name: 'B-SIDE LOCK',
-    clue: 'Spin three different records on the CH-05 turntable.',
-    clearClue: 'CH-05: play 3 distinct vinyl records.',
-  },
-  {
-    id: 'capture',
-    ch: 'CH-08',
-    name: 'WORD CAPTURED',
-    clue: 'Feed CH-08 a real highlighted word from the page or tty1.',
-    clearClue: 'Highlight any text on the page and click Capture in CH-08 (or tty1: capture <word>).',
-  },
-  {
-    id: 'valhalla',
-    ch: 'CH-09',
-    name: 'VALHALLA AIR',
-    clue: 'Too many walls, not enough gravity. Ricochet the Viking.',
-    clearClue: 'CH-09: throw the Viking for 3 wall/ceiling bounces in one throw.',
-  },
-  {
-    id: 'breach',
-    ch: 'CH-10',
-    name: 'ICE BREACHED',
-    clue: 'Scan the CH-10 privacy box, then crack the 4x4 hex matrix.',
-    clearClue: 'Open Breach Protocol (signal meter or CH-00) and upload the 3-byte daemon.',
-  },
-  {
-    id: 'vim',
-    ch: 'TTY1',
-    name: 'VIM ESCAPED',
-    clue: 'Open tty1 (backtick or ~/cwd), enter vim, and escape cleanly.',
-    clearClue: 'Open tty1, run vim, then type :q! to exit.',
-  },
-  {
-    id: 'pong',
-    ch: 'CH-00',
-    name: 'SIGNAL WON',
-    clue: 'Beat the CRT paddle to 3 points in service diagnostics.',
-    clearClue: 'Launch CRT Pong from CH-00, tty1, or Konami code and score 3 points.',
-  },
+  { id: 'sync', ch: 'CH-03', name: 'KERNEL SYNC' },
+  { id: 'deck', ch: 'CH-04', name: 'DECK CLEARED' },
+  { id: 'vinyl', ch: 'CH-05', name: 'B-SIDE LOCK' },
+  { id: 'capture', ch: 'CH-08', name: 'WORD CAPTURED' },
+  { id: 'valhalla', ch: 'CH-09', name: 'VALHALLA AIR' },
+  { id: 'breach', ch: 'CH-10', name: 'ICE BREACHED' },
+  { id: 'vim', ch: 'TTY1', name: 'VIM ESCAPED' },
+  { id: 'pong', ch: 'CH-00', name: 'SIGNAL WON' },
 ] as const
 
 export interface SecretHost {
@@ -92,17 +43,48 @@ export interface SecretCtx {
   openBreach: () => void
 }
 
+const FALLBACK_COPY: SecretCopy = {
+  title: 'CH-00 // SERVICE',
+  close: 'Close',
+  decrypted: 'DECRYPTED',
+  locked: 'LOCKED NODE',
+  mods: 'SESSION MODS',
+  on: 'ON',
+  off: 'OFF',
+  ttyWelcome: 'Type "help" or tap a quick command below.',
+  ttyRun: 'RUN',
+  pongTitle: 'CH-00 // CRT PONG',
+  pongYou: 'YOU',
+  pongHint: 'DRAG COURT OR W/S - FIRST TO 3',
+  pongRestart: 'RESTART',
+  pongLose: 'CRT WINS - PRESS RESTART',
+  pongWin: 'SIGNAL WON // NODE UNLOCKED',
+  noSignal: 'NO SIGNAL // GRIPTAPE',
+  clues: {},
+}
+
+export function readSecretCopy(): SecretCopy {
+  const raw = document.querySelector<HTMLElement>('[data-service-open]')?.dataset.secretCopy
+  if (!raw) return FALLBACK_COPY
+  try {
+    return JSON.parse(raw) as SecretCopy
+  } catch {
+    return FALLBACK_COPY
+  }
+}
+
 export function hasOpenDialog(): boolean {
   return document.querySelector('dialog[open]') !== null
 }
 
 let activeClose: (() => void) | null = null
 
-export function closeSecretDialog() {
-  activeClose?.()
-}
-
-export function createSecretDialog(cls: string, ariaLabel: string, onClose?: () => void) {
+export function createSecretDialog(
+  cls: string,
+  ariaLabel: string,
+  onClose?: () => void,
+  openSound: 'menu' | 'tty' = 'menu',
+) {
   activeClose?.()
   const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
   const dialog = document.createElement('dialog')
@@ -114,16 +96,17 @@ export function createSecretDialog(cls: string, ariaLabel: string, onClose?: () 
   dialog.append(card)
 
   let closed = false
-  const close = () => {
+  const close = (silent = false) => {
     if (closed) return
     closed = true
     onClose?.()
     if (dialog.open) dialog.close()
     dialog.remove()
     if (activeClose === close) activeClose = null
+    if (!silent) dispatchEvent(new CustomEvent('tv:modal', { detail: { action: 'close' } }))
     if (prevFocus?.isConnected) prevFocus.focus()
   }
-  activeClose = close
+  activeClose = () => close(true)
 
   let backdropPtr: number | undefined
   dialog.addEventListener('cancel', (e) => {
@@ -140,6 +123,7 @@ export function createSecretDialog(cls: string, ariaLabel: string, onClose?: () 
   const open = () => {
     document.body.append(dialog)
     dialog.showModal()
+    dispatchEvent(new CustomEvent('tv:modal', { detail: { action: 'open', kind: openSound } }))
   }
 
   return { dialog, card, open, close }

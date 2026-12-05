@@ -12,6 +12,25 @@ export type BreachCopy = [
   uploaded: string,
   lockout: string,
 ]
+export interface SecretCopy {
+  title: string
+  close: string
+  decrypted: string
+  locked: string
+  mods: string
+  on: string
+  off: string
+  ttyWelcome: string
+  ttyRun: string
+  pongTitle: string
+  pongYou: string
+  pongHint: string
+  pongRestart: string
+  pongLose: string
+  pongWin: string
+  noSignal: string
+  clues: Record<string, [string, string]>
+}
 export const defaultLocale: Locale = 'en'
 /** og:locale / BCP 47 region per locale. */
 export const ogLocale: Record<Locale, string> = { en: 'en_US', kk: 'kk_KZ', ru: 'ru_RU' }
