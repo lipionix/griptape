@@ -1,0 +1,23 @@
+sequenceDiagram
+  actor Visitor
+  participant Picker as "/ (Locale Picker)"
+  participant Page as "/{locale}/ (Static HTML)"
+  participant Boot as "client/boot.ts"
+  participant Lang as "client/lang.ts"
+  participant Nav as "client/nav.ts"
+  participant Field as "gl/screen.ts (WebGL2)"
+  participant Shelf as "effects/media3d (Lazy Three.js)"
+
+  Visitor->>Picker: Open https://griptape.gamer.free/
+  Picker->>Picker: Check localStorage.locale -> navigator.languages -> en
+  Picker->>Page: Redirect to /{locale}/
+  Page->>Boot: Hydrate client runtime
+  Boot->>Field: Detect tier (static/lite/full) & init 1 WebGL2 canvas
+  Visitor->>Nav: Click CH-05 Music or press key "5"
+  Nav->>Field: Trigger 380ms CRT ch-tune & set FieldProgram
+  Nav->>Shelf: Lazy-load Three.js shelf chunk on demand
+  Visitor->>Lang: Click "KK" in HUD
+  Lang->>Page: Fetch /kk/ HTML & morph text/attrs in-place (~2ms)
+  Lang-->>Visitor: Preserves #albums hash, WebGL state & audio
+  Visitor->>Boot: Click "FX: OFF"
+  Boot->>Field: Save localStorage.fx=off, stop rAF, render static fallback

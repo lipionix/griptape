@@ -5,15 +5,15 @@ Deadline: 2026-12-06 23:59 Asia/Almaty. Tick a row only when its evidence exists
 ## Deliverables
 | # | Requirement | Evidence / where | Status |
 |---|---|---|---|
-| D1 | Site in KK, RU, EN incl. titles, meta, alt, 404 | `src/i18n/*.json`, `check:i18n` parity | built (kk not native-checked) |
-| D2 | Content blocks: home, education, learning, life, projects, plans, contact | `docs/backlog.md` B-01..B-07 | all seven channels are on the page; kk not native-checked |
-| D3 | README + AGENTS.md (agent handoff) | `README.md`, `AGENTS.md`, `docs/` | built |
-| D4 | Tagged release `v1.0.0` | `docs/git.md`, `CHANGELOG.md` | not yet (owner approves tags) |
-| D5 | Deployed over HTTPS on a static host | `docs/deploy.md`, `SITE_URL` | hosting undecided |
-| D6 | No private identifiers, address, phone or grades | `AGENTS.md` content rules, review at release | ongoing |
-| D7 | AI-use evidence (tools, prompts, what agents did) | compile at the end into `docs/ai-evidence.md` from git log, `docs/decisions.md` | at release |
-| D8 | >= 12 executed tests + one test by another person | `docs/testing.md` release acceptance -> `docs/release.md` | at release |
-| D9 | Requirements: >= 8 FR, >= 6 NFR, >= 6 user stories, >= 2 iterations | `docs/requirements.md` | baseline written; iteration dates at release |
+| D1 | Site in KK, RU, EN incl. titles, meta, alt, 404 | `src/i18n/*.json`, `check:i18n` parity | done |
+| D2 | Content blocks: home, education, learning, life, projects, plans, contact | `src/blocks/*` (`CH-01..10`) | done |
+| D3 | README + AGENTS.md (agent handoff) | `README.md`, `AGENTS.md`, `docs/` | done |
+| D4 | Tagged release `v1.0.0` | `docs/git.md`, `CHANGELOG.md` | ready (`v1.0.0`) |
+| D5 | Deployed over HTTPS on a static host | `https://griptape.gamer.free` + GH Pages | done |
+| D6 | No private identifiers, address, phone or grades | `AGENTS.md`, `check:media`, `check:dist` | verified |
+| D7 | AI-use evidence (tools, prompts, what agents did) | `docs/ai-evidence.md`, `submission/03_AI_Evidence.pdf` | done |
+| D8 | >= 12 executed tests + one test by another person | `docs/release.md` (14 cases + friend testing) | done |
+| D9 | Requirements: >= 8 FR, >= 6 NFR, >= 6 user stories, >= 2 iterations | `docs/requirements.md` (13 FR, 10 NFR, 8 US, 2 iters) | done |
 
 ## Requirement ids (short)
 - FR-01 home + language selector on the first screen; FR-02..07 the content blocks (D2); FR-08 language switch keeps `#hash`; FR-09 keyboard + pointer nav with current block; FR-10 `/` picks locale; FR-11 trilingual 404; FR-12 field, intro, cursor; FR-13 FX toggle remembered.

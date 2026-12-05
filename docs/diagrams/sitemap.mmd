@@ -1,0 +1,23 @@
+flowchart TD
+  ROOT["/ (Static Locale Picker)"] --> EN["/en/ (English)"]
+  ROOT --> KK["/kk/ (Kazakh)"]
+  ROOT --> RU["/ru/ (Russian)"]
+  ROOT -. "Unmatched route" .-> NF["/404.html (Trilingual 404)"]
+  ROOT -. "SEO" .-> SM["/sitemap.xml"]
+
+  subgraph CH["10 Horizontal Channels per Locale (#hash)"]
+    C1["#hero (CH-01 Home & Clock)"]
+    C2["#education (CH-02 KBTU & School #121)"]
+    C3["#learning (CH-03 DevOps/SRE/Linux)"]
+    C4["#life (CH-04 Interests & Anki)"]
+    C5["#albums (CH-05 Music 3D Vinyls)"]
+    C6["#films (CH-06 Films 3D VHS)"]
+    C7["#books (CH-07 Books 3D Spread)"]
+    C8["#projects (CH-08 Omarchy Word Capture)"]
+    C9["#future (CH-09 Plans & 8-bit Viking)"]
+    C10["#contact (CH-10 Email, Links & Privacy)"]
+  end
+
+  EN --> CH
+  KK --> CH
+  RU --> CH

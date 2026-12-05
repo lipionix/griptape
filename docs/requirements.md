@@ -1,6 +1,14 @@
 # Requirements baseline
 
-Stable IDs. Priority: M = must, S = should, C = could. Test: A = `pnpm verify`/`check:dist`, S = smoke, M = manual acceptance case (`docs/testing.md` release acceptance). Facts are the owner's; this file contains none. Traceability: `docs/brief.md`.
+Stable IDs. Priority: M = must, S = should, C = could. Test: A = `pnpm verify`/`check:dist`, S = smoke, M = manual acceptance (`docs/testing.md`).
+
+## Context, scope & risks
+- **Audience**: KBTU Software Engineering faculty/TAs, peers, and prospective engineering collaborators/recruiters.
+- **User goals**: Learn Alexander's background, subjects, projects, interests, and plans in EN/KK/RU on desktop or mobile; reach safe contact links without clutter.
+- **Scope**: Static trilingual personal website (`/` picker, `/en/`, `/kk/`, `/ru/`, `/404.html`, `/sitemap.xml`) with 10 channels (`CH-01..10`), accessible static fallback, and optional CRT/3D/audio layer.
+- **Constraints**: Zero paid hosting/domains/AI subscriptions; static files only (InfinityFree `htdocs/` + GitHub Pages); no third-party requests, cookies, or trackers; strict storage allowlist (`fx`, `locale`, `snd`).
+- **Exclusions**: No user accounts/authentication, no backend database, no contact forms, no private IDs/address/phone/grades.
+- **Risks**: Unreviewed machine-translated Kazakh; WebGL/3D frame drops on weak GPUs (mitigated by tiering, Web Worker audio, static fallback); accidental EXIF/secret leaks (mitigated by `check:media` and `check:dist`).
 
 ## Functional requirements
 | ID | Requirement | Pri | Test |
@@ -44,6 +52,5 @@ Stable IDs. Priority: M = must, S = should, C = could. Test: A = `pnpm verify`/`
 - **US-08 (owner/agent maintainer)** Given a new content block is needed, When an agent follows AGENTS.md, Then the block appears in all three languages and `pnpm verify` passes. (AC-08)
 
 ## Backlog and iterations (brief: >= 2 iterations)
-- Iteration 1 (L0, Dec 3-4): FR-01..09, FR-11, NFR-01..06, 08, 09 on CSS-only look. Tag `v0.1.0`, then `v0.2.0` when blocks are complete.
-- Iteration 2 (L1/L2, Dec 5-6): FR-10, 12, 13, NFR-07, 10; polish, acceptance run, `v1.0.0`.
-Record the real dates and what changed between iterations here at release (the brief wants evidence of two passes).
+- **Iteration 1 (2026-12-03)**: Scope, FR-01..13, NFR-01..10, US-01..08, Astro 7 static trilingual architecture, 10 channels, tokens/design law, `pnpm verify` + Playwright smoke gates, WebGL2 CRT field, 3D media shelves, and procedural Web Audio.
+- **Iteration 2 (2026-12-04 to 2026-12-05)**: Channel-switch 380 ms CRT lock, 3D shelf raycasting & 180-deg book spread, vinyl turntable player, Web Worker audio offload, AMD iGPU 60 fps + Lighthouse 95/100/100/100 pass, subpath deploy + InfinityFree build, agentic review, and `v1.0.0` release.

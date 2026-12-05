@@ -130,9 +130,3 @@ export function crossfadePcm(ch: Float32Array, sr: number, sec: number): Float32
   for (let i = 0; i < xf; i++) ch[i] = (ch[i] ?? 0) * (i / xf) + (ch[ch.length - xf + i] ?? 0) * (1 - i / xf)
   return ch
 }
-
-/** Seamless loop-boundary crossfade (in-place). */
-export function crossfadeLoop(buf: AudioBuffer, sec: number): AudioBuffer {
-  crossfadePcm(buf.getChannelData(0), buf.sampleRate, sec)
-  return buf
-}

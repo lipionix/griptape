@@ -1,0 +1,31 @@
+flowchart TB
+  subgraph Build["Build-Time Layer (Astro 7 Static + TypeScript 6)"]
+    I18N["src/i18n/ (en, kk, ru JSON + locales.ts)"]
+    BLOCKS["src/blocks/ (10 Channel Folders + data.ts)"]
+    COMP["src/components/ (Hud, Channel, ChannelRail, MediaShelf, Figure)"]
+    LAYOUT["src/layouts/Base.astro + src/styles/tokens.css"]
+    PAGES["src/pages/ (index, [locale]/index, 404, sitemap.xml)"]
+    I18N --> PAGES
+    BLOCKS --> COMP --> LAYOUT --> PAGES
+  end
+
+  PAGES -->|"pnpm build"| DIST["dist/ (Pure Static HTML, CSS, JS, WOFF2, AVIF/WebP)"]
+
+  subgraph Runtime["Browser Runtime (Zero Server Dependencies)"]
+    BOOT["src/client/boot.ts"]
+    NAV["src/client/nav.ts + lang.ts + remote.ts"]
+    CURSOR["src/client/cursor.ts + etch.ts + clickfx.ts"]
+    EGGS["src/client/eggs.ts + breach.ts + service.ts (Lazy)"]
+    SOUND["src/client/sound/ (Web Audio + synth.worker.ts)"]
+    GL["src/gl/screen.ts (1 WebGL2 Field: sim + display)"]
+    FX["src/effects/ (media3d Three.js + viking + scramble)"]
+    LIB["src/lib/ (ticker 1-rAF, tier, prefs, tokens, pointer)"]
+
+    BOOT --> NAV & CURSOR & EGGS & SOUND & GL & FX
+    NAV --> GL & LIB
+    GL --> LIB
+    FX --> LIB
+    SOUND --> LIB
+  end
+
+  DIST --> Runtime

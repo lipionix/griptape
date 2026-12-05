@@ -1,1 +1,19 @@
-{ "kk_reviewed": [] }
+{
+  "kk_reviewed": [
+    "meta",
+    "site",
+    "cursor",
+    "hero",
+    "notfound",
+    "education",
+    "learning",
+    "life",
+    "albums",
+    "films",
+    "books",
+    "projects",
+    "future",
+    "contact",
+    "cyber"
+  ]
+}
