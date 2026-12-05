@@ -60,13 +60,13 @@
   --foot-h: 40px; /* bottom channel rail height */
   --ch-gap: clamp(8px, 2.2dvh, 24px); /* channel frame vertical gap */
   --stage-h: clamp(200px, 38dvh, 420px); /* 3D shelf stage mobile/fallback height */
-  --stage-wide-h: clamp(190px, 39dvh, 460px); /* 3D full-width stage height */
+  --stage-min-h: clamp(190px, 36dvh, 340px); /* 3D shelf flexible stage floor */
   --life-stage-h: clamp(230px, 44dvh, 384px); /* CH-04 specimen stage height */
   --aperture-h: clamp(210px, 42dvh, 344px); /* CH-08 project aperture min-height */
   --future-h: clamp(250px, 50dvh, 440px); /* CH-09 future stage min-height */
   --sky-h: clamp(72px, 16dvh, 144px); /* CH-09 viking arena min-height */
-  --deck-readout-h: clamp(56px, 10dvh, 96px); /* MediaDeck readout min-height */
-  --media-max-h: clamp(100px, 20dvh, 240px); /* inline photo/screenshot max height */
+  --media-max-h: clamp(100px, 20dvh, 240px); /* inline photo max height */
+  --project-shot-h: clamp(160px, 32dvh, 340px); /* CH-08 project screenshot max height */
 
   --crt: 0.75; /* master CRT dial 0..1 (?crt= overrides) */
 

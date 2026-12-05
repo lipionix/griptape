@@ -96,7 +96,8 @@ const titleId = `${block.id}-title`
 }
 .body {
   display: grid;
-  align-content: center;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
   min-width: 0;
   min-height: 0;
 }

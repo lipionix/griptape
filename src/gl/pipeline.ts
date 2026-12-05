@@ -42,6 +42,9 @@ export interface DisplayDraw {
   tapeOut: Float32Array
   degauss: number
   cyber: Float32Array
+  quietPxBuf: Float32Array
+  capBuf: Float32Array
+  qn: number
 }
 
 export function createPipeline(gl: WebGL2RenderingContext) {
@@ -105,6 +108,9 @@ export function createPipeline(gl: WebGL2RenderingContext) {
       gl.uniform4fv(u.d.uTape, p.tapeOut)
       gl.uniform1f(u.d.uDegauss, p.degauss)
       gl.uniform2fv(u.d.uCyber, p.cyber)
+      gl.uniform4fv(u.d.uQuiet, p.quietPxBuf)
+      gl.uniform1fv(u.d.uQuietCap, p.capBuf)
+      gl.uniform1i(u.d.uQuietN, p.qn)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
   }

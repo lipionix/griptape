@@ -42,8 +42,8 @@ const words = ['Papanatas', 'griptape', 'Omarchy', 'Almaty', 'Anki']
         )}
       </div>
 
-      <div class="aperture brackets" data-capture data-words={JSON.stringify(words)}>
-        <div class="steps" aria-hidden="true" data-quiet>
+      <div class="aperture brackets" data-capture data-quiet data-words={JSON.stringify(words)}>
+        <div class="steps" aria-hidden="true">
           <span class="step">01 {t('projects.step_1')}</span>
           <span class="arrow">→</span>
           <span class="step is-sig">02 {t('projects.step_2')}</span>
@@ -60,7 +60,7 @@ const words = ['Papanatas', 'griptape', 'Omarchy', 'Almaty', 'Anki']
             {words[0]}
           </span>
         </div>
-        <div class="bar" data-quiet>
+        <div class="bar">
           <button type="button" class="cap-btn" data-cap-btn>
             {t('projects.capture_btn')}
           </button>
@@ -191,10 +191,10 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-capture]')) {
 }
 .shot {
   width: fit-content;
-  max-width: min(100%, calc(var(--spacing) * 108));
+  max-width: 100%;
 }
 .shot :global(img) {
-  max-height: var(--media-max-h);
+  max-height: var(--project-shot-h);
   width: auto;
   max-width: 100%;
 }

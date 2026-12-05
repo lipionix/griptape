@@ -23,13 +23,16 @@ const totalStr = String(items.length).padStart(2, '0')
 <div class="deck" data-deck data-quiet>
   <div class="readout" aria-live="polite">
     {items.map((item, i) => (
-      <div class="info" data-info={i} hidden={i !== 0}>
+      <div
+        class="info"
+        data-info={i}
+        data-active={i === 0 ? 'true' : 'false'}
+        aria-hidden={i !== 0 ? 'true' : undefined}
+        inert={i !== 0 || undefined}
+      >
         <p class="pt glitch">{caption(item)}</p>
         <p class="pc">{creatorOf(item)}</p>
         {item.note && <p class="pn">{pick(item.note, locale)}</p>}
-        {kind === 'vinyl' && item.track && (
-          <TrackBtn idx={i} track={item.track} playLabel={t('albums.play_track')} stopLabel={t('albums.stop_track')} />
-        )}
       </div>
     ))}
   </div>
@@ -38,16 +41,39 @@ const totalStr = String(items.length).padStart(2, '0')
     <span class="counter" aria-hidden="true"> <span class="counter-cur" data-counter-cur>01</span>/{totalStr} </span>
     <div class="transport">
       <button type="button" class="nav-btn" data-prev aria-label={t('site.prev')}>‹</button>
-      <button
-        type="button"
-        class="act-btn"
-        data-inspect
-        data-label-open={inspectLabel}
-        data-label-close={closeLabel}
-        aria-pressed="false"
-      >
-        {inspectLabel}
-      </button>
+      {kind === 'vinyl' ? (
+        <div class="track-stack">
+          {items.map((item, i) => (
+            <span
+              class="track-slot"
+              data-track-slot={i}
+              data-active={i === 0 ? 'true' : 'false'}
+              aria-hidden={i !== 0 ? 'true' : undefined}
+              inert={i !== 0 || undefined}
+            >
+              {item.track && (
+                <TrackBtn
+                  idx={i}
+                  track={item.track}
+                  playLabel={t('albums.play_track')}
+                  stopLabel={t('albums.stop_track')}
+                />
+              )}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <button
+          type="button"
+          class="act-btn"
+          data-inspect
+          data-label-open={inspectLabel}
+          data-label-close={closeLabel}
+          aria-pressed="false"
+        >
+          {inspectLabel}
+        </button>
+      )}
       <button type="button" class="nav-btn" data-next aria-label={t('site.next')}>›</button>
     </div>
   </div>
@@ -66,17 +92,19 @@ const totalStr = String(items.length).padStart(2, '0')
 .readout {
   min-width: 0;
   flex: 1 1 auto;
-  min-height: var(--deck-readout-h);
   display: grid;
-  align-content: center;
+  align-items: center;
 }
 .info {
+  grid-area: 1 / 1;
   display: grid;
   gap: var(--spacing);
   min-width: 0;
 }
-.info[hidden] {
-  display: none;
+.info[data-active="false"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 .info[data-enter] .pt {
   animation: title-swap var(--dur-print) steps(6, end) both;
@@ -138,6 +166,20 @@ const totalStr = String(items.length).padStart(2, '0')
   display: inline-flex;
   align-items: center;
   gap: calc(var(--spacing) * 2);
+}
+.track-stack {
+  display: grid;
+  align-items: center;
+}
+.track-slot {
+  grid-area: 1 / 1;
+  display: flex;
+  justify-content: center;
+}
+.track-slot[data-active="false"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 .nav-btn,
 .act-btn {

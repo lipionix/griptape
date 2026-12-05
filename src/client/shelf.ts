@@ -2,6 +2,7 @@
 export function initShelves() {
   for (const shelf of document.querySelectorAll<HTMLElement>('.shelf')) {
     const infos = [...shelf.querySelectorAll<HTMLElement>('[data-info]')]
+    const trackSlots = [...shelf.querySelectorAll<HTMLElement>('[data-track-slot]')]
     const cards = [...shelf.querySelectorAll<HTMLButtonElement>('[data-select]')]
     const artists = [...shelf.querySelectorAll<HTMLButtonElement>('[data-artist-jump]')]
     const inspectBtn = shelf.querySelector<HTMLButtonElement>('[data-inspect]')
@@ -25,16 +26,28 @@ export function initShelves() {
       }
       for (let i = 0; i < infos.length; i++) {
         const el = infos[i]
-        if (!el) continue
-        el.hidden = i !== idx
-        if (i === idx) {
-          el.removeAttribute('data-enter')
-          void el.offsetWidth
-          el.setAttribute('data-enter', '')
-          const titleEl = el.querySelector<HTMLElement>('.pt')
-          if (titleEl) dispatchEvent(new CustomEvent('pixel:etch', { detail: titleEl }))
+        const active = i === idx
+        if (el) {
+          el.dataset.active = String(active)
+          el.inert = !active
+          if (active) el.removeAttribute('aria-hidden')
+          else el.setAttribute('aria-hidden', 'true')
+          if (active) {
+            el.removeAttribute('data-enter')
+            void el.offsetWidth
+            el.setAttribute('data-enter', '')
+            const titleEl = el.querySelector<HTMLElement>('.pt')
+            if (titleEl) dispatchEvent(new CustomEvent('pixel:etch', { detail: titleEl }))
+          }
         }
-        cards[i]?.setAttribute('aria-pressed', String(i === idx))
+        const slot = trackSlots[i]
+        if (slot) {
+          slot.dataset.active = String(active)
+          slot.inert = !active
+          if (active) slot.removeAttribute('aria-hidden')
+          else slot.setAttribute('aria-hidden', 'true')
+        }
+        cards[i]?.setAttribute('aria-pressed', String(active))
       }
       const li = shelf.querySelector<HTMLElement>(`li[data-idx="${idx}"]`)
       const creator = li?.dataset.sub

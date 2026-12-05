@@ -75,14 +75,18 @@ export function createShelfRenderer(tokens: Tokens) {
   const setCameraFor = (kind: Kind, aspect: number, openX: number) => {
     camera.aspect = aspect
     const narrow = aspect < 1.15
-    camera.position.z =
+    const baseZ =
       kind === 'vhs'
-        ? (narrow ? 7.6 : 5.8) - openX * 0.2
+        ? (narrow ? 8.3 : 5.8) - openX * 0.2
         : kind === 'vinyl'
           ? (narrow ? 8.2 : 6.9) - openX * 0.2
           : narrow
-            ? 8.8 - openX * 1.2
+            ? 8.9 - openX * 1.1
             : 8.4 - openX * 1.65
+    const wantW = kind === 'book' ? 1.55 + openX * 1.2 : kind === 'vhs' ? 2.3 : 2.15
+    const objZ = kind === 'book' ? 1.08 + openX * 0.2 : 0.8 + openX * 0.2
+    const fitZ = objZ + wantW / (2 * Math.tan((camera.fov * Math.PI) / 360) * Math.max(aspect, 0.45))
+    camera.position.z = Math.max(baseZ, fitZ)
     camera.updateProjectionMatrix()
   }
   const post = createPost(tokens)

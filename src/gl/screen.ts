@@ -47,11 +47,12 @@ export function mountScreen(
   const { tier, tokens } = opts
   const full = tier === 'full'
   const cell = Math.round(tokens.cellPx * (tier === 'lite' ? 1.5 : 1)) // fixed for the session
+  const bendFor = () => (full && cssW >= 768 && cssW >= cssH ? 0.1 * tokens.crt : 0)
   const q: Quality = {
     dpr: 1, // field cells are 6-10px chunky LED pixels; dpr 1 cuts fragment work 2.25x with zero visual loss
     fpsCap: full ? 60 : 30,
     bloom: full ? 1 : 0,
-    bend: full ? 0.1 * tokens.crt : 0,
+    bend: 0,
   }
 
   const pipe = createPipeline(gl)
@@ -68,8 +69,10 @@ export function mountScreen(
   let quiet: Rect[] = []
 
   function resize() {
-    cssW = innerWidth
-    cssH = Math.max(innerHeight, document.documentElement.clientHeight)
+    const cr = canvas.getBoundingClientRect()
+    cssW = Math.round(cr.width) || innerWidth
+    cssH = Math.round(cr.height) || innerHeight
+    q.bend = bendFor()
     const cw = Math.round(cssW * q.dpr)
     const ch = Math.round(cssH * q.dpr)
     if (canvas.width !== cw || canvas.height !== ch) {
@@ -105,6 +108,7 @@ export function mountScreen(
   let introT0 = opts.introT0 ?? -1e9 // performance.now() when the intro started
 
   const quietBuf = new Float32Array(MAX_QUIET * 4)
+  const quietPxBuf = new Float32Array(MAX_QUIET * 4)
   const capBuf = new Float32Array(MAX_QUIET)
   const phosBuf = new Float32Array(tokens.phos.flat())
 
@@ -140,6 +144,7 @@ export function mountScreen(
       if (r.x1 <= r.x0 || r.y1 <= r.y0 || r.x1 < 0 || r.x0 > cssW || r.y1 - sy < 0 || r.y0 - sy > cssH) continue
       const rBend = bendRect(r, sy, cssW, cssH, q.bend)
       capBuf[qn] = r.cap
+      quietPxBuf.set([r.x0, r.y0 - sy, r.x1, r.y1 - sy], qn * 4)
       quietBuf.set([rBend.x0 / cell, rBend.y0 / cell, rBend.x1 / cell, rBend.y1 / cell], qn++ * 4)
     }
 
@@ -180,6 +185,9 @@ export function mountScreen(
       tapeOut: tape.out,
       degauss: tape.degaussVal,
       cyber: tape.cyber,
+      quietPxBuf,
+      capBuf,
+      qn,
     })
     tg.swap()
   }
@@ -238,7 +246,7 @@ export function mountScreen(
     },
     setCrt(v) {
       tokens.crt = Math.max(0, Math.min(1, v))
-      q.bend = full ? 0.1 * tokens.crt : 0
+      q.bend = bendFor()
       renderOnce()
     },
     destroy() {

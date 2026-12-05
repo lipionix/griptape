@@ -36,4 +36,7 @@ export const DISP_U = [
   'uTape',
   'uDegauss',
   'uCyber',
+  'uQuiet',
+  'uQuietCap',
+  'uQuietN',
 ] as const

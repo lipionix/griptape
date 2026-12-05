@@ -29,8 +29,9 @@ const t = useT(locale)
   grid-template-rows: minmax(var(--sky-h), 1fr) auto auto;
   gap: calc(var(--spacing) * 6);
   width: 100%;
+  height: 100%;
   min-height: var(--future-h);
-  align-content: end;
+  align-self: stretch;
 }
 .sky {
   position: relative;
@@ -81,9 +82,6 @@ const t = useT(locale)
   color: var(--color-ink);
 }
 @media (max-width: 720px) {
-  .future {
-    min-height: calc(var(--spacing) * 80);
-  }
   .horizon {
     grid-template-columns: 1fr;
     gap: calc(var(--spacing) * 3);

@@ -261,17 +261,26 @@ export function buildModel(kind: Kind, l: Label, fonts: Fonts, onLoad?: () => vo
   body.add(at(spine, -bw / 2, 0, 0))
   for (const ry of [-bh * 0.34, bh * 0.34])
     body.add(at(new Mesh(geo(new BoxGeometry(0.068, 0.028, bd + 0.05)), matte(0x6b6860)), -bw / 2, ry, 0))
-  // Hinged front cover (inside face carries the printed left frontispiece page)
-  const hinge = at(new Group(), -bw / 2, 0, bd / 2)
+  // Hinged front cover + inner left page sheet mirrored identically to the right page block
+  const hinge = at(new Group(), -bw / 2, 0, bd / 2 - 0.006)
   const frontCover = new Mesh(geo(new BoxGeometry(bw, bh, 0.032)), [
     coverMat,
     coverMat,
     coverMat,
     coverMat,
     frontMat,
-    leftPageMat,
+    coverMat,
   ])
   hinge.add(at(frontCover, bw / 2, 0, 0))
+  const leftPage = new Mesh(geo(new BoxGeometry(bw - 0.07, bh - 0.09, 0.004)), [
+    pageSides,
+    pageSides,
+    pageSides,
+    pageSides,
+    pageSides,
+    leftPageMat,
+  ])
+  hinge.add(at(leftPage, bw / 2 + 0.025, 0, -0.017))
   body.add(hinge)
   return { root, body, spin: [], spinRates: [], hinge, bookDim: { bw, bh, bd }, bookPages, setFade, dispose }
 }

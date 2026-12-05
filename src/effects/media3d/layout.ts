@@ -33,6 +33,8 @@ export function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean
   const visible: Model[] = []
   let spinning = false
   const total = s.models.length
+  const aspect = s.rect.height > 0 ? s.rect.width / s.rect.height : 2
+  const narrow = aspect < 1.25
   const maxSpan = total <= 4 ? 2.02 : 3.35
   const fadeStart = total <= 4 ? 1.35 : 2.3
   for (let i = 0; i < total; i++) {
@@ -55,17 +57,19 @@ export function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean
     let fade = 1
     if (s.kind === 'vinyl') {
       edgeScale = 1 - smoothEdge(2.1, 2.85, absO)
-      x = offIdx * 1.55 + sign * 0.3 * (1 - focus) - 0.16 * focus - 0.14 * s.openX * focus
+      if (narrow) fade = 1 - smoothEdge(0.7, 1.3, absO)
+      x = offIdx * (narrow ? 1.75 : 1.55) + sign * 0.3 * (1 - focus) - 0.16 * focus - 0.14 * s.openX * focus
       y = 0.04 * focus - absO * 0.07
-      z = -absO * 0.92 + 0.8 * focus + 0.2 * s.openX * focus
+      z = -absO * (narrow ? 1.25 : 0.92) + 0.8 * focus + 0.2 * s.openX * focus
       rotX = 0.03 - s.ty * 0.2 * focus
       rotY = -sign * 0.62 * (1 - focus) + s.tx * 0.3 * focus
       rotZ = -offIdx * 0.03
       baseScale = 1.0 + 0.12 * focus + 0.05 * s.openX * focus
     } else if (s.kind === 'vhs') {
-      x = offIdx * 1.65
+      if (narrow) fade = 1 - smoothEdge(0.55, 1.05, absO)
+      x = offIdx * (narrow ? 1.9 : 1.65)
       y = 0.04 * focus - absO * 0.1
-      z = -absO * 1.35 + 0.75 * focus + 0.25 * s.openX * focus
+      z = -absO * (narrow ? 1.75 : 1.35) + 0.75 * focus + 0.25 * s.openX * focus
       rotY = -sign * 0.82 * (1 - focus) + s.tx * 0.32 * focus
       rotZ = -offIdx * 0.04
       rotX = 0.05 - 0.03 * focus - s.ty * 0.2 * focus + 0.1 * s.openX * focus
@@ -76,8 +80,9 @@ export function layoutStage(s: StageDraw): { visible: Model[]; spinning: boolean
       const coverAngle = (0.22 * focus + (Math.PI - 0.22) * op) * focus
       const swing = Math.sin(coverAngle) * op
       edgeScale = 1
-      fade = 1 - smoothEdge(3.0, 3.48, absO)
-      x = offIdx * 1.04 + sign * (0.46 + 1.35 * s.openX) * (1 - focus) + bw * 0.5 * op
+      fade = narrow ? 1 - smoothEdge(0.95, 1.55, absO) : 1 - smoothEdge(3.0, 3.48, absO)
+      if (s.openX > 0.05 && focus < 0.5) fade *= 1 - s.openX * 0.85
+      x = offIdx * (narrow ? 1.18 : 1.04) + sign * (0.46 + 1.35 * s.openX) * (1 - focus) + bw * 0.5 * op
       y = 0.06 * focus * (1 - s.openX) - absO * 0.02
       z = -0.8 * (1 - focus) - absO * 0.24 + 1.08 * focus + 0.2 * op - swing * 1.15
       rotX = (0.04 - s.ty * 0.24 * focus) * (1 - op)

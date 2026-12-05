@@ -1,3 +1,5 @@
+import { MAX_QUIET } from './sim'
+
 // Pass B (screen-resolution CRT display): barrel bend, LED cell lattice, chromatic fringe, bloom, scanlines,
 // tape rewind/catch/tear + GPU static/blue-sync/tracking-bar, degauss coil wave, Relic/Blackwall, and GPU grain.
 // Uniforms: uTape = (rewind, catch, tear, stepSeed24); uDegauss = 0..1; uCyber = (relic, blackwall).
@@ -21,6 +23,9 @@ uniform vec3 uSignal;
 uniform vec4 uTape;
 uniform float uDegauss;
 uniform vec2 uCyber;
+uniform vec4 uQuiet[${MAX_QUIET}];
+uniform float uQuietCap[${MAX_QUIET}];
+uniform int uQuietN;
 out vec4 o;
 
 vec3 pal(float l) {
@@ -73,6 +78,11 @@ void main() {
   for (int k = 1; k <= 4; k++) {
     if (rew <= 0.0) break;
     l = max(l, floor(lvlAt(cid - vec2(float(k), 0.0)) * (1.0 - float(k) * 0.2) * rew + 0.5));
+  }
+  for (int i = 0; i < ${MAX_QUIET}; i++) {
+    if (i >= uQuietN) break;
+    vec4 qr = uQuiet[i];
+    if (px.x >= qr.x && px.x <= qr.z && px.y >= qr.y && px.y <= qr.w) l = min(l, uQuietCap[i]);
   }
   vec3 col = pal(l);
 
