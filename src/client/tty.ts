@@ -1,8 +1,24 @@
-/** Lazy-loaded tty1 drop-in terminal with vim trap (:q!), command history, and mobile quick chips. */
+/** Lazy-loaded tty1 terminal: unified CRT shell, Tab autocomplete, Ctrl+L clear, and authentic vim trap. */
 import { createSecretDialog, readSecretCopy, SECRETS, type SecretCtx } from './secret-ui'
 
 const CH_IDS = ['hero', 'education', 'learning', 'life', 'albums', 'films', 'books', 'projects', 'future', 'contact']
-const CHIPS = ['help', 'ls', 'neofetch', 'vim', ':q!', 'pong', 'breach', 'service'] as const
+const CMDS = [
+  'help',
+  'ls',
+  'whoami',
+  'neofetch',
+  'ch',
+  'capture',
+  'vim',
+  'pong',
+  'breach',
+  'service',
+  'degauss',
+  'clear',
+  'exit',
+] as const
+const CHIPS = ['help', 'ls', 'neofetch', 'vim', 'pong', 'service'] as const
+const VIM_EXIT = new Set([':q!', ':wq', ':wq!', ':x', ':qa!', 'ZZ', 'ZQ'])
 
 export function openTtyModal(ctx: SecretCtx): void {
   const copy = readSecretCopy()
@@ -34,6 +50,9 @@ export function openTtyModal(ctx: SecretCtx): void {
   closeBtn.addEventListener('click', () => close())
   head.append(title, closeBtn)
 
+  const screen = document.createElement('div')
+  screen.className = 'tty-screen'
+
   const log = document.createElement('div')
   log.className = 'tty-log'
   log.setAttribute('role', 'log')
@@ -51,13 +70,13 @@ export function openTtyModal(ctx: SecretCtx): void {
   input.autocomplete = 'off'
   input.spellcheck = false
   input.ariaLabel = 'Terminal command'
-  input.placeholder = 'help'
   const runBtn = document.createElement('button')
   runBtn.type = 'submit'
-  runBtn.className = 'sec-btn inv'
+  runBtn.className = 'sec-btn inv tty-run'
   runBtn.dataset.quietClick = '1'
   runBtn.textContent = copy.ttyRun
   form.append(prompt, input, runBtn)
+  screen.append(log, form)
 
   const chips = document.createElement('div')
   chips.className = 'tty-chips'
@@ -76,8 +95,9 @@ export function openTtyModal(ctx: SecretCtx): void {
   }
 
   const syncPrompt = () => {
-    prompt.textContent = inVim ? 'VIM:' : 'tty1:$'
-    input.placeholder = inVim ? ':q!' : 'help'
+    prompt.textContent = inVim ? '' : 'tty1:$'
+    prompt.hidden = inVim
+    screen.dataset.vim = inVim ? '1' : ''
   }
 
   const ping = (kind: 'ok' | 'ping' | 'warn' | 'tty') => dispatchEvent(new CustomEvent('tv:egg', { detail: { kind } }))
@@ -88,18 +108,26 @@ export function openTtyModal(ctx: SecretCtx): void {
     history.unshift(cmd)
     if (history.length > 24) history.pop()
     histIdx = -1
-    print(`${inVim ? '[vim]' : '$'} ${cmd}`, 'cmd')
+    if (!inVim) print(`tty1:$ ${cmd}`, 'cmd')
 
     if (inVim) {
-      if (cmd === ':q!' || cmd === ':wq' || cmd === ':x' || cmd === 'ZQ') {
+      if (VIM_EXIT.has(cmd)) {
         inVim = false
         syncPrompt()
-        print('escaped vim cleanly.', 'sig')
+        log.textContent = ''
+        print('tty1:$ vim /etc/griptape.conf', 'cmd')
+        print('[exited 0]', 'sig')
         ping('ok')
-        ctx.mark('vim', 'VIM ESCAPED', ':q! // clean exit', 'degauss')
+        ctx.mark('vim', 'VIM ESCAPED', 'tty1 // clean exit', 'degauss')
         return
       }
-      print('E37: No write since last change (type :q! to override)', 'sig')
+      if (cmd === ':q' || cmd === ':qa') {
+        print('E37: No write since last change (add ! to override)', 'sig')
+      } else if (cmd === ':w') {
+        print('E45: "readonly" option is set', 'sig')
+      } else {
+        print(`E492: Not an editor command: ${cmd}`, 'sig')
+      }
       ping('warn')
       return
     }
@@ -110,20 +138,20 @@ export function openTtyModal(ctx: SecretCtx): void {
 
     if (headCmd === 'help') {
       ping('ping')
-      print('cmds: help | ls | whoami | neofetch | ch 00..10 | capture <word>')
-      print('      vim | pong | breach | service | degauss | clear | exit')
+      print('help | ls | whoami | neofetch | ch 00..10 | capture <word>')
+      print('vim | pong | breach | service | degauss | clear | exit')
     } else if (headCmd === 'ls') {
       ping('ping')
       print('hero/  education/  learning/  life/  albums/  films/  books/  projects/  future/  contact/')
-      print(`.secrets  [${ctx.found.size}/${SECRETS.length} - run "service" to inspect]`, 'sig')
+      print(`.secrets  [${ctx.found.size}/${SECRETS.length}]`, 'sig')
     } else if (headCmd === 'whoami') {
       ping('ping')
       print('alexander // kbtu almaty // linux + devops + sre')
     } else if (headCmd === 'neofetch') {
       ping('ok')
-      print('OS: Omarchy Arch Linux (static CRT edition)')
+      print('OS: Omarchy Arch Linux (static CRT)')
       print('Shell: griptape tty1 // WebGL2 + Three.js + WebAudio')
-      print(`Signals: ${ctx.found.size}/${SECRETS.length} nodes unlocked`)
+      print(`Nodes: ${ctx.found.size}/${SECRETS.length}`)
     } else if (headCmd === 'clear') {
       ping('ping')
       log.textContent = ''
@@ -145,9 +173,11 @@ export function openTtyModal(ctx: SecretCtx): void {
     } else if (headCmd === 'vim' || headCmd === 'vi' || headCmd === 'nvim') {
       inVim = true
       syncPrompt()
+      log.textContent = ''
       print('~')
-      print('~  VIM - trapped in /etc/griptape.conf')
-      print('~  Esc will not save you. Type :q! to exit.', 'sig')
+      print('~  VIM - Vi IMproved')
+      print('~  /etc/griptape.conf [readonly]')
+      print('~')
       ping('tty')
     } else if (headCmd === 'ch') {
       const n = Number(arg)
@@ -171,19 +201,19 @@ export function openTtyModal(ctx: SecretCtx): void {
         return
       }
       dispatchEvent(new CustomEvent('tty:capture', { detail: { word: arg } }))
-      print(`sent "${arg.slice(0, 28)}" to CH-08 capture buffer.`, 'sig')
+      print(`captured "${arg.slice(0, 28)}"`, 'sig')
     } else if (cmd.toLowerCase().startsWith('sudo rm -rf') || cmd.toLowerCase().startsWith('rm -rf')) {
       ping('warn')
       ctx.host.blackwall()
       print('rm: purging /ch-01..10...', 'sig')
       later(420, () => print('kernel: write fault on /dev/crt0'))
-      later(920, () => print('nice try - read-only static filesystem.', 'sig'))
+      later(920, () => print('read-only static filesystem.', 'sig'))
     } else if (headCmd === 'sudo') {
       ping('warn')
       print('uid=0 denied: visitor is not in the sudoers file.', 'sig')
     } else {
       ping('warn')
-      print(`tty1: command not found: ${headCmd} (type "help")`)
+      print(`tty1: not found: ${headCmd}`)
     }
   }
 
@@ -200,6 +230,8 @@ export function openTtyModal(ctx: SecretCtx): void {
     chips.append(b)
   }
 
+  screen.addEventListener('click', () => input.focus())
+
   form.addEventListener('submit', (e) => {
     e.preventDefault()
     const val = input.value
@@ -211,8 +243,21 @@ export function openTtyModal(ctx: SecretCtx): void {
     if (e.key === 'Escape' && inVim) {
       e.preventDefault()
       e.stopPropagation()
-      ping('warn')
-      print('-- NORMAL -- (Esc will not exit vim; type :q!)', 'sig')
+      ping('ping')
+      print('-- NORMAL --')
+      return
+    }
+    if (e.ctrlKey && e.key.toLowerCase() === 'l') {
+      e.preventDefault()
+      if (!inVim) log.textContent = ''
+      return
+    }
+    if (e.key === 'Tab' && !inVim) {
+      e.preventDefault()
+      const cur = input.value.trim().toLowerCase()
+      if (!cur) return
+      const match = CMDS.find((c) => c.startsWith(cur))
+      if (match) input.value = match === 'ch' || match === 'capture' ? `${match} ` : match
       return
     }
     if (e.key === 'ArrowUp' && history.length) {
@@ -226,10 +271,10 @@ export function openTtyModal(ctx: SecretCtx): void {
     }
   })
 
-  print('GRIPTAPE TTY1 // STATIC BROADCAST SHELL')
+  print('GRIPTAPE TTY1 // ARCH LINUX (STATIC)')
   print(copy.ttyWelcome)
 
-  card.append(head, log, form, chips)
+  card.append(head, screen, chips)
   open()
   input.focus()
 }

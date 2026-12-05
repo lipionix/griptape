@@ -64,6 +64,8 @@ export function openBreach(onSuccess: (copy: BreachCopy) => void): void {
 
   const close = () => {
     clearTimeout(closeTimer)
+    const osd = dialog.querySelector<HTMLElement>('[data-osd]')
+    if (osd) document.body.append(osd)
     dialog.close()
     dialog.remove()
     activeClose = null

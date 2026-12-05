@@ -148,9 +148,12 @@ export function mountCursor(cell: number): () => void {
         return
       }
       const d = Math.min(dt, 0.05)
+      const holdMs = holdOnBg ? performance.now() - holdAt : 0
+      const scanning = holdOnBg && holdMs > 140
 
       let goal: number[]
-      if (target?.isConnected && targetRect) {
+      if (scanning) goal = [pointer.x - cell, pointer.y - cell, cell * 2, cell * 2]
+      else if (target?.isConnected && targetRect) {
         const inset = pressed ? -2 : OUTSET
         goal = [
           targetRect.left - inset,
@@ -202,8 +205,6 @@ export function mountCursor(cell: number): () => void {
       }
 
       // Hold-to-scan Kiroshi Optics crosshair (> 140ms hold; locks at 520ms)
-      const holdMs = holdOnBg ? performance.now() - holdAt : 0
-      const scanning = holdOnBg && holdMs > 140
       xhair.hidden = !scanning
       if (scanning) {
         xh.style.transform = `translate3d(0, ${Math.round(pointer.y)}px, 0)`
@@ -263,9 +264,12 @@ export function mountCursor(cell: number): () => void {
         el.style.height = `${hh}px`
         lastH = hh
       }
-      el.toggleAttribute('data-on', !!target)
+      el.toggleAttribute('data-on', !!target && !scanning)
       el.toggleAttribute('data-press', pressed)
-      if (mode) el.dataset.mode = mode
+      el.toggleAttribute('data-flip', pointer.x > innerWidth * 0.62)
+      if (scanning) el.dataset.scan = scanLocked ? 'lock' : '1'
+      else delete el.dataset.scan
+      if (mode && !scanning) el.dataset.mode = mode
       else delete el.dataset.mode
 
       let label = target instanceof HTMLElement ? (target.dataset.mark ?? '') : ''

@@ -167,8 +167,8 @@
       "d_valhalla": "CH-09: throw the Viking for 3 wall/ceiling bounces in one throw.",
       "c_breach": "Scan the CH-10 privacy box, then crack the 4x4 hex matrix.",
       "d_breach": "Open Breach Protocol (signal meter or CH-00) and upload the 3-byte daemon.",
-      "c_vim": "Open tty1 (backtick or ~/cwd), enter vim, and escape cleanly.",
-      "d_vim": "Open tty1, run vim, then type :q! to exit.",
+      "c_vim": "Open tty1, launch vim, and find your way out.",
+      "d_vim": "Open tty1 (backtick or ~/cwd), run vim, and exit the editor.",
       "c_pong": "Beat the CRT paddle to 3 points in service diagnostics.",
       "d_pong": "Launch CRT Pong from CH-00, tty1, or Konami code and score 3 points."
     }

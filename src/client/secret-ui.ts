@@ -100,6 +100,8 @@ export function createSecretDialog(
     if (closed) return
     closed = true
     onClose?.()
+    const osd = dialog.querySelector<HTMLElement>('[data-osd]')
+    if (osd) document.body.append(osd)
     if (dialog.open) dialog.close()
     dialog.remove()
     if (activeClose === close) activeClose = null
