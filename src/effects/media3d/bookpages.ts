@@ -188,6 +188,9 @@ export function createBookPages(l: Label, fonts: Fonts): BookPages {
         left.c.height = H
         right.c.width = W
         right.c.height = H
+        // WebGL2 texStorage2D is immutable: dispose the 2x2 GPU texture so Three.js allocates a fresh W x H texture
+        leftTex.dispose()
+        rightTex.dispose()
       }
       const idx = ((rawIdx % spreadCount) + spreadCount) % spreadCount
       state.spreadIdx = idx
