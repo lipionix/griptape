@@ -40,6 +40,7 @@ const pad = (i: number) => String(i + 1).padStart(2, '0')
         <button
           type="button"
           class="copy inv"
+          data-quiet
           data-copy={pick(item.text, locale)}
           data-label={t('contact.copy')}
           data-done={t('contact.copied')}
@@ -203,6 +204,7 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
 }
 .signoff {
   display: grid;
+  justify-self: end;
   justify-items: end;
   gap: calc(var(--spacing) * 3);
 }
@@ -239,6 +241,7 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
     grid-template-columns: 1fr;
   }
   .signoff {
+    justify-self: start;
     justify-items: start;
   }
 }

@@ -2,7 +2,7 @@
 import { bayer8 } from '../lib/glsl'
 import { stampDist, stampGate, stampWave } from './stamp'
 
-export const MAX_QUIET = 16
+export const MAX_QUIET = 24
 export const MAX_STAMPS = 8
 
 export const sim = /* glsl */ `#version 300 es
