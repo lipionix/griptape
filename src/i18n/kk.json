@@ -29,7 +29,8 @@
     "close_view": "Жабу",
     "prev": "Алдыңғы",
     "degauss": "CRT импульсі",
-    "crt_level": "CRT деңгейі"
+    "crt_level": "CRT деңгейі",
+    "service": "Сервис"
   },
   "cursor": {
     "open": "АШУ"

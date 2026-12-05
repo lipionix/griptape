@@ -71,14 +71,18 @@ export function stepMotion(
   w: number,
   h: number,
   onEvent: (ev: 'bonk' | 'bounce' | 'land') => void,
+  lowG = false,
 ): StepOutcome {
   const floor = Math.max(0, ah - h)
   const maxX = Math.max(0, aw - w)
+  const grav = lowG ? physics.GRAVITY * 0.34 : physics.GRAVITY
+  const wallB = lowG ? 0.72 : physics.WALL_BOUNCE
+  const floorB = lowG ? 0.62 : physics.BOUNCE
   const canExplode = (normal: number) =>
     b.armed && normal >= physics.EXPLODE_NORMAL && Math.hypot(b.vx, b.vy) >= physics.EXPLODE_SPEED
 
   if (!b.grounded) {
-    b.vy += physics.GRAVITY * dt
+    b.vy += grav * dt
     b.vx *= physics.AIR_DRAG
     b.x += b.vx * dt
     b.y += b.vy * dt
@@ -89,7 +93,7 @@ export function stepMotion(
       b.x = hitLeft ? 0 : maxX
       if (canExplode(Math.abs(b.vx))) return { kind: 'explode', nx: hitLeft ? 1 : -1, ny: 0 }
       if (Math.abs(b.vx) > 90) onEvent('bonk')
-      b.vx = (hitLeft ? 1 : -1) * Math.abs(b.vx) * physics.WALL_BOUNCE
+      b.vx = (hitLeft ? 1 : -1) * Math.abs(b.vx) * wallB
       b.vAngle = -b.vAngle * 0.6
       b.dir = hitLeft ? 1 : -1
     }
@@ -98,7 +102,7 @@ export function stepMotion(
       b.y = 0
       if (canExplode(Math.abs(b.vy))) return { kind: 'explode', nx: 0, ny: 1 }
       if (Math.abs(b.vy) > 90) onEvent('bonk')
-      b.vy = Math.abs(b.vy) * physics.BOUNCE
+      b.vy = Math.abs(b.vy) * floorB
     }
 
     if (b.y >= floor) {
@@ -108,7 +112,7 @@ export function stepMotion(
       b.armed = false
       if (Math.abs(b.vy) > 130) {
         onEvent('bounce')
-        b.vy = -b.vy * physics.BOUNCE
+        b.vy = -b.vy * floorB
         b.vx *= physics.FRICTION
         b.vAngle *= 0.45
       } else {

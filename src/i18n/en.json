@@ -29,7 +29,8 @@
     "close_view": "Close view",
     "prev": "Previous",
     "degauss": "Trigger CRT glitch",
-    "crt_level": "CRT intensity"
+    "crt_level": "CRT intensity",
+    "service": "Service"
   },
   "cursor": {
     "open": "OPEN"

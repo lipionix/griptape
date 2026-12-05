@@ -1,11 +1,11 @@
 # State
 
-Updated: 2026-12-05 (performance optimization pass: off-thread Web Worker audio synth, zero-alloc field loop, 3D shelf material/layout fixes). Keep under 30 lines; rewrite with current snapshot only.
+Updated: 2026-12-05 (reworked 8-node themed secrets hunt: CH-00 Service hub, tty1 terminal, CRT Pong, Kiroshi clues, Viking crown/low-G, real CH-08 capture). Keep under 30 lines; rewrite with current snapshot only.
 
 ## Current build
 - Astro 7 static, TS 6, en/kk/ru (`/` picker, trilingual 404, in-place locale morph), GitHub Pages subpath deploy (`.github/workflows/deploy.yml`).
 - 10 channels (`CH-01..10`): Hero + clock/directory, Education timeline, Learning tuner, Life visualizers, Music 3D vinyl arc + 10 procedural 8-bit tracks, Films 3D VHS rack (localized stickers), Books 3D open-spread quotes, Projects Omarchy monograph, Future horizon + interactive 8-bit Viking (drag/throw/explode), Contact signal-lock + holocall.
-- Shared WebGL2 CRT field (`screen.ts`), 380 ms `ch-tune` channel switch, boot raster reveal, cursor reticle + Kiroshi scan, procedural Web Audio engine (49 cues + ambient + vinyl), Breach Protocol modal, 10-egg hunt.
+- Shared WebGL2 CRT field (`screen.ts`), 380 ms `ch-tune` channel switch, boot raster reveal, cursor reticle + Kiroshi scan clues, procedural Web Audio engine (49 cues + ambient + vinyl), lazy 8-node secrets hunt (`CH-00` Service, `tty1`, CRT Pong, Breach Protocol).
 
 ## Known issues
 - fps only measured with software GL in headless Chrome.

@@ -74,6 +74,11 @@ const words = ['Papanatas', 'griptape', 'Omarchy', 'Almaty', 'Anki']
 </div>
 
 <script>
+let lastSel = ''
+document.addEventListener('selectionchange', () => {
+  const s = (window.getSelection()?.toString() ?? '').replace(/\s+/g, ' ').trim()
+  if (s.length >= 2) lastSel = s.slice(0, 28)
+})
 for (const box of document.querySelectorAll<HTMLElement>('[data-capture]')) {
   let words: string[] = []
   try {
@@ -85,13 +90,30 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-capture]')) {
   const count = box.querySelector<HTMLElement>('[data-cap-count]')
   const btn = box.querySelector<HTMLButtonElement>('[data-cap-btn]')
   let idx = 0
-  btn?.addEventListener('click', () => {
-    if (!words.length || !out) return
-    idx = (idx + 1) % words.length
-    out.textContent = words[idx] ?? ''
+  const show = (word: string, custom = false) => {
+    if (!out) return
+    out.textContent = word
     out.setAttribute('data-flash', '')
     setTimeout(() => out.removeAttribute('data-flash'), 240)
-    if (count) count.textContent = `0${idx + 1} / 0${words.length}`
+    if (count) count.textContent = custom ? 'LIVE' : `0${idx + 1} / 0${words.length}`
+  }
+  btn?.addEventListener('click', () => {
+    if (!words.length || !out) return
+    const live = (window.getSelection()?.toString() ?? '').replace(/\s+/g, ' ').trim().slice(0, 28) || lastSel
+    if (live.length >= 2) {
+      lastSel = ''
+      show(live, true)
+      dispatchEvent(new CustomEvent('ch08:captured', { detail: { word: live } }))
+      return
+    }
+    idx = (idx + 1) % words.length
+    show(words[idx] ?? '')
+  })
+  addEventListener('tty:capture', (e) => {
+    const word = (e as CustomEvent<{ word?: string }>).detail?.word?.trim().slice(0, 28)
+    if (!word) return
+    show(word, true)
+    dispatchEvent(new CustomEvent('ch08:captured', { detail: { word } }))
   })
 }
 </script>

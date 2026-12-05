@@ -7,6 +7,7 @@ const TYPING = 'input, textarea, select, [contenteditable]:not([contenteditable=
 export function initRemote(nav: Nav, enabled: () => boolean) {
   addEventListener('keydown', (e) => {
     if (!enabled() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
+    if (document.querySelector('dialog[open]')) return
     if (e.target instanceof Element && e.target.closest(TYPING)) return
     const list = nav.channels
     const at = Math.max(0, list.indexOf(nav.active() ?? list[0] ?? document.body))

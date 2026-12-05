@@ -29,7 +29,8 @@
     "close_view": "Закрыть",
     "prev": "Назад",
     "degauss": "Импульс размагничивания CRT",
-    "crt_level": "Интенсивность CRT"
+    "crt_level": "Интенсивность CRT",
+    "service": "Сервис"
   },
   "cursor": {
     "open": "ОТКРЫТЬ"

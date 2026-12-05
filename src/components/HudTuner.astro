@@ -31,6 +31,11 @@ const first = blocks[0]
             </a>
           </li>
         ))}
+        <li class="svc-row">
+          <button type="button" class="inv svc-btn" data-service-open>
+            <span aria-hidden="true">00</span> {t('site.service')}
+          </button>
+        </li>
       </ul>
     </nav>
   </details>
@@ -83,14 +88,28 @@ summary::-webkit-details-marker {
   border: 1px solid var(--color-line-strong);
   padding: calc(var(--spacing) * 2);
 }
-.menu a {
+.menu a,
+.menu .svc-btn {
   width: 100%;
   padding-inline: calc(var(--spacing) * 2);
   gap: calc(var(--spacing) * 2);
   white-space: normal;
+  text-align: left;
 }
-.menu a span {
+.menu a span,
+.menu .svc-btn span {
   color: var(--inv-muted);
+}
+.menu .svc-row {
+  margin-top: var(--spacing);
+  padding-top: var(--spacing);
+  border-top: 1px solid var(--color-line);
+}
+.menu .svc-btn {
+  --inv-rest: var(--color-ink-3);
+}
+.menu .svc-btn span {
+  color: var(--inv-accent);
 }
 .menu a[aria-current="true"] {
   background: var(--color-ink);
