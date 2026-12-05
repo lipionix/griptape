@@ -46,7 +46,8 @@ type EffectFactory = () => Effect   // default export of src/effects/<name>/inde
 - `src/client/readout.ts`: pointer position in field cells, digits only, 15 fps on the shared ticker. Hidden when FX is off, tier is static, reduced motion is on, or the pointer is coarse. Also hidden below 560 px.
 
 ## Viking (D-69, D-72)
-- `src/effects/viking/` keeps direct pointer movement and throw physics; sprite reactions use four stepped pose frames at 10 fps, with 8 fps walking and quarter-turn tumble snaps. No eased limb motion.
+- `src/effects/viking/` tracks pointer/throw physics at full rate, while rendering snaps to a 4 px pixel grid at 12 fps across all states (including drag with discrete 15° tilt steps, 10 fps 4-frame `steps(1, end)` poses, 8 fps walk, and 90° tumble snaps). No eased limb motion.
+- Hard-throw easter egg: slamming the Viking after a fast throw (`>= 780 px/s` release, `>= 920 px/s` impact) triggers an 8-bit explosion (16 square pixel debris on `ctx.ticker` at 12 fps, single-beat square burst, 3-step arena shake, `field()?.glitch()`, `hud:spike`, `viking.explode`), then respawns cleanly after 1.6 s.
 - The static sprite remains the complete fallback; reduced motion does not mount the effect.
 
 ## Sound (D-59)

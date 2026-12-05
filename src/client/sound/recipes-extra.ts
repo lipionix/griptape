@@ -175,6 +175,21 @@ export function synthExtraCue(ac: BaseAudioContext, id: CueId, seed: number, par
         return knock + pulse(ph, 0.5) * 0.52 * expDecay(t, 0.022)
       })
     }
+    case 'viking.explode': {
+      // Classic 8-bit NES/GB explosion: stepped LFSR noise clock drop + 4-bit tri/FM sub-boom + 5-bit crumble
+      const lp = createLp(2600, sr0)
+      const bp = createBp(680, 0.9, sr0)
+      let ph = 0
+      return renderBuffer(ac, 0.56, (t, _i, sr) => {
+        const subHz = stepEnv(t, [190, 145, 110, 84, 66, 52, 44, 38], 22)
+        ph += subHz / sr
+        const clk = stepEnv(t, [11000, 8200, 6200, 4600, 3400, 2600, 2000, 1500, 1150, 900], 20)
+        const crack = t < 0.035 ? n7(12000, sr) * 0.72 * expDecay(t, 0.014) : 0
+        const blast = (lp(n15(clk, sr)) * 0.65 + bp(n7(clk * 0.75, sr)) * 0.5) * expDecay(t, 0.19)
+        const boom = (tri4(ph) * 0.55 + fm(t, subHz, subHz * 0.5, 2.8 * expDecay(t, 0.12)) * 0.42) * expDecay(t, 0.14)
+        return bitcrush(crack + blast + boom, 5)
+      })
+    }
     case 'egg.konami': {
       const notes = [523.3, 659.3, 784, 1046.5, 784, 1046.5]
       let ph = 0

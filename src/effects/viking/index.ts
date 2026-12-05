@@ -1,6 +1,9 @@
 /** Interactive 2D physics for the miniature 8-bit Viking in CH-09 (Future). Uses shared ticker (no own rAF). */
 import type { Effect } from '../types'
-import { createPoseState, physics, type VikingPose } from './motion'
+import { createExplosionFx } from './explode'
+import { clamp, createPoseState, physics, snap, stepMotion, type VikingBody, type VikingPose } from './motion'
+
+type VikingAction = 'grab' | 'throw' | 'hop' | 'bounce' | 'bonk' | 'explode'
 
 export default function viking(): Effect {
   let stopTick: (() => void) | undefined
@@ -20,15 +23,22 @@ export default function viking(): Effect {
       let w = el.offsetWidth || 56
       let h = el.offsetHeight || 56
 
-      let x = Math.min(Math.max(aw * 0.22, 0), Math.max(0, aw - w))
-      let y = Math.max(0, ah - h)
-      let vx = 0
-      let vy = 0
-      let angle = 0
-      let vAngle = 0
-      let dir = 1
-      let grounded = true
+      const b: VikingBody = {
+        x: clamp(aw * 0.22, 0, Math.max(0, aw - w)),
+        y: Math.max(0, ah - h),
+        vx: 0,
+        vy: 0,
+        angle: 0,
+        vAngle: 0,
+        dir: 1,
+        grounded: true,
+        armed: false,
+        patrolTimer: 1.4,
+        patrolDir: 0,
+      }
 
+      let exploded = false
+      let respawnTimer = 0
       let grabbing = false
       let grabId = -1
       let grabOx = w * 0.5
@@ -39,14 +49,14 @@ export default function viking(): Effect {
       let throwVx = 0
       let throwVy = 0
 
-      // Gentle autonomous patrol state
-      let patrolTimer = 1.4
-      let patrolDir = 0
+      const frameStep = 1 / physics.RENDER_FPS
+      let renderAcc = 0
+      let forcePaint = true
       const poses = createPoseState()
+      const fx = createExplosionFx(arena)
 
-      const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
-      const emit = (action: 'grab' | 'throw' | 'hop' | 'bounce' | 'bonk') => {
-        const pan = clamp(((x + w * 0.5) / Math.max(1, aw) - 0.5) * 0.44, -0.22, 0.22)
+      const emit = (action: VikingAction) => {
+        const pan = clamp(((b.x + w * 0.5) / Math.max(1, aw) - 0.5) * 0.44, -0.22, 0.22)
         dispatchEvent(new CustomEvent('tv:viking', { detail: { action, pan } }))
       }
 
@@ -55,30 +65,55 @@ export default function viking(): Effect {
         ah = Math.max(arena.clientHeight, h)
         w = el.offsetWidth || 56
         h = el.offsetHeight || 56
-        x = clamp(x, 0, Math.max(0, aw - w))
-        y = clamp(y, 0, Math.max(0, ah - h))
+        b.x = clamp(b.x, 0, Math.max(0, aw - w))
+        b.y = clamp(b.y, 0, Math.max(0, ah - h))
+        forcePaint = true
       }
 
       const paint = (pose: VikingPose) => {
         el.dataset.pose = pose
-        el.dataset.dir = String(dir)
-        const pixelAngle = Math.round(angle / 90) * 90
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${pixelAngle}deg)`
+        el.dataset.dir = String(b.dir)
+        const qx = clamp(snap(b.x), 0, Math.max(0, aw - w))
+        const qy = clamp(snap(b.y), 0, Math.max(0, ah - h))
+        const pixelAngle =
+          pose === 'drag' ? clamp(Math.round(b.angle / 15) * 15, -30, 30) : Math.round(b.angle / 90) * 90
+        el.style.transform = `translate3d(${qx}px, ${qy}px, 0) rotate(${pixelAngle}deg)`
+      }
+
+      const triggerExplosion = (nx: number, ny: number) => {
+        exploded = true
+        b.armed = false
+        respawnTimer = physics.RESPAWN_DELAY
+        b.vx = b.vy = b.vAngle = b.angle = b.patrolDir = 0
+        el.dataset.exploded = 'true'
+        const pad = physics.GRID_PX * 2
+        fx.trigger(
+          clamp(b.x + w * 0.5, pad, Math.max(pad, aw - pad)),
+          clamp(b.y + h * 0.5, pad, Math.max(pad, ah - pad)),
+          nx,
+          ny,
+          aw,
+          ah,
+        )
+        ctx.field()?.glitch()
+        dispatchEvent(new Event('hud:spike'))
+        emit('explode')
       }
 
       const hop = () => {
-        if (grabbing) return
-        vy = -520
-        vx = (dir || 1) * 140
-        vAngle = (dir || 1) * 90
-        grounded = false
-        patrolDir = 0
+        if (grabbing || exploded) return
+        b.vy = -520
+        b.vx = (b.dir || 1) * 140
+        b.vAngle = (b.dir || 1) * 90
+        b.grounded = b.armed = false
+        b.patrolDir = 0
         poses.clear()
         emit('hop')
+        forcePaint = true
       }
 
       const onDown = (e: PointerEvent) => {
-        if (e.button !== 0 && e.pointerType === 'mouse') return
+        if (exploded || (e.button !== 0 && e.pointerType === 'mouse')) return
         e.preventDefault()
         e.stopPropagation()
         syncSize()
@@ -91,17 +126,13 @@ export default function viking(): Effect {
         lastPx = e.clientX - ar.left
         lastPy = e.clientY - ar.top
         lastPt = performance.now()
-        throwVx = 0
-        throwVy = 0
-        vx = 0
-        vy = 0
-        vAngle = 0
-        grounded = false
-        patrolDir = 0
+        throwVx = throwVy = b.vx = b.vy = b.angle = b.vAngle = b.patrolDir = 0
+        b.grounded = b.armed = false
         poses.clear()
         el.dataset.grabbed = 'true'
         el.setPointerCapture(e.pointerId)
         emit('grab')
+        renderAcc = 0
         paint('drag')
       }
 
@@ -116,14 +147,13 @@ export default function viking(): Effect {
         const instVy = (py - lastPy) / dt
         throwVx = throwVx * 0.45 + instVx * 0.55
         throwVy = throwVy * 0.45 + instVy * 0.55
-        if (Math.abs(instVx) > 25) dir = instVx > 0 ? 1 : -1
-        x = clamp(px - grabOx, 0, Math.max(0, aw - w))
-        y = clamp(py - grabOy, 0, Math.max(0, ah - h))
-        angle = clamp(throwVx * 0.032 - throwVy * 0.012, -32, 32)
+        if (Math.abs(instVx) > 25) b.dir = instVx > 0 ? 1 : -1
+        b.x = clamp(px - grabOx, 0, Math.max(0, aw - w))
+        b.y = clamp(py - grabOy, 0, Math.max(0, ah - h))
+        b.angle = clamp(throwVx * 0.032 - throwVy * 0.012, -30, 30)
         lastPx = px
         lastPy = py
         lastPt = now
-        paint('drag')
       }
 
       const release = (e: PointerEvent, cancelled = false) => {
@@ -132,14 +162,16 @@ export default function viking(): Effect {
         grabId = -1
         delete el.dataset.grabbed
         if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId)
-        // Zero out stale throw velocity if pointer paused before release
         const stale = performance.now() - lastPt > 90
-        vx = cancelled || stale ? 0 : clamp(throwVx, -physics.MAX_THROW, physics.MAX_THROW)
-        vy = cancelled || stale ? 0 : clamp(throwVy, -physics.MAX_THROW, physics.MAX_THROW)
-        vAngle = cancelled ? 0 : clamp(vx * 0.22, -260, 260)
-        if (cancelled || stale) angle = 0
-        if (!cancelled && Math.hypot(vx, vy) > 120) emit('throw')
-        patrolTimer = 1.6
+        b.vx = cancelled || stale ? 0 : clamp(throwVx, -physics.MAX_THROW, physics.MAX_THROW)
+        b.vy = cancelled || stale ? 0 : clamp(throwVy, -physics.MAX_THROW, physics.MAX_THROW)
+        b.vAngle = cancelled ? 0 : clamp(b.vx * 0.22, -260, 260)
+        if (cancelled || stale) b.angle = 0
+        const speed = Math.hypot(b.vx, b.vy)
+        b.armed = !cancelled && !stale && speed >= physics.EXPLODE_THROW
+        if (!cancelled && speed > 120) emit('throw')
+        b.patrolTimer = 1.6
+        forcePaint = true
       }
 
       const onKey = (e: KeyboardEvent) => {
@@ -161,114 +193,60 @@ export default function viking(): Effect {
 
       stopTick = ctx.ticker.add(
         (_t, rawDt) => {
-          if (paused || grabbing) return
+          if (paused) return
           const dt = Math.min(rawDt, 0.04)
-          const floor = Math.max(0, ah - h)
-          const maxX = Math.max(0, aw - w)
-          poses.advance(dt)
 
-          if (!grounded) {
-            vy += physics.GRAVITY * dt
-            vx *= physics.AIR_DRAG
-            x += vx * dt
-            y += vy * dt
-            angle += vAngle * dt
+          renderAcc += dt
+          const stepFrame = renderAcc >= frameStep
+          if (stepFrame) renderAcc %= frameStep
+          fx.step(dt, stepFrame, aw, ah)
 
-            // Walls
-            if (x < 0) {
-              x = 0
-              if (Math.abs(vx) > 90) {
-                emit('bonk')
-                poses.react('bonk', 0.28)
-              }
-              vx = Math.abs(vx) * physics.WALL_BOUNCE
-              vAngle = -vAngle * 0.6
-              dir = 1
-            } else if (x > maxX) {
-              x = maxX
-              if (Math.abs(vx) > 90) {
-                emit('bonk')
-                poses.react('bonk', 0.28)
-              }
-              vx = -Math.abs(vx) * physics.WALL_BOUNCE
-              vAngle = -vAngle * 0.6
-              dir = -1
-            }
-
-            // Ceiling
-            if (y < 0) {
-              y = 0
-              if (Math.abs(vy) > 90) {
-                emit('bonk')
-                poses.react('bonk', 0.28)
-              }
-              vy = Math.abs(vy) * physics.BOUNCE
-            }
-
-            // Floor
-            if (y >= floor) {
-              y = floor
-              poses.react('land', 0.22)
-              if (Math.abs(vy) > 130) {
-                emit('bounce')
-                vy = -vy * physics.BOUNCE
-                vx *= physics.FRICTION
-                vAngle *= 0.45
-              } else {
-                vy = 0
-                grounded = true
-                vAngle = 0
-              }
-            }
-          } else {
-            // Slide to stop on floor
-            if (Math.abs(vx) > 6 && patrolDir === 0) {
-              vx *= 0.08 ** dt
-              x = clamp(x + vx * dt, 0, maxX)
-              if (x <= 0 || x >= maxX) vx = 0
-            } else if (patrolDir === 0) {
-              vx = 0
-            }
-
-            // Settle upright
-            angle *= 0.001 ** dt
-            if (Math.abs(angle) < 0.4) angle = 0
-
-            // Cozy autonomous stroll along the horizon
-            if (Math.abs(vx) < 8) {
-              patrolTimer -= dt
-              if (patrolTimer <= 0) {
-                if (patrolDir === 0) {
-                  patrolDir = x < aw * 0.25 ? 1 : x > aw * 0.7 ? -1 : Math.random() < 0.5 ? 1 : -1
-                  dir = patrolDir
-                  patrolTimer = 1.2 + Math.random() * 1.8
-                } else {
-                  patrolDir = 0
-                  patrolTimer = 1.5 + Math.random() * 2.2
-                }
-              }
-            }
-
-            if (patrolDir !== 0) {
-              x += patrolDir * physics.WALK_SPEED * dt
-              if (x <= 0) {
-                x = 0
-                patrolDir = 1
-                dir = 1
-              } else if (x >= maxX) {
-                x = maxX
-                patrolDir = -1
-                dir = -1
-              }
-            }
+          if (exploded) {
+            respawnTimer -= dt
+            if (respawnTimer > 0) return
+            fx.clear()
+            exploded = false
+            delete el.dataset.exploded
+            b.x = clamp(aw * 0.28, 0, Math.max(0, aw - w))
+            b.y = b.vx = b.vy = b.angle = b.vAngle = b.patrolDir = 0
+            b.grounded = b.armed = false
+            b.patrolTimer = 1.4
+            poses.clear()
+            forcePaint = true
           }
 
-          paint(poses.choose(grounded, vAngle, vy, patrolDir !== 0 || Math.abs(vx) > 18))
+          if (grabbing) {
+            if (performance.now() - lastPt > 90) b.angle = 0
+            if (stepFrame || forcePaint) {
+              forcePaint = false
+              paint('drag')
+            }
+            return
+          }
+
+          poses.advance(dt)
+          const res = stepMotion(b, dt, aw, ah, w, h, (ev) => {
+            if (ev === 'bonk') {
+              emit('bonk')
+              poses.react('bonk', 0.28)
+            } else if (ev === 'land') {
+              poses.react('land', 0.22)
+            } else {
+              emit('bounce')
+            }
+          })
+          if (res.kind === 'explode') return triggerExplosion(res.nx, res.ny)
+
+          if (stepFrame || forcePaint) {
+            forcePaint = false
+            paint(poses.choose(b.grounded, b.vAngle, b.vy, b.patrolDir !== 0 || Math.abs(b.vx) > 18))
+          }
         },
         { fps: 60, priority: 6 },
       )
 
       cleanup = () => {
+        fx.clear()
         ro.disconnect()
         el.removeEventListener('pointerdown', onDown)
         el.removeEventListener('pointermove', onMove)
@@ -277,15 +255,17 @@ export default function viking(): Effect {
         el.removeEventListener('keydown', onKey)
         delete el.dataset.live
         delete el.dataset.grabbed
+        delete el.dataset.exploded
         el.dataset.pose = 'idle'
         el.dataset.dir = '1'
         el.style.transform = ''
+        arena.style.transform = ''
       }
     },
-    pause() {
+    pause: () => {
       paused = true
     },
-    resume() {
+    resume: () => {
       paused = false
     },
     destroy() {

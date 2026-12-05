@@ -1,5 +1,5 @@
 ---
-// Active-item readout + compact counter + transport/inspect deck (fixed height prevents layout/scrollbar jumps; audio-ready for vinyl).
+// Active-item readout + compact counter + transport/inspect deck (min-height prevents layout/scrollbar jumps; audio-ready for vinyl).
 import type { MediaItem, MediaKind } from '../blocks/types'
 import { type Locale, useT } from '../i18n'
 import { pick } from '../i18n/l10n'
@@ -66,8 +66,7 @@ const totalStr = String(items.length).padStart(2, '0')
 .readout {
   min-width: 0;
   flex: 1 1 auto;
-  height: calc(var(--spacing) * 20);
-  overflow: hidden;
+  min-height: calc(var(--spacing) * 24);
   display: grid;
   align-content: center;
 }

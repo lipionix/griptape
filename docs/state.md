@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-05 (session: book quote spreads and proportional thickness; cooperative CH-05 vinyl rendering (D-77); 42 kB aggregate JS budget (D-78); earlier: full-width shelves D-75, Breach Protocol D-74, GitHub Pages D-73). Overwrite this file each session; keep it under 40 lines.
+Updated: 2026-12-05 (session: CH-05 vinyl click-to-play, auto-switch & compact track button; CH-06 live-localized crisp VHS labels + localized directors; CH-08 inline hover reticle fix; CH-09 full 12 fps 8-bit Viking + hard-throw explosion & `viking.explode` cue, D-79). Overwrite this file each session; keep it under 40 lines.
 
 ## Done
 - Scaffold: Astro 7, TS 6, pnpm, plain CSS + tokens (D-21). i18n en/kk/ru, `/` picker, trilingual 404, instant in-place locale morph (`src/client/lang.ts`, D-57).

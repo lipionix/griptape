@@ -59,14 +59,17 @@ export function createShelfRenderer(tokens: Tokens) {
   const scene = new Scene()
   const envRt = makeStudioEnv(renderer)
   scene.environment = envRt.texture
-  scene.add(new AmbientLight(0xffffff, 0.36))
+  const ambient = new AmbientLight(0xffffff, 0.36)
   const key = new DirectionalLight(0xfff6e8, 2.35)
   key.position.set(-3, 4, 6)
   const rim = new DirectionalLight(0xeef4ff, 1.9)
   rim.position.set(4, -1.5, -3)
   const fill = new DirectionalLight(0xffffff, 0.5)
   fill.position.set(0, -4, 3)
-  scene.add(key, rim, fill)
+  for (const light of [ambient, key, rim, fill]) {
+    light.layers.enable(1)
+    scene.add(light)
+  }
 
   const camera = new PerspectiveCamera(22, 1, 0.1, 60)
   camera.position.z = 6.9
@@ -77,7 +80,9 @@ export function createShelfRenderer(tokens: Tokens) {
     const narrow = aspect < 1.15
     camera.position.z =
       kind === 'vhs'
-        ? (narrow ? 7.6 : 5.8) - openX * 0.2
+        ? narrow
+          ? 7.6 - openX * 0.7
+          : 5.8 - openX * 0.75
         : kind === 'vinyl'
           ? (narrow ? 8.2 : 6.9) - openX * 0.2
           : narrow
@@ -148,14 +153,16 @@ export function createShelfRenderer(tokens: Tokens) {
         return false
       }
       if (canvas.style.visibility !== 'visible') canvas.style.visibility = 'visible'
-      const bookOpen = stages.some((st) => st.kind === 'book' && st.openX > 0.35)
-      if (innerWidth !== w || innerHeight !== h || bookOpen !== isHi) resize(bookOpen)
-      const renderTo = (rt: WebGLRenderTarget, px: number, list: { st: StageDraw; models: Model[] }[]) => {
+      const renderTo = (
+        rt: WebGLRenderTarget,
+        px: number,
+        list: { st: StageDraw; models: Model[]; layer?: number }[],
+      ) => {
         rt.scissorTest = false
         renderer.setRenderTarget(rt)
         renderer.clear()
         rt.scissorTest = true
-        for (const { st, models } of list) {
+        for (const { st, models, layer = 0 } of list) {
           if (!models.length) continue
           const { kind, rect, clip, openX } = st
           const cl = Math.max(rect.left, clip.l)
@@ -172,6 +179,7 @@ export function createShelfRenderer(tokens: Tokens) {
           const sw = Math.min(rt.width - sx, Math.round((cr - cl) / px))
           const sh = Math.min(rt.height - sy, Math.round((cb - ct) / px))
           if (sw <= 0 || sh <= 0) continue
+          camera.layers.set(layer)
           setCameraFor(kind, vw / vh, openX)
           rt.viewport.set(vx, vy, vw, vh)
           rt.scissor.set(sx, sy, sw, sh)
@@ -180,11 +188,12 @@ export function createShelfRenderer(tokens: Tokens) {
           renderer.render(scene, camera)
           for (const m of models) m.root.visible = false
         }
+        camera.layers.set(0)
       }
 
       let spinning = false
-      const loPass: { st: StageDraw; models: Model[] }[] = []
-      const hiPass: { st: StageDraw; models: Model[] }[] = []
+      const loPass: { st: StageDraw; models: Model[]; layer?: number }[] = []
+      const hiPass: { st: StageDraw; models: Model[]; layer?: number }[] = []
       for (const st of stages) {
         const laid = layoutStage(st)
         if (laid.spinning) spinning = true
@@ -192,14 +201,24 @@ export function createShelfRenderer(tokens: Tokens) {
           const idx = ((Math.round(st.pos) % st.models.length) + st.models.length) % st.models.length
           const active = st.models[idx]
           loPass.push({ st, models: laid.visible.filter((m) => m !== active) })
-          if (active) hiPass.push({ st, models: [active] })
+          if (active) hiPass.push({ st, models: [active], layer: 0 })
+        } else if (st.kind === 'vhs' && st.models.length) {
+          loPass.push({ st, models: laid.visible })
+          const idx = ((Math.round(st.pos) % st.models.length) + st.models.length) % st.models.length
+          const active = st.models[idx]
+          if (active && (st.openX > 0.35 || Math.abs(st.pos - Math.round(st.pos)) < 0.28)) {
+            hiPass.push({ st, models: [active], layer: 1 })
+          }
         } else {
           loPass.push({ st, models: laid.visible })
         }
       }
 
+      const needHi = hiPass.length > 0
+      if (innerWidth !== w || innerHeight !== h || needHi !== isHi) resize(needHi)
+
       renderTo(target, basePixel, loPass)
-      if (bookOpen) renderTo(hiTarget, 1 / Math.min(2, devicePixelRatio || 1), hiPass)
+      if (needHi) renderTo(hiTarget, 1 / Math.min(2, devicePixelRatio || 1), hiPass)
 
       renderer.setRenderTarget(null)
       const u = post.material.uniforms
@@ -210,7 +229,7 @@ export function createShelfRenderer(tokens: Tokens) {
       if (u.uCleanPaper) u.uCleanPaper.value = 0
       if (u.uWipe) u.uWipe.value = 0
       renderer.render(post.scene, post.camera)
-      if (bookOpen) {
+      if (needHi) {
         const wipe = stages.find((st) => st.kind === 'book' && st.openX > 0.35)?.flipT ?? 0
         if (u.tSrc) u.tSrc.value = hiTarget.texture
         u.uRes?.value.set(hiW, hiH)

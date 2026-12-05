@@ -154,7 +154,8 @@ export function bindSoundEvents(engine: SoundEngine, vinyl: VinylPlayer): () => 
     [
       'tv:viking',
       (e) => {
-        const d = (e as CustomEvent<{ action: 'grab' | 'throw' | 'hop' | 'bounce' | 'bonk'; pan?: number }>).detail
+        const d = (e as CustomEvent<{ action: 'grab' | 'throw' | 'hop' | 'bounce' | 'bonk' | 'explode'; pan?: number }>)
+          .detail
         if (d)
           play(d.action === 'hop' ? 'viking.throw' : `viking.${d.action}`, {
             param: d.action === 'hop' ? 1 : 0,

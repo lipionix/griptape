@@ -5,7 +5,7 @@
 import { groove } from '../../lib/groove'
 import type { Effect } from '../types'
 import type { ShelfState } from './input'
-import type { Kind } from './models'
+import type { Kind, Label } from './models'
 import type { StageDraw } from './scene'
 
 type SceneMod = typeof import('./scene')
@@ -90,8 +90,41 @@ function flush(dt: number) {
   if (moving) dirty = r.render(draws)
 }
 
+const readLabel = (li: HTMLElement): Label => ({
+  id: li.dataset.item ?? '',
+  title: li.dataset.title ?? '',
+  sub: li.dataset.sub ?? '',
+  note: li.dataset.note || undefined,
+  signal: li.dataset.tone === 'signal',
+  cover: li.dataset.cover || undefined,
+  pages: li.dataset.pages ? Number(li.dataset.pages) : undefined,
+  pagesLabel: li.dataset.pagesLabel || undefined,
+  year: li.dataset.year || undefined,
+  quotes: li.dataset.quotes ? (JSON.parse(li.dataset.quotes) as [string, string][]) : undefined,
+})
+
 const onJump = () => {
   dirty = true
+  flush(0)
+}
+
+const onLangChanged = () => {
+  if (!r) return
+  const renderer = r
+  for (const s of shelves) {
+    const spreadIndices = s.models.map((m) => m.bookPages?.spreadIdx ?? 0)
+    for (const m of s.models) {
+      m.root.removeFromParent()
+      m.dispose()
+    }
+    s.models = [...s.shelf.querySelectorAll<HTMLElement>('li[data-item]')].map((li, i) => {
+      const m = renderer.add(s.kind, readLabel(li), markDirty)
+      const prevSpread = spreadIndices[i]
+      if (prevSpread && m.bookPages) m.bookPages.draw(prevSpread)
+      return m
+    })
+  }
+  markDirty()
   flush(0)
 }
 
@@ -100,10 +133,12 @@ function bindGlobalListeners() {
   document.addEventListener('scroll', markDirty, { capture: true, passive: true })
   addEventListener('resize', markDirty, { passive: true })
   addEventListener('tv:jump', onJump)
+  addEventListener('lang:changed', onLangChanged)
   stopGlobal = () => {
     document.removeEventListener('scroll', markDirty, { capture: true })
     removeEventListener('resize', markDirty)
     removeEventListener('tv:jump', onJump)
+    removeEventListener('lang:changed', onLangChanged)
     stopGlobal = undefined
   }
 }
@@ -146,22 +181,7 @@ export default function media3d(): Effect {
         ro.observe(shelf)
         const kind = (shelf.dataset.media ?? 'vhs') as Kind
         const models = [...shelf.querySelectorAll<HTMLElement>('li[data-item]')].map((li) =>
-          renderer.add(
-            kind,
-            {
-              id: li.dataset.item ?? '',
-              title: li.dataset.title ?? '',
-              sub: li.dataset.sub ?? '',
-              note: li.dataset.note || undefined,
-              signal: li.dataset.tone === 'signal',
-              cover: li.dataset.cover || undefined,
-              pages: li.dataset.pages ? Number(li.dataset.pages) : undefined,
-              pagesLabel: li.dataset.pagesLabel || undefined,
-              year: li.dataset.year || undefined,
-              quotes: li.dataset.quotes ? (JSON.parse(li.dataset.quotes) as [string, string][]) : undefined,
-            },
-            markDirty,
-          ),
+          renderer.add(kind, readLabel(li), markDirty),
         )
         const initIdx = Number(shelf.dataset.active || 0)
         const st: ShelfState = {

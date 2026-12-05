@@ -91,5 +91,10 @@ export function initShelves() {
       if (g) g.textContent = on ? '■' : '▶'
       b.setAttribute('aria-label', `${on ? b.dataset.stopLabel : b.dataset.playLabel}: ${b.dataset.trackName}`)
     }
+    if (d.idx < 0 && (d.pending ?? -1) < 0) {
+      for (const shelf of document.querySelectorAll<HTMLElement>('.shelf[data-media="vinyl"][data-open="true"]')) {
+        shelf.dispatchEvent(new CustomEvent('shelf:open', { detail: { open: false, emit: false } }))
+      }
+    }
   })
 }

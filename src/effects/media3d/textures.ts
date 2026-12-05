@@ -1,6 +1,6 @@
 /** Procedural + real-cover Canvas2D textures for 3D shelf objects (dithered in post.ts). */
 import { type CanvasTexture, RepeatWrapping } from 'three'
-import { drawCoverFit, hashId, loadCover, makeCanvas, toTex } from './canvas'
+import { drawCoverFit, fitText, hashId, loadCover, makeCanvas, toCrispTex, toTex } from './canvas'
 
 export { hashId }
 
@@ -65,35 +65,61 @@ export function pageEdgeTexture(): CanvasTexture {
   return cachedPages
 }
 
-/** Crisp VHS front sticker: poster thumbnail on left + Geist Mono title block on right. */
+/** Crisp 1024x320 VHS front sticker: poster thumbnail on left + wrapped Geist Mono title block on right. */
 export function vhsLabelTexture(l: Label, fonts: Fonts, onLoad?: () => void): CanvasTexture {
-  const { c, g } = makeCanvas(512, 160)
+  const W = 1024
+  const H = 320
+  const { c, g } = makeCanvas(W, H)
   const drawText = (x: number, w: number) => {
     if (!g) return
-    g.fillStyle = l.signal ? '#ff2a10' : '#e6e2d6'
-    g.fillRect(x, 0, w, 160)
+    const padX = 28
+    const maxW = w - padX * 2
+    g.fillStyle = l.signal ? '#ff2a10' : '#f5f2ea'
+    g.fillRect(x, 0, w, H)
     g.fillStyle = '#0b0b0a'
-    g.fillRect(x, 0, w, 14)
-    g.fillRect(x, 126, w, 5)
-    g.font = `700 40px ${fonts.mono}`
+    g.fillRect(x, 0, w, 24)
+    g.fillRect(x, 258, w, 8)
     g.textBaseline = 'top'
-    g.fillText(l.title.slice(0, 22).toUpperCase(), x + 16, 28, w - 32)
-    g.font = `500 22px ${fonts.mono}`
-    g.fillText(l.sub.slice(0, 30), x + 16, 84, w - 32)
-    g.font = `600 17px ${fonts.mono}`
-    g.fillText(`VHS // ${(hashId(l.id) % 900) + 100}`, x + 16, 136, w - 32)
+    g.textAlign = 'left'
+
+    const titleFit = fitText(g, l.title.toUpperCase(), maxW, fonts.mono, 700, 72, 40, 2)
+    const subFit = l.sub ? fitText(g, l.sub, maxW, fonts.mono, 600, 42, 26, 2) : { size: 0, lines: [] }
+    const titleLH = Math.round(titleFit.size * 1.1)
+    const subLH = Math.round(subFit.size * 1.16)
+    const gap = subFit.lines.length ? 16 : 0
+    const blockH = titleFit.lines.length * titleLH + gap + subFit.lines.length * subLH
+    let y = 24 + Math.max(10, Math.round((234 - blockH) * 0.48))
+
+    g.font = `700 ${titleFit.size}px ${fonts.mono}`
+    for (const ln of titleFit.lines) {
+      g.fillText(ln, x + padX, y, maxW)
+      y += titleLH
+    }
+    if (subFit.lines.length) {
+      y += gap
+      g.font = `600 ${subFit.size}px ${fonts.mono}`
+      for (const ln of subFit.lines) {
+        g.fillText(ln, x + padX, y, maxW)
+        y += subLH
+      }
+    }
+
+    const code = (hashId(l.id) % 900) + 100
+    const foot = l.year ? `VHS // ${code} · ${l.year}` : `VHS // ${code}`
+    g.font = `700 28px ${fonts.mono}`
+    g.fillText(foot, x + padX, 276, maxW)
   }
-  drawText(0, 512)
-  const t = toTex(c)
+  drawText(0, W)
+  const t = toCrispTex(c)
   loadCover(
     l.cover,
     t,
     (img) => {
       if (!g) return
-      drawCoverFit(g, img, 0, 0, 204, 160, 0.2)
+      drawCoverFit(g, img, 0, 0, 336, H, 0.2)
       g.fillStyle = '#0b0b0a'
-      g.fillRect(200, 0, 6, 160)
-      drawText(206, 306)
+      g.fillRect(336, 0, 10, H)
+      drawText(346, W - 346)
     },
     onLoad,
   )

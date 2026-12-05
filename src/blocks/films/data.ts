@@ -6,19 +6,18 @@ import theRevenant from '../../assets/films/the-revenant.jpg'
 import type { L10n } from '../../i18n/l10n'
 import { defineItems, type MediaItem } from '../types'
 
-const note = (en: string, kk: string, ru: string): L10n => ({ en, kk, ru })
-const title = (en: string, kk: string, ru: string): L10n => ({ en, kk, ru })
+const l10n = (en: string, kk: string, ru: string): L10n => ({ en, kk, ru })
 
 export const items = defineItems<MediaItem>(
   'films',
   [
     {
       id: 'i_am_legend',
-      title: title('I Am Legend', 'Я — легенда', 'Я — легенда'),
+      title: l10n('I Am Legend', 'Я — легенда', 'Я — легенда'),
       year: 2007,
-      creator: 'Francis Lawrence',
+      creator: l10n('Francis Lawrence', 'Фрэнсис Лоуренс', 'Фрэнсис Лоуренс'),
       cover: iAmLegend,
-      note: note(
+      note: l10n(
         'He watched it many times as a child.',
         'Бала кезінде көп рет көрген.',
         'Много раз смотрел в детстве.',
@@ -26,27 +25,27 @@ export const items = defineItems<MediaItem>(
     },
     {
       id: 'amour',
-      title: title('Amour', 'Любовь', 'Любовь'),
+      title: l10n('Amour', 'Любовь', 'Любовь'),
       year: 2012,
-      creator: 'Michael Haneke',
+      creator: l10n('Michael Haneke', 'Михаэль Ханеке', 'Михаэль Ханеке'),
       cover: amour,
-      note: note('Art.', 'Өнер.', 'Искусство.'),
+      note: l10n('Art.', 'Өнер.', 'Искусство.'),
     },
     {
       id: 'the_grey',
-      title: title('The Grey', 'Схватка', 'Схватка'),
+      title: l10n('The Grey', 'Схватка', 'Схватка'),
       year: 2011,
-      creator: 'Joe Carnahan',
+      creator: l10n('Joe Carnahan', 'Джо Карнахан', 'Джо Карнахан'),
       cover: theGrey,
-      note: note('Meaning.', 'Мәні.', 'Смысл.'),
+      note: l10n('Meaning.', 'Мәні.', 'Смысл.'),
     },
     {
       id: 'the_revenant',
-      title: title('The Revenant', 'Выживший', 'Выживший'),
+      title: l10n('The Revenant', 'Выживший', 'Выживший'),
       year: 2015,
-      creator: 'Alejandro G. Iñárritu',
+      creator: l10n('Alejandro G. Iñárritu', 'Алехандро Г. Иньярриту', 'Алехандро Г. Иньярриту'),
       cover: theRevenant,
-      note: note('Beautiful.', 'Әдемі.', 'Красиво.'),
+      note: l10n('Beautiful.', 'Әдемі.', 'Красиво.'),
     },
   ],
   12,

@@ -58,11 +58,11 @@ export function bindCarousel(
   let lastX = 0
   let moved = 0
   let lastDragSlot = 0
-  const emitShelf = (action: 'step' | 'open' | 'close' | 'drag', dir?: -1 | 1, clientX?: number) => {
+  const emitShelf = (action: 'step' | 'open' | 'close' | 'drag', dir?: -1 | 1, clientX?: number, idx?: number) => {
     const pan = clientX !== undefined ? clamp((clientX / Math.max(1, innerWidth) - 0.5) * 0.44, -0.22, 0.22) : undefined
-    dispatchEvent(new CustomEvent('tv:shelf', { detail: { kind: s.kind, action, dir, pan } }))
+    dispatchEvent(new CustomEvent('tv:shelf', { detail: { kind: s.kind, action, dir, pan, idx } }))
   }
-  const syncOpen = (open: boolean, emit = true, clientX?: number) => {
+  const syncOpen = (open: boolean, emit = true, clientX?: number, requestVinyl = emit) => {
     if (s.open === open && emit) return
     s.open = open
     s.shelf.dataset.open = String(open)
@@ -71,8 +71,11 @@ export function bindCarousel(
     if (open && s.kind === 'book') s.models[idx]?.bookPages?.draw(0)
     const id = s.shelf.querySelector<HTMLElement>(`li[data-idx="${idx}"]`)?.dataset.item ?? ''
     if (emit) {
-      emitShelf(open ? 'open' : 'close', undefined, clientX)
+      emitShelf(open ? 'open' : 'close', undefined, clientX, idx)
       onGlitch()
+    }
+    if (requestVinyl && s.kind === 'vinyl') {
+      dispatchEvent(new CustomEvent('tv:vinyl-request', { detail: { idx, play: open } }))
     }
     s.shelf.dispatchEvent(
       new CustomEvent('shelf:play', {
@@ -86,13 +89,17 @@ export function bindCarousel(
     const n = s.models.length
     if (!n) return
     const next = Math.round(idx)
-    if (next !== s.target) {
-      onGlitch()
-      emitShelf('step', next > s.target ? 1 : -1, clientX)
-    }
-    s.target = next
-    if (s.open) syncOpen(false, false)
     const wrapped = ((next % n) + n) % n
+    const prev = s.target
+    s.target = next
+    if (next !== prev) {
+      onGlitch()
+      emitShelf('step', next > prev ? 1 : -1, clientX, wrapped)
+      if (s.kind === 'vinyl' && s.open) {
+        dispatchEvent(new CustomEvent('tv:vinyl-request', { detail: { idx: wrapped, play: true } }))
+      }
+    }
+    if (s.open && s.kind !== 'vinyl') syncOpen(false, false)
     s.shelf.dispatchEvent(new CustomEvent('shelf:set', { detail: wrapped }))
     markDirty()
   }
@@ -109,7 +116,10 @@ export function bindCarousel(
         if (delta > n / 2) delta -= n
         if (delta < -n / 2) delta += n
         s.target += delta
-        if (s.open) syncOpen(false, false)
+        if (s.open && s.kind !== 'vinyl') syncOpen(false, false)
+        else if (s.open && s.kind === 'vinyl') {
+          dispatchEvent(new CustomEvent('tv:vinyl-request', { detail: { idx: want, play: true } }))
+        }
         onGlitch()
       }
       markDirty()
@@ -128,7 +138,10 @@ export function bindCarousel(
   s.shelf.addEventListener(
     'shelf:open',
     (e) => {
-      syncOpen(!!(e as CustomEvent<boolean>).detail, true)
+      const d = (e as CustomEvent<boolean | { open: boolean; emit?: boolean }>).detail
+      const open = typeof d === 'boolean' ? d : d.open
+      const emit = typeof d === 'boolean' ? true : (d.emit ?? true)
+      syncOpen(open, emit, undefined, false)
     },
     { signal },
   )
@@ -240,11 +253,7 @@ export function bindCarousel(
     } else {
       setIdx(s.pos + s.vel * 0.06, e.clientX)
     }
-    try {
-      s.stage.releasePointerCapture(e.pointerId)
-    } catch {
-      /* ignore */
-    }
+    if (s.stage.hasPointerCapture(e.pointerId)) s.stage.releasePointerCapture(e.pointerId)
     markDirty()
   }
 
@@ -253,8 +262,7 @@ export function bindCarousel(
   s.stage.addEventListener(
     'pointerleave',
     () => {
-      s.goalTx = 0
-      s.goalTy = 0
+      s.goalTx = s.goalTy = 0
       markDirty()
     },
     { signal, passive: true },

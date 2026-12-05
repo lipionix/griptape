@@ -42,7 +42,7 @@ Complete map of all **37 cues** for `src/client/sound/`. Style & mix rules: `doc
 | `shelf.book.open` | `book` + `open` / `close` | Open: 3-grain fluttering page-fan burst; Close: muted soft cover thump | 185 ms | -20 | fx | always |
 | `shelf.drag` | Any `kind` + `drag` (integer slot crossing, 55 ms limit) | Tiny tactile ratchet detent tick matched slightly to `kind` | 22 ms | -26 | ui | anim |
 
-## D. Bespoke Channel Widgets (7 cues)
+## D. Bespoke Channel Widgets (12 cues)
 | Cue | Trigger | 8-bit / CRT recipe | Dur | Peak | Bus | Gate |
 |---|---|---|---|---|---|---|
 | `learning.band` | `[data-tune]` hover (`-28 dBFS`) / click (`-20 dBFS`), `idx: 0..4` | Ascending pentatonic lock `C5, D5, E5, G5, A5` (25% pulse; click adds octave shimmer) | 42/85 ms | -28/-20 | ui | hover no touch |
@@ -52,6 +52,11 @@ Complete map of all **37 cues** for `src/client/sound/`. Style & mix rules: `doc
 | `life.card.flip` | `[data-flip]` click (`side: front\|back`) | Front→Back: `D5→A5` chirp + paper snap; Back→Front: `A5→D5` | 95 ms | -20 | ui | always |
 | `music.artist` | `[data-artist-jump]` click (Albums) | Warm 4-bit triangle bass pluck `C3→G3` + subtle vinyl click | 110 ms | -20 | ui | always |
 | `projects.capture` | `[data-cap-btn]` click (Word Capture) | 4-step mechanical word-grab snap `C6→G5→C6` (12.5% pulse, matches CSS `steps(4)`) | 120 ms | -18 | ui | always |
+| `viking.grab` | `tv:viking` `grab` (CH-09 Viking) | 2-step 25% pulse pickup `G4→D5` | 88 ms | -20 | ui | always |
+| `viking.throw` | `tv:viking` `throw` / `hop` | Throw: 3-step pulse + bandpass whoosh; Hop: 3-note rising arp `D4→A4→D5` | 95 ms | -20 | fx | always |
+| `viking.bounce` | `tv:viking` `bounce` (floor) | 3-step 4-bit tri drop `210→92 Hz` + 7-bit crunch | 75 ms | -21 | fx | always |
+| `viking.bonk` | `tv:viking` `bonk` (wall/ceiling) | 7-bit knock + 50% sq `E4→C4` | 70 ms | -20 | fx | always |
+| `viking.explode` | `tv:viking` `explode` (hard throw slam) | Stepped 15/7-bit LFSR clock-drop blast + 4-bit tri/FM sub-boom `190→38 Hz`, 5-bit crush (ducks) | 560 ms | -14 | fx | anim |
 
 ## E. IT / Linux Easter Eggs & Activity Bed (5 cues)
 | Cue | Trigger | 8-bit / CRT recipe | Dur | Peak | Bus | Gate |
