@@ -24,7 +24,7 @@ export interface ShelfState {
   dragging: boolean
 }
 
-export const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n))
+const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n))
 
 export function clipFor(el: HTMLElement, hudH: number): ClipRect {
   let l = 0

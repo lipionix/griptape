@@ -1,19 +1,7 @@
 /** Field "program": the look of the global field while a block is active. Plain data, no code. */
 
 /** Pointer law in the sim shader (D-53). `none` on the static tier. Order is the uniform index. */
-export const HANDS = [
-  'none',
-  'lamp',
-  'ruler',
-  'tune',
-  'radar',
-  'groove',
-  'head',
-  'page',
-  'lens',
-  'weather',
-  'lock',
-] as const
+const HANDS = ['none', 'lamp', 'ruler', 'tune', 'radar', 'groove', 'head', 'page', 'lens', 'weather', 'lock'] as const
 export type Hand = (typeof HANDS)[number]
 
 export const handIndex = (hand: Hand): number => HANDS.indexOf(hand)

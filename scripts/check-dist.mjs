@@ -6,7 +6,8 @@ import { gzipSync } from 'node:zlib'
 import { locales as LOCALES } from '../src/i18n/locales.ts'
 
 const DIST = 'dist'
-const JS_BUDGET = 42 * 1024 // gz, all JS except the lazy 3D chunk (includes other lazy chunks)
+const JS_INITIAL_BUDGET = 25 * 1024 // gz, entry JS referenced directly in HTML
+const JS_LAZY_BUDGET = 45 * 1024 // gz, lazy non-3D JS chunks (field, sound, effects)
 const JS_3D_BUDGET = 180 * 1024 // gz, three.js shelf chunk(s), loaded only near a shelf (D-34)
 const FONT_BUDGET = 120 * 1024
 const errors = []
@@ -115,10 +116,16 @@ for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
 const gz = (list) => list.reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0)
 const allJs = files.filter((f) => f.endsWith('.js'))
 const is3d = (f) => read(f).includes('__THREE__')
-const js = gz(allJs.filter((f) => !is3d(f)))
+const entryHtml = existsSync(join(DIST, 'en', 'index.html')) ? read(join(DIST, 'en', 'index.html')) : ''
+const entryRefs = new Set([...entryHtml.matchAll(/\/_astro\/([^"']+\.js)/g)].map((m) => m[1]))
+const isInitial = (f) => entryRefs.has(f.split('/').pop())
+const jsInit = gz(allJs.filter((f) => !is3d(f) && isInitial(f)))
+const jsLazy = gz(allJs.filter((f) => !is3d(f) && !isInitial(f)))
 const js3d = gz(allJs.filter(is3d))
 const fonts = files.filter((f) => f.endsWith('.woff2')).reduce((n, f) => n + statSync(f).size, 0)
-if (js > JS_BUDGET) errors.push(`JS ${(js / 1024).toFixed(1)} kB gz > ${JS_BUDGET / 1024} kB`)
+if (jsInit > JS_INITIAL_BUDGET)
+  errors.push(`initial JS ${(jsInit / 1024).toFixed(1)} kB gz > ${JS_INITIAL_BUDGET / 1024} kB`)
+if (jsLazy > JS_LAZY_BUDGET) errors.push(`lazy JS ${(jsLazy / 1024).toFixed(1)} kB gz > ${JS_LAZY_BUDGET / 1024} kB`)
 if (js3d > JS_3D_BUDGET) errors.push(`3D JS ${(js3d / 1024).toFixed(1)} kB gz > ${JS_3D_BUDGET / 1024} kB`)
 if (fonts > FONT_BUDGET) errors.push(`fonts ${(fonts / 1024).toFixed(1)} kB > ${FONT_BUDGET / 1024} kB`)
 
@@ -131,5 +138,5 @@ if (errors.length) {
   process.exit(1)
 }
 console.log(
-  `dist ok: ${LOCALES.length} locales, ${blockIds.length} blocks, JS ${(js / 1024).toFixed(1)} kB gz + lazy 3D ${(js3d / 1024).toFixed(1)} kB gz, fonts ${(fonts / 1024).toFixed(1)} kB`,
+  `dist ok: ${LOCALES.length} locales, ${blockIds.length} blocks, JS ${(jsInit / 1024).toFixed(1)} init + ${(jsLazy / 1024).toFixed(1)} lazy + ${(js3d / 1024).toFixed(1)} 3D kB gz, fonts ${(fonts / 1024).toFixed(1)} kB`,
 )

@@ -13,7 +13,7 @@ Purpose: catch heavy breakage cheaply. Not coverage. Agents must not grow this.
 | `pnpm check:arch` | files <= 300 lines, import boundaries, known `src/` folders, every effect used, code TODOs carry an open backlog id, no `any`/`@ts-ignore`, every package has a `docs/decisions.md` row; warns when `docs/state.md` is > 10 src commits old |
 | `pnpm check:media` | photos only in `src/assets/` (public: og/favicon), kebab-case, <= 1.5 MB, <= 2400 px, no EXIF/XMP/IPTC (`docs/media.md`) |
 | `pnpm build` | static build |
-| `pnpm check:dist` | 3 locale pages, `lang`, utf-8, one h1, registry form (one import + one entry per block, snake_case id = folder), every block renders with a heading, links/anchors resolve, img alt + width/height, external `<a>` has `rel="noopener"`, 404, no third-party requests (outbound links are fine), all non-3D JS <= 42 kB gz, fonts <= 120 kB; `TODO(owner)` warns (fails with `RELEASE=1`) |
+| `pnpm check:dist` | 3 locale pages, `lang`, utf-8, one h1, registry form (one import + one entry per block, snake_case id = folder), every block renders with a heading, links/anchors resolve, img alt + width/height, external `<a>` has `rel="noopener"`, 404, no third-party requests (outbound links are fine), initial JS <= 25 kB gz, lazy non-3D JS <= 45 kB gz, lazy 3D JS <= 180 kB gz, fonts <= 120 kB; `TODO(owner)` warns (fails with `RELEASE=1`) |
 | `pnpm verify` | all of the above, fail fast: the done gate |
 | `pnpm test:smoke` | `tests/smoke.spec.ts`, 5 tests on system Chrome: each locale renders with the field (`?tier=full`), no console/page errors, no overflow at 390 px; language link keeps `#hash`; static tier + reduced motion work |
 
@@ -29,7 +29,6 @@ New test files, unit/snapshot/visual/per-block/per-effect tests, WebGL mocks, co
 - Smoke builds, then serves `dist/` on port 4329 via `scripts/serve-dist.mjs` (no clash with a running `astro preview`).
 - `PW_CHANNEL` overrides the browser channel. Headless Chrome uses SwiftShader: GPU-stall console warnings are not errors; fps there is not representative.
 - Screenshots: `pnpm look` (`docs/look.md`). Not a test.
-- Shelf demo: `DEMO=1 pnpm build` then `pnpm preview` (4321) -> `/demo/media/`. A plain `pnpm verify` rebuilds `dist/` without the demo.
 - `style-ok` on a line silences `check:style` for that line; justify it in the same line.
 
 ## Release acceptance (brief evidence, run once per release candidate)

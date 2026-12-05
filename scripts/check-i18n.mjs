@@ -19,9 +19,28 @@ const hasArray = (v) => Array.isArray(v) || (v && typeof v === 'object' && Objec
 for (const l of LOCALES)
   if (hasArray(raw[l])) errors.push(`${l}.json: arrays are not allowed (lists live in src/blocks/<id>/data.ts)`)
 
+const SAME_OK_KEYS = new Set(['site.crt', 'hero.clock_zone', 'learning.arch_btw'])
+const SAME_OK_VALUES = new Set([
+  'DevOps',
+  'SRE',
+  'GitHub',
+  'Anki',
+  'Omarchy Word Capture',
+  '@lipionix',
+  'lipionix@gmail.com',
+  'github.com/lipionix',
+])
 const todo = (v) => String(v).includes('TODO(owner)')
 const sameAsEn = (l, k, en, v) => {
-  if (l !== 'en' && !k.startsWith('lang.') && v === en && /[A-Za-z]{3,}/.test(v) && !todo(v))
+  if (
+    l !== 'en' &&
+    !k.startsWith('lang.') &&
+    !SAME_OK_KEYS.has(k) &&
+    !SAME_OK_VALUES.has(v) &&
+    v === en &&
+    /[A-Za-z]{3,}/.test(v) &&
+    !todo(v)
+  )
     review.push(`${l}: "${k}" is identical to en (translate it)`)
   if (l !== 'en' && todo(v) && !todo(en)) review.push(`${l}: "${k}" is still TODO(owner) but en is filled`)
 }

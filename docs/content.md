@@ -19,7 +19,7 @@ How the owner's information is stored. Read before adding or changing any person
 | bio / about me | `hero.lead` (+ `meta.description` if the one-liner changes) in all 3 JSON |
 | city / university line | `hero.meta` |
 | name | `site.name`, `site.short`, `meta.title` (owner only) |
-| education, projects, hobbies, plans, contact | that block's `data.ts` or `<id>.*` keys; block missing? `pnpm new:block` (`docs/blocks.md`) |
+| education, projects, hobbies, plans, contact | that block's `data.ts` or `<id>.*` keys (`docs/blocks.md`) |
 | footer | `site.footer` |
 
 ## Lists (`data.ts`)

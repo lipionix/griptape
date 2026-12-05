@@ -1,38 +1,32 @@
 # griptape
 
-Personal site of Alexander Chernov in English, Kazakh and Russian: a static Astro build with one WebGL2 "broadcast terminal" field behind the content. Built with AI coding agents for KBTU TSIS #01.
+Personal site of Alexander Chernov in English, Kazakh and Russian: a static Astro build with one WebGL2 CRT "broadcast terminal" field, lazy three.js 3D media shelves, and a procedural 8-bit/CRT Web Audio engine. Built with AI coding agents for KBTU TSIS #01.
 
-Live: not deployed yet (hosting undecided).
+Deploy target: GitHub Pages (`BASE_PATH` / subpath supported via `.github/workflows/deploy.yml`).
 
 ## Run
 
     pnpm install
     pnpm dev          # http://localhost:4321
-    pnpm verify       # types, i18n parity, docs, style, build, dist checks
-    pnpm test:smoke   # one browser smoke file (system Chrome)
-    pnpm look         # screenshots into scratch/look (dev server must be running; docs/look.md)
+    pnpm verify       # types, lint, i18n, docs, style, arch, media, silent build, dist checks
+    pnpm test:smoke   # Playwright smoke suite (system Chrome)
+    pnpm look         # screenshots into scratch/look (dev server running; docs/look.md)
 
-Requires Node 22.23.4 or newer and pnpm. Optional `SITE_URL` (see `.env.example`).
+Requires Node >= 22.23.4 and pnpm. Optional `SITE_URL` / `BASE_PATH` (see `.env.example`).
 
 ## Layout
 
-    src/blocks/      content blocks ("channels"), one folder each
-    src/i18n/        en.json (source), kk.json, ru.json
-    src/gl/ src/lib/ WebGL field and shared runtime
-    docs/            agent docs; start at AGENTS.md
+    src/blocks/       10 channels (hero..contact), one folder each
+    src/i18n/         en.json (source), kk.json, ru.json
+    src/gl/ src/lib/  WebGL2 field and shared runtime
+    src/client/       runtime, HUD, cursor, procedural sound, easter eggs
+    src/effects/      lazy effects (three.js shelves, 8-bit Viking, scramble)
+    docs/             project & agent docs; start at AGENTS.md
 
-## Status
+## Stack
 
-Built: i18n x3, seven text channels, album/film/book shelves (generated labels, no covers), WebGL2 CRT field, three.js shelves, VCR deck, photo pipeline (`pnpm media:add`). Waiting: cover images, hosting, kk native check. Details: `docs/state.md`; next: `docs/backlog.md`; brief checklist: `docs/brief.md`.
-
-## Stack and tools
-
-Astro 7, TypeScript 6, plain CSS tokens, raw WebGL2, three.js (lazy shelves only), sharp (via Astro) for photos. Biome, knip, Playwright (system Chrome). Built with AI coding agents; rules in `AGENTS.md`, owner taste in `docs/owner.md`, decisions in `docs/decisions.md`.
-
-## For agents
-
-Read `AGENTS.md` first: session protocol, routing table, hard rules (no invented facts, no push/tag/deploy without the owner, verify before every commit).
+Astro 7, TypeScript 6, plain CSS tokens, raw WebGL2, `three` (lazy shelves only), `sharp` (via Astro) for media. Biome, knip, Playwright (system Chrome). Rules and feature map live in `AGENTS.md`; decisions in `docs/decisions.md`.
 
 ## License
 
-MIT, see `LICENSE`. Fonts: SIL OFL 1.1, see `docs/credits.md`.
+MIT, see `LICENSE`. Fonts (SIL OFL 1.1) and third-party notices: `docs/credits.md`.

@@ -69,7 +69,7 @@ export function loadCover(
   img.src = url
 }
 
-export function wrapWords(g: CanvasRenderingContext2D, text: string, maxW: number): string[] {
+function wrapWords(g: CanvasRenderingContext2D, text: string, maxW: number): string[] {
   const words = text.trim().split(/\s+/).filter(Boolean)
   if (!words.length) return []
   const lines: string[] = []
